@@ -14,3 +14,7 @@ python -m unittest discover -s . -p "test_*.py"
 ```
 
 退出码：0 通过；1 有错误。`--json` 输出机器可读摘要。
+
+- `schema/`：manifest/workflow/task 的 JSON Schema。
+- `template/`：新建节点/能力/workflow 的模板。
+- `example/`：任务示例。

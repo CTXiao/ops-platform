@@ -52,9 +52,6 @@ confirmed_by: human
 | `docs/doc_agent_details/<agent>/` | L2 | 对应 agent | 通用；agent 执行细则 | 全员读；agent 只写本目录；lead 可写全部 |
 | `docs/doc_dev/` | L2 | dev | 初始化/计划/方案/开发；过程阅读文本 | 全员读；dev 写；release 冻结时仅改 `status`/`updated`；其他只读 |
 | `docs/doc_dev/platform/` | L3 | dev | 平台规则、manifest/workflow 规范 | 全员读；dev 写；其他只读 |
-| `docs/doc_dev/platform/schema/` | L4 | dev | JSON Schema（manifest/workflow/task） | 全员读；dev 写；其他只读 |
-| `docs/doc_dev/platform/template/` | L4 | dev | manifest/workflow 模板 | 全员读；dev 写；其他只读 |
-| `docs/doc_dev/platform/example/` | L4 | dev | 任务/workflow 示例 | 全员读；dev 写；其他只读 |
 | `docs/doc_release/` | L2 | release | 发布/回滚/版本；发布阅读文本 | 全员读；release 写；其他只读 |
 | `docs/doc_resources/` | L2 | lead | 通用；参考资料 | 全员读；仅 lead 写；引用须注明来源 |
 | `outputs/` | L1 | lead | 开发/过程；过程输出容器，不放源码或交付主体，默认不入库 | 全员读；仅对应子目录 owner 写 |

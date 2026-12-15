@@ -2,7 +2,7 @@
 status: active
 owner: lead
 updated: 2026-12-15
-source: docs/doc_dev/v4_landing_plan.md
+source: docs/doc_dev/platform/v4_landing_plan.md
 -->
 # V4 落地决策与待确认项
 
@@ -17,7 +17,7 @@ source: docs/doc_dev/v4_landing_plan.md
 | D5 | SQLite 只提供 schema 与 Store 接口 | 避免在骨架阶段引入未 vendor 的驱动依赖 | `platform/db/`、`platform/backend/internal/store/` |
 | D6 | 后端 SSE 为默认进度通道，轮询为降级 | 满足 V4 的实时反馈硬规矩 | `platform/backend/internal/api/` |
 
-原始附件仍保留在 `docs/temp/`（被 `.gitignore` 忽略，不入库）；基线副本为 `docs/doc_dev/v4_landing_plan.md`。
+原始附件仍保留在 `docs/temp/`（被 `.gitignore` 忽略，不入库）；基线副本为 `docs/doc_dev/platform/v4_landing_plan.md`。
 
 ## 落地差异与备选（待确认）
 

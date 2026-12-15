@@ -8,7 +8,7 @@
   "owner": "dev",
   "status": "active",
   "parent": "platform",
-  "allowed_child_kinds": [],
+  "allowed_child_kinds": ["support"],
   "applicability": {},
   "capabilities": [],
   "checks": []

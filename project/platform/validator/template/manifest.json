@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "id": "platform.validator.template",
+  "path": "platform/validator/template",
+  "kind": "support",
+  "title": "校验器模板",
+  "description": "新建节点/能力/workflow 的模板资产。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "platform/validator",
+  "allowed_child_kinds": [],
+  "applicability": {},
+  "capabilities": [],
+  "checks": []
+}

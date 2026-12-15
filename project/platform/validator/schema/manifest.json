@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "id": "platform.validator.schema",
+  "path": "platform/validator/schema",
+  "kind": "support",
+  "title": "校验器 schema",
+  "description": "manifest/workflow/task 的 JSON Schema 资产。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "platform/validator",
+  "allowed_child_kinds": [],
+  "applicability": {},
+  "capabilities": [],
+  "checks": []
+}

@@ -2,11 +2,11 @@
 status: active
 owner: lead
 updated: 2026-12-15
-source: docs/doc_dev/v4_landing_plan.md
+source: docs/doc_dev/platform/v4_landing_plan.md
 -->
 # Ops Platform V4 落地骨架
 
-本目录是 V4 架构的项目级落地入口。V4 基线见 `docs/doc_dev/v4_landing_plan.md`；架构冲突以该基线为准。
+本目录是 V4 架构的项目级落地入口。V4 基线见 `docs/doc_dev/platform/v4_landing_plan.md`；架构冲突以该基线为准。
 
 ## 根目录映射
 
