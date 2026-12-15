@@ -1,0 +1,24 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.module.cloud.blockstorage.backend",
+  "path": "module/cloud/blockstorage/backend",
+  "kind": "dimension",
+  "title": "块存储订单后端",
+  "description": "订单与块存储状态查询。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "module/cloud/blockstorage",
+  "entity": {
+    "domain": "cloud",
+    "type": "dimension",
+    "tags": [
+      "backend"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "dimension": "backend",
+  "entry": "query_order.py"
+}

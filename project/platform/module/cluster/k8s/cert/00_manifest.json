@@ -1,0 +1,60 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.module.cluster.k8s.cert",
+  "path": "module/cluster/k8s/cert",
+  "kind": "module",
+  "title": "证书",
+  "description": "检查/备份/替换集群证书；需人工确认。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "module/cluster/k8s",
+  "entity": {
+    "domain": "cluster",
+    "type": "k8s",
+    "tags": [
+      "object",
+      "cert"
+    ]
+  },
+  "allowed_child_kinds": [
+    "dimension"
+  ],
+  "dimensions": {
+    "backend": {
+      "path": "backend",
+      "manifest": "backend/00_manifest.json"
+    },
+    "frontend": {
+      "path": "frontend",
+      "manifest": "frontend/00_manifest.json"
+    },
+    "rules": {
+      "path": "rules",
+      "manifest": "rules/00_manifest.json"
+    }
+  },
+  "features": [
+    {
+      "id": "platform.module.cluster.k8s.cert.replace",
+      "title": "证书 replace",
+      "mode": "interactive",
+      "progress": "step",
+      "dimensions": [
+        "backend",
+        "frontend",
+        "rules"
+      ],
+      "requires_confirmation": true
+    }
+  ],
+  "checks": [],
+  "responsibilities": [
+    "证书 对象能力"
+  ],
+  "applicability": {
+    "strength": "strong",
+    "cluster_type": [
+      "k8s"
+    ]
+  }
+}

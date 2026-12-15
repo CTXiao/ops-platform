@@ -1,0 +1,24 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.module.cluster.k8s.pod.commands",
+  "path": "module/cluster/k8s/pod/commands",
+  "kind": "dimension",
+  "title": "Pod 命令",
+  "description": "Pod 命令模板。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "module/cluster/k8s/pod",
+  "entity": {
+    "domain": "cluster",
+    "type": "dimension",
+    "tags": [
+      "commands"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "dimension": "commands",
+  "entry": "kubectl.yaml"
+}

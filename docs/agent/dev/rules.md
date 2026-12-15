@@ -17,8 +17,8 @@ confirmed_by: human
 
 ## 2. 文件放置
 
-- 源码、构建配置、测试、随代码交付的说明：实体模块目录（目标前缀 `core-*`、`mod_*`、`flow-*`、`ext-*`）。
-- feature code 只放实体模块的维度目录；`core-*` 只放通用能力，不写 vendor/feature 分支。
+- 源码、构建配置、测试、随代码交付的说明：命名空间下的叶子实体目录（`core/`、`module/`、`flow/`、`extension/`、`tooling/`）。
+- feature code 只放实体模块的维度目录；`core/` 只放通用能力，不写 vendor/feature 分支。
 - 每个实体/维度目录先有 `00_manifest.json`，再放 payload。
 - 初始化、计划、方案、开发说明：`docs/platform/<topic>.md`。
 - 测试记录、构建记录、过程数据：`outputs/output_project/<topic>.<ext>`。
@@ -28,8 +28,9 @@ confirmed_by: human
 
 ## 3. 新建模块
 
-- 先定义 module ID 和 feature ID：`<module-id>.<feature>`；全局唯一。
-- 模块目录使用实体前缀 `core-*|mod_*|flow-*|ext-*`；迁移前不得新增 `infra/os/cloud/server` 概念目录。
+- 先定义实体路径和 feature ID：`<entity-path>.<feature>`；全局唯一。
+- 实体路径只允许 `[a-z][a-z0-9]*` 段；名称内禁止 `-`、`_`、`.`。
+- 模块目录使用固定命名空间 `core/|module/|flow/|extension/|tooling/`；不得新增未登记命名空间。
 - 建模块前先写 `docs/platform/<topic>.md` 方案，状态 `draft`，写明模块职责和边界。
 - 模块内按语言惯例组织 `src`、`test`、`config`；不得在模块外新建未登记目录。
 - 模块名不得含 `new|final|temp|draft|v1|v2` 等状态、阶段、版本词。
@@ -65,7 +66,7 @@ confirmed_by: human
 ## 6. 验证
 
 - 运行模块测试、构建、静态检查；记录命令和结果。
-- 全量门禁：`python project/platform/core-validator/validate.py --root project/platform`；`cd project/platform/core-backend && go test ./... && go build -o ../bin/ops-platform ./cmd/ops-platform`；`cd project/platform/core-frontend && npm run build`。
+- 全量门禁：`python project/platform/tooling/validator/validate.py --root project/platform`；`cd project/platform/core && go test ./... && go build -o ../bin/ops-platform ./cmd/ops-platform`；`cd project/platform/core/shell && npm run build`。
 - API/前端改动追加冒烟：`/healthz`、任务创建/查询、静态页 200。
 - 无测试框架时至少做语法检查、导入/启动检查或最小可复现脚本。
 - 检查 `git diff --check`；确认无生成物、大文件、密钥、未登记路径。

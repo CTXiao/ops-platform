@@ -12,7 +12,7 @@ source: docs/platform/v4_landing_plan.md
 
 - V4 的 `ops-platform/` 根映射为工作区的 `project/platform/`。
 - `project/platform/`：唯一开发根、唯一树根；`00_manifest.json` 为根卡片。
-- `core-*`：平台内核组件；`mod_<context>_<subject>`：功能模块；`flow-*`：工作流；`ext-*`：外挂包。
+- `core/`：平台内核 context；`module/<context>/<entity>`：功能模块；`flow/<context>/<entity>`：工作流；`extension/`：外挂包；`tooling/`：校验/检查工具。
 - `conf/`、`data/`、`bin/`：配置、运行数据、构建产物；`data/bin` 仅 manifest 入库。
 - 工作区根 `docs/`、`outputs/` 仍用于 workspace 级规范与过程产物，不进入部署包。
 
@@ -26,18 +26,18 @@ source: docs/platform/v4_landing_plan.md
 
 ```bash
 cd project/platform && make check
-# Windows: project/platform/core-commands/check.ps1
+# Windows: project/platform/tooling/check/check.ps1
 ```
 
 ## 快速启动
 
 ```bash
 # 后端（需 Go 1.26+）
-cd project/platform/core-backend
-go run ./cmd/ops-platform -tree .. -web ../core-frontend/dist
+cd project/platform/core
+go run ./cmd/ops-platform -tree .. -web shell/dist -db ../data/ops-platform.db -schema store/schema/001_init.sql
 
 # 前端（需 Node 20+）
-cd project/platform/core-frontend
+cd project/platform/core/shell
 npm install
 npm run build
 ```
@@ -46,10 +46,10 @@ npm run build
 
 - `project/platform/00_manifest.json`：根层级、命名和校验约束。
 - `project/platform/**/00_manifest.json`：实体/维度卡片、feature 映射、检查项。
-- `project/platform/flow-*/workflow.yaml`：DAG、数据流、人工确认、输出结构。
-- `project/platform/core-db/schema/001_init.sql`：任务、步骤、资产、插件、审计表。
+- `project/platform/flow/<context>/<entity>/workflow.yaml`：DAG、数据流、人工确认、输出结构。
+- `project/platform/core/store/schema/001_init.sql`：任务、步骤、资产、插件、审计表。
 - `docs/platform/00_landing_decisions.md`：已决策项。
 - `docs/platform/07_v4_compliance.md`：V4 合规矩阵、缺口与待决策项。
 - `docs/platform/08_server_acceptance.md`：服务器接维验收范围与流程设计。
 - `docs/platform/rule_history.md`：旧规则归档记录。
-- `project/platform/core-validator/validate.py`：启动/CI 校验入口。
+- `project/platform/tooling/validator/validate.py`：启动/CI 校验入口。

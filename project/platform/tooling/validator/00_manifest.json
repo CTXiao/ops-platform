@@ -1,0 +1,38 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.tooling.validator",
+  "path": "tooling/validator",
+  "kind": "component",
+  "title": "校验器",
+  "description": "开发/CI 校验入口；不进入运行时。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "tooling",
+  "entity": {
+    "domain": "platform",
+    "type": "validator",
+    "tags": [
+      "python"
+    ]
+  },
+  "allowed_child_kinds": [
+    "support"
+  ],
+  "dimensions": {
+    "schema": {
+      "path": "schema",
+      "manifest": "schema/00_manifest.json"
+    },
+    "template": {
+      "path": "template",
+      "manifest": "template/00_manifest.json"
+    },
+    "example": {
+      "path": "example",
+      "manifest": "example/00_manifest.json"
+    }
+  },
+  "features": [],
+  "checks": [],
+  "entry": "validate.py"
+}

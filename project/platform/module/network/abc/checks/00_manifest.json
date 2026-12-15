@@ -1,0 +1,24 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.module.network.abc.checks",
+  "path": "module/network/abc/checks",
+  "kind": "dimension",
+  "title": "ABC 检查",
+  "description": "ABC 标准检查项。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "module/network/abc",
+  "entity": {
+    "domain": "network",
+    "type": "dimension",
+    "tags": [
+      "checks"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "dimension": "checks",
+  "entry": "standard.yaml"
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.module.cloud.blockstorage.commands",
+  "path": "module/cloud/blockstorage/commands",
+  "kind": "dimension",
+  "title": "块存储订单命令",
+  "description": "订单/块存储命令模板。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "module/cloud/blockstorage",
+  "entity": {
+    "domain": "cloud",
+    "type": "dimension",
+    "tags": [
+      "commands"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "dimension": "commands",
+  "entry": "order.yaml"
+}

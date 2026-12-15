@@ -1,0 +1,24 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.module.server.bmc.frontend",
+  "path": "module/server/bmc/frontend",
+  "kind": "dimension",
+  "title": "BMC 前端",
+  "description": "BMC 卡片与关联结果。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "module/server/bmc",
+  "entity": {
+    "domain": "server",
+    "type": "dimension",
+    "tags": [
+      "frontend"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "dimension": "frontend",
+  "entry": "index.md"
+}

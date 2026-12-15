@@ -14,12 +14,12 @@ confirmed_by: human
 | ID | 决策 | 影响范围 | 未采用备选 |
 |---|---|---|---|
 | D1 | V4 根 = `project/platform/` | 部署复制 `project/platform/`；`project/` 只是容器 | 根放 workspace 根 |
-| D2 | 前端 = Vue3 + Vite | `core-frontend/` | React + Vite |
-| D3 | manifest JSON v2；workflow YAML | 实体/维度 `00_manifest.json`；`flow-*/workflow.yaml` | 统一 YAML |
-| D4 | 开发期校验器 = Python | `core-validator/`；不进入运行时 | Go 校验器 |
-| D5 | SQLite WAL + `modernc.org/sqlite` + `store.Store` 适配器 | `core-db/`、`core-backend/internal/store/`、`data/ops-platform.db` | 暂缓 SQLite，先用内存 |
-| D6 | SSE 默认进度，轮询降级 | `core-backend/internal/api/` | WebSocket 默认 |
-| D7 | module 用 `mod_<context>_<subject>`；context 取 `server/network/os/service/cluster/cloud` | 实体目录、模块 manifest、feature ID | 按动作命名或使用多段 `-` |
+| D2 | 前端 = Vue3 + Vite | `core/shell/` | React + Vite |
+| D3 | manifest JSON v2；workflow YAML | 实体/维度 `00_manifest.json`；`flow/<context>/<entity>/workflow.yaml` | 统一 YAML |
+| D4 | 开发期校验器 = Python | `tooling/validator/`；不进入运行时 | Go 校验器 |
+| D5 | SQLite WAL + `modernc.org/sqlite` + `store.Store` 适配器 | `core/store/`、`data/ops-platform.db` | 暂缓 SQLite，先用内存 |
+| D6 | SSE 默认进度，轮询降级 | `core/api/` | WebSocket 默认 |
+| D7 | 目录 = 固定命名空间（`core/module/flow/extension/tooling`）+ 叶子实体；名称无分隔符，层级只用 `/` | 实体路径、manifest ID、feature ID | 名称内编码分类或使用 `-`/`_` |
 
 原始附件保留在 `docs/temp/`（忽略、不入库）；基线副本为 `docs/platform/v4_landing_plan.md`。
 

@@ -1,0 +1,65 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.module.cluster.k8s.container",
+  "path": "module/cluster/k8s/container",
+  "kind": "module",
+  "title": "Container",
+  "description": "读 Container 状态/资源；不负责镜像构建。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "module/cluster/k8s",
+  "entity": {
+    "domain": "cluster",
+    "type": "k8s",
+    "tags": [
+      "object",
+      "container"
+    ]
+  },
+  "allowed_child_kinds": [
+    "dimension"
+  ],
+  "dimensions": {
+    "backend": {
+      "path": "backend",
+      "manifest": "backend/00_manifest.json"
+    },
+    "frontend": {
+      "path": "frontend",
+      "manifest": "frontend/00_manifest.json"
+    },
+    "rules": {
+      "path": "rules",
+      "manifest": "rules/00_manifest.json"
+    },
+    "commands": {
+      "path": "commands",
+      "manifest": "commands/00_manifest.json"
+    }
+  },
+  "features": [
+    {
+      "id": "platform.module.cluster.k8s.container.info",
+      "title": "Container info",
+      "mode": "async",
+      "progress": "step",
+      "dimensions": [
+        "backend",
+        "frontend",
+        "commands",
+        "rules"
+      ],
+      "requires_confirmation": false
+    }
+  ],
+  "checks": [],
+  "responsibilities": [
+    "Container 对象能力"
+  ],
+  "applicability": {
+    "strength": "strong",
+    "cluster_type": [
+      "k8s"
+    ]
+  }
+}

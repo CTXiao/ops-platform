@@ -1,0 +1,23 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.tooling.check",
+  "path": "tooling/check",
+  "kind": "component",
+  "title": "一键检查",
+  "description": "运行校验器、测试、Go/前端构建和 diff 检查。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "tooling",
+  "entity": {
+    "domain": "platform",
+    "type": "check",
+    "tags": [
+      "script"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "entry": "check.ps1"
+}

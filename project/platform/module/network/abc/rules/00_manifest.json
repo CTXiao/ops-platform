@@ -1,0 +1,24 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.module.network.abc.rules",
+  "path": "module/network/abc/rules",
+  "kind": "dimension",
+  "title": "ABC 规则",
+  "description": "ABC 过滤/标记规则。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "module/network/abc",
+  "entity": {
+    "domain": "network",
+    "type": "dimension",
+    "tags": [
+      "rules"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "dimension": "rules",
+  "entry": "vendor.yaml"
+}

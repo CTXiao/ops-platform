@@ -1,0 +1,37 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.module.cluster.k8s",
+  "path": "module/cluster/k8s",
+  "kind": "module",
+  "title": "Kubernetes 集成",
+  "description": "K8s 连接/认证/共享客户端；具体对象能力为子模块。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "module/cluster",
+  "entity": {
+    "domain": "cluster",
+    "type": "k8s",
+    "tags": [
+      "cluster"
+    ]
+  },
+  "allowed_child_kinds": [
+    "module"
+  ],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "responsibilities": [
+    "K8s 集群连接、认证与共享客户端",
+    "编排 Pod/Container/镜像/证书子模块"
+  ],
+  "applicability": {
+    "strength": "strong",
+    "cluster_type": [
+      "k8s"
+    ],
+    "k8s_version_range": [
+      ">=1.24"
+    ]
+  }
+}

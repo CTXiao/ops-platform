@@ -8,8 +8,8 @@ confirmed_by: human
 
 > **实施修正（2026-12-16，优先于本文旧目录表述）**
 > - `project/platform/` 是唯一开发根与树根；`tree` 是抽象，不是目录，不存在 `tree/`。
-> - `infra/os/cloud/server` 是概念，只写 manifest 的 `entity.domain/type/tags`，不建目录。
-> - `object` 不是特殊 kind；统一为 `module` + `entity` 元数据；`core-* / mod_* / flow-* / ext-*` 是实体。
+> - `infra/os/cloud/server` 是概念，只写 `entity.domain/type/tags`；只允许固定命名空间 `core/`、`module/`、`flow/`、`extension/`、`tooling/`，不建资源实例目录。
+> - `object` 不是特殊 kind；统一为 `module` + `entity` 元数据；实体是命名空间下的叶子。
 > - manifest 统一为 `00_manifest.json`，v2 字段见 `docs/platform/03_manifest_spec.md`。
 > - 开发/测试/发布门禁见 `AGENTS.md` §7 与 `docs/platform/07_v4_compliance.md`。
 > - 本文其余内容保留为背景、原则和需求来源；与上述修正冲突时，以上述修正和 AGENTS 为准。
@@ -264,15 +264,15 @@ ops-platform/
 │   │       ├── db/
 │   │       ├── rules/
 │   │       ├── capabilities/     # 原子能力卡片
-│   │       │   ├── image_summary/
-│   │       │   ├── pod_status/
-│   │       │   ├── container_info/
-│   │       │   └── cert_replace/
+│   │       │   ├── image/
+│   │       │   ├── pod/
+│   │       │   ├── container/
+│   │       │   └── cert/
 │   │       └── workflows/        # 可放本域工作流定义（或统一顶层引用）
 │   └── cloud/                    # 云产品/业务对象
 ├── workflows/                    # 顶层穿透式工作流定义（引用tree能力，不重复实现）
 │   ├── manifest.json
-│   ├── k8s-cert_replace.yaml
+│   ├── k8s-cert.yaml
 │   ├── block-storage-order-troubleshoot.yaml
 │   └── ...
 ├── extensions/                   # 外挂插件包（导入后校验，结构同tree子树）
@@ -343,9 +343,9 @@ ops-platform/
 
 ## 3. K8s三个信息场景
 
-- `tree/cluster/k8s/capabilities/image_summary`
-- `tree/cluster/k8s/capabilities/pod_status`
-- `tree/cluster/k8s/capabilities/container_info`
+- `tree/cluster/k8s/capabilities/image`
+- `tree/cluster/k8s/capabilities/pod`
+- `tree/cluster/k8s/capabilities/container`
 
 实现：
 - 若做成**内置场景/插件**：各自目录含manifest、backend采集逻辑（调K8s API/命令）、rules、frontend卡片、db增量；统一任务引擎执行，前端进度到集群/节点/Pod级。
@@ -354,8 +354,8 @@ ops-platform/
 
 ## 4. K8s证书替换（插件/场景+Workflow）
 
-- 能力卡片：`tree/cluster/k8s/capabilities/cert_replace`
-- Workflow：`workflows/k8s-cert_replace.yaml`
+- 能力卡片：`tree/cluster/k8s/capabilities/cert`
+- Workflow：`workflows/k8s-cert.yaml`
 - 流程：选择集群/节点→预检（证书有效期/权限/组件）→生成计划→人工确认→分步执行（备份/替换/重启/验证）→每步进度与结果→失败回滚/卡住超时提示。
 - 前端：流程可视化+任务中心模块级/步骤级反馈；中间产物落任务目录/SQLite。
 - 依赖平台对象（集群、节点、OS、服务）简化插件，只写差异逻辑与规则。

@@ -5,16 +5,16 @@ PYTHON ?= python
 check: validate test build frontend
 
 validate:
-	$(PYTHON) core-validator/validate.py --root .
+	$(PYTHON) tooling/validator/validate.py --root .
 
 test: validate
-	$(PYTHON) -m unittest discover -s core-validator -p "test_*.py"
+	$(PYTHON) -m unittest discover -s tooling/validator -p "test_*.py"
 
 build:
-	cd core-backend && go build -o ../bin/ops-platform ./cmd/ops-platform
+	cd core && go build -o ../bin/ops-platform ./cmd/ops-platform
 
 backend:
-	cd core-backend && go run ./cmd/ops-platform -tree .. -web ../core-frontend/dist
+	cd core && go run ./cmd/ops-platform -tree .. -web shell/dist -db ../data/ops-platform.db -schema store/schema/001_init.sql
 
 frontend:
-	cd core-frontend && npm run build
+	cd core/shell && npm run build

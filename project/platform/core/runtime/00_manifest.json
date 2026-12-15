@@ -1,0 +1,23 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.core.runtime",
+  "path": "core/runtime",
+  "kind": "component",
+  "title": "运行时",
+  "description": "任务模型、状态机、进度事件与执行上下文；不负责 HTTP 和存储。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "core",
+  "entity": {
+    "domain": "platform",
+    "type": "runtime",
+    "tags": [
+      "task"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "entry": "engine.go"
+}

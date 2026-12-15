@@ -1,0 +1,24 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.module.cluster.k8s.cert.frontend",
+  "path": "module/cluster/k8s/cert/frontend",
+  "kind": "dimension",
+  "title": "证书 前端",
+  "description": "证书 卡片。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "module/cluster/k8s/cert",
+  "entity": {
+    "domain": "cluster",
+    "type": "dimension",
+    "tags": [
+      "frontend"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "dimension": "frontend",
+  "entry": "index.md"
+}

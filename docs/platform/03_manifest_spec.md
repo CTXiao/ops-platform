@@ -6,13 +6,22 @@ source: docs/platform/v4_landing_plan.md
 -->
 # manifest 规范
 
-## 位置
+## 位置与命名空间
 
 - 根：`project/platform/00_manifest.json`。
-- 实体/维度：`project/platform/<path>/00_manifest.json`。
-- 每个实体、每个维度目录都必须有 `00_manifest.json`。
-- `core-backend`、`core-frontend`、`core-db`、`core-commands`、`core-queries`、`core-validator` 是平台组件节点。
-- 组件/维度内部的 `cmd/internal/src/schema` 等代码目录不再单独要求 manifest，由所属 manifest 的 `entry/files` 声明。
+- 类型命名空间：`core/`、`module/`、`flow/`、`extension/`、`tooling/`。
+- context 命名空间：`core/runtime|api|store|registry|ai|shell|config|plugin`；`module/server|network|os|service|cluster|cloud`；`flow/server|k8s|cloud`。
+- 命名空间不是实体，不放 manifest、不放实现；只有叶子实体和维度目录有 `00_manifest.json`。
+- 示例叶子：`core/runtime`、`module/server/bmc`、`module/cluster/k8s/pod`、`flow/k8s/certreplace`。
+
+## 命名规则
+
+- `/` 是唯一层级分隔符。
+- 实体名、context 名、feature 名只允许 `[a-z][a-z0-9]*`。
+- 名称内禁止 `-`、`_`、`.`；多词用单一 token，例如 `blockstorage`。
+- 类型由命名空间表达，不再使用 `core-`、`mod-`、`flow-`、`ext-` 前缀。
+- 全局 ID = 路径点号形式：`platform.module.server.bmc`。
+- feature ID = `<entity-id>.<feature>`：`platform.module.server.bmc.inventory`。
 
 ## 必填字段
 
@@ -23,36 +32,26 @@ source: docs/platform/v4_landing_plan.md
 | `path` | string | 相对 `project/platform/` 的路径；根为空字符串 |
 | `kind` | string | `platform/component/module/dimension/workflow/extension/support/runtime` |
 | `title` | string | 实体/维度标题 |
-| `description` | string | 职责边界 |
+| `description` | string | 一句边界描述；不得复述标题 |
 | `owner` | string | `lead/dev/review/release/human` |
 | `status` | string | `draft/active/frozen/archived` |
-| `parent` | string/null | 父节点路径；根为 null |
+| `parent` | string/null | 父路径；可以是实体路径或已登记命名空间；根为 null |
 | `entity` | object | `domain/type/tags`；概念只放这里 |
 | `responsibilities` | array | 模块职责；active module 必填 |
-| `allowed_child_kinds` | array | 允许的直属节点 kind |
+| `allowed_child_kinds` | array | 允许的直属实体 kind；命名空间由校验器登记 |
 | `dimensions` | object | 维度名 → `{path, manifest}` |
-| `features` | array | 可独立称呼的功能，见下 |
+| `features` | array | 可独立称呼的功能 |
 | `checks` | array | 检查项文件/摘要 |
 
-## module 命名与准入
+## 描述规则
 
-- `mod_<context>_<subject>`；`context` 取 `server/network/os/service/cluster/cloud`。
-- 按第一个 `_` 切分 context/subject；`mod` 路径和 feature ID 禁止 `-`。
-- `subject` 是对象/厂商/技术，不是动作；动作放 `features[].mode/title`。
-- 一级不按 `infra/os/cloud` 建目录；context 只做名称和 `entity.domain`。
-- 无共享代码不建父模块；父模块必须有共享代码/规则或真实子模块。
-- 无真实 feature/子模块的模块不建目录；登记到 `07_v4_compliance.md` 待办。
-
-示例：
+`description` 只写边界，不写宣传语：
 
 ```text
-mod_server_bmc
-mod_network_abc
-mod_service_mysql
-mod_cluster_k8s
-mod_cloud_block_storage
-mod_os_linux（有真实 feature 后再建）
+采集服务器 BMC 资产与健康信息，并与主机/OS 记录关联；不负责 OS 内部采集。
 ```
+
+不合格：`BMC 对象卡片`、`完整参考模块`、`Pod 状态子模块`。
 
 ## 实体元数据
 
@@ -64,8 +63,8 @@ mod_os_linux（有真实 feature 后再建）
 }
 ```
 
-- `domain/type/tags` 表达概念，不建 `infra/server` 目录。
-- 强/弱相关、厂商、版本等适配条件写 `applicability`（可选但推荐）。
+- `domain/type/tags` 表达概念；概念不建资源实例目录。
+- 强/弱相关、厂商、版本等适配条件写 `applicability`。
 
 ## 维度
 
@@ -89,7 +88,7 @@ mod_os_linux（有真实 feature 后再建）
 
 | 字段 | 必填 | 说明 |
 |---|---|---|
-| `id` | 是 | `<node-id>.<feature>`；全局唯一 |
+| `id` | 是 | `<entity-id>.<feature>`；全局唯一 |
 | `title` | 是 | 功能名 |
 | `mode` | 是 | `sync/async/schedule/event/workflow/interactive/stream` |
 | `progress` | 是 | `module/task/step` |
@@ -101,14 +100,15 @@ mod_os_linux（有真实 feature 后再建）
 | `permissions` | 否 | 所需权限 |
 | `audit` | 否 | 审计字段 |
 | `requires_confirmation` | 否 | 操作类必须为 true |
-| `workflow` | 否 | 关联 workflow 路径（相对本节点） |
+| `workflow` | 否 | 关联 workflow 路径 |
 
-同一 feature 的 frontend/backend/db/commands/queries/rules/checks 通过同一个 feature ID 和 manifest 维度映射关联，不靠文件名猜测。
+同一 feature 的 frontend/backend/db/commands/queries/rules/checks 通过同一个 feature ID 和维度映射关联。
 
 ## 校验规则
 
-- `id`/`path`/`parent` 必须一致；父节点必须存在且允许该 kind。
-- 实体/维度目录缺 `00_manifest.json` 直接失败。
+- `id`/`path`/`parent` 必须一致；父节点必须是实体或已登记命名空间。
+- 命名空间目录不要求 manifest；叶子实体/维度缺 `00_manifest.json` 直接失败。
+- 路径段、feature 名不得含 `-`、`_`、`.`。
 - feature ID 全局唯一；维度引用必须存在。
 - workflow 能力引用必须能解析到 feature；DAG 不允许环。
 - destructive workflow 步骤必须 `confirm: true`。

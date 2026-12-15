@@ -1,0 +1,24 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.flow.k8s.certreplace",
+  "path": "flow/k8s/certreplace",
+  "kind": "workflow",
+  "title": "K8s 证书替换",
+  "description": "预检、计划、人工确认、备份、替换、重启、验证。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "flow/k8s",
+  "entity": {
+    "domain": "platform",
+    "type": "workflow",
+    "tags": [
+      "k8s",
+      "cert"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "workflow": "workflow.yaml"
+}

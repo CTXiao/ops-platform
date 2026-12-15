@@ -1,0 +1,23 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.core.registry",
+  "path": "core/registry",
+  "kind": "component",
+  "title": "注册表",
+  "description": "manifest 加载、feature 索引与运行期契约校验。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "core",
+  "entity": {
+    "domain": "platform",
+    "type": "registry",
+    "tags": [
+      "manifest"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "entry": "loader.go"
+}

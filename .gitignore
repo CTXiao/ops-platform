@@ -58,5 +58,3 @@ venv/
 !/project/platform/bin/00_manifest.json
 /project/platform/conf/config.yaml
 /project/platform/conf/config.local.yaml
-/project/platform/core-backend/ops-platform
-/project/platform/core-backend/ops-platform.exe

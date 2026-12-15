@@ -1,0 +1,24 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.module.cloud.blockstorage.db",
+  "path": "module/cloud/blockstorage/db",
+  "kind": "dimension",
+  "title": "块存储订单 DB",
+  "description": "订单增量表。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "module/cloud/blockstorage",
+  "entity": {
+    "domain": "cloud",
+    "type": "dimension",
+    "tags": [
+      "db"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "dimension": "db",
+  "entry": "schema.sql"
+}

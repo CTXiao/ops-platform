@@ -4,7 +4,7 @@
   "path": "",
   "kind": "platform",
   "title": "Ops Platform",
-  "description": "唯一的平台开发根与树根；所有实体和维度都属于此树。",
+  "description": "平台唯一树根；只承载命名空间和固定运行目录。",
   "owner": "lead",
   "status": "active",
   "parent": null,
@@ -24,47 +24,7 @@
     "support",
     "runtime"
   ],
-  "dimensions": {
-    "backend": {
-      "path": "core-backend",
-      "manifest": "core-backend/00_manifest.json"
-    },
-    "frontend": {
-      "path": "core-frontend",
-      "manifest": "core-frontend/00_manifest.json"
-    },
-    "db": {
-      "path": "core-db",
-      "manifest": "core-db/00_manifest.json"
-    },
-    "commands": {
-      "path": "core-commands",
-      "manifest": "core-commands/00_manifest.json"
-    },
-    "queries": {
-      "path": "core-queries",
-      "manifest": "core-queries/00_manifest.json"
-    }
-  },
+  "dimensions": {},
   "features": [],
-  "checks": [],
-  "children_order": [
-    "core-backend",
-    "core-frontend",
-    "core-db",
-    "core-commands",
-    "core-queries",
-    "core-validator",
-    "mod_server_bmc",
-    "mod_network_abc",
-    "mod_service_mysql",
-    "mod_cluster_k8s",
-    "mod_cloud_block_storage",
-    "flow-k8s-cert-replace",
-    "flow-block-storage-order-troubleshoot",
-    "ext-example",
-    "conf",
-    "data",
-    "bin"
-  ]
+  "checks": []
 }

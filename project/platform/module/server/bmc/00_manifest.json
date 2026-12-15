@@ -1,0 +1,103 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.module.server.bmc",
+  "path": "module/server/bmc",
+  "kind": "module",
+  "title": "服务器 BMC",
+  "description": "采集服务器 BMC 资产与健康信息，并与主机/OS 记录关联；不负责 OS 内部采集。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "module/server",
+  "entity": {
+    "domain": "infra",
+    "type": "bmc",
+    "tags": [
+      "server",
+      "hardware"
+    ]
+  },
+  "allowed_child_kinds": [
+    "dimension"
+  ],
+  "dimensions": {
+    "backend": {
+      "path": "backend",
+      "manifest": "backend/00_manifest.json"
+    },
+    "frontend": {
+      "path": "frontend",
+      "manifest": "frontend/00_manifest.json"
+    },
+    "db": {
+      "path": "db",
+      "manifest": "db/00_manifest.json"
+    },
+    "commands": {
+      "path": "commands",
+      "manifest": "commands/00_manifest.json"
+    },
+    "queries": {
+      "path": "queries",
+      "manifest": "queries/00_manifest.json"
+    },
+    "rules": {
+      "path": "rules",
+      "manifest": "rules/00_manifest.json"
+    },
+    "checks": {
+      "path": "checks",
+      "manifest": "checks/00_manifest.json"
+    }
+  },
+  "features": [
+    {
+      "id": "platform.module.server.bmc.inventory",
+      "title": "BMC 基础信息采集",
+      "mode": "async",
+      "progress": "step",
+      "dimensions": [
+        "backend",
+        "frontend",
+        "db",
+        "commands",
+        "queries",
+        "rules",
+        "checks"
+      ],
+      "requires_confirmation": false
+    },
+    {
+      "id": "platform.module.server.bmc.associate",
+      "title": "BMC 与主机/OS 关联",
+      "mode": "async",
+      "progress": "step",
+      "dimensions": [
+        "backend",
+        "db",
+        "queries",
+        "rules",
+        "checks"
+      ],
+      "requires_confirmation": false
+    }
+  ],
+  "checks": [
+    {
+      "id": "bmc.standard",
+      "file": "checks/standard.yaml"
+    }
+  ],
+  "responsibilities": [
+    "BMC 资产、序列号、固件、电源、传感器采集",
+    "BMC 与主机/OS 记录关联"
+  ],
+  "applicability": {
+    "strength": "strong",
+    "vendor": [
+      "huawei",
+      "h3c",
+      "dell",
+      "lenovo"
+    ]
+  }
+}

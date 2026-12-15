@@ -1,0 +1,24 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.module.network.abc.frontend",
+  "path": "module/network/abc/frontend",
+  "kind": "dimension",
+  "title": "ABC 前端",
+  "description": "ABC 接口卡片。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "module/network/abc",
+  "entity": {
+    "domain": "network",
+    "type": "dimension",
+    "tags": [
+      "frontend"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "dimension": "frontend",
+  "entry": "index.md"
+}

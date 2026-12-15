@@ -12,8 +12,8 @@ source: docs/platform/v4_landing_plan.md
 
 当前规则可以承载服务器验收，但还不完整：
 
-- `mod_server_bmc` 已有 BMC 采集、关联、检查基础。
-- `mod_os_linux` 尚未创建；OS 采集、检查、巡检没有落点。
+- `module/server/bmc` 已有 BMC 采集、关联、检查基础。
+- `module/os/linux` 尚未创建；OS 采集、检查、巡检没有落点。
 - 项目/网段/密码属于工作流输入和凭据引用，不是服务器对象。
 - 验收 flow 尚未创建。
 - feature 的 `inputs/outputs/config/secrets/permissions/audit` 契约已补充，禁止明文密码。
@@ -22,28 +22,28 @@ source: docs/platform/v4_landing_plan.md
 
 | 验收项 | 类型 | 落点 | 当前状态 |
 |---|---|---|---|
-| 项目信息配置 | flow 输入 | `flow_server_acceptance.inputs.project` | 待建 flow |
-| 网段配置 | flow 输入 | `flow_server_acceptance.inputs.network` | 待建 flow |
+| 项目信息配置 | flow 输入 | `flow/server/acceptance.inputs.project` | 待建 flow |
+| 网段配置 | flow 输入 | `flow/server/acceptance.inputs.network` | 待建 flow |
 | 密码配置 | secret 引用 | `secrets: ["vault://..."]`，禁止明文 | 规则已加 |
-| BMC 信息采集入库 | feature | `platform.mod_server_bmc.inventory` | 已有契约 |
-| OS 信息采集入库 | feature | `platform.mod_os_linux.os_inventory` | 待建模块 |
-| BMC 与 OS 关联 | feature | `platform.mod_server_bmc.associate` | 已有契约 |
-| 服务器信息检查 | feature + checks | `platform.mod_server_bmc.acceptance_check` + `mod_os_linux.os_check` | 待补 feature |
-| 服务器巡检 | feature | `platform.mod_server_bmc.inspect` + `mod_os_linux.os_inspect` | 待补 feature |
-| 验收报告/签收 | flow 输出 | `flow_server_acceptance.outputs.report` | 待建 flow |
+| BMC 信息采集入库 | feature | `platform.module.server.bmc.inventory` | 已有契约 |
+| OS 信息采集入库 | feature | `platform.module.os.linux.inventory` | 待建模块 |
+| BMC 与 OS 关联 | feature | `platform.module.server.bmc.associate` | 已有契约 |
+| 服务器信息检查 | feature + checks | `platform.module.server.bmc.acceptancecheck` + `platform.module.os.linux.check` | 待补 feature |
+| 服务器巡检 | feature | `platform.module.server.bmc.inspect` + `platform.module.os.linux.inspect` | 待补 feature |
+| 验收报告/签收 | flow 输出 | `flow/server/acceptance.outputs.report` | 待建 flow |
 
 ## 3. 推荐 flow
 
 ```text
-flow_server_acceptance
+flow/server/acceptance
   1. validate_inputs      project/network/credentials refs
-  2. bmc_inventory        platform.mod_server_bmc.inventory
-  3. os_inventory         platform.mod_os_linux.os_inventory
-  4. associate            platform.mod_server_bmc.associate
-  5. acceptance_check     platform.mod_server_bmc.acceptance_check
-                         platform.mod_os_linux.os_check
-  6. inspect              platform.mod_server_bmc.inspect
-                         platform.mod_os_linux.os_inspect
+  2. bmc_inventory        platform.module.server.bmc.inventory
+  3. os_inventory         platform.module.os.linux.inventory
+  4. associate            platform.module.server.bmc.associate
+  5. acceptance_check     platform.module.server.bmc.acceptancecheck
+                         platform.module.os.linux.check
+  6. inspect              platform.module.server.bmc.inspect
+                         platform.module.os.linux.inspect
   7. report               flow output + evidence
 ```
 
@@ -55,7 +55,7 @@ flow_server_acceptance
 
 ```json
 {
-  "id": "platform.mod_server_bmc.inventory",
+  "id": "platform.module.server.bmc.inventory",
   "title": "BMC 基础信息采集",
   "mode": "async",
   "progress": "step",
@@ -81,7 +81,7 @@ flow_server_acceptance
 
 ## 6. 下一步
 
-1. 创建 `mod_os_linux` 契约模块，至少包含 `os_inventory`、`os_check`、`os_inspect`。
-2. 在 `mod_server_bmc` 增加 `acceptance_check`、`inspect`。
-3. 创建 `flow_server_acceptance`，引用上述 feature。
+1. 创建 `module/os/linux` 契约模块，至少包含 `os_inventory`、`os_check`、`os_inspect`。
+2. 在 `module/server/bmc` 增加 `acceptance_check`、`inspect`。
+3. 创建 `flow/server/acceptance`，引用上述 feature。
 4. 为 secret 引用增加启动校验和审计字段。

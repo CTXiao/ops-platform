@@ -28,18 +28,15 @@ confirmed_by: human
 
 - 目标：`project/platform/` 是唯一开发根；`project/` 只是 workspace 容器。
 - 整个 `platform` 是树；`tree` 是抽象，不是目录；禁止创建 `tree/`。
-- 目录只放实体；`infra/os/cloud/server` 等概念不建目录，只写 manifest 的 `entity.domain/type/tags` 和虚拟视图。
-- `object` 不是特殊 kind；统一用 `kind: module` + `entity` 元数据。
-- 实体前缀：`core-` 内核、`mod_` 功能模块、`flow-` 工作流、`ext-` 插件；`conf/data/bin` 为固定运行目录。
-- `mod_<context>_<subject>` 按“职责域 + 被管理主题”命名，不按动作命名；采集/巡检/分析/操作由 `features[].mode` 和 `title` 表达。
-- `context` 只取 `server/network/os/service/cluster/cloud`；`subject` 为对象/厂商/技术；按第一个 `_` 切分 context/subject。
-- `mod` 路径、feature ID 禁止 `-`；子模块用 `_` 连接。
-- 模块必须写 `responsibilities`，且至少有一个 feature 或子模块；没有真实内容的模块不建目录，只登记为候选。
-- 全局 ID = 实体路径；跨模块引用只用全 ID；禁止裸名引用。
-- 每个实体/维度目录必须有 `00_manifest.json`；代码内部目录不参与树，由维度 manifest 声明。
-- feature ID = `<module-id>.<feature>`；frontend/backend/db/commands/queries/rules/checks 共用同一 feature ID 关联。
-- 当前结构：`project/platform/` 为唯一根；`core-*`、`mod_*`、`flow-*`、`ext-*` 为实体；`conf/`、`data/`、`bin/` 为固定目录。
-- 新增实体必须按前缀和全局 ID 落位；概念不建目录，无法落位时停止并先问 lead。
+- 允许固定命名空间目录：`core/`、`module/`、`flow/`、`extension/`、`tooling/`；命名空间不是实体，不放 manifest 和实现。
+- `module/` 下 context 只取 `server/network/os/service/cluster/cloud`；`core/` 下 context 取 `runtime/api/store/registry/ai/shell/config/plugin`。
+- 只允许叶子目录承载实体实现；实体/维度叶子必须有 `00_manifest.json`。
+- 实体名、context 名、feature 名只允许 `[a-z][a-z0-9]*`；不使用 `-`、`_`、`.` 作为命名分隔符。
+- 层级只用 `/`；类型由命名空间表达，不再使用 `core-`、`mod-`、`flow-`、`ext-` 前缀。
+- 全局 ID = 路径点号形式；feature ID = `<entity-id>.<feature>`；跨模块引用只用全 ID。
+- `module` 必须写 `responsibilities`，且至少有一个 feature 或子模块；没有真实内容的模块不建叶子目录，只登记为候选。
+- feature 名按动作/结果命名；模块名按被管理对象命名，不把动作写进模块名。
+- 概念（`infra/os/cloud/server`）只放 `entity.domain/type/tags` 和命名空间，不建资源实例目录。
 
 ## 2. 路径登记与扩展
 
@@ -62,19 +59,21 @@ confirmed_by: human
 | `outputs/output_<topic>/` | L2 | lead 指定 | 其他；按用途归档输出 | 具体 topic 先登记；未登记禁止创建；默认 ignore |
 | `project/` | L1 | dev | workspace 容器；只放 `platform/` | 全员读；dev 写；review/release 只读 |
 | `project/platform/` | L2 | dev | 唯一开发根、唯一树根 | 全员读；dev 写；review/release 只读 |
-| `project/platform/<entity>/` | L3 | dev | `core-*`、`mod_*`、`flow-*`、`ext-*` 实体 | 创建前确认 ID/前缀；全员读；dev 写 |
-| `project/platform/<entity>/**` | L4+ | dev | 实体维度、payload、代码内部 | 全员读；dev 写；不得越出实体 |
+| `project/platform/<namespace>/` | L3 | dev | `core/module/flow/extension/tooling` 命名空间 | 只登记命名空间；不放 manifest/实现 |
+| `project/platform/<namespace>/<entity>/` | L3 | dev | 叶子实体 | 创建前确认 ID；全员读；dev 写 |
+| `project/platform/<namespace>/<entity>/**` | L4+ | dev | 实体维度、payload、代码内部 | 全员读；dev 写；不得越出实体 |
 | `project/platform/conf/` | L3 | dev | 配置；真实凭据不入库 | 全员读；dev 写 |
 | `project/platform/data/` | L3 | dev | 运行数据；仅 manifest 入库 | 全员读；dev 写；内容 ignore |
 | `project/platform/bin/` | L3 | dev | 构建产物；仅 manifest 入库 | 全员读；dev 写；内容 ignore |
 
 - `<agent>` 仅取 `lead|dev|review|release`；新增角色必须先在本表登记。
+- 实体路径可含 context 和子实体，例如 `module/cluster/k8s/pod`；仍受同一命名/ID 规则约束。
 - `<module>` 为小写单数技术模块名；不得含状态、阶段、版本或临时词。
 - `<topic>` 为具体用途名；首次创建 `outputs/output_<topic>/` 前必须在本表新增该具体路径。
 - `docs/`、`outputs/` 下 L2 默认不再建子目录；确需分层，先登记具体路径。
 - 根目录只允许 `AGENTS.md`、`.gitignore`、`.git/` 和三个预设目录；禁止散落脚本、日志、配置文件、临时文件。
-- `project/` 根只允许 `platform/`；`project/platform/` 根只允许 `00_manifest.json`、`Makefile` 和实体目录。
-- V4 项目根 = `project/platform/`；`project/platform/00_manifest.json` 是树根；其下 `core-*`、`mod_*`、`flow-*`、`ext-*`、`conf/`、`data/`、`bin/`。
+- `project/` 根只允许 `platform/`；`project/platform/` 根只允许 `00_manifest.json`、`Makefile` 和命名空间目录。
+- V4 项目根 = `project/platform/`；`project/platform/00_manifest.json` 是树根；其下 `core/`、`module/`、`flow/`、`extension/`、`tooling/`、`conf/`、`data/`、`bin/`。
 - `data/`、`bin/` 仅 `00_manifest.json` 入库；`infra/os/cloud/server` 禁止作为目录。
 - 目录本身不承载 `status`；目录内文档按 §4 独立标注，源码状态由对应文档承载。
 
@@ -186,12 +185,12 @@ updated: 2026-12-15
 cd project/platform && make check
 
 # 分步
-python project/platform/core-validator/validate.py --root project/platform
-cd project/platform/core-backend && go test ./... && go build -o ../bin/ops-platform ./cmd/ops-platform
-cd project/platform/core-frontend && npm run build
+python project/platform/tooling/validator/validate.py --root project/platform
+cd project/platform/core && go test ./... && go build -o ../bin/ops-platform ./cmd/ops-platform
+cd project/platform/core/shell && npm run build
 ```
 
-- Windows 一键：`project/platform/core-commands/check.ps1`。
+- Windows 一键：`project/platform/tooling/check/check.ps1`。
 
 - 有 API/前端改动时追加冒烟：`/healthz`、任务创建/查询、静态页 200。
 - 有对象/能力/维度变更时追加：`00_manifest.json` 存在、feature ID 唯一、维度引用可解析。
@@ -233,7 +232,7 @@ cd project/platform/core-frontend && npm run build
 - 变更只改必要文件；禁止边做边重构无关内容。
 - 跨模块引用只用 canonical ID；禁止裸名。
 - 多值字段必须用数组（`files/tags/dims/checks`）；单值才用 scalar，禁止用逗号分隔字符串。
-- 稳定、高频检查必须脚本化：默认跑 `make check` 或 `core-commands/check.ps1`，LLM 只解释失败。
-- 校验规则变更时，同次更新 `core-validator` 和 `core-commands` 检查脚本；规则与脚本不得漂移。
+- 稳定、高频检查必须脚本化：默认跑 `make check` 或 `tooling/check/check.ps1`，LLM 只解释失败。
+- 校验规则变更时，同次更新 `tooling/validator` 和 `tooling/check`；规则与脚本不得漂移。
 - 证据 = 命令 + 结果摘要 + diff；禁止“应该可以”。
 - 新规则先 `draft`；human 确认后 `active`；旧规则 `archived`。

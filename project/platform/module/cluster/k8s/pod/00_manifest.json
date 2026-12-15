@@ -1,0 +1,65 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.module.cluster.k8s.pod",
+  "path": "module/cluster/k8s/pod",
+  "kind": "module",
+  "title": "Pod",
+  "description": "读 Pod 状态/事件；不负责容器内进程。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "module/cluster/k8s",
+  "entity": {
+    "domain": "cluster",
+    "type": "k8s",
+    "tags": [
+      "object",
+      "pod"
+    ]
+  },
+  "allowed_child_kinds": [
+    "dimension"
+  ],
+  "dimensions": {
+    "backend": {
+      "path": "backend",
+      "manifest": "backend/00_manifest.json"
+    },
+    "frontend": {
+      "path": "frontend",
+      "manifest": "frontend/00_manifest.json"
+    },
+    "rules": {
+      "path": "rules",
+      "manifest": "rules/00_manifest.json"
+    },
+    "commands": {
+      "path": "commands",
+      "manifest": "commands/00_manifest.json"
+    }
+  },
+  "features": [
+    {
+      "id": "platform.module.cluster.k8s.pod.status",
+      "title": "Pod status",
+      "mode": "async",
+      "progress": "step",
+      "dimensions": [
+        "backend",
+        "frontend",
+        "commands",
+        "rules"
+      ],
+      "requires_confirmation": false
+    }
+  ],
+  "checks": [],
+  "responsibilities": [
+    "Pod 对象能力"
+  ],
+  "applicability": {
+    "strength": "strong",
+    "cluster_type": [
+      "k8s"
+    ]
+  }
+}

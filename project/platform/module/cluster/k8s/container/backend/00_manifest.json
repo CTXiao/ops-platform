@@ -1,0 +1,24 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.module.cluster.k8s.container.backend",
+  "path": "module/cluster/k8s/container/backend",
+  "kind": "dimension",
+  "title": "Container 后端",
+  "description": "Container 采集/执行实现。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "module/cluster/k8s/container",
+  "entity": {
+    "domain": "cluster",
+    "type": "dimension",
+    "tags": [
+      "backend"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "dimension": "backend",
+  "entry": "collect_containers.py"
+}

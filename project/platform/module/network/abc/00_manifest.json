@@ -1,0 +1,86 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.module.network.abc",
+  "path": "module/network/abc",
+  "kind": "module",
+  "title": "ABC 网络设备",
+  "description": "采集 ABC 厂商网络设备接口信息；不覆盖其他厂商命令。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "module/network",
+  "entity": {
+    "domain": "infra",
+    "type": "network-device",
+    "tags": [
+      "network",
+      "abc"
+    ]
+  },
+  "allowed_child_kinds": [
+    "dimension"
+  ],
+  "dimensions": {
+    "backend": {
+      "path": "backend",
+      "manifest": "backend/00_manifest.json"
+    },
+    "frontend": {
+      "path": "frontend",
+      "manifest": "frontend/00_manifest.json"
+    },
+    "db": {
+      "path": "db",
+      "manifest": "db/00_manifest.json"
+    },
+    "commands": {
+      "path": "commands",
+      "manifest": "commands/00_manifest.json"
+    },
+    "queries": {
+      "path": "queries",
+      "manifest": "queries/00_manifest.json"
+    },
+    "rules": {
+      "path": "rules",
+      "manifest": "rules/00_manifest.json"
+    },
+    "checks": {
+      "path": "checks",
+      "manifest": "checks/00_manifest.json"
+    }
+  },
+  "features": [
+    {
+      "id": "platform.module.network.abc.inventory",
+      "title": "接口清单采集",
+      "mode": "async",
+      "progress": "step",
+      "dimensions": [
+        "backend",
+        "frontend",
+        "db",
+        "commands",
+        "queries",
+        "rules",
+        "checks"
+      ],
+      "requires_confirmation": false
+    }
+  ],
+  "checks": [
+    {
+      "id": "abc.standard",
+      "file": "checks/standard.yaml"
+    }
+  ],
+  "responsibilities": [
+    "ABC 接口清单采集与解析",
+    "接口状态、速率、VLAN 规则"
+  ],
+  "applicability": {
+    "strength": "strong",
+    "vendor": [
+      "abc"
+    ]
+  }
+}

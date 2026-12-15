@@ -1,0 +1,24 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.module.service.mysql.queries",
+  "path": "module/service/mysql/queries",
+  "kind": "dimension",
+  "title": "MySQL 查询",
+  "description": "实例查询。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "module/service/mysql",
+  "entity": {
+    "domain": "service",
+    "type": "dimension",
+    "tags": [
+      "queries"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "dimension": "queries",
+  "entry": "instance.sql"
+}

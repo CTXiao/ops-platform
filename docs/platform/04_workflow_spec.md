@@ -8,8 +8,8 @@ source: docs/platform/v4_landing_plan.md
 
 ## 位置
 
-- 顶层跨域编排：`project/platform/flow-*/workflow.yaml`。
-- 每个 `flow-*` 目录必须有 `00_manifest.json`，`kind: workflow`，`workflow` 指向本目录 YAML。
+- 顶层跨域编排：`project/platform/flow/<context>/<entity>/workflow.yaml`。
+- 每个 `flow/<context>/<entity>` 目录必须有 `00_manifest.json`，`kind: workflow`，`workflow` 指向本目录 YAML。
 - 不再使用独立 `workflows/` 容器；workflow 本身就是一个实体目录。
 
 ## 必填字段
@@ -31,7 +31,7 @@ source: docs/platform/v4_landing_plan.md
 |---|---|---|
 | `id` | 是 | workflow 内唯一 |
 | `title` | 是 | 步骤名 |
-| `capability` | 是 | 引用 feature ID，如 `platform.mod_cluster_k8s.cert_replace.replace` |
+| `capability` | 是 | 引用 feature ID，如 `platform.module.cluster.k8s.cert.replace` |
 | `mode` | 否 | 默认继承能力；可用于覆盖 |
 | `depends_on` | 否 | 前置步骤 ID 数组 |
 | `confirm` | 否 | 是否人工确认后执行 |

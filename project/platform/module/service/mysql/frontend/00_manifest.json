@@ -1,0 +1,24 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.module.service.mysql.frontend",
+  "path": "module/service/mysql/frontend",
+  "kind": "dimension",
+  "title": "MySQL 前端",
+  "description": "MySQL 实例卡片。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "module/service/mysql",
+  "entity": {
+    "domain": "service",
+    "type": "dimension",
+    "tags": [
+      "frontend"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "dimension": "frontend",
+  "entry": "index.md"
+}
