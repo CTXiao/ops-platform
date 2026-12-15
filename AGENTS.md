@@ -10,7 +10,7 @@ confirmed_by: human
 
 ## 1. 效力与根边界
 
-- 优先级：human 明确指令 > 本文件 > `docs/doc_agent_details/<agent>/rules.md` > 局部说明。
+- 优先级：human 明确指令 > 本文件 > `docs/agent/<agent>/rules.md` > 局部说明。
 - 冲突、缺信息或目标路径未登记：停止写入，报告 lead；不得自行扩大写范围。
 - 工作区根 = 本文件所在目录；所有相对路径以此为准。
 - 唯一 Git 根 = 工作区根；`.git` 只允许出现在根。
@@ -49,11 +49,9 @@ confirmed_by: human
 | `AGENTS.md` | L0 | lead | 通用；总则、路径登记、状态闸门 | 全员读；仅 lead 写；结构变更需 human 确认 |
 | `.gitignore` | L0 | lead | 通用；Git 忽略规则 | 全员读；仅 lead 写 |
 | `docs/` | L1 | lead | 通用；阅读文本容器，不放过程产物 | 全员读；仅对应子目录 owner 写 |
-| `docs/doc_agent_details/<agent>/` | L2 | 对应 agent | 通用；agent 执行细则 | 全员读；agent 只写本目录；lead 可写全部 |
-| `docs/doc_dev/` | L2 | dev | 初始化/计划/方案/开发；过程阅读文本 | 全员读；dev 写；release 冻结时仅改 `status`/`updated`；其他只读 |
-| `docs/doc_dev/platform/` | L3 | dev | 平台规则、manifest/workflow 规范 | 全员读；dev 写；其他只读 |
-| `docs/doc_release/` | L2 | release | 发布/回滚/版本；发布阅读文本 | 全员读；release 写；其他只读 |
-| `docs/doc_resources/` | L2 | lead | 通用；参考资料 | 全员读；仅 lead 写；引用须注明来源 |
+| `docs/agent/<agent>/` | L2 | 对应 agent | 通用；agent 执行细则 | 全员读；agent 只写本目录；lead 可写全部 |
+| `docs/platform/` | L2 | dev/release | 平台规则、计划、发布说明、规则历史 | 全员读；dev 写规则/计划；release 写 `release_*.md`；lead 写 `rule_history.md`/规范；其他只读 |
+| `docs/temp/` | L2 | lead | 外部原始附件，忽略不入库 | 全员读；仅 lead 写；禁止提交 |
 | `outputs/` | L1 | lead | 开发/过程；过程输出容器，不放源码或交付主体，默认不入库 | 全员读；仅对应子目录 owner 写 |
 | `outputs/output_agent/<agent>/` | L2 | 对应 agent | 开发/过程；agent 工作产出与评审报告 | 本 agent 写；全员读；不作为权威来源 |
 | `outputs/output_project/` | L2 | dev | 开发/过程；项目测试、构建、过程记录 | dev 写；review/release 读；不得放源码 |
@@ -75,10 +73,10 @@ confirmed_by: human
 
 | Agent | 必读细则 | 默认写范围 |
 |---|---|---|
-| lead | `docs/doc_agent_details/lead/rules.md` | `AGENTS.md`、`.gitignore`、`docs/doc_agent_details/`、`docs/doc_resources/`、`outputs/output_agent/lead/` |
-| dev | `docs/doc_agent_details/dev/rules.md` | `project/`、`docs/doc_dev/`、`outputs/output_project/`、`outputs/output_agent/dev/` |
-| review | `docs/doc_agent_details/review/rules.md` | 仅 `outputs/output_agent/review/`；其余只读 |
-| release | `docs/doc_agent_details/release/rules.md` | `docs/doc_release/`、`outputs/output_agent/release/`；`project/` 只读 |
+| lead | `docs/agent/lead/rules.md` | `AGENTS.md`、`.gitignore`、`docs/agent/`、`docs/platform/`、`outputs/output_agent/lead/` |
+| dev | `docs/agent/dev/rules.md` | `project/`、`docs/platform/`、`outputs/output_project/`、`outputs/output_agent/dev/` |
+| review | `docs/agent/review/rules.md` | 仅 `outputs/output_agent/review/`；其余只读 |
+| release | `docs/agent/release/rules.md` | `docs/platform/release_*.md`、`outputs/output_agent/release/`；`project/` 只读 |
 
 - 无对应细则或细则未加载：不得执行写操作。
 - 一个路径同一时间只允许一个写 agent；review 全程只读。
@@ -186,7 +184,7 @@ cd project/platform/frontend-shell && npm run build
 
 - 发现未登记路径、越权写入、密钥、状态违规或历史破坏：停止，保留现场，报告 lead/human。
 - 不自行删除证据，不擅自回滚他人改动。
-- 规范升级：human 确认后更新本文件；旧规则进 `docs/doc_resources/` 并标 `archived`。
+- 规范升级：human 确认后更新本文件；旧规则进 `docs/platform/rule_history.md` 并标 `archived`。
 
 ## 9. docs 更新与迭代
 
@@ -205,6 +203,8 @@ cd project/platform/frontend-shell && npm run build
 
 ## 10. AI 读写与执行效率（全局）
 
+- `docs/` 子目录不重复加 `doc_` 前缀；按主题/实体分；生命周期阶段（dev/release）不建顶层目录。
+- 发布说明用 `docs/platform/release_<topic>.md`，不建 `release/` 目录。
 - 一行一条规则；只写可执行约束，不写背景、形容词、口号。
 - 全局规则只写一次；角色细节只写对应 agent 细则，用路径链接。
 - 表格只做映射；列表只做规则；代码块只放命令/模板。

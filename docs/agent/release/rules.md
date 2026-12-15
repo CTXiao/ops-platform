@@ -8,7 +8,7 @@ confirmed_by: human
 
 ## 1. 权限
 
-- 写 `docs/doc_release/`、`outputs/output_agent/release/`。
+- 写 `docs/platform/release_<topic>.md`、`outputs/output_agent/release/`。
 - `project/` 只读；需要改版本号、构建配置、发布脚本时，交 dev 执行。
 - 唯一执行状态冻结和打 tag 的 agent。
 - 不执行 `push --force`、`reset --hard`、移动或删除已有 tag。
@@ -22,9 +22,9 @@ confirmed_by: human
 - 实体/维度 manifest 完整；feature ID/维度映射无断链；无概念目录、无 core 污染。
 - 纳入基线的文档必须为 `active`；`draft` 不进入基线。
 - 内容性/规范性基线文档必须有 `confirmed_by: human` 或对应 human 确认记录；缺失不冻结。
-- 冻结范围仅限 `docs/doc_dev/`、`docs/doc_release/` 中登记纳入基线的文档；不冻结 `AGENTS.md`、agent 细则、`docs/doc_resources/`。
+- 冻结范围仅限 `docs/platform/` 中登记纳入基线的文档；不冻结 `AGENTS.md`、agent 细则、`docs/platform/rule_history.md`。
 - 无未登记路径、密钥、大文件、构建产物；`outputs/` 中间产物不入发布 commit。
-- 写 `docs/doc_release/<topic>.md`，状态 `draft`，含：版本、tag 名、变更、验证、已知问题、回滚方案；不写自身 commit hash。
+- 写 `docs/platform/release_<topic>.md`，状态 `draft`，含：版本、tag 名、变更、验证、已知问题、回滚方案；不写自身 commit hash。
 
 ## 3. 冻结与打 tag
 
@@ -41,7 +41,7 @@ confirmed_by: human
 ## 4. 回滚
 
 - 用 `git revert <commit>` 生成反向提交；禁止 `reset --hard` 或改写公共历史。
-- 回滚后新建 `docs/doc_release/<topic>_vNN.md`（写 `source`）记录原因和新状态；不回改 frozen 发布说明。
+- 回滚后新建 `docs/platform/release_<topic>_vNN.md`（写 `source`）记录原因和新状态；不回改 frozen 发布说明。
 - 保留原 tag 和发布说明，不删除历史证据。
 
 ## 5. 禁止

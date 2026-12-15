@@ -8,7 +8,7 @@ confirmed_by: human
 
 ## 1. 开工前
 
-- 读 `AGENTS.md`（含 §1.1 平台模型、§7 全流程闸门）、本细则、`docs/doc_dev/` 中与任务相关的 `active` 文档。
+- 读 `AGENTS.md`（含 §1.1 平台模型、§7 全流程闸门）、本细则、`docs/platform/` 中与任务相关的 `active` 文档。
 - 执行 `git status --short --branch`；记录分支、HEAD、未提交改动。
 - 先确认 module ID、feature ID、涉及维度和允许写路径；缺项停止。
 - 只改任务路径；发现他人未提交改动，停止并报告 lead。
@@ -20,7 +20,7 @@ confirmed_by: human
 - 源码、构建配置、测试、随代码交付的说明：实体模块目录（目标前缀 `core-*`、`mod-*`、`flow-*`、`ext-*`）。
 - feature code 只放实体模块的维度目录；`core-*` 只放通用能力，不写 vendor/feature 分支。
 - 每个实体/维度目录先有 `00_manifest.json`，再放 payload。
-- 初始化、计划、方案、开发说明：`docs/doc_dev/<topic>.md`。
+- 初始化、计划、方案、开发说明：`docs/platform/<topic>.md`。
 - 测试记录、构建记录、过程数据：`outputs/output_project/<topic>.<ext>`。
 - 个人草稿、临时分析：`outputs/output_agent/dev/<topic>.<ext>`。
 - 根目录、`docs/` 根、`outputs/` 根、`project/` 根不放散文件。
@@ -30,7 +30,7 @@ confirmed_by: human
 
 - 先定义 module ID 和 feature ID：`<module-id>.<feature>`；全局唯一。
 - 模块目录使用实体前缀 `core-*|mod-*|flow-*|ext-*`；迁移前不得新增 `infra/os/cloud/server` 概念目录。
-- 建模块前先写 `docs/doc_dev/<topic>.md` 方案，状态 `draft`，写明模块职责和边界。
+- 建模块前先写 `docs/platform/<topic>.md` 方案，状态 `draft`，写明模块职责和边界。
 - 模块内按语言惯例组织 `src`、`test`、`config`；不得在模块外新建未登记目录。
 - 模块名不得含 `new|final|temp|draft|v1|v2` 等状态、阶段、版本词。
 - 模块职责变化导致路径不再匹配：先更新文档；需要新路径模式时由 lead 更新 `AGENTS.md`，再迁移。

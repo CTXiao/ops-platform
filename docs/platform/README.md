@@ -2,11 +2,13 @@
 status: active
 owner: lead
 updated: 2026-12-15
-source: docs/doc_dev/platform/v4_landing_plan.md
+source: docs/platform/v4_landing_plan.md
 -->
 # Ops Platform V4 落地骨架
 
-本目录是 V4 架构的项目级落地入口。V4 基线见 `docs/doc_dev/platform/v4_landing_plan.md`；架构冲突以该基线为准。
+本目录是 V4 架构的项目级落地入口。V4 基线见 `docs/platform/v4_landing_plan.md`；架构冲突以该基线为准。
+
+> 当前仓库处于迁移期：实际代码仍在 legacy `project/` 路径；目标模型见 `AGENTS.md` §1.1。迁移完成前，新增实体不得落入概念目录。
 
 ## 根目录映射
 
@@ -53,5 +55,6 @@ npm run build
 - `project/**/manifest.json`：节点手册、对象 schema、适用性、能力卡片、检查项。
 - `project/workflows/*.yaml`：DAG、数据流、人工确认、输出结构。
 - `project/platform/db/schema/001_init.sql`：任务、步骤、资产、插件、审计表。
-- `docs/doc_dev/platform/00_landing_decisions.md`：落地决策、备选方案与待确认项。
+- `docs/platform/00_landing_decisions.md`：落地决策、备选方案与待确认项。
+- `docs/platform/rule_history.md`：旧规则归档记录。
 - `project/platform/validator/validate.py`：启动/CI 校验入口。

@@ -2,7 +2,7 @@
 status: active
 owner: lead
 updated: 2026-12-15
-source: docs/doc_dev/platform/v4_landing_plan.md
+source: docs/platform/v4_landing_plan.md
 -->
 # 任务与反馈模型
 
