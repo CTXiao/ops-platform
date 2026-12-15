@@ -16,7 +16,7 @@ updated: 2026-12-15
 - `project/` 是普通子目录，不是独立仓库；禁止在 `project/` 内执行 `git init`。
 - 如确需改为独立仓库或子目录仓库：先由 human 确认并更新本文件，再执行。
 - 路径段仅允许 ASCII `a-z0-9_-`；扩展名点、根文件 `.gitignore`、Git 内部目录 `.git/` 例外；`AGENTS.md` 是唯一大小写例外。
-- 目录名用小写单数；`docs/`、`outputs/`、`doc_agent_details` 为预设例外。
+- 目录名用小写单数；`docs/`、`outputs/` 及其预设子目录名不受单数限制。
 - 文件名用 `<topic>.<ext>`；序号用 `NN_`；版本用 `<topic>_vNN.<ext>`。
 - 目录名禁止状态、阶段、版本；文件名只允许 `_vNN` 版本后缀。
 - 状态/阶段词指 `draft|active|frozen|archived|wip|todo` 等；用途名 `release` 不在此限。
