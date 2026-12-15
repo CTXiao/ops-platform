@@ -2,6 +2,7 @@
 status: active
 owner: release
 updated: 2026-12-15
+confirmed_by: human
 -->
 # release 细则
 
@@ -18,6 +19,7 @@ updated: 2026-12-15
 - `git status --short --branch` 必须干净；仅允许本发布任务文件。
 - 测试、构建、静态检查通过；结果写入发布说明。
 - 纳入基线的文档必须为 `active`；`draft` 不进入基线。
+- 内容性/规范性基线文档必须有 `confirmed_by: human` 或对应 human 确认记录；缺失不冻结。
 - 冻结范围仅限 `docs/doc_dev/`、`docs/doc_release/` 中登记纳入基线的文档；不冻结 `AGENTS.md`、agent 细则、`docs/doc_resources/`。
 - 无未登记路径、密钥、大文件、构建产物；`outputs/` 中间产物不入发布 commit。
 - 写 `docs/doc_release/<topic>.md`，状态 `draft`，含：版本、tag 名、变更、验证、已知问题、回滚方案；不写自身 commit hash。

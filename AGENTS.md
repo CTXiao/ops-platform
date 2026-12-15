@@ -2,6 +2,7 @@
 status: active
 owner: lead
 updated: 2026-12-15
+confirmed_by: human
 -->
 # AGENTS.md
 
@@ -108,6 +109,7 @@ updated: 2026-12-15
 - `owner` 取值：`lead|dev|review|release|human`。
 - `source`：可选；本文件派生或替代的来源路径。
 - `superseded_by`：可选；仅可编辑的被替代文件使用；填替代路径并同时 `status: archived`；`frozen` 文件不改，由新文件 `source` 记录替代关系。
+- `confirmed_by`：可选；规范类变更经 human 确认后写 `human`；未确认不得写。
 - `updated`：每次改内容同次更新；只改日期不算更新。
 
 ## 6. Git 规则
@@ -152,3 +154,18 @@ updated: 2026-12-15
 - 发现未登记路径、越权写入、密钥、状态违规或历史破坏：停止，保留现场，报告 lead/human。
 - 不自行删除证据，不擅自回滚他人改动。
 - 规范升级：human 确认后更新本文件；旧规则进 `docs/doc_resources/` 并标 `archived`。
+
+## 9. docs 更新与迭代
+
+- `docs/` 是活文档；允许在开发中持续修订，但禁止静默改变已生效规则。
+- 变更分级：
+  - 编辑性：错别字、格式、失效链接、无含义变化的措辞；owner 直接改，更新 `updated`，不需 human。
+  - 内容性：计划、方案、范围、验收、设计决策变化；`draft` 直接改；`active` 先在任务 diff 或 `outputs/output_agent/<agent>/` 草案中提出，经 review 和 human 确认后原位改，同次更新 `updated`。
+  - 规范性：本文件、路径/归属/访问、状态定义、Git 规则、目录结构；先提出变更，经 human 确认后原位改或新建规则；未确认不写入 `active`。
+- 未确认的新文档/新版本保持 `draft`，不得作为 REF，不得据此批量迁移文件；`active` 文件未确认前不得改。
+- human 确认记录：commit message 加 `Human-Confirmed: yes`；规范类文档头加 `confirmed_by: human`。
+- 每次 docs 修改同次更新 `updated`；只改日期不算更新。
+- 规则不再适用：不删除；标 `archived` 并注明替代；执行时只以 `active`/`frozen` 为准。
+- 规则变更必须写：旧行为、新行为、影响路径、迁移/回滚方式；不写空泛原则。
+- 变更后清理引用：更新指向旧规则的链接/路径；不得让 `draft`/`archived` 继续作为有效 REF。
+- 无法判断级别：按更高一级处理，先问 human。

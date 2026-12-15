@@ -2,6 +2,7 @@
 status: active
 owner: lead
 updated: 2026-12-15
+confirmed_by: human
 -->
 # lead 细则
 
@@ -66,3 +67,13 @@ updated: 2026-12-15
 - 禁止：`git add -A`、`git add .`、`push --force`、`reset --hard`、`clean -fd`。
 - 禁止：在根目录创建临时文件；保留未登记目录；用 `outputs/` 兜底源码或文档。
 - 禁止：替 review 出通过结论；替 release 打 tag；修改其他 agent 的细则后不通知。
+
+## 7. docs 变更与人审
+
+- 接到 `docs/` 变更先按 `AGENTS.md` §9 分级：编辑性、内容性、规范性。
+- 编辑性：owner 直接改，lead 抽查；不要求 human 确认。
+- 内容性：`draft` 直接改；`active` 先在任务 diff 或草案中提出，经 review 和 human 确认后原位改并更新 `updated`；未确认不合并。
+- 规范性：lead 起草或汇总，human 确认后再更新 `AGENTS.md`、路径表、状态/Git 规则；未确认不改 `active`。
+- 确认后 commit message 加 `Human-Confirmed: yes`；规范类文档头写 `confirmed_by: human`。
+- 规则废弃：标 `archived` 并写替代关系；不删除；同次清理引用。
+- 变更说明写清：旧行为、新行为、影响路径、迁移/回滚方式；无法分级按高一级处理。

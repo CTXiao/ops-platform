@@ -2,6 +2,7 @@
 status: active
 owner: review
 updated: 2026-12-15
+confirmed_by: human
 -->
 # review 细则
 
@@ -24,6 +25,9 @@ updated: 2026-12-15
 - 命名：ASCII 小写；无空格、中文、状态词、阶段词、临时词。
 - 归属：写路径属于目标 agent；无越权；一个路径只有一个写 owner。
 - 文档头：`status`、`owner`、`updated` 完整；可编辑文件的 `source`/`superseded_by` 一致。
+- 人审：内容性/规范性 docs 变更必须有 `Human-Confirmed: yes` 或 `confirmed_by: human`；缺失为 blocker。
+- 编辑性修订：确认无含义变化；有含义变化按内容性处理。
+- 规则废弃：`archived` 且有替代关系；不删除、不复用文件名。
 - 状态：`draft` 未被引用；`frozen` 未被修改；`archived` 文件名未被复用。
 - 代码：改动最小；风格一致；无无关重构；错误和边界有处理。
 - 验证：测试/构建/检查命令可复现；结果与声明一致。

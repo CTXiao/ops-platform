@@ -2,6 +2,7 @@
 status: active
 owner: dev
 updated: 2026-12-15
+confirmed_by: human
 -->
 # dev 细则
 
@@ -48,6 +49,10 @@ updated: 2026-12-15
 - 被替代的活跃文档：写 `superseded_by: <新路径>`，状态改 `archived`。
 - 已 `frozen` 的文档不可改；需要更新时新建 `_vNN` 文件并写 `source`。
 - 文档只写当前有效结论；不复述 `AGENTS.md`；历史进 `archived`。
+- docs 更新按 `AGENTS.md` §9 分级：编辑性直接改；内容性 `draft` 直接改、`active` 先出草案并交 review/human 确认后原位改；规范性交 lead/human，不自行改 `AGENTS.md`。
+- 未确认的规则变更不执行，不据此迁移目录或批量改文件。
+- 内容性/规范性变更写明旧行为、新行为、影响路径、迁移/回滚方式。
+- 规则不再适用时标 `archived`，新规则写 `source`；不删除。
 - 代码变更影响构建、使用、发布时，同次更新对应文档。
 
 ## 6. 验证
