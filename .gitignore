@@ -1,0 +1,51 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*~
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+secrets/
+
+# Temp / cache / logs
+tmp/
+temp/
+.cache/
+*.tmp
+*.temp
+*.log
+*.bak
+*.orig
+
+# Build / test artifacts
+node_modules/
+dist/
+build/
+coverage/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Large / binary
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.iso
+*.mp4
+*.mov
+
+# Process outputs are ignored by default; register before retaining.
+/outputs/
