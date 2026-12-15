@@ -1,0 +1,23 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.mod-network-h3c",
+  "path": "mod-network-h3c",
+  "kind": "module",
+  "title": "H3C 网络设备",
+  "description": "H3C 网络设备 模块；迁移骨架，能力待补。",
+  "owner": "dev",
+  "status": "draft",
+  "parent": "",
+  "entity": {
+    "domain": "infra",
+    "type": "network-device",
+    "tags": [
+      "network",
+      "h3c"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": []
+}

@@ -1,0 +1,9 @@
+checks:
+  - id: mysql.instance.unique
+    title: "Instance identity is asset_id + port"
+    severity: blocker
+    rule: "unique(asset_id, port, instance_id)"
+  - id: mysql.version.supported
+    title: "MySQL version supported"
+    severity: major
+    rule: "version in supported_versions"

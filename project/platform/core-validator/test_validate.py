@@ -1,0 +1,172 @@
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+import yaml
+
+from validate import validate_tree
+
+
+def write_json(path: Path, data: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def write_yaml(path: Path, data: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+
+
+def node(
+    path: str,
+    kind: str,
+    parent: str | None,
+    allowed: list[str],
+    dimensions: dict | None = None,
+    features: list[dict] | None = None,
+    extra: dict | None = None,
+) -> dict:
+    ident = "platform" if path == "" else "platform." + path.replace("/", ".")
+    data = {
+        "schema_version": "2.0",
+        "id": ident,
+        "path": path,
+        "kind": kind,
+        "title": path or "platform",
+        "description": "test",
+        "owner": "dev" if path else "lead",
+        "status": "active",
+        "parent": parent,
+        "entity": {"domain": "platform" if path == "" else "test", "type": kind},
+        "allowed_child_kinds": allowed,
+        "dimensions": dimensions or {},
+        "features": features or [],
+        "checks": [],
+    }
+    if extra:
+        data.update(extra)
+    return data
+
+
+def build_project(root: Path) -> None:
+    write_json(
+        root / "00_manifest.json",
+        node("", "platform", None, ["module", "workflow"]),
+    )
+    write_json(
+        root / "mod-demo" / "00_manifest.json",
+        node(
+            "mod-demo",
+            "module",
+            "",
+            ["dimension"],
+            {"backend": {"path": "backend", "manifest": "backend/00_manifest.json"}},
+            [
+                {
+                    "id": "platform.mod-demo.run",
+                    "title": "run",
+                    "mode": "async",
+                    "progress": "step",
+                    "dimensions": ["backend"],
+                }
+            ],
+        ),
+    )
+    write_json(
+        root / "mod-demo" / "backend" / "00_manifest.json",
+        node(
+            "mod-demo/backend",
+            "dimension",
+            "mod-demo",
+            [],
+            extra={"dimension": "backend", "entry": "run.py"},
+        ),
+    )
+    (root / "mod-demo" / "backend" / "run.py").write_text("print('ok')\n", encoding="utf-8")
+    write_json(
+        root / "flow-demo" / "00_manifest.json",
+        node("flow-demo", "workflow", "", [], extra={"workflow": "workflow.yaml"}),
+    )
+    write_yaml(
+        root / "flow-demo" / "workflow.yaml",
+        {
+            "schema_version": "1.0",
+            "id": "flow-demo",
+            "title": "demo",
+            "steps": [
+                {
+                    "id": "run",
+                    "title": "run",
+                    "capability": "platform.mod-demo.run",
+                    "depends_on": [],
+                    "confirm": False,
+                }
+            ],
+            "outputs": [],
+        },
+    )
+
+
+class ValidatorTests(unittest.TestCase):
+    def test_valid_minimal_project(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_project(root)
+            result = validate_tree(root)
+            self.assertTrue(result.ok, result.errors)
+            self.assertEqual(result.manifests["mod-demo"]["kind"], "module")
+            self.assertIn("platform.mod-demo.run", result.features)
+            self.assertIn("flow-demo", result.workflows)
+
+    def test_missing_module_manifest_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_project(root)
+            (root / "mod-demo" / "00_manifest.json").unlink()
+            result = validate_tree(root)
+            self.assertFalse(result.ok)
+            self.assertTrue(any("missing 00_manifest.json" in e for e in result.errors), result.errors)
+
+    def test_missing_dimension_manifest_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_project(root)
+            (root / "mod-demo" / "backend" / "00_manifest.json").unlink()
+            result = validate_tree(root)
+            self.assertFalse(result.ok)
+            self.assertTrue(any("dimensions.backend" in e for e in result.errors), result.errors)
+
+    def test_dependency_cycle_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_project(root)
+            workflow = root / "flow-demo" / "workflow.yaml"
+            data = yaml.safe_load(workflow.read_text(encoding="utf-8"))
+            data["steps"] = [
+                {"id": "a", "title": "a", "capability": "platform.mod-demo.run", "depends_on": ["b"]},
+                {"id": "b", "title": "b", "capability": "platform.mod-demo.run", "depends_on": ["a"]},
+            ]
+            write_yaml(workflow, data)
+            result = validate_tree(root)
+            self.assertFalse(result.ok)
+            self.assertTrue(any("cycle" in e for e in result.errors), result.errors)
+
+    def test_missing_feature_dimension_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_project(root)
+            manifest_path = root / "mod-demo" / "00_manifest.json"
+            data = json.loads(manifest_path.read_text(encoding="utf-8"))
+            data["features"][0]["dimensions"] = ["frontend"]
+            data["features"][0]["id"] = "platform.mod-demo.run"
+            write_json(manifest_path, data)
+            result = validate_tree(root)
+            self.assertFalse(result.ok)
+            self.assertTrue(any("dimension 'frontend'" in e for e in result.errors), result.errors)
+
+
+if __name__ == "__main__":
+    unittest.main()

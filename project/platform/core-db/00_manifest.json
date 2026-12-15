@@ -1,0 +1,23 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.core-db",
+  "path": "core-db",
+  "kind": "component",
+  "title": "SQLite 核心表",
+  "description": "SQLite 核心表组件；平台内核的一部分。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "",
+  "entity": {
+    "domain": "platform",
+    "type": "db",
+    "tags": [
+      "sqlite"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "entry": "schema/001_init.sql"
+}

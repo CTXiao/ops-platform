@@ -1,0 +1,24 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.mod-k8s.cert-replace.backend",
+  "path": "mod-k8s/cert-replace/backend",
+  "kind": "dimension",
+  "title": "证书替换 后端",
+  "description": "证书替换 采集/执行实现。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "mod-k8s/cert-replace",
+  "entity": {
+    "domain": "cluster",
+    "type": "dimension",
+    "tags": [
+      "backend"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "dimension": "backend",
+  "entry": "cert_replace.py"
+}

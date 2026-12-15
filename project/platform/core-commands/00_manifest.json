@@ -1,0 +1,23 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.core-commands",
+  "path": "core-commands",
+  "kind": "component",
+  "title": "平台命令",
+  "description": "平台命令组件；平台内核的一部分。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "",
+  "entity": {
+    "domain": "platform",
+    "type": "commands",
+    "tags": [
+      "cli"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "entry": "commands.yaml"
+}

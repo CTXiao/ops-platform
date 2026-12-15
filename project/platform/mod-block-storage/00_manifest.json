@@ -1,0 +1,85 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.mod-block-storage",
+  "path": "mod-block-storage",
+  "kind": "module",
+  "title": "块存储订单",
+  "description": "块存储订单异常排查对象卡片。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "",
+  "entity": {
+    "domain": "cloud",
+    "type": "block-storage",
+    "tags": [
+      "cloud",
+      "order"
+    ]
+  },
+  "allowed_child_kinds": [
+    "dimension"
+  ],
+  "dimensions": {
+    "backend": {
+      "path": "backend",
+      "manifest": "backend/00_manifest.json"
+    },
+    "frontend": {
+      "path": "frontend",
+      "manifest": "frontend/00_manifest.json"
+    },
+    "db": {
+      "path": "db",
+      "manifest": "db/00_manifest.json"
+    },
+    "commands": {
+      "path": "commands",
+      "manifest": "commands/00_manifest.json"
+    },
+    "queries": {
+      "path": "queries",
+      "manifest": "queries/00_manifest.json"
+    },
+    "rules": {
+      "path": "rules",
+      "manifest": "rules/00_manifest.json"
+    },
+    "checks": {
+      "path": "checks",
+      "manifest": "checks/00_manifest.json"
+    }
+  },
+  "features": [
+    {
+      "id": "platform.mod-block-storage.order-status",
+      "title": "订单状态查询",
+      "mode": "async",
+      "progress": "step",
+      "dimensions": [
+        "backend",
+        "frontend",
+        "db",
+        "commands",
+        "queries",
+        "rules",
+        "checks"
+      ],
+      "requires_confirmation": false
+    }
+  ],
+  "checks": [
+    {
+      "id": "block-storage.standard",
+      "file": "checks/standard.yaml"
+    }
+  ],
+  "dimensions_order": [
+    "backend",
+    "frontend",
+    "db",
+    "commands",
+    "queries",
+    "rules",
+    "checks"
+  ]
+}

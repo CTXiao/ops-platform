@@ -1,0 +1,75 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.<path.with.dots>",
+  "path": "<path/with/slashes>",
+  "kind": "module",
+  "title": "<title>",
+  "description": "<what this entity owns and excludes>",
+  "owner": "dev",
+  "status": "draft",
+  "parent": "<parent/path or null>",
+  "entity": {
+    "domain": "<domain>",
+    "type": "<type>",
+    "tags": [
+      "<tag>"
+    ]
+  },
+  "allowed_child_kinds": [
+    "dimension"
+  ],
+  "dimensions": {
+    "backend": {
+      "path": "backend",
+      "manifest": "backend/00_manifest.json"
+    },
+    "frontend": {
+      "path": "frontend",
+      "manifest": "frontend/00_manifest.json"
+    },
+    "db": {
+      "path": "db",
+      "manifest": "db/00_manifest.json"
+    },
+    "commands": {
+      "path": "commands",
+      "manifest": "commands/00_manifest.json"
+    },
+    "queries": {
+      "path": "queries",
+      "manifest": "queries/00_manifest.json"
+    },
+    "rules": {
+      "path": "rules",
+      "manifest": "rules/00_manifest.json"
+    },
+    "checks": {
+      "path": "checks",
+      "manifest": "checks/00_manifest.json"
+    }
+  },
+  "dimensions_order": [
+    "backend",
+    "frontend",
+    "db",
+    "commands",
+    "queries",
+    "rules",
+    "checks"
+  ],
+  "features": [
+    {
+      "id": "platform.<path.with.dots>.<feature>",
+      "title": "<feature title>",
+      "mode": "async",
+      "progress": "step",
+      "dimensions": [
+        "backend",
+        "commands",
+        "rules"
+      ],
+      "requires_confirmation": false
+    }
+  ],
+  "checks": []
+}

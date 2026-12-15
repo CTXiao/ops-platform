@@ -24,7 +24,7 @@ confirmed_by: human
 - 禁止 `new|final|temp|tmp|draft|latest|old|bak|backup|copy|misc` 等临时或模糊词。
 - 禁止空格、中文、大写（`AGENTS.md` 除外）和无意义缩写。
 
-## 1.1 平台模型与命名不变量（目标模型，迁移中）
+## 1.1 平台模型与命名不变量
 
 - 目标：`project/platform/` 是唯一开发根；`project/` 只是 workspace 容器。
 - 整个 `platform` 是树；`tree` 是抽象，不是目录；禁止创建 `tree/`。
@@ -34,8 +34,8 @@ confirmed_by: human
 - 全局 ID = 实体路径；跨模块引用只用全 ID；禁止裸名引用。
 - 每个实体/维度目录必须有 `00_manifest.json`；代码内部目录不参与树，由维度 manifest 声明。
 - feature ID = `<module-id>.<feature>`；frontend/backend/db/commands/queries/rules/checks 共用同一 feature ID 关联。
-- 当前仓库仍是迁移前结构；§2 路径表是当前可写路径；迁移完成前禁止新增 `project/infra|os|cloud|server` 等概念目录。
-- 新增实体无法按目标模型落位时停止，先由 lead 登记迁移路径。
+- 当前结构：`project/platform/` 为唯一根；`core-*`、`mod-*`、`flow-*`、`ext-*` 为实体；`conf/`、`data/`、`bin/` 为固定目录。
+- 新增实体必须按前缀和全局 ID 落位；概念不建目录，无法落位时停止并先问 lead。
 
 ## 2. 路径登记与扩展
 
@@ -56,17 +56,22 @@ confirmed_by: human
 | `outputs/output_agent/<agent>/` | L2 | 对应 agent | 开发/过程；agent 工作产出与评审报告 | 本 agent 写；全员读；不作为权威来源 |
 | `outputs/output_project/` | L2 | dev | 开发/过程；项目测试、构建、过程记录 | dev 写；review/release 读；不得放源码 |
 | `outputs/output_<topic>/` | L2 | lead 指定 | 其他；按用途归档输出 | 具体 topic 先登记；未登记禁止创建；默认 ignore |
-| `project/` | L1 | dev | 开发/交付；代码与交付主体 | 全员读；dev 写；review/release 只读 |
-| `project/<module>/` | L2 | dev | 开发/交付；单个交付模块 | 创建前确认模块名合规；全员读；dev 写 |
-| `project/<module>/**` | L3+ | dev | 开发/交付；模块内源码、测试、配置 | 全员读；dev 写；遵循语言惯例，不得越出模块 |
+| `project/` | L1 | dev | workspace 容器；只放 `platform/` | 全员读；dev 写；review/release 只读 |
+| `project/platform/` | L2 | dev | 唯一开发根、唯一树根 | 全员读；dev 写；review/release 只读 |
+| `project/platform/<entity>/` | L3 | dev | `core-*`、`mod-*`、`flow-*`、`ext-*` 实体 | 创建前确认 ID/前缀；全员读；dev 写 |
+| `project/platform/<entity>/**` | L4+ | dev | 实体维度、payload、代码内部 | 全员读；dev 写；不得越出实体 |
+| `project/platform/conf/` | L3 | dev | 配置；真实凭据不入库 | 全员读；dev 写 |
+| `project/platform/data/` | L3 | dev | 运行数据；仅 manifest 入库 | 全员读；dev 写；内容 ignore |
+| `project/platform/bin/` | L3 | dev | 构建产物；仅 manifest 入库 | 全员读；dev 写；内容 ignore |
 
 - `<agent>` 仅取 `lead|dev|review|release`；新增角色必须先在本表登记。
 - `<module>` 为小写单数技术模块名；不得含状态、阶段、版本或临时词。
 - `<topic>` 为具体用途名；首次创建 `outputs/output_<topic>/` 前必须在本表新增该具体路径。
 - `docs/`、`outputs/` 下 L2 默认不再建子目录；确需分层，先登记具体路径。
 - 根目录只允许 `AGENTS.md`、`.gitignore`、`.git/` 和三个预设目录；禁止散落脚本、日志、配置文件、临时文件。
-- `project/` 根只允许 `manifest.json`、V4 固定子目录和构建入口文件（如 `Makefile`、`package.json`）；入口文件由 dev 维护。
-- V4 项目根 = `project/`；`project/manifest.json` 是树根；其下 `platform/`（平台分支）与 `infra/os/service/cluster/cloud/` 资源分支、`workflows/`、`extensions/`、`conf/`、`data/`、`bin/`；`data/`、`bin/` 仅 manifest 入库。
+- `project/` 根只允许 `platform/`；`project/platform/` 根只允许 `00_manifest.json`、`Makefile` 和实体目录。
+- V4 项目根 = `project/platform/`；`project/platform/00_manifest.json` 是树根；其下 `core-*`、`mod-*`、`flow-*`、`ext-*`、`conf/`、`data/`、`bin/`。
+- `data/`、`bin/` 仅 `00_manifest.json` 入库；`infra/os/cloud/server` 禁止作为目录。
 - 目录本身不承载 `status`；目录内文档按 §4 独立标注，源码状态由对应文档承载。
 
 ## 3. Agent 与细则映射
@@ -172,9 +177,9 @@ updated: 2026-12-15
 ### 7.1 验证命令
 
 ```bash
-python project/platform/validator/validate.py --root project
-cd project/platform/backend && go test ./... && go build -o ../../bin/ops-platform ./cmd/ops-platform
-cd project/platform/frontend-shell && npm run build
+python project/platform/core-validator/validate.py --root project/platform
+cd project/platform/core-backend && go test ./... && go build -o ../bin/ops-platform ./cmd/ops-platform
+cd project/platform/core-frontend && npm run build
 ```
 
 - 有 API/前端改动时追加冒烟：`/healthz`、任务创建/查询、静态页 200。

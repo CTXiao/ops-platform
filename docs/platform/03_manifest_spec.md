@@ -1,64 +1,86 @@
 <!--
 status: active
 owner: lead
-updated: 2026-12-15
+updated: 2026-12-16
 source: docs/platform/v4_landing_plan.md
 -->
 # manifest 规范
 
 ## 位置
 
-- 根：`project/manifest.json`。
-- 节点：`project/<path>/manifest.json`。
-- 能力卡片：`project/.../capabilities/<name>/manifest.json`，`parent` 指向所属域节点。
-- `platform/backend`、`frontend-shell`、`db`、`validator` 是平台子节点，需 manifest；其内部 `cmd/internal/src/schema` 是载荷目录。
-- 节点卡片下的 `backend/frontend/db/rules/commands` 也是载荷目录；由父 manifest 声明映射，不要求每个载荷子目录再放 manifest。
+- 根：`project/platform/00_manifest.json`。
+- 实体/维度：`project/platform/<path>/00_manifest.json`。
+- 每个实体、每个维度目录都必须有 `00_manifest.json`。
+- `core-backend`、`core-frontend`、`core-db`、`core-commands`、`core-queries`、`core-validator` 是平台组件节点。
+- 组件/维度内部的 `cmd/internal/src/schema` 等代码目录不再单独要求 manifest，由所属 manifest 的 `entry/files` 声明。
 
 ## 必填字段
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
-| `schema_version` | string | 固定 `1.0` |
-| `id` | string | 与路径对应的点号 ID；根为 `root` |
-| `path` | string | 相对 `project/` 的路径；根为空字符串 |
-| `kind` | string | `root/branch/vendor/object/capability/support/runtime` |
-| `title` | string | 手册标题 |
+| `schema_version` | string | 固定 `2.0` |
+| `id` | string | 根为 `platform`；其余为 `platform.<path 点号>`，全局唯一 |
+| `path` | string | 相对 `project/platform/` 的路径；根为空字符串 |
+| `kind` | string | `platform/component/module/dimension/workflow/extension/support/runtime` |
+| `title` | string | 实体/维度标题 |
 | `description` | string | 职责边界 |
 | `owner` | string | `lead/dev/review/release/human` |
 | `status` | string | `draft/active/frozen/archived` |
-| `parent` | string/null | 逻辑父节点路径；根为 null |
-| `allowed_child_kinds` | array | 允许的直属节点类型 |
-| `capabilities` | array | 能力卡片；可为空 |
+| `parent` | string/null | 父节点路径；根为 null |
+| `entity` | object | `domain/type/tags`；概念只放这里 |
+| `allowed_child_kinds` | array | 允许的直属节点 kind |
+| `dimensions` | object | 维度名 → `{path, manifest}` |
+| `features` | array | 可独立称呼的功能，见下 |
+| `checks` | array | 检查项文件/摘要 |
 
-## 能力卡片字段
-
-| 字段 | 必填 | 说明 |
-|---|---|---|
-| `id` | 是 | 全局唯一；建议 `<path>.<name>` |
-| `title` | 是 | 能力名 |
-| `mode` | 是 | `sync/async/schedule/event/workflow/interactive/stream` |
-| `applicability` | 是 | 强/弱相关声明 |
-| `progress` | 是 | `module/task/step` |
-| `backend` | 否 | 相对节点目录的实现文件 |
-| `commands` | 否 | 命令模板文件列表 |
-| `rules` | 否 | 规则文件列表 |
-| `ui` | 否 | 前端入口文件 |
-| `requires_confirmation` | 否 | 操作类能力必须为 true |
-
-## applicability
+## 实体元数据
 
 ```json
 {
-  "strength": "strong",
-  "vendor": ["abc"],
-  "os_family": [],
-  "os_distro": [],
-  "version_range": [],
-  "service_type": [],
-  "cluster_type": [],
-  "k8s_version_range": []
+  "domain": "infra",
+  "type": "bmc",
+  "tags": ["server", "hardware"]
 }
 ```
 
-- `strength=weak`：通用能力，允许空维度。
-- `strength=strong`：至少声明一个非空维度；无匹配时报“无适配卡片”。
+- `domain/type/tags` 表达概念，不建 `infra/server` 目录。
+- 强/弱相关、厂商、版本等适配条件写 `applicability`（可选但推荐）。
+
+## 维度
+
+```json
+"dimensions": {
+  "backend": { "path": "backend", "manifest": "backend/00_manifest.json" },
+  "frontend": { "path": "frontend", "manifest": "frontend/00_manifest.json" },
+  "db": { "path": "db", "manifest": "db/00_manifest.json" },
+  "commands": { "path": "commands", "manifest": "commands/00_manifest.json" },
+  "queries": { "path": "queries", "manifest": "queries/00_manifest.json" },
+  "rules": { "path": "rules", "manifest": "rules/00_manifest.json" },
+  "checks": { "path": "checks", "manifest": "checks/00_manifest.json" }
+}
+```
+
+- 维度 manifest 的 `parent` 必须指向所属实体。
+- `features[].dimensions` 引用本节点已声明的维度名。
+
+## feature
+
+| 字段 | 必填 | 说明 |
+|---|---|---|
+| `id` | 是 | `<node-id>.<feature>`；全局唯一 |
+| `title` | 是 | 功能名 |
+| `mode` | 是 | `sync/async/schedule/event/workflow/interactive/stream` |
+| `progress` | 是 | `module/task/step` |
+| `dimensions` | 是 | 使用的维度名数组 |
+| `requires_confirmation` | 否 | 操作类必须为 true |
+| `workflow` | 否 | 关联 workflow 路径（相对本节点） |
+
+同一 feature 的 frontend/backend/db/commands/queries/rules/checks 通过同一个 feature ID 和 manifest 维度映射关联，不靠文件名猜测。
+
+## 校验规则
+
+- `id`/`path`/`parent` 必须一致；父节点必须存在且允许该 kind。
+- 实体/维度目录缺 `00_manifest.json` 直接失败。
+- feature ID 全局唯一；维度引用必须存在。
+- workflow 能力引用必须能解析到 feature；DAG 不允许环。
+- destructive workflow 步骤必须 `confirm: true`。

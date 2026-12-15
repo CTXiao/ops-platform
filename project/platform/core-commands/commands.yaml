@@ -1,0 +1,10 @@
+commands:
+  serve:
+    description: "Start the platform HTTP service"
+    command: "core-backend/ops-platform -tree . -web core-frontend/dist"
+  validate:
+    description: "Validate the platform tree"
+    command: "python core-validator/validate.py --root ."
+  build:
+    description: "Build backend and frontend"
+    command: "make build frontend"

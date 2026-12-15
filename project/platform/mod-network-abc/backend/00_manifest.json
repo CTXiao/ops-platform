@@ -1,0 +1,24 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.mod-network-abc.backend",
+  "path": "mod-network-abc/backend",
+  "kind": "dimension",
+  "title": "ABC 后端",
+  "description": "接口采集与解析。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "mod-network-abc",
+  "entity": {
+    "domain": "infra",
+    "type": "dimension",
+    "tags": [
+      "backend"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "dimension": "backend",
+  "entry": "collect_interface.py"
+}

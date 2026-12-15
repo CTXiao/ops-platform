@@ -1,0 +1,23 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.core-queries",
+  "path": "core-queries",
+  "kind": "component",
+  "title": "平台查询",
+  "description": "平台查询组件；平台内核的一部分。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "",
+  "entity": {
+    "domain": "platform",
+    "type": "queries",
+    "tags": [
+      "sql"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "entry": "queries.sql"
+}

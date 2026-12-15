@@ -1,0 +1,24 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.mod-k8s.image-summary.backend",
+  "path": "mod-k8s/image-summary/backend",
+  "kind": "dimension",
+  "title": "镜像汇总 后端",
+  "description": "镜像汇总 采集/执行实现。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "mod-k8s/image-summary",
+  "entity": {
+    "domain": "cluster",
+    "type": "dimension",
+    "tags": [
+      "backend"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "dimension": "backend",
+  "entry": "collect_images.py"
+}

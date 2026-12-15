@@ -1,0 +1,26 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.core-backend",
+  "path": "core-backend",
+  "kind": "component",
+  "title": "Go 后端",
+  "description": "Go 后端组件；平台内核的一部分。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "",
+  "entity": {
+    "domain": "platform",
+    "type": "backend",
+    "tags": [
+      "go",
+      "api"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "entry": "cmd/ops-platform",
+  "build": "go build -o ../bin/ops-platform ./cmd/ops-platform",
+  "test": "go test ./..."
+}

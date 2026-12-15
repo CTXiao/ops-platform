@@ -1,0 +1,24 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.mod-k8s.pod-status.rules",
+  "path": "mod-k8s/pod-status/rules",
+  "kind": "dimension",
+  "title": "Pod 状态 规则",
+  "description": "Pod 状态 过滤/标记规则。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "mod-k8s/pod-status",
+  "entity": {
+    "domain": "cluster",
+    "type": "dimension",
+    "tags": [
+      "rules"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "dimension": "rules",
+  "entry": "pod.yaml"
+}

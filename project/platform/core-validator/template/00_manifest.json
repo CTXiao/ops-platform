@@ -1,0 +1,23 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.core-validator.template",
+  "path": "core-validator/template",
+  "kind": "support",
+  "title": "校验模板",
+  "description": "校验模板资产；由 core-validator 使用。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "core-validator",
+  "entity": {
+    "domain": "platform",
+    "type": "template",
+    "tags": [
+      "asset"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "entry": "node.manifest.template.json"
+}

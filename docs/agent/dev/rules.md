@@ -65,7 +65,7 @@ confirmed_by: human
 ## 6. 验证
 
 - 运行模块测试、构建、静态检查；记录命令和结果。
-- 全量门禁：`python project/platform/validator/validate.py --root project`；`cd project/platform/backend && go test ./... && go build ./cmd/ops-platform`；`cd project/platform/frontend-shell && npm run build`。
+- 全量门禁：`python project/platform/core-validator/validate.py --root project/platform`；`cd project/platform/core-backend && go test ./... && go build -o ../bin/ops-platform ./cmd/ops-platform`；`cd project/platform/core-frontend && npm run build`。
 - API/前端改动追加冒烟：`/healthz`、任务创建/查询、静态页 200。
 - 无测试框架时至少做语法检查、导入/启动检查或最小可复现脚本。
 - 检查 `git diff --check`；确认无生成物、大文件、密钥、未登记路径。

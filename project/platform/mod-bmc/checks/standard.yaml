@@ -1,0 +1,13 @@
+checks:
+  - id: bmc.inventory.serial
+    title: "BMC serial present"
+    severity: major
+    rule: "serial != null and serial != ''"
+  - id: bmc.inventory.power
+    title: "BMC power state readable"
+    severity: major
+    rule: "power_state in ['on','off']"
+  - id: bmc.associate.host
+    title: "BMC associated to host"
+    severity: major
+    rule: "asset_id != null"

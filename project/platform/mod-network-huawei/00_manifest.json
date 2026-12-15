@@ -1,0 +1,23 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.mod-network-huawei",
+  "path": "mod-network-huawei",
+  "kind": "module",
+  "title": "华为网络设备",
+  "description": "华为网络设备 模块；迁移骨架，能力待补。",
+  "owner": "dev",
+  "status": "draft",
+  "parent": "",
+  "entity": {
+    "domain": "infra",
+    "type": "network-device",
+    "tags": [
+      "network",
+      "huawei"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": []
+}

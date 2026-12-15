@@ -1,0 +1,84 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.mod-mysql",
+  "path": "mod-mysql",
+  "kind": "module",
+  "title": "MySQL",
+  "description": "多实例 MySQL 对象卡片。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "",
+  "entity": {
+    "domain": "service",
+    "type": "mysql",
+    "tags": [
+      "database"
+    ]
+  },
+  "allowed_child_kinds": [
+    "dimension"
+  ],
+  "dimensions": {
+    "backend": {
+      "path": "backend",
+      "manifest": "backend/00_manifest.json"
+    },
+    "frontend": {
+      "path": "frontend",
+      "manifest": "frontend/00_manifest.json"
+    },
+    "db": {
+      "path": "db",
+      "manifest": "db/00_manifest.json"
+    },
+    "commands": {
+      "path": "commands",
+      "manifest": "commands/00_manifest.json"
+    },
+    "queries": {
+      "path": "queries",
+      "manifest": "queries/00_manifest.json"
+    },
+    "rules": {
+      "path": "rules",
+      "manifest": "rules/00_manifest.json"
+    },
+    "checks": {
+      "path": "checks",
+      "manifest": "checks/00_manifest.json"
+    }
+  },
+  "features": [
+    {
+      "id": "platform.mod-mysql.instance-inventory",
+      "title": "MySQL 实例清单",
+      "mode": "sync",
+      "progress": "step",
+      "dimensions": [
+        "backend",
+        "frontend",
+        "db",
+        "commands",
+        "queries",
+        "rules",
+        "checks"
+      ],
+      "requires_confirmation": false
+    }
+  ],
+  "checks": [
+    {
+      "id": "mysql.standard",
+      "file": "checks/standard.yaml"
+    }
+  ],
+  "dimensions_order": [
+    "backend",
+    "frontend",
+    "db",
+    "commands",
+    "queries",
+    "rules",
+    "checks"
+  ]
+}

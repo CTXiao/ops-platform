@@ -1,0 +1,24 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.mod-k8s.container-info.frontend",
+  "path": "mod-k8s/container-info/frontend",
+  "kind": "dimension",
+  "title": "Container 信息 前端",
+  "description": "Container 信息 卡片。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "mod-k8s/container-info",
+  "entity": {
+    "domain": "cluster",
+    "type": "dimension",
+    "tags": [
+      "frontend"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "dimension": "frontend",
+  "entry": "index.md"
+}

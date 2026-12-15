@@ -1,0 +1,24 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.<parent.path>.<dimension>",
+  "path": "<parent/path>/<dimension>",
+  "kind": "dimension",
+  "title": "<dimension title>",
+  "description": "<dimension responsibility>",
+  "owner": "dev",
+  "status": "draft",
+  "parent": "<parent/path>",
+  "entity": {
+    "domain": "<domain>",
+    "type": "dimension",
+    "tags": [
+      "<dimension>"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "dimension": "<dimension>",
+  "entry": "<entry file>"
+}

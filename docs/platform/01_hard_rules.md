@@ -6,7 +6,7 @@ source: docs/platform/v4_landing_plan.md
 -->
 # 平台硬规矩（V4 可执行版）
 
-1. 唯一树状真相源：新增对象/能力/场景必须进入 `project/` 树或 `project/workflows/`，禁止游离模块。
+1. 唯一树状真相源：新增实体/能力/场景必须进入 `project/platform/` 树或 `flow-*`，禁止游离模块。
 2. 插件与内置场景统一：同一 manifest/能力卡片模型；内置仅默认启用，外挂需导入校验。
 3. 一切执行任务化：Task → Node → Step，状态至少覆盖 `pending/running/success/failed/timeout/blocked/skipped/cancelled`。
 4. 前端必须显示总进度、模块进度、任务列表、步骤详情、卡住/超时/失败原因；禁止只有总百分比。
