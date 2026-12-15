@@ -78,6 +78,10 @@
     "applicability": {
       "type": "object"
     },
+    "responsibilities": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
     "allowed_child_kinds": {
       "type": "array",
       "items": {

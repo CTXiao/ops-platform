@@ -87,5 +87,9 @@
     "vendor": [
       "abc"
     ]
-  }
+  },
+  "responsibilities": [
+    "ABC 厂商接口清单采集与解析",
+    "接口状态、速率、VLAN 规则"
+  ]
 }

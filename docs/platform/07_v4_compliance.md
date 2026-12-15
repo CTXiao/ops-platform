@@ -13,11 +13,12 @@ confirmed_by: human
 
 | V4 要求 | 状态 | 落地位置 | 缺口/下一步 |
 |---|---|---|---|
-| 唯一树状真相源 | done | `project/platform/00_manifest.json`；`core-* / mod-* / flow-* / ext-*`；72 个 `00_manifest` | 新增实体必须过校验器 |
+| 唯一树状真相源 | done | `project/platform/00_manifest.json`；`core-* / mod-* / flow-* / ext-*`；67 个 `00_manifest` | 新增实体必须过校验器 |
 | 目录=实体，概念不建目录 | done | `AGENTS.md` §1.1；无 `infra/os/cloud/server` 目录 | 概念用 `entity.domain/type/tags` + 虚拟视图 |
 | 插件=内置场景统一 | partial | `mod-*` 与 `ext-example` 同 manifest 模型 | 缺 zip 导入/注册加载器 |
 | 树节点+资源实例简化 | partial | `entity` 字段、SQLite `asset` 表 | 资源实例注册/标准字段 API 未实现 |
-| 业务对象按 module/feature 组织 | done | `mod-*` + `features[]` + `dimensions` | 厂商/OS 模块仍是 draft 骨架 |
+| 业务对象按 module/feature 组织 | done | `mod-<context>-<subject>` + `features[]` + `dimensions` | `os` 模块待真实 feature 后再建 |
+| 一级 module 按 context 划分 | done | `server/network/os/service/cluster/cloud`；空壳模块已删 | 新增模块须有 responsibilities + feature/子模块 |
 
 ## 2. 执行与反馈
 

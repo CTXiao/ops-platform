@@ -1,0 +1,27 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.mod-service-mysql.backend",
+  "path": "mod-service-mysql/backend",
+  "kind": "dimension",
+  "title": "MySQL 后端",
+  "description": "多实例发现与采集。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "mod-service-mysql",
+  "entity": {
+    "domain": "service",
+    "type": "dimension",
+    "tags": [
+      "backend"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "dimension": "backend",
+  "entry": "collect_instance.py",
+  "files": [
+    "collect_instance.py"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.mod-server-bmc.commands",
+  "path": "mod-server-bmc/commands",
+  "kind": "dimension",
+  "title": "BMC 命令",
+  "description": "IPMI/Redfish 命令模板。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "mod-server-bmc",
+  "entity": {
+    "domain": "infra",
+    "type": "dimension",
+    "tags": [
+      "commands"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "dimension": "commands",
+  "entry": "ipmi.yaml",
+  "files": [
+    "ipmi.yaml"
+  ]
+}

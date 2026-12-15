@@ -149,6 +149,15 @@ def check_manifest(data: dict[str, Any], path: Path, root: Path, all_data: dict[
     if not isinstance(entity, dict) or not isinstance(entity.get("domain"), str) or not isinstance(entity.get("type"), str):
         result.error(f"{where}: entity.domain/type required")
     check_applicability(data.get("applicability"), where, result)
+    responsibilities = data.get("responsibilities")
+    if responsibilities is not None and (not isinstance(responsibilities, list) or not all(isinstance(x, str) and x for x in responsibilities)):
+        result.error(f"{where}: responsibilities must be a non-empty string array")
+    if kind == "module" and data.get("status") == "active":
+        if not responsibilities:
+            result.error(f"{where}: active module requires responsibilities")
+        has_child = any(item.get("parent") == rel for item in all_data.values())
+        if not data.get("features") and not has_child:
+            result.error(f"{where}: active module requires features or child modules")
     allowed = data.get("allowed_child_kinds")
     if not isinstance(allowed, list):
         result.error(f"{where}: allowed_child_kinds must be an array")

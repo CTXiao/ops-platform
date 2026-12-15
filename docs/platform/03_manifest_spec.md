@@ -28,10 +28,30 @@ source: docs/platform/v4_landing_plan.md
 | `status` | string | `draft/active/frozen/archived` |
 | `parent` | string/null | 父节点路径；根为 null |
 | `entity` | object | `domain/type/tags`；概念只放这里 |
+| `responsibilities` | array | 模块职责；active module 必填 |
 | `allowed_child_kinds` | array | 允许的直属节点 kind |
 | `dimensions` | object | 维度名 → `{path, manifest}` |
 | `features` | array | 可独立称呼的功能，见下 |
 | `checks` | array | 检查项文件/摘要 |
+
+## module 命名与准入
+
+- `mod-<context>-<subject>`；`context` 取 `server/network/os/service/cluster/cloud`。
+- `subject` 是对象/厂商/技术，不是动作；动作放 `features[].mode/title`。
+- 一级不按 `infra/os/cloud` 建目录；context 只做名称和 `entity.domain`。
+- 无共享代码不建父模块；父模块必须有共享代码/规则或真实子模块。
+- 无真实 feature/子模块的模块不建目录；登记到 `07_v4_compliance.md` 待办。
+
+示例：
+
+```text
+mod-server-bmc
+mod-network-abc
+mod-service-mysql
+mod-cluster-k8s
+mod-cloud-block-storage
+mod-os-linux（有真实 feature 后再建）
+```
 
 ## 实体元数据
 

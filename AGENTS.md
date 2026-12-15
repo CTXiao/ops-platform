@@ -31,7 +31,9 @@ confirmed_by: human
 - 目录只放实体；`infra/os/cloud/server` 等概念不建目录，只写 manifest 的 `entity.domain/type/tags` 和虚拟视图。
 - `object` 不是特殊 kind；统一用 `kind: module` + `entity` 元数据。
 - 实体前缀：`core-` 内核、`mod-` 功能模块、`flow-` 工作流、`ext-` 插件；`conf/data/bin` 为固定运行目录。
-- `mod-<subject>` 按“被管理的主题”命名，不按动作命名；采集/巡检/分析/操作由 `features[].mode` 和 `title` 表达。
+- `mod-<context>-<subject>` 按“职责域 + 被管理主题”命名，不按动作命名；采集/巡检/分析/操作由 `features[].mode` 和 `title` 表达。
+- `context` 只取 `server/network/os/service/cluster/cloud`；`subject` 为对象/厂商/技术。
+- 模块必须写 `responsibilities`，且至少有一个 feature 或子模块；没有真实内容的模块不建目录，只登记为候选。
 - 全局 ID = 实体路径；跨模块引用只用全 ID；禁止裸名引用。
 - 每个实体/维度目录必须有 `00_manifest.json`；代码内部目录不参与树，由维度 manifest 声明。
 - feature ID = `<module-id>.<feature>`；frontend/backend/db/commands/queries/rules/checks 共用同一 feature ID 关联。

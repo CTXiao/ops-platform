@@ -1,0 +1,27 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.mod-cluster-k8s.pod-status.frontend",
+  "path": "mod-cluster-k8s/pod-status/frontend",
+  "kind": "dimension",
+  "title": "Pod 状态 前端",
+  "description": "Pod 状态 卡片。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "mod-cluster-k8s/pod-status",
+  "entity": {
+    "domain": "cluster",
+    "type": "dimension",
+    "tags": [
+      "frontend"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "dimension": "frontend",
+  "entry": "index.md",
+  "files": [
+    "index.md"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.mod-cloud-block-storage.rules",
+  "path": "mod-cloud-block-storage/rules",
+  "kind": "dimension",
+  "title": "块存储订单规则",
+  "description": "订单状态规则。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "mod-cloud-block-storage",
+  "entity": {
+    "domain": "cloud",
+    "type": "dimension",
+    "tags": [
+      "rules"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "dimension": "rules",
+  "entry": "order.yaml",
+  "files": [
+    "order.yaml"
+  ]
+}

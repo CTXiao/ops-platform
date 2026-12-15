@@ -18,7 +18,7 @@ inputs:
 steps:
   - id: precheck
     title: "证书与权限预检"
-    capability: platform.mod-k8s.cert-replace.replace
+    capability: platform.mod-cluster-k8s.cert-replace.replace
     mode: interactive
     depends_on: []
     confirm: false
@@ -26,7 +26,7 @@ steps:
     outputs: [precheck_report]
   - id: plan
     title: "生成替换计划"
-    capability: platform.mod-k8s.cert-replace.replace
+    capability: platform.mod-cluster-k8s.cert-replace.replace
     mode: interactive
     depends_on: [precheck]
     confirm: false
@@ -34,7 +34,7 @@ steps:
     outputs: [replace_plan]
   - id: confirm
     title: "人工确认计划"
-    capability: platform.mod-k8s.cert-replace.replace
+    capability: platform.mod-cluster-k8s.cert-replace.replace
     mode: interactive
     depends_on: [plan]
     confirm: true
@@ -42,21 +42,21 @@ steps:
     outputs: [approved_plan]
   - id: backup
     title: "备份证书与配置"
-    capability: platform.mod-k8s.cert-replace.replace
+    capability: platform.mod-cluster-k8s.cert-replace.replace
     depends_on: [confirm]
     confirm: false
     destructive: false
     outputs: [backup_path]
   - id: replace
     title: "替换证书并重启组件"
-    capability: platform.mod-k8s.cert-replace.replace
+    capability: platform.mod-cluster-k8s.cert-replace.replace
     depends_on: [backup]
     confirm: true
     destructive: true
     outputs: [replace_result]
   - id: verify
     title: "组件与证书验证"
-    capability: platform.mod-k8s.cert-replace.replace
+    capability: platform.mod-cluster-k8s.cert-replace.replace
     depends_on: [replace]
     confirm: false
     destructive: false

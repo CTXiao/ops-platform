@@ -73,6 +73,7 @@ def build_project(root: Path) -> None:
                     "dimensions": ["backend"],
                 }
             ],
+            extra={"responsibilities": ["demo responsibility"]},
         ),
     )
     write_json(

@@ -18,28 +18,28 @@ inputs:
 steps:
   - id: order
     title: "查询订单与工作流实例"
-    capability: platform.mod-block-storage.order-status
+    capability: platform.mod-cloud-block-storage.order-status
     mode: async
     depends_on: []
     confirm: false
     outputs: [order_record, workflow_instance]
   - id: pods
     title: "查询相关 Pod 状态"
-    capability: platform.mod-k8s.pod-status.status
+    capability: platform.mod-cluster-k8s.pod-status.status
     mode: async
     depends_on: [order]
     confirm: false
     outputs: [pod_status]
   - id: containers
     title: "查询容器与日志摘要"
-    capability: platform.mod-k8s.container-info.info
+    capability: platform.mod-cluster-k8s.container-info.info
     mode: async
     depends_on: [pods]
     confirm: false
     outputs: [container_info]
   - id: mysql
     title: "查询订单相关 MySQL 记录"
-    capability: platform.mod-mysql.instance-inventory
+    capability: platform.mod-service-mysql.instance-inventory
     mode: async
     depends_on: [order]
     confirm: false
