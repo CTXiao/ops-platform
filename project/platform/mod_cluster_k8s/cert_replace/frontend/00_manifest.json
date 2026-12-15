@@ -1,0 +1,27 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.mod_cluster_k8s.cert_replace.frontend",
+  "path": "mod_cluster_k8s/cert_replace/frontend",
+  "kind": "dimension",
+  "title": "证书替换 前端",
+  "description": "证书替换 卡片。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "mod_cluster_k8s/cert_replace",
+  "entity": {
+    "domain": "cluster",
+    "type": "dimension",
+    "tags": [
+      "frontend"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "dimension": "frontend",
+  "entry": "index.md",
+  "files": [
+    "index.md"
+  ]
+}

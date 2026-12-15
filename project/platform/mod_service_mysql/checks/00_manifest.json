@@ -1,0 +1,27 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.mod_service_mysql.checks",
+  "path": "mod_service_mysql/checks",
+  "kind": "dimension",
+  "title": "MySQL 检查",
+  "description": "实例标准检查项。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "mod_service_mysql",
+  "entity": {
+    "domain": "service",
+    "type": "dimension",
+    "tags": [
+      "checks"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "dimension": "checks",
+  "entry": "standard.yaml",
+  "files": [
+    "standard.yaml"
+  ]
+}

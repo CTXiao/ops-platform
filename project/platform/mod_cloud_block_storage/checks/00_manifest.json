@@ -1,0 +1,27 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.mod_cloud_block_storage.checks",
+  "path": "mod_cloud_block_storage/checks",
+  "kind": "dimension",
+  "title": "块存储订单检查",
+  "description": "订单证据链检查。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "mod_cloud_block_storage",
+  "entity": {
+    "domain": "cloud",
+    "type": "dimension",
+    "tags": [
+      "checks"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "dimension": "checks",
+  "entry": "standard.yaml",
+  "files": [
+    "standard.yaml"
+  ]
+}

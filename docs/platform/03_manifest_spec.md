@@ -36,7 +36,8 @@ source: docs/platform/v4_landing_plan.md
 
 ## module 命名与准入
 
-- `mod-<context>-<subject>`；`context` 取 `server/network/os/service/cluster/cloud`。
+- `mod_<context>_<subject>`；`context` 取 `server/network/os/service/cluster/cloud`。
+- 按第一个 `_` 切分 context/subject；`mod` 路径和 feature ID 禁止 `-`。
 - `subject` 是对象/厂商/技术，不是动作；动作放 `features[].mode/title`。
 - 一级不按 `infra/os/cloud` 建目录；context 只做名称和 `entity.domain`。
 - 无共享代码不建父模块；父模块必须有共享代码/规则或真实子模块。
@@ -45,12 +46,12 @@ source: docs/platform/v4_landing_plan.md
 示例：
 
 ```text
-mod-server-bmc
-mod-network-abc
-mod-service-mysql
-mod-cluster-k8s
-mod-cloud-block-storage
-mod-os-linux（有真实 feature 后再建）
+mod_server_bmc
+mod_network_abc
+mod_service_mysql
+mod_cluster_k8s
+mod_cloud_block_storage
+mod_os_linux（有真实 feature 后再建）
 ```
 
 ## 实体元数据
@@ -93,6 +94,12 @@ mod-os-linux（有真实 feature 后再建）
 | `mode` | 是 | `sync/async/schedule/event/workflow/interactive/stream` |
 | `progress` | 是 | `module/task/step` |
 | `dimensions` | 是 | 使用的维度名数组 |
+| `inputs` | 否 | 输入参数/schema 名 |
+| `outputs` | 否 | 输出结果/schema 名 |
+| `config` | 否 | 非敏感配置键 |
+| `secrets` | 否 | 凭据引用，只允许 `vault://`、`env://`、`secret://`、`ref://` |
+| `permissions` | 否 | 所需权限 |
+| `audit` | 否 | 审计字段 |
 | `requires_confirmation` | 否 | 操作类必须为 true |
 | `workflow` | 否 | 关联 workflow 路径（相对本节点） |
 

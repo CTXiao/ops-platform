@@ -221,6 +221,30 @@
             "type": "string"
           }
         },
+        "inputs": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "outputs": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "config": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "secrets": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "permissions": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "audit": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
         "requires_confirmation": {
           "type": "boolean"
         },

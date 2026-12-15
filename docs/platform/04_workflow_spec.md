@@ -31,7 +31,7 @@ source: docs/platform/v4_landing_plan.md
 |---|---|---|
 | `id` | 是 | workflow 内唯一 |
 | `title` | 是 | 步骤名 |
-| `capability` | 是 | 引用 feature ID，如 `platform.mod-cluster-k8s.cert-replace.replace` |
+| `capability` | 是 | 引用 feature ID，如 `platform.mod_cluster_k8s.cert_replace.replace` |
 | `mode` | 否 | 默认继承能力；可用于覆盖 |
 | `depends_on` | 否 | 前置步骤 ID 数组 |
 | `confirm` | 否 | 是否人工确认后执行 |

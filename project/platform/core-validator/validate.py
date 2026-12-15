@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -19,6 +20,8 @@ KINDS = {"platform", "component", "module", "dimension", "workflow", "extension"
 MODES = {"sync", "async", "schedule", "event", "workflow", "interactive", "stream"}
 PROGRESS = {"module", "task", "step"}
 APPLICABILITY_DIMS = {"vendor", "os_family", "os_distro", "version_range", "service_type", "cluster_type", "k8s_version_range"}
+MOD_NAME_RE = re.compile(r"^mod_(server|network|os|service|cluster|cloud)_[a-z0-9_]+$")
+MOD_SEGMENT_RE = re.compile(r"^[a-z0-9_]+$")
 PAYLOAD = {
     "cmd", "internal", "src", "schema", "node_modules", "dist", "__pycache__",
     "backend", "frontend", "db", "rules", "commands", "queries", "checks",
@@ -134,6 +137,14 @@ def check_manifest(data: dict[str, Any], path: Path, root: Path, all_data: dict[
         result.error(f"{where}: path must be '{rel}'")
     if data.get("id") != expected_id(rel):
         result.error(f"{where}: id must be '{expected_id(rel)}'")
+    if rel.startswith("mod"):
+        parts = rel.split("/")
+        if any("-" in part for part in parts):
+            result.error(f"{where}: mod paths must not contain '-'")
+        if len(parts) == 1 and not MOD_NAME_RE.match(rel):
+            result.error(f"{where}: module path must be mod_<server|network|os|service|cluster|cloud>_<subject>")
+        if len(parts) > 1 and not MOD_SEGMENT_RE.match(parts[-1]):
+            result.error(f"{where}: submodule segment must use lowercase letters, digits and underscores")
     kind = data.get("kind")
     if kind not in KINDS:
         result.error(f"{where}: invalid kind '{kind}'")
@@ -216,6 +227,8 @@ def check_manifest(data: dict[str, Any], path: Path, root: Path, all_data: dict[
         if fid in result.features:
             result.error(f"{fwhere}: duplicate feature id '{fid}'")
         result.features[fid] = feature
+        if "-" in fid:
+            result.error(f"{fwhere}: feature id must not contain '-'")
         if not fid.startswith(expected_id(rel) + "."):
             result.error(f"{fwhere}: feature id must start with '{expected_id(rel)}.'")
         if feature.get("mode") not in MODES:
@@ -231,6 +244,14 @@ def check_manifest(data: dict[str, Any], path: Path, root: Path, all_data: dict[
                 result.error(f"{fwhere}: dimension '{dim}' not declared on node")
         if feature.get("mode") == "interactive" and feature.get("requires_confirmation") is not True:
             result.warn(f"{fwhere}: interactive feature should require confirmation")
+        for key in ("inputs", "outputs", "config", "secrets", "permissions", "audit"):
+            value = feature.get(key)
+            if value is not None and not isinstance(value, list):
+                result.error(f"{fwhere}: {key} must be an array")
+        secret_refs = feature.get("secrets")
+        for ref in secret_refs if isinstance(secret_refs, list) else []:
+            if not isinstance(ref, str) or not re.match(r"^(vault|env|secret|ref)://", ref):
+                result.error(f"{fwhere}: secret must be a reference like vault://...")
         workflow = feature.get("workflow")
         if workflow:
             resolve(path.parent, workflow, fwhere, result)

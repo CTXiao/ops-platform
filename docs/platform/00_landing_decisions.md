@@ -19,7 +19,7 @@ confirmed_by: human
 | D4 | 开发期校验器 = Python | `core-validator/`；不进入运行时 | Go 校验器 |
 | D5 | SQLite WAL + `modernc.org/sqlite` + `store.Store` 适配器 | `core-db/`、`core-backend/internal/store/`、`data/ops-platform.db` | 暂缓 SQLite，先用内存 |
 | D6 | SSE 默认进度，轮询降级 | `core-backend/internal/api/` | WebSocket 默认 |
-| D7 | module 用 `mod-<context>-<subject>`；context 取 `server/network/os/service/cluster/cloud` | 实体目录、模块 manifest、feature ID | 按动作命名为 `mod-collect-*` |
+| D7 | module 用 `mod_<context>_<subject>`；context 取 `server/network/os/service/cluster/cloud` | 实体目录、模块 manifest、feature ID | 按动作命名或使用多段 `-` |
 
 原始附件保留在 `docs/temp/`（忽略、不入库）；基线副本为 `docs/platform/v4_landing_plan.md`。
 

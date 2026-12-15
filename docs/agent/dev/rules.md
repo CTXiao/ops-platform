@@ -17,7 +17,7 @@ confirmed_by: human
 
 ## 2. 文件放置
 
-- 源码、构建配置、测试、随代码交付的说明：实体模块目录（目标前缀 `core-*`、`mod-*`、`flow-*`、`ext-*`）。
+- 源码、构建配置、测试、随代码交付的说明：实体模块目录（目标前缀 `core-*`、`mod_*`、`flow-*`、`ext-*`）。
 - feature code 只放实体模块的维度目录；`core-*` 只放通用能力，不写 vendor/feature 分支。
 - 每个实体/维度目录先有 `00_manifest.json`，再放 payload。
 - 初始化、计划、方案、开发说明：`docs/platform/<topic>.md`。
@@ -29,7 +29,7 @@ confirmed_by: human
 ## 3. 新建模块
 
 - 先定义 module ID 和 feature ID：`<module-id>.<feature>`；全局唯一。
-- 模块目录使用实体前缀 `core-*|mod-*|flow-*|ext-*`；迁移前不得新增 `infra/os/cloud/server` 概念目录。
+- 模块目录使用实体前缀 `core-*|mod_*|flow-*|ext-*`；迁移前不得新增 `infra/os/cloud/server` 概念目录。
 - 建模块前先写 `docs/platform/<topic>.md` 方案，状态 `draft`，写明模块职责和边界。
 - 模块内按语言惯例组织 `src`、`test`、`config`；不得在模块外新建未登记目录。
 - 模块名不得含 `new|final|temp|draft|v1|v2` 等状态、阶段、版本词。

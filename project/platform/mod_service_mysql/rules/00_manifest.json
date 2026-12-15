@@ -1,0 +1,27 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.mod_service_mysql.rules",
+  "path": "mod_service_mysql/rules",
+  "kind": "dimension",
+  "title": "MySQL 规则",
+  "description": "实例身份/版本规则。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "mod_service_mysql",
+  "entity": {
+    "domain": "service",
+    "type": "dimension",
+    "tags": [
+      "rules"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "dimension": "rules",
+  "entry": "instance.yaml",
+  "files": [
+    "instance.yaml"
+  ]
+}

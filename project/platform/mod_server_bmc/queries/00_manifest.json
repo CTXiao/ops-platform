@@ -1,0 +1,27 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.mod_server_bmc.queries",
+  "path": "mod_server_bmc/queries",
+  "kind": "dimension",
+  "title": "BMC 查询",
+  "description": "BMC 资产/序列号关联查询。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "mod_server_bmc",
+  "entity": {
+    "domain": "infra",
+    "type": "dimension",
+    "tags": [
+      "queries"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "dimension": "queries",
+  "entry": "bmc.sql",
+  "files": [
+    "bmc.sql"
+  ]
+}

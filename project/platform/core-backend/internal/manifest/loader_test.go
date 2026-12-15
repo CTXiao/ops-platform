@@ -10,13 +10,13 @@ func TestLoadProjectTree(t *testing.T) {
 	if len(registry.Capabilities) != 9 {
 		t.Fatalf("features = %d, want 9", len(registry.Capabilities))
 	}
-	if _, ok := registry.Capabilities["platform.mod-cluster-k8s.cert-replace.replace"]; !ok {
-		t.Fatal("cert-replace feature not loaded")
+	if _, ok := registry.Capabilities["platform.mod_cluster_k8s.cert_replace.replace"]; !ok {
+		t.Fatal("cert_replace feature not loaded")
 	}
 	if _, ok := registry.Nodes[""]; !ok {
 		t.Fatal("platform node not loaded")
 	}
-	if _, ok := registry.Nodes["mod-server-bmc"]; !ok {
-		t.Fatal("mod-server-bmc node not loaded")
+	if _, ok := registry.Nodes["mod_server_bmc"]; !ok {
+		t.Fatal("mod_server_bmc node not loaded")
 	}
 }

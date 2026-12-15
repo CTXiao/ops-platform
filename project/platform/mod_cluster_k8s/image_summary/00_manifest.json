@@ -1,0 +1,66 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.mod_cluster_k8s.image_summary",
+  "path": "mod_cluster_k8s/image_summary",
+  "kind": "module",
+  "title": "镜像汇总",
+  "description": "镜像汇总 子模块。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "mod_cluster_k8s",
+  "entity": {
+    "domain": "cluster",
+    "type": "k8s",
+    "tags": [
+      "capability",
+      "image_summary"
+    ]
+  },
+  "allowed_child_kinds": [
+    "dimension"
+  ],
+  "dimensions": {
+    "backend": {
+      "path": "backend",
+      "manifest": "backend/00_manifest.json"
+    },
+    "frontend": {
+      "path": "frontend",
+      "manifest": "frontend/00_manifest.json"
+    },
+    "rules": {
+      "path": "rules",
+      "manifest": "rules/00_manifest.json"
+    }
+  },
+  "features": [
+    {
+      "id": "platform.mod_cluster_k8s.image_summary.summary",
+      "title": "镜像汇总",
+      "mode": "async",
+      "progress": "step",
+      "dimensions": [
+        "backend",
+        "frontend",
+        "rules"
+      ],
+      "requires_confirmation": false
+    }
+  ],
+  "checks": [],
+  "dimensions_order": [
+    "backend",
+    "frontend",
+    "commands",
+    "rules"
+  ],
+  "applicability": {
+    "strength": "strong",
+    "cluster_type": [
+      "k8s"
+    ]
+  },
+  "responsibilities": [
+    "镜像汇总、版本与分布分析"
+  ]
+}

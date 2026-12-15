@@ -1,0 +1,27 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.mod_service_mysql.commands",
+  "path": "mod_service_mysql/commands",
+  "kind": "dimension",
+  "title": "MySQL 命令",
+  "description": "MySQL 命令模板。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "mod_service_mysql",
+  "entity": {
+    "domain": "service",
+    "type": "dimension",
+    "tags": [
+      "commands"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "dimension": "commands",
+  "entry": "mysql.yaml",
+  "files": [
+    "mysql.yaml"
+  ]
+}

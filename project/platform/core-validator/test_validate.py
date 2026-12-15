@@ -57,36 +57,37 @@ def build_project(root: Path) -> None:
         node("", "platform", None, ["module", "workflow"]),
     )
     write_json(
-        root / "mod-demo" / "00_manifest.json",
+        root / "mod_server_demo" / "00_manifest.json",
         node(
-            "mod-demo",
+            "mod_server_demo",
             "module",
             "",
             ["dimension"],
             {"backend": {"path": "backend", "manifest": "backend/00_manifest.json"}},
             [
                 {
-                    "id": "platform.mod-demo.run",
+                    "id": "platform.mod_server_demo.run",
                     "title": "run",
                     "mode": "async",
                     "progress": "step",
                     "dimensions": ["backend"],
+                    "secrets": ["vault://demo/credentials"],
                 }
             ],
             extra={"responsibilities": ["demo responsibility"]},
         ),
     )
     write_json(
-        root / "mod-demo" / "backend" / "00_manifest.json",
+        root / "mod_server_demo" / "backend" / "00_manifest.json",
         node(
-            "mod-demo/backend",
+            "mod_server_demo/backend",
             "dimension",
-            "mod-demo",
+            "mod_server_demo",
             [],
             extra={"dimension": "backend", "entry": "run.py"},
         ),
     )
-    (root / "mod-demo" / "backend" / "run.py").write_text("print('ok')\n", encoding="utf-8")
+    (root / "mod_server_demo" / "backend" / "run.py").write_text("print('ok')\n", encoding="utf-8")
     write_json(
         root / "flow-demo" / "00_manifest.json",
         node("flow-demo", "workflow", "", [], extra={"workflow": "workflow.yaml"}),
@@ -101,7 +102,7 @@ def build_project(root: Path) -> None:
                 {
                     "id": "run",
                     "title": "run",
-                    "capability": "platform.mod-demo.run",
+                    "capability": "platform.mod_server_demo.run",
                     "depends_on": [],
                     "confirm": False,
                 }
@@ -118,15 +119,15 @@ class ValidatorTests(unittest.TestCase):
             build_project(root)
             result = validate_tree(root)
             self.assertTrue(result.ok, result.errors)
-            self.assertEqual(result.manifests["mod-demo"]["kind"], "module")
-            self.assertIn("platform.mod-demo.run", result.features)
+            self.assertEqual(result.manifests["mod_server_demo"]["kind"], "module")
+            self.assertIn("platform.mod_server_demo.run", result.features)
             self.assertIn("flow-demo", result.workflows)
 
     def test_missing_module_manifest_is_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             build_project(root)
-            (root / "mod-demo" / "00_manifest.json").unlink()
+            (root / "mod_server_demo" / "00_manifest.json").unlink()
             result = validate_tree(root)
             self.assertFalse(result.ok)
             self.assertTrue(any("missing 00_manifest.json" in e for e in result.errors), result.errors)
@@ -135,7 +136,7 @@ class ValidatorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             build_project(root)
-            (root / "mod-demo" / "backend" / "00_manifest.json").unlink()
+            (root / "mod_server_demo" / "backend" / "00_manifest.json").unlink()
             result = validate_tree(root)
             self.assertFalse(result.ok)
             self.assertTrue(any("dimensions.backend" in e for e in result.errors), result.errors)
@@ -147,22 +148,34 @@ class ValidatorTests(unittest.TestCase):
             workflow = root / "flow-demo" / "workflow.yaml"
             data = yaml.safe_load(workflow.read_text(encoding="utf-8"))
             data["steps"] = [
-                {"id": "a", "title": "a", "capability": "platform.mod-demo.run", "depends_on": ["b"]},
-                {"id": "b", "title": "b", "capability": "platform.mod-demo.run", "depends_on": ["a"]},
+                {"id": "a", "title": "a", "capability": "platform.mod_server_demo.run", "depends_on": ["b"]},
+                {"id": "b", "title": "b", "capability": "platform.mod_server_demo.run", "depends_on": ["a"]},
             ]
             write_yaml(workflow, data)
             result = validate_tree(root)
             self.assertFalse(result.ok)
             self.assertTrue(any("cycle" in e for e in result.errors), result.errors)
 
+    def test_plaintext_secret_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_project(root)
+            manifest_path = root / "mod_server_demo" / "00_manifest.json"
+            data = json.loads(manifest_path.read_text(encoding="utf-8"))
+            data["features"][0]["secrets"] = ["password=plaintext"]
+            write_json(manifest_path, data)
+            result = validate_tree(root)
+            self.assertFalse(result.ok)
+            self.assertTrue(any("secret must be a reference" in e for e in result.errors), result.errors)
+
     def test_missing_feature_dimension_is_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             build_project(root)
-            manifest_path = root / "mod-demo" / "00_manifest.json"
+            manifest_path = root / "mod_server_demo" / "00_manifest.json"
             data = json.loads(manifest_path.read_text(encoding="utf-8"))
             data["features"][0]["dimensions"] = ["frontend"]
-            data["features"][0]["id"] = "platform.mod-demo.run"
+            data["features"][0]["id"] = "platform.mod_server_demo.run"
             write_json(manifest_path, data)
             result = validate_tree(root)
             self.assertFalse(result.ok)

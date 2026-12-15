@@ -30,7 +30,7 @@ confirmed_by: human
 - 新增行必须含：路径、层级、归属、阶段/用途、访问条件；同次更新 `updated`。
 - 先登记、后创建；禁止先建目录再补登记。
 - `outputs/output_<topic>/` 必须逐个登记具体 topic；不得用 `output_xxx`、`output_misc` 占位。
-- 实体目录按目标模型规划：`core-*`、`mod-*`、`flow-*`、`ext-*`；概念不建目录。
+- 实体目录按目标模型规划：`core-*`、`mod_*`、`flow-*`、`ext-*`；概念不建目录。
 - 迁移期先登记具体 legacy 路径；禁止新增 `project/infra|os|cloud|server` 概念目录。
 - 登记与目录创建放在同一 commit；提交信息用 `docs(registry): ...`。
 
