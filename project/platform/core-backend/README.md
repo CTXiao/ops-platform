@@ -5,11 +5,11 @@ updated: 2026-12-15
 -->
 # Backend
 
-Go 1.22+ 单二进制骨架。当前无第三方依赖；任务存储在内存中，SQLite 通过 `store.Store` 边界预留。
+Go 1.26+ 单二进制骨架。任务/节点/步骤通过 SQLite（`modernc.org/sqlite`）持久化；未设置 `-db` 时回退内存存储。
 
 ```bash
 cd project/platform/core-backend
-go run ./cmd/ops-platform -tree .. -web ../core-frontend/dist
+go run ./cmd/ops-platform -tree .. -web ../core-frontend/dist -db ../data/ops-platform.db
 go test ./...
 go build -o ../bin/ops-platform ./cmd/ops-platform
 ```

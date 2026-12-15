@@ -32,7 +32,7 @@ cd project/platform && make check
 ## 快速启动
 
 ```bash
-# 后端（需 Go 1.22+）
+# 后端（需 Go 1.26+）
 cd project/platform/core-backend
 go run ./cmd/ops-platform -tree .. -web ../core-frontend/dist
 

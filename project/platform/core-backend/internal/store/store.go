@@ -7,9 +7,8 @@ import (
 	"ops-platform/platform/core-backend/internal/task"
 )
 
-// Store is the persistence boundary. The first production adapter will be SQLite;
-// the schema is in platform/db/schema/001_init.sql. MemoryStore keeps the skeleton
-// runnable without a third-party driver.
+// Store is the persistence boundary. SQLiteStore is the production adapter
+// (schema in core-db/schema/001_init.sql); MemoryStore is for tests/fallback.
 type Store interface {
 	SaveTask(ctx context.Context, value *task.Task) error
 	GetTask(ctx context.Context, id string) (*task.Task, error)

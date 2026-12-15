@@ -32,5 +32,5 @@ python -m unittest discover -s project/platform/core-validator -p "test_*.py"
 ## CI 建议
 
 1. 先跑校验器，失败即拒绝合并。
-2. 再跑 `cd project/platform/core-backend && go test ./... && go build -o ../bin/ops-platform ./cmd/ops-platform`（需要 Go 1.22+），以及 `cd project/platform/core-frontend && npm run build`。
+2. 再跑 `cd project/platform/core-backend && go test ./... && go build -o ../bin/ops-platform ./cmd/ops-platform`（需要 Go 1.26+），以及 `cd project/platform/core-frontend && npm run build`。
 3. 发布时只复制 `project/platform/` 内容到 `/opt/ops-platform/`。

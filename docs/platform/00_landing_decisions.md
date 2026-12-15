@@ -17,7 +17,7 @@ confirmed_by: human
 | D2 | 前端 = Vue3 + Vite | `core-frontend/` | React + Vite |
 | D3 | manifest JSON v2；workflow YAML | 实体/维度 `00_manifest.json`；`flow-*/workflow.yaml` | 统一 YAML |
 | D4 | 开发期校验器 = Python | `core-validator/`；不进入运行时 | Go 校验器 |
-| D5 | SQLite 先 schema + `store.Store` 接口 | `core-db/`、`core-backend/internal/store/` | 立即接 SQLite 驱动 |
+| D5 | SQLite WAL + `modernc.org/sqlite` + `store.Store` 适配器 | `core-db/`、`core-backend/internal/store/`、`data/ops-platform.db` | 暂缓 SQLite，先用内存 |
 | D6 | SSE 默认进度，轮询降级 | `core-backend/internal/api/` | WebSocket 默认 |
 
 原始附件保留在 `docs/temp/`（忽略、不入库）；基线副本为 `docs/platform/v4_landing_plan.md`。

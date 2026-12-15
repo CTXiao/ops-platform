@@ -1,6 +1,7 @@
 package task
 
 import (
+	"context"
 	"fmt"
 	"sync"
 	"time"
@@ -12,16 +13,21 @@ type Engine struct {
 	mu    sync.RWMutex
 	tasks map[string]*Task
 	subs  map[string]map[chan Event]struct{}
+	repo  Repository
 }
 
-func NewEngine() *Engine {
-	return &Engine{
+func NewEngine(repo ...Repository) *Engine {
+	engine := &Engine{
 		tasks: make(map[string]*Task),
 		subs:  make(map[string]map[chan Event]struct{}),
 	}
+	if len(repo) > 0 {
+		engine.repo = repo[0]
+	}
+	return engine
 }
 
-func (e *Engine) Create(taskType, title string) *Task {
+func (e *Engine) Create(ctx context.Context, taskType, title string) (*Task, error) {
 	now := time.Now().UTC()
 	task := &Task{
 		ID:        fmt.Sprintf("task-%d", now.UnixNano()),
@@ -40,18 +46,36 @@ func (e *Engine) Create(taskType, title string) *Task {
 			},
 		},
 	}
+	if e.repo != nil {
+		if err := e.repo.SaveTask(ctx, task); err != nil {
+			return nil, fmt.Errorf("persist task: %w", err)
+		}
+	}
 	e.mu.Lock()
 	e.tasks[task.ID] = task
 	e.mu.Unlock()
 	e.Publish(Event{TaskID: task.ID, Status: StatusPending, Message: "task created", At: now})
-	return task
+	return task, nil
 }
 
-func (e *Engine) Get(id string) (*Task, bool) {
+func (e *Engine) Get(ctx context.Context, id string) (*Task, bool) {
 	e.mu.RLock()
-	defer e.mu.RUnlock()
-	task, ok := e.tasks[id]
-	return task, ok
+	found, ok := e.tasks[id]
+	e.mu.RUnlock()
+	if ok {
+		return found, true
+	}
+	if e.repo == nil {
+		return nil, false
+	}
+	task, err := e.repo.GetTask(ctx, id)
+	if err != nil {
+		return nil, false
+	}
+	e.mu.Lock()
+	e.tasks[id] = task
+	e.mu.Unlock()
+	return task, true
 }
 
 func (e *Engine) All() []*Task {

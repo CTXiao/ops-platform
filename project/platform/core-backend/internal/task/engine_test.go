@@ -1,17 +1,21 @@
 package task
 
 import (
+	"context"
 	"testing"
 	"time"
 )
 
 func TestCreateGetAndPublish(t *testing.T) {
 	engine := NewEngine()
-	created := engine.Create("inspection", "demo")
+	created, err := engine.Create(context.Background(), "inspection", "demo")
+	if err != nil {
+		t.Fatalf("Create: %v", err)
+	}
 	if created.ID == "" || created.Status != StatusPending {
 		t.Fatalf("unexpected task: %+v", created)
 	}
-	if got, ok := engine.Get(created.ID); !ok || got.ID != created.ID {
+	if got, ok := engine.Get(context.Background(), created.ID); !ok || got.ID != created.ID {
 		t.Fatalf("Get(%q) = %+v, %v", created.ID, got, ok)
 	}
 

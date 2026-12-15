@@ -67,12 +67,16 @@ func (s *Server) createTask(w http.ResponseWriter, r *http.Request) {
 	if request.Title == "" {
 		request.Title = "新建任务"
 	}
-	created := s.Engine.Create(request.Type, request.Title)
+	created, err := s.Engine.Create(r.Context(), request.Type, request.Title)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
 	writeJSON(w, http.StatusCreated, created)
 }
 
 func (s *Server) getTask(w http.ResponseWriter, r *http.Request) {
-	found, ok := s.Engine.Get(r.PathValue("id"))
+	found, ok := s.Engine.Get(r.Context(), r.PathValue("id"))
 	if !ok {
 		writeError(w, http.StatusNotFound, "task not found")
 		return

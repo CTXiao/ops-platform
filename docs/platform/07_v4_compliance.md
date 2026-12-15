@@ -23,7 +23,8 @@ confirmed_by: human
 
 | V4 要求 | 状态 | 落地位置 | 缺口/下一步 |
 |---|---|---|---|
-| 一切执行任务化 | partial | `core-backend/internal/task`；`/api/v1/tasks` | 仅内存存储；SQLite adapter 未接 |
+| 一切执行任务化 | partial | `core-backend/internal/task`；`/api/v1/tasks` | 任务 API 已通；真实执行器未实现 |
+| 任务/步骤持久化 | done | `internal/store/sqlite.go`；`/api/v1/tasks` | 重启后可读取；迁移版本化未做 |
 | 模块/任务/步骤三级进度 | partial | 任务模型、SSE、前端 `TaskProgress` | 真实执行器/模块编排未实现 |
 | 状态枚举/心跳/卡住判定 | partial | `task.Status` 八态；SQLite `heartbeat_at/stuck` | 运行时心跳与卡住扫描未实现 |
 | 七种执行模式 | partial | `features[].mode` 枚举 | sync/async 有骨架；schedule/event/stream/interactive 未执行 |
@@ -60,7 +61,7 @@ confirmed_by: human
 | V4 要求 | 状态 | 落地位置 | 缺口/下一步 |
 |---|---|---|---|
 | Go 单二进制 | done | `core-backend`；`go test/build` 通过 | 前端尚未 embed 进二进制 |
-| SQLite WAL | partial | `core-db/schema/001_init.sql`；`store.Store` | 实际 SQLite adapter/migration 未接 |
+| SQLite WAL | done | `core-db/schema/001_init.sql`；`internal/store/sqlite.go` | 单 schema 启动执行；版本化 migration 未做 |
 | Vue3/React 静态资源 | done | `core-frontend`；`npm build` 通过 | — |
 | 插件目录/zip | partial | `ext-example` + manifest 模型 | 导入器/签名未实现 |
 | 离线单目录部署 | pending | Makefile/配置示例 | systemd/一键部署脚本未实现 |
@@ -83,7 +84,6 @@ confirmed_by: human
 
 | ID | 待决策 | 建议默认 | 触发条件 |
 |---|---|---|---|
-| P1 | SQLite 驱动 | `modernc.org/sqlite` | 需要持久化任务时 |
 | P2 | 认证方式 | 反向代理鉴权优先 | 需要多人/远程访问时 |
 | P3 | 插件签名/导入 | 目录导入 + 校验，zip 后置 | 有第一个外挂包时 |
 | P4 | 浏览器 AI Bridge | 只读白名单 + 平台确认 | 本地模型/外部模型接入时 |

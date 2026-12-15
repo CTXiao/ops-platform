@@ -1,8 +1,17 @@
 package task
 
-import "time"
+import (
+	"context"
+	"time"
+)
 
 // Status is shared by Task, Node and Step so the UI can render one progress model.
+// Repository is the persistence boundary implemented by store.SQLiteStore.
+type Repository interface {
+	SaveTask(ctx context.Context, value *Task) error
+	GetTask(ctx context.Context, id string) (*Task, error)
+}
+
 type Status string
 
 const (
