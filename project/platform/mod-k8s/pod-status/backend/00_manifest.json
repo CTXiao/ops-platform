@@ -20,5 +20,8 @@
   "features": [],
   "checks": [],
   "dimension": "backend",
-  "entry": "collect_pods.py"
+  "entry": "collect_pods.py",
+  "files": [
+    "collect_pods.py"
+  ]
 }

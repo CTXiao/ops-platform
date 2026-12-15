@@ -81,5 +81,8 @@
     "queries",
     "rules",
     "checks"
-  ]
+  ],
+  "applicability": {
+    "strength": "weak"
+  }
 }

@@ -20,5 +20,9 @@
   "features": [],
   "checks": [],
   "dimension": "backend",
-  "entry": "collect_inventory.py"
+  "entry": "collect_inventory.py",
+  "files": [
+    "associate.py",
+    "collect_inventory.py"
+  ]
 }

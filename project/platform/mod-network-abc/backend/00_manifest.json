@@ -20,5 +20,8 @@
   "features": [],
   "checks": [],
   "dimension": "backend",
-  "entry": "collect_interface.py"
+  "entry": "collect_interface.py",
+  "files": [
+    "collect_interface.py"
+  ]
 }

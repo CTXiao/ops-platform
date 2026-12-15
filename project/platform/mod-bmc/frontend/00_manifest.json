@@ -20,5 +20,8 @@
   "features": [],
   "checks": [],
   "dimension": "frontend",
-  "entry": "index.md"
+  "entry": "index.md",
+  "files": [
+    "index.md"
+  ]
 }

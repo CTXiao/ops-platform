@@ -31,6 +31,7 @@ confirmed_by: human
 - 目录只放实体；`infra/os/cloud/server` 等概念不建目录，只写 manifest 的 `entity.domain/type/tags` 和虚拟视图。
 - `object` 不是特殊 kind；统一用 `kind: module` + `entity` 元数据。
 - 实体前缀：`core-` 内核、`mod-` 功能模块、`flow-` 工作流、`ext-` 插件；`conf/data/bin` 为固定运行目录。
+- `mod-<subject>` 按“被管理的主题”命名，不按动作命名；采集/巡检/分析/操作由 `features[].mode` 和 `title` 表达。
 - 全局 ID = 实体路径；跨模块引用只用全 ID；禁止裸名引用。
 - 每个实体/维度目录必须有 `00_manifest.json`；代码内部目录不参与树，由维度 manifest 声明。
 - feature ID = `<module-id>.<feature>`；frontend/backend/db/commands/queries/rules/checks 共用同一 feature ID 关联。
@@ -177,10 +178,16 @@ updated: 2026-12-15
 ### 7.1 验证命令
 
 ```bash
+# 一键门禁（Linux）
+cd project/platform && make check
+
+# 分步
 python project/platform/core-validator/validate.py --root project/platform
 cd project/platform/core-backend && go test ./... && go build -o ../bin/ops-platform ./cmd/ops-platform
 cd project/platform/core-frontend && npm run build
 ```
+
+- Windows 一键：`project/platform/core-commands/check.ps1`。
 
 - 有 API/前端改动时追加冒烟：`/healthz`、任务创建/查询、静态页 200。
 - 有对象/能力/维度变更时追加：`00_manifest.json` 存在、feature ID 唯一、维度引用可解析。
@@ -205,6 +212,9 @@ cd project/platform/core-frontend && npm run build
 - 规则变更必须写：旧行为、新行为、影响路径、迁移/回滚方式；不写空泛原则。
 - 变更后清理引用：更新指向旧规则的链接/路径；不得让 `draft`/`archived` 继续作为有效 REF。
 - 无法判断级别：按更高一级处理，先问 human。
+- 待确认项必须有 owner、建议默认、触发条件；触发后按默认执行或标 `blocked`，不开放无限期。
+- 已决策只写 `00_landing_decisions.md`；未决/缺口只写 `07_v4_compliance.md`；同一信息只保留一处。
+- 过期/废弃项标 `archived` 并写替代；残留临时文件、旧 manifest、空概念目录在同一任务清理。
 
 ## 10. AI 读写与执行效率（全局）
 
@@ -218,5 +228,7 @@ cd project/platform/core-frontend && npm run build
 - 任务开始只读最小集：本文件→角色细则→目标 manifest/文档；禁止全仓扫描。
 - 变更只改必要文件；禁止边做边重构无关内容。
 - 跨模块引用只用 canonical ID；禁止裸名。
+- 多值字段必须用数组（`files/tags/dims/checks`）；单值才用 scalar，禁止用逗号分隔字符串。
+- 稳定、高频检查必须脚本化：默认跑 `make check` 或 `core-commands/check.ps1`，LLM 只解释失败。
 - 证据 = 命令 + 结果摘要 + diff；禁止“应该可以”。
 - 新规则先 `draft`；human 确认后 `active`；旧规则 `archived`。

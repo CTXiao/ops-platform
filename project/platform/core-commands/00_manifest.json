@@ -19,5 +19,10 @@
   "dimensions": {},
   "features": [],
   "checks": [],
-  "entry": "commands.yaml"
+  "entry": "commands.yaml",
+  "files": [
+    "commands.yaml",
+    "check.ps1",
+    "check.sh"
+  ]
 }

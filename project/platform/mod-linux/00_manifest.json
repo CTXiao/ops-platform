@@ -18,5 +18,11 @@
   "allowed_child_kinds": [],
   "dimensions": {},
   "features": [],
-  "checks": []
+  "checks": [],
+  "applicability": {
+    "strength": "strong",
+    "os_family": [
+      "linux"
+    ]
+  }
 }

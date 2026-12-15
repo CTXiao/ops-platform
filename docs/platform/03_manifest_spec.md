@@ -62,6 +62,7 @@ source: docs/platform/v4_landing_plan.md
 
 - 维度 manifest 的 `parent` 必须指向所属实体。
 - `features[].dimensions` 引用本节点已声明的维度名。
+- 维度 manifest 用 `entry` 表达主入口，用 `files` 数组表达全部载荷文件；多值字段禁止用逗号分隔字符串。
 
 ## feature
 

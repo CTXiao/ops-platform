@@ -20,5 +20,8 @@
   "features": [],
   "checks": [],
   "dimension": "queries",
-  "entry": "bmc.sql"
+  "entry": "bmc.sql",
+  "files": [
+    "bmc.sql"
+  ]
 }

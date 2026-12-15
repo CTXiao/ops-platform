@@ -52,5 +52,11 @@
     "backend",
     "frontend",
     "rules"
-  ]
+  ],
+  "applicability": {
+    "strength": "strong",
+    "cluster_type": [
+      "k8s"
+    ]
+  }
 }

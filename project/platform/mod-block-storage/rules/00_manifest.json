@@ -20,5 +20,8 @@
   "features": [],
   "checks": [],
   "dimension": "rules",
-  "entry": "order.yaml"
+  "entry": "order.yaml",
+  "files": [
+    "order.yaml"
+  ]
 }

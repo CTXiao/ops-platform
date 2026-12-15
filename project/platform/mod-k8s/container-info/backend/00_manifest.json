@@ -20,5 +20,8 @@
   "features": [],
   "checks": [],
   "dimension": "backend",
-  "entry": "collect_containers.py"
+  "entry": "collect_containers.py",
+  "files": [
+    "collect_containers.py"
+  ]
 }

@@ -95,5 +95,15 @@
     "queries",
     "rules",
     "checks"
-  ]
+  ],
+  "applicability": {
+    "strength": "strong",
+    "vendor": [
+      "huawei",
+      "h3c",
+      "dell",
+      "lenovo"
+    ],
+    "os_family": []
+  }
 }

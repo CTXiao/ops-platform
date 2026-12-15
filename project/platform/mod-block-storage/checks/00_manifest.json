@@ -20,5 +20,8 @@
   "features": [],
   "checks": [],
   "dimension": "checks",
-  "entry": "standard.yaml"
+  "entry": "standard.yaml",
+  "files": [
+    "standard.yaml"
+  ]
 }

@@ -1,6 +1,8 @@
 PYTHON ?= python
 
-.PHONY: validate test build backend frontend
+.PHONY: check validate test build backend frontend
+
+check: validate test build frontend
 
 validate:
 	$(PYTHON) core-validator/validate.py --root .

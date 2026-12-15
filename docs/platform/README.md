@@ -16,20 +16,17 @@ source: docs/platform/v4_landing_plan.md
 - `conf/`、`data/`、`bin/`：配置、运行数据、构建产物；`data/bin` 仅 manifest 入库。
 - 工作区根 `docs/`、`outputs/` 仍用于 workspace 级规范与过程产物，不进入部署包。
 
-## 关键落地决策
+## 决策与合规
 
-- 前端壳选 Vue3 + Vite；V4 允许 Vue3/React，选 Vue3 作为落地实现。
-- 后端核心 Go 1.22+；当前骨架不引入第三方依赖，SQLite 通过 `store.Store` 接口预留。
-- 开发期校验器用 Python 3 + PyYAML，运行时不依赖 Python；CI 可调用同一脚本。
-- manifest 用 JSON；workflow 用 YAML；两者均有 schema 文档和模板。
-- 所有执行必须任务化，进度按 module → task → step 分层；后端提供 SSE 通道。
-- 外部 AI 只做只读上下文与建议，执行必须回平台人工确认；骨架预留 `ai/` 边界，不直连内网。
+- 已决策项：[`00_landing_decisions.md`](00_landing_decisions.md)。
+- V4 合规矩阵、缺口、待决策项：[`07_v4_compliance.md`](07_v4_compliance.md)。
+- 未决项只在 07 §8 维护，本文件不复述。
 
 ## 快速校验
 
 ```bash
-python project/platform/core-validator/validate.py --root project/platform
-python -m unittest discover -s project/platform/core-validator -p "test_*.py"
+cd project/platform && make check
+# Windows: project/platform/core-commands/check.ps1
 ```
 
 ## 快速启动
@@ -51,6 +48,7 @@ npm run build
 - `project/platform/**/00_manifest.json`：实体/维度卡片、feature 映射、检查项。
 - `project/platform/flow-*/workflow.yaml`：DAG、数据流、人工确认、输出结构。
 - `project/platform/core-db/schema/001_init.sql`：任务、步骤、资产、插件、审计表。
-- `docs/platform/00_landing_decisions.md`：落地决策、备选方案与待确认项。
+- `docs/platform/00_landing_decisions.md`：已决策项。
+- `docs/platform/07_v4_compliance.md`：V4 合规矩阵、缺口与待决策项。
 - `docs/platform/rule_history.md`：旧规则归档记录。
 - `project/platform/core-validator/validate.py`：启动/CI 校验入口。

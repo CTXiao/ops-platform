@@ -18,6 +18,7 @@ OWNERS = {"lead", "dev", "review", "release", "human"}
 KINDS = {"platform", "component", "module", "dimension", "workflow", "extension", "support", "runtime"}
 MODES = {"sync", "async", "schedule", "event", "workflow", "interactive", "stream"}
 PROGRESS = {"module", "task", "step"}
+APPLICABILITY_DIMS = {"vendor", "os_family", "os_distro", "version_range", "service_type", "cluster_type", "k8s_version_range"}
 PAYLOAD = {
     "cmd", "internal", "src", "schema", "node_modules", "dist", "__pycache__",
     "backend", "frontend", "db", "rules", "commands", "queries", "checks",
@@ -88,6 +89,22 @@ def text(data: dict[str, Any], key: str, where: str, result: Result) -> str | No
     return value
 
 
+def check_applicability(value: Any, where: str, result: Result) -> None:
+    if value is None:
+        return
+    if not isinstance(value, dict):
+        result.error(f"{where}: applicability must be an object")
+        return
+    strength = value.get("strength")
+    if strength not in {"weak", "strong"}:
+        result.error(f"{where}: applicability.strength must be weak or strong")
+        return
+    if strength == "strong":
+        dims = [k for k in APPLICABILITY_DIMS if isinstance(value.get(k), list) and value.get(k)]
+        if not dims:
+            result.error(f"{where}: strong applicability requires at least one dimension")
+
+
 def expected_id(path: str) -> str:
     return "platform" if path == "" else "platform." + path.replace("/", ".")
 
@@ -131,6 +148,7 @@ def check_manifest(data: dict[str, Any], path: Path, root: Path, all_data: dict[
     entity = data.get("entity")
     if not isinstance(entity, dict) or not isinstance(entity.get("domain"), str) or not isinstance(entity.get("type"), str):
         result.error(f"{where}: entity.domain/type required")
+    check_applicability(data.get("applicability"), where, result)
     allowed = data.get("allowed_child_kinds")
     if not isinstance(allowed, list):
         result.error(f"{where}: allowed_child_kinds must be an array")

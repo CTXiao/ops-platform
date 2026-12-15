@@ -20,5 +20,8 @@
   "features": [],
   "checks": [],
   "dimension": "rules",
-  "entry": "pod.yaml"
+  "entry": "pod.yaml",
+  "files": [
+    "pod.yaml"
+  ]
 }

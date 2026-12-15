@@ -58,5 +58,11 @@
     "frontend",
     "commands",
     "rules"
-  ]
+  ],
+  "applicability": {
+    "strength": "strong",
+    "cluster_type": [
+      "k8s"
+    ]
+  }
 }

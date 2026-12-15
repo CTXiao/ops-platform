@@ -9,6 +9,13 @@ source: docs/platform/v4_landing_plan.md
 ## 运行
 
 ```bash
+# 一键
+cd project/platform && make check
+
+# Windows 一键
+# project/platform/core-commands/check.ps1
+
+# 分步
 python project/platform/core-validator/validate.py --root project/platform
 python -m unittest discover -s project/platform/core-validator -p "test_*.py"
 ```

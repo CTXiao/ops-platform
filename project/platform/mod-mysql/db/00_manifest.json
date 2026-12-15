@@ -20,5 +20,8 @@
   "features": [],
   "checks": [],
   "dimension": "db",
-  "entry": "schema.sql"
+  "entry": "schema.sql",
+  "files": [
+    "schema.sql"
+  ]
 }

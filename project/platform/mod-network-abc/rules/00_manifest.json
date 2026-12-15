@@ -20,5 +20,8 @@
   "features": [],
   "checks": [],
   "dimension": "rules",
-  "entry": "vendor.yaml"
+  "entry": "vendor.yaml",
+  "files": [
+    "vendor.yaml"
+  ]
 }

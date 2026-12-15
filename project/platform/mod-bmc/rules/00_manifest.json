@@ -20,5 +20,9 @@
   "features": [],
   "checks": [],
   "dimension": "rules",
-  "entry": "filter.yaml"
+  "entry": "filter.yaml",
+  "files": [
+    "associate.yaml",
+    "filter.yaml"
+  ]
 }

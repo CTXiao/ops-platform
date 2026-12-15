@@ -81,5 +81,11 @@
     "queries",
     "rules",
     "checks"
-  ]
+  ],
+  "applicability": {
+    "strength": "strong",
+    "vendor": [
+      "abc"
+    ]
+  }
 }

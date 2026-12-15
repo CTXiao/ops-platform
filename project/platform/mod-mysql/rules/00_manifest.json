@@ -20,5 +20,8 @@
   "features": [],
   "checks": [],
   "dimension": "rules",
-  "entry": "instance.yaml"
+  "entry": "instance.yaml",
+  "files": [
+    "instance.yaml"
+  ]
 }

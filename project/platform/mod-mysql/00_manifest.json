@@ -80,5 +80,14 @@
     "queries",
     "rules",
     "checks"
-  ]
+  ],
+  "applicability": {
+    "strength": "strong",
+    "service_type": [
+      "mysql"
+    ],
+    "version_range": [
+      ">=5.7"
+    ]
+  }
 }

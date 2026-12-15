@@ -20,5 +20,8 @@
   "features": [],
   "checks": [],
   "dimension": "commands",
-  "entry": "mysql.yaml"
+  "entry": "mysql.yaml",
+  "files": [
+    "mysql.yaml"
+  ]
 }

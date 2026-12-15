@@ -20,5 +20,8 @@
   "features": [],
   "checks": [],
   "dimension": "commands",
-  "entry": "order.yaml"
+  "entry": "order.yaml",
+  "files": [
+    "order.yaml"
+  ]
 }

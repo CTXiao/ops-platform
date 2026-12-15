@@ -20,5 +20,8 @@
   "features": [],
   "checks": [],
   "dimension": "backend",
-  "entry": "query_order.py"
+  "entry": "query_order.py",
+  "files": [
+    "query_order.py"
+  ]
 }

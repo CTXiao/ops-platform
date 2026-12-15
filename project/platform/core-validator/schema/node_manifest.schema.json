@@ -75,6 +75,9 @@
     "entity": {
       "$ref": "#/$defs/entity"
     },
+    "applicability": {
+      "type": "object"
+    },
     "allowed_child_kinds": {
       "type": "array",
       "items": {
