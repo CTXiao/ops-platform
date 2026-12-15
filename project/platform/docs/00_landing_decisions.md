@@ -34,9 +34,15 @@ source: docs/doc_dev/v4_landing_plan.md
 ## 仍待确认/下一阶段
 
 - D5 的 SQLite 驱动选型（建议 `modernc.org/sqlite`，纯 Go、便于离线单二进制）。
+- SQLite `Store` 适配器与 migration 执行（当前 schema + 接口 + 内存实现）。
+- workflow 执行器与 DAG 可视化（当前 YAML 定义、校验器、任务进度；无执行器/流程图）。
+- 插件导入/注册加载器（当前统一 manifest 模型与扩展目录约定，无 zip 导入器）。
+- 规则引擎运行时匹配（当前规则 YAML + validator，无 evaluator）。
+- 定时/事件/长驻流式模式（当前任务 API + SSE 骨架）。
 - 认证/授权模型（当前骨架未实现；V4 只要求预留权限边界）。
 - 外挂插件包签名与导入格式（目录或 zip；当前只登记接口）。
 - 浏览器 AI Bridge 的脱敏字段白名单与审计字段（当前只保留只读接口边界）。
+- 一键部署/systemd 注册脚本（当前 Makefile + 示例配置）。
 - Go 工具链在开发机的安装与 `go test` 执行（当前环境未安装 Go）。
 
 这些项不改变 V4 主干；确认后再补实现，不先行改造架构。
