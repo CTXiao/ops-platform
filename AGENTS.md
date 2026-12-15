@@ -145,6 +145,7 @@ updated: 2026-12-15
 - 工作区存在非本任务改动：停止，不覆盖、不 stash、不 checkout 丢弃他人改动。
 - 不自行切换分支、merge、rebase、push；任务明确要求除外。
 - 未经 human 明确确认，不执行 `push --force`、`reset --hard`、`clean -fd` 或公共历史改写。
+- 推送失败：保留本地 commit，报告远端错误；禁止改写历史；未成功不得声称已推送。
 
 ### 6.2 跟踪范围
 
@@ -230,5 +231,6 @@ cd project/platform/core-frontend && npm run build
 - 跨模块引用只用 canonical ID；禁止裸名。
 - 多值字段必须用数组（`files/tags/dims/checks`）；单值才用 scalar，禁止用逗号分隔字符串。
 - 稳定、高频检查必须脚本化：默认跑 `make check` 或 `core-commands/check.ps1`，LLM 只解释失败。
+- 校验规则变更时，同次更新 `core-validator` 和 `core-commands` 检查脚本；规则与脚本不得漂移。
 - 证据 = 命令 + 结果摘要 + diff；禁止“应该可以”。
 - 新规则先 `draft`；human 确认后 `active`；旧规则 `archived`。
