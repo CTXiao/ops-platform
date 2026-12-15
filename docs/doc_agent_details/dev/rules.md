@@ -8,14 +8,18 @@ confirmed_by: human
 
 ## 1. 开工前
 
-- 读 `AGENTS.md`、本细则、`docs/doc_dev/` 中与任务相关的 `active` 文档。
+- 读 `AGENTS.md`（含 §1.1 平台模型、§7 全流程闸门）、本细则、`docs/doc_dev/` 中与任务相关的 `active` 文档。
 - 执行 `git status --short --branch`；记录分支、HEAD、未提交改动。
+- 先确认 module ID、feature ID、涉及维度和允许写路径；缺项停止。
 - 只改任务路径；发现他人未提交改动，停止并报告 lead。
+- 遵守 `AGENTS.md` §10：只写必要代码/文档，不写无法验证的说明。
 - 目标目录未登记或模式不匹配：停止，让 lead 先登记。
 
 ## 2. 文件放置
 
-- 源码、构建配置、测试、随代码交付的说明：`project/<module>/`。
+- 源码、构建配置、测试、随代码交付的说明：实体模块目录（目标前缀 `core-*`、`mod-*`、`flow-*`、`ext-*`）。
+- feature code 只放实体模块的维度目录；`core-*` 只放通用能力，不写 vendor/feature 分支。
+- 每个实体/维度目录先有 `00_manifest.json`，再放 payload。
 - 初始化、计划、方案、开发说明：`docs/doc_dev/<topic>.md`。
 - 测试记录、构建记录、过程数据：`outputs/output_project/<topic>.<ext>`。
 - 个人草稿、临时分析：`outputs/output_agent/dev/<topic>.<ext>`。
@@ -24,7 +28,8 @@ confirmed_by: human
 
 ## 3. 新建模块
 
-- 模块目录使用 `project/<module>/`；`<module>` 小写单数、ASCII、能说明用途。
+- 先定义 module ID 和 feature ID：`<module-id>.<feature>`；全局唯一。
+- 模块目录使用实体前缀 `core-*|mod-*|flow-*|ext-*`；迁移前不得新增 `infra/os/cloud/server` 概念目录。
 - 建模块前先写 `docs/doc_dev/<topic>.md` 方案，状态 `draft`，写明模块职责和边界。
 - 模块内按语言惯例组织 `src`、`test`、`config`；不得在模块外新建未登记目录。
 - 模块名不得含 `new|final|temp|draft|v1|v2` 等状态、阶段、版本词。
@@ -33,6 +38,8 @@ confirmed_by: human
 ## 4. 实现规则
 
 - 先读后改；最小改动；不顺手重构无关代码。
+- feature 的 frontend/backend/db/commands/queries/rules/checks 共用同一 feature ID，并在 manifest 的 `dimensions` 中闭环；不靠文件名关联。
+- core 只加通用能力；vendor/feature 差异放模块，禁止 if-else 地狱。
 - 保持现有风格、构建方式和依赖管理方式。
 - 新增依赖必须有用途说明，并同次更新构建/锁定文件。
 - 新增、查询、修改、删除都按本细则；删除前确认无引用、无他人未提交内容。
@@ -58,6 +65,8 @@ confirmed_by: human
 ## 6. 验证
 
 - 运行模块测试、构建、静态检查；记录命令和结果。
+- 全量门禁：`python project/platform/validator/validate.py --root project`；`cd project/platform/backend && go test ./... && go build ./cmd/ops-platform`；`cd project/platform/frontend-shell && npm run build`。
+- API/前端改动追加冒烟：`/healthz`、任务创建/查询、静态页 200。
 - 无测试框架时至少做语法检查、导入/启动检查或最小可复现脚本。
 - 检查 `git diff --check`；确认无生成物、大文件、密钥、未登记路径。
 - 验证失败不得标 `active`，不得提交为完成。
@@ -65,7 +74,8 @@ confirmed_by: human
 ## 7. 提交
 
 - `git add <精确路径>`；只提交本任务文件。
-- 提交信息：`<type>(<scope>): <summary>`；scope 用模块名或目录名。
+- 提交前必须通过 `AGENTS.md` §7.1 全部门禁。
+- 提交信息：`<type>(<scope>): <summary>`；scope 用 module/feature ID 或目录名。
 - 重命名用 `git mv`；删除前检查引用；替代关系写入文档头。
 - 不切换分支、不 merge、不 rebase、不 push，除非任务明确要求。
 - 不执行 `push --force`、`reset --hard`、`clean -fd`。

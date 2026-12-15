@@ -24,6 +24,19 @@ confirmed_by: human
 - 禁止 `new|final|temp|tmp|draft|latest|old|bak|backup|copy|misc` 等临时或模糊词。
 - 禁止空格、中文、大写（`AGENTS.md` 除外）和无意义缩写。
 
+## 1.1 平台模型与命名不变量（目标模型，迁移中）
+
+- 目标：`project/platform/` 是唯一开发根；`project/` 只是 workspace 容器。
+- 整个 `platform` 是树；`tree` 是抽象，不是目录；禁止创建 `tree/`。
+- 目录只放实体；`infra/os/cloud/server` 等概念不建目录，只写 manifest 的 `entity.domain/type/tags` 和虚拟视图。
+- `object` 不是特殊 kind；统一用 `kind: module` + `entity` 元数据。
+- 实体前缀：`core-` 内核、`mod-` 功能模块、`flow-` 工作流、`ext-` 插件；`conf/data/bin` 为固定运行目录。
+- 全局 ID = 实体路径；跨模块引用只用全 ID；禁止裸名引用。
+- 每个实体/维度目录必须有 `00_manifest.json`；代码内部目录不参与树，由维度 manifest 声明。
+- feature ID = `<module-id>.<feature>`；frontend/backend/db/commands/queries/rules/checks 共用同一 feature ID 关联。
+- 当前仓库仍是迁移前结构；§2 路径表是当前可写路径；迁移完成前禁止新增 `project/infra|os|cloud|server` 等概念目录。
+- 新增实体无法按目标模型落位时停止，先由 lead 登记迁移路径。
+
 ## 2. 路径登记与扩展
 
 - 下表是唯一路径登记表；未登记路径不得创建文件或目录。
@@ -72,6 +85,10 @@ confirmed_by: human
 
 - 无对应细则或细则未加载：不得执行写操作。
 - 一个路径同一时间只允许一个写 agent；review 全程只读。
+- lead：维护平台模型、ID/命名、虚拟视图、路径登记和全流程规则；拥有最终一致性检查权。
+- dev：按 module/feature/dimension 实现；manifest-first；禁止把 feature 代码写进 core。
+- review：按 manifest/ID/维度/契约/构建测试做契约评审；只写评审报告。
+- release：只做冻结/发布；冻结前跑全量门禁；不改代码。
 
 ## 4. 状态、转换与自检
 
@@ -144,15 +161,29 @@ updated: 2026-12-15
 - 示例：`docs(agent-rules): add path registry and status gates`。
 - 重命名用 `git mv`；替代用新文件加 `source`/`superseded_by`；不删除历史。
 - 删除文件前检查引用；不得删除他人未提交内容。
+- 提交前必须通过 §7 验证闸门；测试、构建、校验器任一失败不得提交为完成。
 
-## 7. 最小执行流程
+## 7. Agent 全流程闸门
 
-1. 读本文件，再读 §3 对应细则。
-2. 确认 Git 根、分支、工作区；有他人未提交改动则停止。
-3. 查 §2 路径；未登记先登记，再创建。
-4. 小步修改；同步文档头、状态、`source`/`superseded_by`。
-5. 运行验证，完成 §4.1 自检，复核 `git diff`。
-6. 精确 `git add` 并提交；不夹带无关文件。
+1. 接单：读本文件→§3 对应细则→目标 manifest/文档；确认 Git 根、分支、工作区。
+2. 立契：写清 module ID、feature ID、允许路径、涉及维度、验收命令、期望状态；缺项停止。
+3. 设计：先改 `00_manifest.json`（entity/features/dimensions/contracts），再改 payload；概念不建目录。
+4. 实现：feature 代码只在所属模块维度内；core 只加通用能力；同次更新 manifest 和 docs。
+5. 验证：跑 §7.1 全部命令；失败不得进入评审或提交。
+6. 评审：review 按契约/ID/维度/测试逐项审；blocker 未关闭不得交付。
+7. 提交：只 add 本任务路径；commit `<type>(<scope>): <summary>`；不混 outputs/temp。
+8. 交付：记录命令、结果摘要、diff；需要发布时走 release 细则。
+
+### 7.1 验证命令
+
+```bash
+python project/platform/validator/validate.py --root project
+cd project/platform/backend && go test ./... && go build -o ../../bin/ops-platform ./cmd/ops-platform
+cd project/platform/frontend-shell && npm run build
+```
+
+- 有 API/前端改动时追加冒烟：`/healthz`、任务创建/查询、静态页 200。
+- 有对象/能力/维度变更时追加：`00_manifest.json` 存在、feature ID 唯一、维度引用可解析。
 
 ## 8. 违规与升级
 
@@ -174,3 +205,16 @@ updated: 2026-12-15
 - 规则变更必须写：旧行为、新行为、影响路径、迁移/回滚方式；不写空泛原则。
 - 变更后清理引用：更新指向旧规则的链接/路径；不得让 `draft`/`archived` 继续作为有效 REF。
 - 无法判断级别：按更高一级处理，先问 human。
+
+## 10. AI 读写与执行效率（全局）
+
+- 一行一条规则；只写可执行约束，不写背景、形容词、口号。
+- 全局规则只写一次；角色细节只写对应 agent 细则，用路径链接。
+- 表格只做映射；列表只做规则；代码块只放命令/模板。
+- 每条 gate 必须有命令或检查项；无检查项的规则删除。
+- 文档首屏给结论/当前状态；细节后置；长文按主题拆分。
+- 任务开始只读最小集：本文件→角色细则→目标 manifest/文档；禁止全仓扫描。
+- 变更只改必要文件；禁止边做边重构无关内容。
+- 跨模块引用只用 canonical ID；禁止裸名。
+- 证据 = 命令 + 结果摘要 + diff；禁止“应该可以”。
+- 新规则先 `draft`；human 确认后 `active`；旧规则 `archived`。

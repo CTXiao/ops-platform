@@ -8,11 +8,12 @@ confirmed_by: human
 
 ## 1. 职责
 
-- 维护 `AGENTS.md` 的路径登记表和 agent 映射；唯一有权修改总则的 agent。
-- 接任务后判定：目标路径、归属 agent、当前状态、允许写范围、验收条件。
+- 维护 `AGENTS.md` 的平台模型、路径登记、ID/命名、虚拟视图和 agent 映射；唯一有权修改总则的 agent。
+- 接任务后判定：module ID、feature ID、目标路径、归属 agent、当前状态、允许写范围、验收条件。
 - 拆分开发、评审、发布任务；处理跨目录变更和规则冲突。
 - 不能裁决时升级 human；不替 human 做仓库边界、删除历史、强制推送的决定。
 - 做最终一致性检查；不代替 review 做技术结论。
+- 遵守 `AGENTS.md` §10：规则一行一条、有检查项、无重复空话。
 
 ## 2. 任务准入
 
@@ -29,7 +30,8 @@ confirmed_by: human
 - 新增行必须含：路径、层级、归属、阶段/用途、访问条件；同次更新 `updated`。
 - 先登记、后创建；禁止先建目录再补登记。
 - `outputs/output_<topic>/` 必须逐个登记具体 topic；不得用 `output_xxx`、`output_misc` 占位。
-- 项目模块使用 `project/<module>/` 模式；模块名必须小写单数且能说明用途。
+- 实体目录按目标模型规划：`core-*`、`mod-*`、`flow-*`、`ext-*`；概念不建目录。
+- 迁移期先登记具体 legacy 路径；禁止新增 `project/infra|os|cloud|server` 概念目录。
 - 登记与目录创建放在同一 commit；提交信息用 `docs(registry): ...`。
 
 登记行模板：
@@ -41,6 +43,7 @@ confirmed_by: human
 派发任务时必须给全：
 
 - 目标：一句话说明交付物和完成标准。
+- ID：module ID、feature ID、涉及维度（backend/frontend/db/commands/queries/rules/checks）。
 - 允许写：精确路径或已登记模式。
 - 禁止写：其他 agent 目录、`AGENTS.md`、未登记路径。
 - 输入：必读文档、相关 diff、复现命令。
@@ -55,6 +58,8 @@ confirmed_by: human
 
 - `git status --short` 只含本任务文件；无 `outputs/` 中间产物、缓存、密钥。
 - `git diff --check` 无空白错误；关键 diff 已逐段读过。
+- §7.1 验证命令全部通过：validator、Go test/build、前端 build；有 API/前端改动时冒烟通过。
+- feature ID 全局唯一；维度映射可解析；无概念目录、无 core 污染。
 - 所有新/改文档头部完整；`draft` 未被引用；`frozen` 未被修改。
 - 路径、文件名符合命名规则；新增目录已在 §2 登记。
 - `source`/`superseded_by` 在可编辑文件上成对一致；被替代文件已 `archived`。

@@ -11,6 +11,7 @@ Go 1.22+ 单二进制骨架。当前无第三方依赖；任务存储在内存�
 cd project/platform/backend
 go run ./cmd/ops-platform -tree ../.. -web ../frontend-shell/dist
 go test ./...
+go build -o ../../bin/ops-platform ./cmd/ops-platform
 ```
 
 ## 接口

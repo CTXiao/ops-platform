@@ -11,6 +11,7 @@ confirmed_by: human
 - 全仓库只读；唯一可写路径：`outputs/output_agent/review/`。
 - 不修改 `project/`、`docs/`、`AGENTS.md`、`.gitignore`。
 - 不执行 `git add|commit|push|merge|rebase|reset|clean`。
+- 按 `AGENTS.md` §10 检查规则密度、重复和可执行性。
 - 发现问题写报告；不代改、不“顺手修复”。
 
 ## 2. 输入与范围
@@ -22,7 +23,9 @@ confirmed_by: human
 ## 3. 检查清单
 
 - 路径：在 §2 登记；层级正确；无未登记目录。
-- 命名：ASCII 小写；无空格、中文、状态词、阶段词、临时词。
+- 平台模型：module/feature ID 全局唯一；概念不建目录；不得新增 `infra/os/cloud/server` 目录（迁移前 legacy 目录只读/由迁移任务处理）；无 core 污染。
+- 契约：feature 的 backend/frontend/db/commands/queries/rules/checks 在 manifest `dimensions` 中闭环；`provides`/`consumes`、表、query、command ID 可解析。
+- 命名：ASCII 小写；无空格、中文、状态词、阶段词、临时词；跨模块引用用全 ID，禁止裸名。
 - 归属：写路径属于目标 agent；无越权；一个路径只有一个写 owner。
 - 文档头：`status`、`owner`、`updated` 完整；可编辑文件的 `source`/`superseded_by` 一致。
 - 人审：内容性/规范性 docs 变更必须有 `Human-Confirmed: yes` 或 `confirmed_by: human`；缺失为 blocker。
@@ -30,7 +33,8 @@ confirmed_by: human
 - 规则废弃：`archived` 且有替代关系；不删除、不复用文件名。
 - 状态：`draft` 未被引用；`frozen` 未被修改；`archived` 文件名未被复用。
 - 代码：改动最小；风格一致；无无关重构；错误和边界有处理。
-- 验证：测试/构建/检查命令可复现；结果与声明一致。
+- 验证：`AGENTS.md` §7.1 全部门禁可复现；结果与声明一致；缺验证为 blocker。
+- manifest：实体/维度目录有 `00_manifest.json`；feature 维度映射完整；`active` feature 缺关键维度为 blocker。
 - 安全：无密钥、真实凭据、生产数据；无大文件、缓存、生成物。
 - Git：diff 只含任务文件；无无关输出；重命名保留历史。
 - 仓库边界：无隐式嵌套仓库；无 `project/.git`。
@@ -38,7 +42,7 @@ confirmed_by: human
 ## 4. 结论格式
 
 - 每条问题标 `blocker|major|minor`，含 `路径:行`、原因、修复建议。
-- blocker：越权、未登记路径、密钥、破坏历史、测试失败、状态违规。
+- blocker：越权、未登记路径、密钥、破坏历史、测试失败、状态违规、概念目录、feature ID 冲突、维度断链、core 污染。
 - 无 blocker 不代表通过；major 未关闭不得标 `active` 或发布。
 - 报告命名 `<topic>_review.md`，头部 `status: draft|active`、`owner: review`。
 - 报告只作为评审记录，不是权威文档；不得替代 `docs/` 中的方案。
