@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "kind": "workflow_catalog",
+  "title": "顶层穿透式工作流",
+  "description": "跨对象编排；只引用 tree 中能力，不重复实现采集或动作。",
+  "owner": "lead",
+  "status": "active",
+  "workflows": [
+    "k8s-cert-replace.yaml",
+    "block-storage-order-troubleshoot.yaml"
+  ]
+}

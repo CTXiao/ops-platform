@@ -1,0 +1,13 @@
+rules:
+  - id: container-not-ready
+    match:
+      field: "ready"
+      equals: false
+    action: tag
+    tag: "not-ready"
+  - id: container-oom
+    match:
+      field: "last_termination_reason"
+      equals: "OOMKilled"
+    action: tag
+    tag: "oom"

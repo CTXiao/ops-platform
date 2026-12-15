@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "id": "infra.server",
+  "path": "infra/server",
+  "kind": "branch",
+  "title": "服务器",
+  "description": "服务器及其 BMC、OS 关联入口。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "infra",
+  "allowed_child_kinds": [
+    "object"
+  ],
+  "applicability": {},
+  "capabilities": [],
+  "checks": []
+}

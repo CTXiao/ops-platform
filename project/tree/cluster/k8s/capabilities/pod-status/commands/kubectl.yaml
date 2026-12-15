@@ -1,0 +1,11 @@
+cluster_type: k8s
+commands:
+  pods:
+    command: "kubectl -n {namespace} get pods -o wide"
+    timeout_seconds: 30
+  events:
+    command: "kubectl -n {namespace} get events --sort-by=.lastTimestamp"
+    timeout_seconds: 30
+  describe:
+    command: "kubectl -n {namespace} describe pod {pod}"
+    timeout_seconds: 30

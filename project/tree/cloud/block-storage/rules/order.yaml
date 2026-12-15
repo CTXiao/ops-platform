@@ -1,0 +1,15 @@
+rules:
+  - id: order-stuck
+    description: "Order pending beyond threshold."
+    match:
+      field: "status"
+      in: ["pending", "creating"]
+    threshold_minutes: 30
+    action: tag
+    tag: "stuck"
+  - id: order-failed
+    match:
+      field: "status"
+      equals: "failed"
+    action: tag
+    tag: "failed"

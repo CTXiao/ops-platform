@@ -1,0 +1,8 @@
+cluster_type: k8s
+commands:
+  container_detail:
+    command: "kubectl -n {namespace} get pod {pod} -o json"
+    timeout_seconds: 30
+  logs:
+    command: "kubectl -n {namespace} logs {pod} -c {container} --tail=200"
+    timeout_seconds: 30

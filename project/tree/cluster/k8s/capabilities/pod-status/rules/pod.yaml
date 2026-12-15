@@ -1,0 +1,19 @@
+rules:
+  - id: pod-not-ready
+    match:
+      field: "ready"
+      equals: false
+    action: tag
+    tag: "not-ready"
+  - id: pod-crashloop
+    match:
+      field: "waiting_reason"
+      equals: "CrashLoopBackOff"
+    action: tag
+    tag: "crashloop"
+  - id: pod-high-restarts
+    match:
+      field: "restarts"
+      greater_than: 5
+    action: tag
+    tag: "restart-high"

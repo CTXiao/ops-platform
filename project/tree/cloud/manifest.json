@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "id": "cloud",
+  "path": "cloud",
+  "kind": "branch",
+  "title": "云产品/业务工作流",
+  "description": "云产品、订单、业务工作流对象入口。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "",
+  "allowed_child_kinds": [
+    "object"
+  ],
+  "applicability": {},
+  "capabilities": [],
+  "checks": []
+}

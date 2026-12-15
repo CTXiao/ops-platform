@@ -1,0 +1,17 @@
+# Copy to config.yaml for local use. Do not commit real credentials.
+server:
+  addr: ":8080"
+  web_dir: "platform/frontend-shell/dist"
+database:
+  driver: "sqlite"
+  dsn: "data/ops-platform.db"
+tree:
+  root: "tree"
+tasks:
+  heartbeat_seconds: 15
+  stuck_seconds: 300
+  max_nodes: 2000
+ai:
+  enabled: false
+  mode: "read_only_bridge"
+  allowed_fields: ["task_id", "node_id", "step_id", "status", "summary"]

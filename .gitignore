@@ -26,6 +26,7 @@ temp/
 *.log
 *.bak
 *.orig
+*.tsbuildinfo
 
 # Build / test artifacts
 node_modules/
@@ -49,3 +50,11 @@ venv/
 
 # Process outputs are ignored by default; register before retaining.
 /outputs/
+
+# V4 project runtime / local config / build outputs
+/project/data/
+/project/bin/
+/project/conf/config.yaml
+/project/conf/config.local.yaml
+/project/platform/backend/ops-platform
+/project/platform/backend/ops-platform.exe

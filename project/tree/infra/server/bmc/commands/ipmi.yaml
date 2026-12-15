@@ -1,0 +1,12 @@
+vendor: generic
+protocol: ipmi
+commands:
+  inventory:
+    command: "ipmitool fru print"
+    timeout_seconds: 30
+  sensors:
+    command: "ipmitool sensor list"
+    timeout_seconds: 30
+  power_status:
+    command: "ipmitool chassis power status"
+    timeout_seconds: 15

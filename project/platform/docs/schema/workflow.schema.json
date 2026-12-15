@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ops-platform.local/schemas/workflow.schema.json",
+  "title": "V4 workflow",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "id",
+    "title",
+    "owner",
+    "status",
+    "inputs",
+    "steps",
+    "outputs"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "owner": {
+      "enum": [
+        "lead",
+        "dev",
+        "review",
+        "release",
+        "human"
+      ]
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "active",
+        "frozen",
+        "archived"
+      ]
+    },
+    "version": {
+      "type": "string"
+    },
+    "inputs": {
+      "type": "array"
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "capability"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "capability": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mode": {
+            "enum": [
+              "sync",
+              "async",
+              "schedule",
+              "event",
+              "workflow",
+              "interactive",
+              "stream"
+            ]
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "confirm": {
+            "type": "boolean"
+          },
+          "destructive": {
+            "type": "boolean"
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "outputs": {
+      "type": "array"
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,11 @@
+rules:
+  - id: image-deduplicate
+    description: "Group by image repo + tag + digest."
+    key_fields: ["repository", "tag", "digest"]
+  - id: image-flag-latest
+    description: "Flag mutable latest tags for review."
+    match:
+      field: "tag"
+      equals: "latest"
+    action: tag
+    tag: "mutable-tag"

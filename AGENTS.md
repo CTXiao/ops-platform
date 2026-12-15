@@ -54,6 +54,7 @@ confirmed_by: human
 - `docs/`、`outputs/` 下 L2 默认不再建子目录；确需分层，先登记具体路径。
 - 根目录只允许 `AGENTS.md`、`.gitignore`、`.git/` 和三个预设目录；禁止散落脚本、日志、配置文件、临时文件。
 - `project/` 根只允许模块目录和构建入口文件（如 `package.json`、`pyproject.toml`）；入口文件由 dev 维护。
+- V4 项目根 = `project/`；固定子目录为 `platform/`、`tree/`、`workflows/`、`extensions/`、`data/`、`conf/`、`bin/`；`data/`、`bin/` 不入库。
 - 目录本身不承载 `status`；目录内文档按 §4 独立标注，源码状态由对应文档承载。
 
 ## 3. Agent 与细则映射

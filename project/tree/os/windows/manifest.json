@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "id": "os.windows",
+  "path": "os/windows",
+  "kind": "object",
+  "title": "Windows",
+  "description": "Windows 强相关命令与检查入口。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "os",
+  "allowed_child_kinds": [],
+  "applicability": {
+    "strength": "strong",
+    "os_family": [
+      "windows"
+    ]
+  },
+  "capabilities": [],
+  "checks": []
+}

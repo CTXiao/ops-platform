@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "id": "cluster.k8s.capabilities.cert-replace",
+  "path": "cluster/k8s/capabilities/cert-replace",
+  "kind": "capability",
+  "title": "K8s 证书替换",
+  "description": "预检→计划→人工确认→备份→替换→重启→验证。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "cluster/k8s",
+  "allowed_child_kinds": [],
+  "applicability": {
+    "strength": "strong",
+    "cluster_type": [
+      "k8s"
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "cluster.k8s.cert-replace",
+      "title": "K8s 证书替换",
+      "mode": "interactive",
+      "applicability": {
+        "strength": "strong",
+        "cluster_type": [
+          "k8s"
+        ]
+      },
+      "progress": "step",
+      "backend": "backend/cert_replace.py",
+      "rules": [
+        "rules/cert.yaml"
+      ],
+      "ui": "frontend/index.md",
+      "requires_confirmation": true,
+      "workflow": "workflows/k8s-cert-replace.yaml"
+    }
+  ],
+  "checks": []
+}

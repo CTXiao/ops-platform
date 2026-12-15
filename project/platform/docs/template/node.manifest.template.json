@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "id": "<path.with.dots>",
+  "path": "<path/with/slashes>",
+  "kind": "branch",
+  "title": "<title>",
+  "description": "<what this node owns and excludes>",
+  "owner": "dev",
+  "status": "draft",
+  "parent": "<parent/path or null>",
+  "allowed_child_kinds": [
+    "branch"
+  ],
+  "applicability": {
+    "strength": "weak"
+  },
+  "capabilities": [],
+  "checks": []
+}

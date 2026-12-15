@@ -1,0 +1,23 @@
+schema_version: "1.0"
+id: "<workflow-id>"
+title: "<workflow title>"
+description: "<what crosses which objects>"
+owner: dev
+status: draft
+version: "0.1.0"
+inputs:
+  - name: "<input>"
+    type: string
+    required: true
+steps:
+  - id: "<step-id>"
+    title: "<step title>"
+    capability: "<global.capability.id>"
+    mode: async
+    depends_on: []
+    confirm: false
+    destructive: false
+    outputs: ["<output_var>"]
+outputs:
+  - name: "<result>"
+    source: ["<output_var>"]

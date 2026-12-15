@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "id": "infra.network.h3c",
+  "path": "infra/network/h3c",
+  "kind": "vendor",
+  "title": "H3C 网络设备",
+  "description": "H3C 厂商卡片；命令与解析独立维护。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "infra/network",
+  "allowed_child_kinds": [],
+  "applicability": {
+    "strength": "strong",
+    "vendor": [
+      "h3c"
+    ],
+    "os_family": [],
+    "version_range": []
+  },
+  "capabilities": [],
+  "checks": []
+}

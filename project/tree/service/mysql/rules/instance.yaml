@@ -1,0 +1,7 @@
+rules:
+  - id: mysql-multi-instance-key
+    description: "Instance identity is asset_id + port; do not collapse by host."
+    key_fields: ["asset_id", "port", "instance_id"]
+  - id: mysql-version-strong
+    description: "Version-specific checks must declare applicability.version_range."
+    require_applicability: ["version_range"]

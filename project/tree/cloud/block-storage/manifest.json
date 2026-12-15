@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "id": "cloud.block-storage",
+  "path": "cloud/block-storage",
+  "kind": "object",
+  "title": "块存储订单",
+  "description": "块存储订单异常排查的对象与原子能力。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "cloud",
+  "allowed_child_kinds": [],
+  "applicability": {
+    "strength": "weak"
+  },
+  "capabilities": [
+    {
+      "id": "cloud.block-storage.order-status",
+      "title": "订单状态查询",
+      "mode": "async",
+      "applicability": {
+        "strength": "weak"
+      },
+      "progress": "step",
+      "backend": "backend/query_order.py",
+      "rules": [
+        "rules/order.yaml"
+      ],
+      "ui": "frontend/index.md",
+      "requires_confirmation": false
+    }
+  ],
+  "checks": []
+}

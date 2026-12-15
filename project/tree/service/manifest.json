@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "id": "service",
+  "path": "service",
+  "kind": "branch",
+  "title": "基础服务/中间件/数据库",
+  "description": "MySQL 等多实例服务对象。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "",
+  "allowed_child_kinds": [
+    "object"
+  ],
+  "applicability": {},
+  "capabilities": [],
+  "checks": []
+}

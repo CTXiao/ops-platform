@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "id": "infra.network.huawei",
+  "path": "infra/network/huawei",
+  "kind": "vendor",
+  "title": "华为网络设备",
+  "description": "华为厂商卡片；命令与解析独立维护。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "infra/network",
+  "allowed_child_kinds": [],
+  "applicability": {
+    "strength": "strong",
+    "vendor": [
+      "huawei"
+    ],
+    "os_family": [],
+    "version_range": []
+  },
+  "capabilities": [],
+  "checks": []
+}

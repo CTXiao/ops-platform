@@ -1,0 +1,11 @@
+rules:
+  - id: cert-expiry-window
+    description: "Warn below 30 days, block below 7 days without explicit approval."
+    warn_days: 30
+    block_days: 7
+  - id: cert-backup-required
+    description: "Backup must exist before replace."
+    require: ["backup_path"]
+  - id: cert-confirm-required
+    description: "Destructive step requires human confirmation."
+    require_confirmation: true

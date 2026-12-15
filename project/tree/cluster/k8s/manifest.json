@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "id": "cluster.k8s",
+  "path": "cluster/k8s",
+  "kind": "branch",
+  "title": "Kubernetes",
+  "description": "多 K8s 集群、节点、Pod、Container、证书等对象与能力。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "cluster",
+  "allowed_child_kinds": [
+    "capability"
+  ],
+  "applicability": {
+    "strength": "strong",
+    "cluster_type": [
+      "k8s"
+    ],
+    "k8s_version_range": [
+      ">=1.24"
+    ]
+  },
+  "capabilities": [],
+  "checks": []
+}

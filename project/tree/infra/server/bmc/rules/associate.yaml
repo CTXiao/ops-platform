@@ -1,0 +1,19 @@
+rules:
+  - id: bmc-by-serial
+    priority: 10
+    match:
+      field: "serial"
+      exists: true
+    link: "asset.serial"
+  - id: bmc-by-ip
+    priority: 20
+    match:
+      field: "ip"
+      exists: true
+    link: "asset.ip"
+  - id: bmc-by-cluster
+    priority: 30
+    match:
+      field: "cluster_id"
+      exists: true
+    link: "cluster.id"

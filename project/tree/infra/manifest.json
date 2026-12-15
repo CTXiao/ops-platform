@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "id": "infra",
+  "path": "infra",
+  "kind": "branch",
+  "title": "基础设施",
+  "description": "服务器、BMC、存储、网络设备等基础设施对象。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "",
+  "allowed_child_kinds": [
+    "branch",
+    "vendor"
+  ],
+  "applicability": {},
+  "capabilities": [],
+  "checks": []
+}

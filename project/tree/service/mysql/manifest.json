@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "id": "service.mysql",
+  "path": "service/mysql",
+  "kind": "object",
+  "title": "MySQL",
+  "description": "多实例 MySQL 采集、检查与关联。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "service",
+  "allowed_child_kinds": [],
+  "applicability": {
+    "strength": "strong",
+    "service_type": [
+      "mysql"
+    ],
+    "version_range": [
+      ">=5.7"
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "service.mysql.instance-inventory",
+      "title": "MySQL 实例清单",
+      "mode": "sync",
+      "applicability": {
+        "strength": "strong",
+        "service_type": [
+          "mysql"
+        ]
+      },
+      "progress": "step",
+      "backend": "backend/collect_instance.py",
+      "commands": [
+        "commands/mysql.yaml"
+      ],
+      "rules": [
+        "rules/instance.yaml"
+      ],
+      "requires_confirmation": false
+    }
+  ],
+  "checks": []
+}

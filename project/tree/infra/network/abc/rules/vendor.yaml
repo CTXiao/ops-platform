@@ -1,0 +1,14 @@
+rules:
+  - id: abc-interface-up
+    description: "Keep administratively and physically up interfaces."
+    match:
+      field: "status"
+      equals: "up"
+    action: keep
+  - id: abc-interface-ignore-loopback
+    description: "Loopback interfaces are inventory-only."
+    match:
+      field: "name"
+      prefix: "LoopBack"
+    action: tag
+    tag: "inventory-only"

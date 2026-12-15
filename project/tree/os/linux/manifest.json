@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "id": "os.linux",
+  "path": "os/linux",
+  "kind": "object",
+  "title": "Linux",
+  "description": "Linux 通用能力与发行版覆盖。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "os",
+  "allowed_child_kinds": [],
+  "applicability": {
+    "strength": "strong",
+    "os_family": [
+      "linux"
+    ],
+    "os_distro": [
+      "centos",
+      "ubuntu",
+      "kylin",
+      "openeuler"
+    ]
+  },
+  "capabilities": [],
+  "checks": []
+}

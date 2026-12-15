@@ -1,0 +1,11 @@
+vendor: abc
+object_type: network_device
+commands:
+  interface_inventory:
+    command: "display interface brief"
+    timeout_seconds: 30
+    parser: "backend/collect_interface.py"
+  interface_detail:
+    command: "display interface {interface}"
+    timeout_seconds: 30
+    parser: "backend/collect_interface.py"

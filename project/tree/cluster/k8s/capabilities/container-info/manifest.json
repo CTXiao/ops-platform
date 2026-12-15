@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "id": "cluster.k8s.capabilities.container-info",
+  "path": "cluster/k8s/capabilities/container-info",
+  "kind": "capability",
+  "title": "Container 信息",
+  "description": "容器镜像、资源、挂载、重启次数与日志入口。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "cluster/k8s",
+  "allowed_child_kinds": [],
+  "applicability": {
+    "strength": "strong",
+    "cluster_type": [
+      "k8s"
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "cluster.k8s.container-info",
+      "title": "Container 信息",
+      "mode": "async",
+      "applicability": {
+        "strength": "strong",
+        "cluster_type": [
+          "k8s"
+        ]
+      },
+      "progress": "step",
+      "backend": "backend/collect_containers.py",
+      "commands": [
+        "commands/kubectl.yaml"
+      ],
+      "rules": [
+        "rules/container.yaml"
+      ],
+      "requires_confirmation": false
+    }
+  ],
+  "checks": []
+}

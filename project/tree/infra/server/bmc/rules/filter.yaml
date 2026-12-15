@@ -1,0 +1,14 @@
+rules:
+  - id: bmc-drop-empty-serial
+    description: "Empty serial is not a usable association key."
+    match:
+      field: "serial"
+      equals: ""
+    action: drop
+  - id: bmc-normalize-manufacturer
+    description: "Normalize vendor aliases."
+    match:
+      field: "manufacturer"
+      in: ["HUAWEI", "Huawei", "huawei"]
+    action: set
+    value: "huawei"

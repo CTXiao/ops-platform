@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "id": "root",
+  "path": "",
+  "kind": "root",
+  "title": "Ops Platform 资源/能力树",
+  "description": "唯一真相源；所有对象、能力、规则、UI、DB 映射必须挂在此树。",
+  "owner": "lead",
+  "status": "active",
+  "parent": null,
+  "allowed_child_kinds": [
+    "branch"
+  ],
+  "applicability": {},
+  "capabilities": [],
+  "checks": []
+}

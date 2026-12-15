@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "id": "os",
+  "path": "os",
+  "kind": "branch",
+  "title": "操作系统",
+  "description": "Linux/Windows 命令体系与版本差异入口。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "",
+  "allowed_child_kinds": [
+    "object"
+  ],
+  "applicability": {},
+  "capabilities": [],
+  "checks": []
+}
