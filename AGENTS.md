@@ -38,6 +38,10 @@ confirmed_by: human
 | `docs/` | L1 | lead | 通用；阅读文本容器，不放过程产物 | 全员读；仅对应子目录 owner 写 |
 | `docs/doc_agent_details/<agent>/` | L2 | 对应 agent | 通用；agent 执行细则 | 全员读；agent 只写本目录；lead 可写全部 |
 | `docs/doc_dev/` | L2 | dev | 初始化/计划/方案/开发；过程阅读文本 | 全员读；dev 写；release 冻结时仅改 `status`/`updated`；其他只读 |
+| `docs/doc_dev/platform/` | L3 | dev | 平台规则、manifest/workflow 规范 | 全员读；dev 写；其他只读 |
+| `docs/doc_dev/platform/schema/` | L4 | dev | JSON Schema（manifest/workflow/task） | 全员读；dev 写；其他只读 |
+| `docs/doc_dev/platform/template/` | L4 | dev | manifest/workflow 模板 | 全员读；dev 写；其他只读 |
+| `docs/doc_dev/platform/example/` | L4 | dev | 任务/workflow 示例 | 全员读；dev 写；其他只读 |
 | `docs/doc_release/` | L2 | release | 发布/回滚/版本；发布阅读文本 | 全员读；release 写；其他只读 |
 | `docs/doc_resources/` | L2 | lead | 通用；参考资料 | 全员读；仅 lead 写；引用须注明来源 |
 | `outputs/` | L1 | lead | 开发/过程；过程输出容器，不放源码或交付主体，默认不入库 | 全员读；仅对应子目录 owner 写 |
@@ -53,8 +57,8 @@ confirmed_by: human
 - `<topic>` 为具体用途名；首次创建 `outputs/output_<topic>/` 前必须在本表新增该具体路径。
 - `docs/`、`outputs/` 下 L2 默认不再建子目录；确需分层，先登记具体路径。
 - 根目录只允许 `AGENTS.md`、`.gitignore`、`.git/` 和三个预设目录；禁止散落脚本、日志、配置文件、临时文件。
-- `project/` 根只允许模块目录和构建入口文件（如 `package.json`、`pyproject.toml`）；入口文件由 dev 维护。
-- V4 项目根 = `project/`；固定子目录为 `platform/`、`tree/`、`workflows/`、`extensions/`、`data/`、`conf/`、`bin/`；`data/`、`bin/` 不入库。
+- `project/` 根只允许 `manifest.json`、V4 固定子目录和构建入口文件（如 `Makefile`、`package.json`）；入口文件由 dev 维护。
+- V4 项目根 = `project/`；`project/manifest.json` 是树根；其下 `platform/`（平台分支）与 `infra/os/service/cluster/cloud/` 资源分支、`workflows/`、`extensions/`、`conf/`、`data/`、`bin/`；`data/`、`bin/` 仅 manifest 入库。
 - 目录本身不承载 `status`；目录内文档按 §4 独立标注，源码状态由对应文档承载。
 
 ## 3. Agent 与细则映射

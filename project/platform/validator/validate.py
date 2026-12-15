@@ -19,10 +19,24 @@ import yaml
 
 STATUSES = {"draft", "active", "frozen", "archived"}
 OWNERS = {"lead", "dev", "review", "release", "human"}
-KINDS = {"root", "branch", "vendor", "object", "capability"}
+KINDS = {"root", "branch", "vendor", "object", "capability", "support", "runtime"}
 MODES = {"sync", "async", "schedule", "event", "workflow", "interactive", "stream"}
 PROGRESS_LEVELS = {"module", "task", "step"}
-PAYLOAD_DIRS = {"backend", "frontend", "db", "rules", "commands", "schemas"}
+PAYLOAD_DIRS = {
+    "backend",
+    "frontend",
+    "db",
+    "rules",
+    "commands",
+    "schema",
+    "schemas",
+    "cmd",
+    "internal",
+    "src",
+    "node_modules",
+    "dist",
+    "__pycache__",
+}
 CONTAINER_DIRS = {"capabilities"}
 APPLICABILITY_DIMS = {
     "vendor",
@@ -414,14 +428,14 @@ def validate_workflows(project_root: Path, result: Result) -> None:
 
 def validate_tree(project_root: Path) -> Result:
     result = Result()
-    validate_manifests(project_root / "tree", project_root, result)
+    validate_manifests(project_root, project_root, result)
     validate_workflows(project_root, result)
     return result
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Validate V4 tree manifests and workflows")
-    parser.add_argument("--root", type=Path, default=Path("."), help="project root containing tree/ and workflows/")
+    parser.add_argument("--root", type=Path, default=Path("."), help="project tree root containing manifest.json and workflows/")
     parser.add_argument("--json", action="store_true", help="emit a JSON summary")
     args = parser.parse_args(argv)
     root = args.root.resolve()

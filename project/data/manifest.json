@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "id": "data",
+  "path": "data",
+  "kind": "runtime",
+  "title": "运行数据",
+  "description": "SQLite、任务产物、日志；运行内容不入库，仅本 manifest 入库。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "",
+  "allowed_child_kinds": [],
+  "applicability": {},
+  "capabilities": [],
+  "checks": []
+}

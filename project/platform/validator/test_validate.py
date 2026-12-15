@@ -46,20 +46,19 @@ def manifest(
 
 
 def build_project(root: Path) -> None:
-    tree = root / "tree"
     write_json(
-        tree / "manifest.json",
+        root / "manifest.json",
         manifest("root", "", "root", None, ["branch"], []),
     )
     write_json(
-        tree / "infra" / "manifest.json",
+        root / "infra" / "manifest.json",
         manifest("infra", "infra", "branch", "", ["branch"], []),
     )
     write_json(
-        tree / "infra" / "network" / "manifest.json",
+        root / "infra" / "network" / "manifest.json",
         manifest("infra.network", "infra/network", "branch", "infra", ["vendor"], []),
     )
-    node = tree / "infra" / "network" / "abc"
+    node = root / "infra" / "network" / "abc"
     (node / "backend").mkdir(parents=True)
     (node / "backend" / "collect.py").write_text("print('ok')\n", encoding="utf-8")
     write_json(
@@ -108,11 +107,18 @@ def build_project(root: Path) -> None:
         workflows / "manifest.json",
         {
             "schema_version": "1.0",
-            "kind": "workflow_catalog",
+            "id": "workflows",
+            "path": "workflows",
+            "kind": "branch",
             "title": "workflows",
             "description": "test",
             "owner": "lead",
             "status": "active",
+            "parent": "",
+            "allowed_child_kinds": [],
+            "applicability": {},
+            "capabilities": [],
+            "checks": [],
             "workflows": ["demo.yaml"],
         },
     )
@@ -156,7 +162,7 @@ class ValidatorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             build_project(root)
-            (root / "tree" / "infra" / "network" / "empty").mkdir()
+            (root / "infra" / "network" / "empty").mkdir()
             result = validate_tree(root)
             self.assertFalse(result.ok)
             self.assertTrue(
@@ -168,7 +174,7 @@ class ValidatorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             build_project(root)
-            manifest_path = root / "tree" / "infra" / "network" / "abc" / "manifest.json"
+            manifest_path = root / "infra" / "network" / "abc" / "manifest.json"
             data = json.loads(manifest_path.read_text(encoding="utf-8"))
             data["capabilities"][0]["applicability"] = {"strength": "strong"}
             write_json(manifest_path, data)

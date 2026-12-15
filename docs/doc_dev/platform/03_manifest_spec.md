@@ -8,10 +8,11 @@ source: docs/doc_dev/v4_landing_plan.md
 
 ## 位置
 
-- 根：`tree/manifest.json`。
-- 节点：`tree/<path>/manifest.json`。
-- 能力卡片：`tree/.../capabilities/<name>/manifest.json`，`parent` 指向所属域节点。
-- `backend/`、`frontend/`、`db/`、`rules/`、`commands/` 是载荷目录，不单独要求 manifest。
+- 根：`project/manifest.json`。
+- 节点：`project/<path>/manifest.json`。
+- 能力卡片：`project/.../capabilities/<name>/manifest.json`，`parent` 指向所属域节点。
+- `platform/backend`、`frontend-shell`、`db`、`validator` 是平台子节点，需 manifest；其内部 `cmd/internal/src/schema` 是载荷目录。
+- 节点卡片下的 `backend/frontend/db/rules/commands` 也是载荷目录；由父 manifest 声明映射，不要求每个载荷子目录再放 manifest。
 
 ## 必填字段
 
@@ -19,8 +20,8 @@ source: docs/doc_dev/v4_landing_plan.md
 |---|---|---|
 | `schema_version` | string | 固定 `1.0` |
 | `id` | string | 与路径对应的点号 ID；根为 `root` |
-| `path` | string | 相对 `tree/` 的路径；根为空字符串 |
-| `kind` | string | `root/branch/vendor/object/capability` |
+| `path` | string | 相对 `project/` 的路径；根为空字符串 |
+| `kind` | string | `root/branch/vendor/object/capability/support/runtime` |
 | `title` | string | 手册标题 |
 | `description` | string | 职责边界 |
 | `owner` | string | `lead/dev/review/release/human` |

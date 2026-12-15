@@ -33,7 +33,9 @@
         "branch",
         "vendor",
         "object",
-        "capability"
+        "capability",
+        "support",
+        "runtime"
       ]
     },
     "title": {
@@ -74,7 +76,9 @@
           "branch",
           "vendor",
           "object",
-          "capability"
+          "capability",
+          "support",
+          "runtime"
         ]
       }
     },

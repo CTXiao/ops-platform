@@ -9,7 +9,7 @@ source: docs/doc_dev/v4_landing_plan.md
 ## 位置
 
 - 顶层跨域编排：`workflows/*.yaml`。
-- 域内局部编排：`tree/<path>/workflows/*.yaml`。
+- 域内局部编排：`project/<path>/workflows/*.yaml`。
 - `workflows/manifest.json` 登记顶层 workflow 文件。
 
 ## 必填字段

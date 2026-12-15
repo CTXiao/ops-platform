@@ -11,8 +11,8 @@ source: docs/doc_dev/v4_landing_plan.md
 ## 根目录映射
 
 - V4 的 `ops-platform/` 根映射为工作区的 `project/`。
-- `project/platform/`：Go 内核、前端壳、SQLite schema、平台规则与校验器。
-- `project/tree/`：唯一真相源，节点 manifest 即卡片/手册/检查标准。
+- `project/platform/`：Go 内核、前端壳、SQLite schema、校验器。
+- `project/`：唯一真相源；根 manifest + 各层 manifest 即卡片/手册/检查标准。
 - `project/workflows/`：跨对象穿透工作流，只编排、不重复实现能力。
 - `project/extensions/`：外挂插件包导入目录；默认不随代码提交。
 - `project/data/`、`project/bin/`：运行数据与构建产物，默认不入库。
@@ -30,28 +30,28 @@ source: docs/doc_dev/v4_landing_plan.md
 ## 快速校验
 
 ```bash
-python platform/docs/validator/validate.py --root .
-python -m unittest discover -s platform/docs/validator -p "test_*.py"
+python project/platform/validator/validate.py --root project
+python -m unittest discover -s project/platform/validator -p "test_*.py"
 ```
 
 ## 快速启动
 
 ```bash
 # 后端（需 Go 1.22+）
-cd platform/backend
-go run ./cmd/ops-platform -tree ../../tree -web ../frontend-shell/dist
+cd project/platform/backend
+go run ./cmd/ops-platform -tree ../.. -web ../frontend-shell/dist
 
 # 前端（需 Node 20+）
-cd platform/frontend-shell
+cd project/platform/frontend-shell
 npm install
 npm run build
 ```
 
 ## 目录职责
 
-- `tree/manifest.json`：根层级、命名和校验约束。
-- `tree/**/manifest.json`：节点手册、对象 schema、适用性、能力卡片、检查项。
-- `workflows/*.yaml`：DAG、数据流、人工确认、输出结构。
-- `platform/db/schema/001_init.sql`：任务、步骤、资产、插件、审计表。
-- `platform/docs/00_landing_decisions.md`：落地决策、备选方案与待确认项。
-- `platform/docs/validator/validate.py`：启动/CI 校验入口。
+- `project/manifest.json`：根层级、命名和校验约束。
+- `project/**/manifest.json`：节点手册、对象 schema、适用性、能力卡片、检查项。
+- `project/workflows/*.yaml`：DAG、数据流、人工确认、输出结构。
+- `project/platform/db/schema/001_init.sql`：任务、步骤、资产、插件、审计表。
+- `docs/doc_dev/platform/00_landing_decisions.md`：落地决策、备选方案与待确认项。
+- `project/platform/validator/validate.py`：启动/CI 校验入口。

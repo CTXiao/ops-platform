@@ -9,13 +9,13 @@ source: docs/doc_dev/v4_landing_plan.md
 ## 运行
 
 ```bash
-python platform/docs/validator/validate.py --root .
-python -m unittest discover -s platform/docs/validator -p "test_*.py"
+python project/platform/validator/validate.py --root project
+python -m unittest discover -s project/platform/validator -p "test_*.py"
 ```
 
 ## 检查内容
 
-- `tree/` 根与节点 manifest 存在、路径/ID/父节点一致。
+- `project/` 根与节点 manifest 存在、路径/ID/父节点一致。
 - 目录层级符合 `allowed_child_kinds`。
 - 能力 ID 全局唯一；引用文件存在。
 - 强相关能力必须有 `applicability` 维度；模式合法。
@@ -25,5 +25,5 @@ python -m unittest discover -s platform/docs/validator -p "test_*.py"
 ## CI 建议
 
 1. 先跑校验器，失败即拒绝合并。
-2. 再跑 `cd platform/backend && go test ./...`（需要 Go 1.22+）和前端 `npm run build`。
+2. 再跑 `cd project/platform/backend && go test ./...`（需要 Go 1.22+）和前端 `npm run build`。
 3. 发布时只复制 `project/` 内容到 `/opt/ops-platform/`。

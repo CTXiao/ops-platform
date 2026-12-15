@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "id": "extensions",
+  "path": "extensions",
+  "kind": "support",
+  "title": "外挂插件",
+  "description": "外挂包导入与注册入口；包结构与 tree 子树一致。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "",
+  "allowed_child_kinds": [],
+  "applicability": {},
+  "capabilities": [],
+  "checks": []
+}

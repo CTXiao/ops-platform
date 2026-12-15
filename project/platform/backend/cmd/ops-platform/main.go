@@ -16,7 +16,7 @@ import (
 
 func main() {
 	addr := flag.String("addr", ":8080", "HTTP listen address")
-	treeRoot := flag.String("tree", "../../tree", "path to tree/")
+	treeRoot := flag.String("tree", "../..", "path to project tree root")
 	webDir := flag.String("web", "../frontend-shell/dist", "path to built frontend")
 	flag.Parse()
 

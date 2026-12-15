@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "id": "bin",
+  "path": "bin",
+  "kind": "runtime",
+  "title": "构建产物",
+  "description": "Go 二进制/打包产物；内容不入库，仅本 manifest 入库。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "",
+  "allowed_child_kinds": [],
+  "applicability": {},
+  "capabilities": [],
+  "checks": []
+}

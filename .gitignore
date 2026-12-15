@@ -52,8 +52,10 @@ venv/
 /outputs/
 
 # V4 project runtime / local config / build outputs
-/project/data/
-/project/bin/
+/project/data/*
+!/project/data/manifest.json
+/project/bin/*
+!/project/bin/manifest.json
 /project/conf/config.yaml
 /project/conf/config.local.yaml
 /project/platform/backend/ops-platform

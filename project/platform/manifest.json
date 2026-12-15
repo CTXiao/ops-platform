@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "id": "platform",
+  "path": "platform",
+  "kind": "branch",
+  "title": "平台内核",
+  "description": "Go 后端、前端壳、SQLite schema、校验器；平台组件是树中的平台分支。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "",
+  "allowed_child_kinds": [
+    "support"
+  ],
+  "applicability": {},
+  "capabilities": [],
+  "checks": []
+}
