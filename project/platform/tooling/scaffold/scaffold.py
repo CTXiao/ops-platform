@@ -288,9 +288,7 @@ def cmd_workflow(args) -> None:
 
 def cmd_requirement(args) -> None:
     req_dir = AGENTS_D / "project/platform/requirement"
-    index = req_dir / "index.md"
-    if not index.exists():
-        fail(f"requirement index missing: {index}")
+    req_dir.mkdir(parents=True, exist_ok=True)
     existing = sorted(p.name for p in req_dir.glob("[0-9][0-9][0-9]_*.md"))
     next_id = "001" if not existing else f"{int(existing[-1][:3]) + 1:03d}"
     topic = check_name(args.topic, "topic")
@@ -303,8 +301,12 @@ def cmd_requirement(args) -> None:
         render(
             load_template("requirement.md"),
             {
+                "id": next_id,
+                "status": args.status,
                 "owner": args.owner,
                 "batch": args.batch,
+                "labels": args.labels,
+                "priority": args.priority,
                 "updated": datetime.date.today().isoformat(),
                 "source": args.source,
                 "title": args.title,
@@ -313,29 +315,10 @@ def cmd_requirement(args) -> None:
                 "scope_out": args.scope_out,
                 "accept": args.accept,
                 "related": args.related,
-                "backlog": args.backlog,
             },
         ),
     )
-
-    row = (
-        f"| {next_id} | [{args.title}]({target.name}) | {args.status} | {args.owner} | "
-        f"{args.batch} | {args.accept_text} | {args.backlog} |"
-    )
-    lines = index.read_text(encoding="utf-8").splitlines()
-    header_at = next(i for i, line in enumerate(lines) if line.startswith("| ID |"))
-    last = header_at
-    for i in range(header_at + 1, len(lines)):
-        line = lines[i]
-        if not line.startswith("|"):
-            break
-        if set(line.strip()) <= set("|- "):
-            continue
-        last = i
-    lines.insert(last + 1, row)
-    index.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"registered {next_id} in requirement/index.md")
-
+    print("next: make index")
 
 def cmd_doc(args) -> None:
     kind = args.kind
@@ -424,9 +407,9 @@ def main(argv: list[str] | None = None) -> int:
     req.add_argument("--scope-in", default="TODO")
     req.add_argument("--scope-out", default="TODO")
     req.add_argument("--accept", default="TODO: 可执行验收。")
-    req.add_argument("--accept-text", default="TODO")
     req.add_argument("--related", default="—")
-    req.add_argument("--backlog", default="—")
+    req.add_argument("--labels", default="—")
+    req.add_argument("--priority", default="p2", choices=["p0", "p1", "p2"])
 
     doc = sub.add_parser("doc", help="create an AGENTS.d document with header")
     doc.add_argument("kind", choices=sorted(DOC_DIRS))

@@ -1,6 +1,9 @@
 <!--
+status: accepted
 owner: lead
 batch: B03
+labels: security
+priority: p2
 updated: 2026-12-16
 source: human 2026-12-16：凭据在服务器/网络/登录都有，问如何区分
 -->
@@ -24,4 +27,3 @@ source: human 2026-12-16：凭据在服务器/网络/登录都有，问如何区
 ## 关联
 
 - 文档：`spec/manifest.md` feature.secrets、`status/compliance.md`
-- backlog：—

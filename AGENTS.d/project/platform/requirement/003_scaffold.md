@@ -1,6 +1,9 @@
 <!--
+status: done
 owner: lead
 batch: B02
+labels: tooling
+priority: p1
 updated: 2026-12-16
 source: human 2026-12-16：模板应复用、JSON 应走 schema、避免手写漂移
 -->
@@ -18,10 +21,9 @@ source: human 2026-12-16：模板应复用、JSON 应走 schema、避免手写�
 
 ## 验收
 
-- `scaffold.py` 可生成 module/dimension/workflow/doc/release。
-- 未知字段被 validator 拒绝；有对应单测。
+- `scaffold.py` 可生成 5 类骨架。
+- 未知字段与空话描述被 validator 拒绝；有对应单测。
 
 ## 关联
 
 - 文档：`spec/scaffold.md`、`spec/validation.md`、`tooling/scaffold`
-- backlog：A002

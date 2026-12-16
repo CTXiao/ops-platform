@@ -86,4 +86,4 @@ flow/server/acceptance
 3. 建 `flow/server/acceptance`，引用上述 feature。
 4. 为 secret 引用增加启动校验与审计字段。
 
-以上为设计顺序，不是待办来源；工作待办见 `../status/backlog.md`。
+以上为设计顺序，不是执行来源；执行项见 `../requirement/005_serveracceptance.md`。

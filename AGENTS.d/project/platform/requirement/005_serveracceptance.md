@@ -1,6 +1,9 @@
 <!--
+status: accepted
 owner: dev
 batch: B03
+labels: domain, acceptance
+priority: p1
 updated: 2026-12-16
 source: human 2026-12-16：服务器接维验收涉及项目/网段/密码、BMC、OS、检查与巡检
 -->
@@ -24,4 +27,3 @@ source: human 2026-12-16：服务器接维验收涉及项目/网段/密码、BMC
 ## 关联
 
 - 文档：`domain/server_acceptance.md`
-- backlog：—

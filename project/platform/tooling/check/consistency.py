@@ -1,86 +1,144 @@
 #!/usr/bin/env python3
-"""Check that requirement index, requirement cards and backlog agree."""
+"""Validate requirement cards and keep the generated index in sync."""
 
 from __future__ import annotations
 
+import argparse
 import re
 import sys
 from pathlib import Path
 
-PLATFORM = Path(__file__).resolve().parents[2]
-WORKSPACE = PLATFORM.parents[1]
+WORKSPACE = Path(__file__).resolve().parents[4]
 REQ_DIR = WORKSPACE / "AGENTS.d/project/platform/requirement"
 INDEX = REQ_DIR / "index.md"
-BACKLOG = WORKSPACE / "AGENTS.d/project/platform/status/backlog.md"
 
 STATUS = {"proposed", "accepted", "doing", "done", "dropped"}
-ROW = re.compile(r"^\| (\d{3}) \| \[([^\]]+)\]\(([^)]+)\) \| ([a-z]+) \| ([a-z]+) \| (B\d{2}) \| (.*?) \| (.*?) \|$")
-ITEM = re.compile(r"^### ([AD]\d{3}) ")
-REF = re.compile(r"^- 需求：(\d{3})$")
+PRIORITY = {"p0", "p1", "p2"}
+TASK = re.compile(r"^- \[( |x)\] (.+?)(?:\s*\|\s*(.*))?$")
+CARD = re.compile(r"^(\d{3})_[a-z0-9]+\.md$")
+HEADER = re.compile(r"^(status|owner|batch|labels|priority|source): (.*)$")
+
+
+def parse_card(path: Path) -> tuple[dict[str, str], list[dict[str, str]], list[str]]:
+    errors: list[str] = []
+    meta: dict[str, str] = {}
+    tasks: list[dict[str, str]] = []
+    text = path.read_text(encoding="utf-8")
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "<!--":
+        return meta, tasks, [f"{path.name}: missing front matter"]
+    for line in lines[1:]:
+        if line.strip() == "-->":
+            break
+        m = HEADER.match(line.strip())
+        if m:
+            meta[m.group(1)] = m.group(2).strip()
+    for key in ("status", "owner", "batch", "labels", "priority", "source"):
+        if not meta.get(key):
+            errors.append(f"{path.name}: front matter missing '{key}'")
+    if meta.get("status") and meta["status"] not in STATUS:
+        errors.append(f"{path.name}: invalid status '{meta['status']}'")
+    if meta.get("priority") and meta["priority"] not in PRIORITY:
+        errors.append(f"{path.name}: invalid priority '{meta['priority']}'")
+    for line in lines:
+        m = TASK.match(line)
+        if not m:
+            continue
+        fields = {}
+        for part in (m.group(3) or "").split("|"):
+            if "=" in part:
+                k, v = part.split("=", 1)
+                fields[k.strip()] = v.strip()
+        task = {"done": "x" if m.group(1) == "x" else " ", "title": m.group(2).strip()}
+        task.update(fields)
+        tasks.append(task)
+        for key in ("owner", "状态", "验收"):
+            if not task.get(key):
+                errors.append(f"{path.name}: task '{task['title']}' missing '{key}='")
+    if meta.get("status") in {"proposed", "dropped"} and tasks:
+        errors.append(f"{path.name}: status '{meta['status']}' cannot carry execution items")
+    if meta.get("status") == "done" and any(t["done"] == " " for t in tasks):
+        errors.append(f"{path.name}: status done but has open execution items")
+    return meta, tasks, errors
+
+
+def build_index(cards: list[tuple[str, dict[str, str], list[dict[str, str]]]]) -> str:
+    rows = []
+    for rid, meta, tasks in cards:
+        done = sum(1 for t in tasks if t["done"] == "x")
+        progress = f"{done}/{len(tasks)}" if tasks else "—"
+        title = meta.get("title", "")
+        rows.append(
+            f"| {rid} | [{title}]({meta['file']}) | {meta['status']} | {meta['owner']} | "
+            f"{meta['priority']} | {meta['batch']} | {meta['labels']} | {progress} |"
+        )
+    head = [
+        "<!--",
+        "generated: tooling/check/consistency.py --write",
+        "do not edit: 修改需求请改 NNN_*.md 后重跑 make index",
+        "-->",
+        "# 需求清单",
+        "",
+        "由需求卡生成，勿手工编辑。状态与执行项以卡为准。",
+        "",
+        "| ID | 需求 | 状态 | owner | 优先级 | 批次 | 标签 | 执行项 |",
+        "|---|---|---|---|---|---|---|---|",
+        *rows,
+        "",
+        "## 口径",
+        "",
+        "- 状态：`proposed` 待确认，`accepted` 已确认，`doing` 实施中，`done` 完成，`dropped` 废弃。",
+        "- 执行项写在卡内 `## 执行项`，格式 `- [ ] 标题 | owner=… | 状态=open|doing|blocked | 验收=…`。",
+        "- 需求 `done` 要求全部执行项勾选。",
+    ]
+    return "\n".join(head)
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--write", action="store_true", help="regenerate the index")
+    args = parser.parse_args()
+
     errors: list[str] = []
-    if not INDEX.exists():
-        print(f"error: missing {INDEX}")
-        return 1
-    if not BACKLOG.exists():
-        print(f"error: missing {BACKLOG}")
-        return 1
-
-    rows: dict[str, dict[str, str]] = {}
-    for line in INDEX.read_text(encoding="utf-8").splitlines():
-        m = ROW.match(line)
+    cards: list[tuple[str, dict[str, str], list[dict[str, str]]]] = []
+    for path in sorted(REQ_DIR.glob("[0-9][0-9][0-9]_*.md")):
+        m = CARD.match(path.name)
         if not m:
+            errors.append(f"{path.name}: file name must be NNN_topic.md")
             continue
-        rid, title, link, status, owner, batch, _accept, backlog_ref = m.groups()
-        if rid in rows:
-            errors.append(f"index: duplicate requirement {rid}")
-        if status not in STATUS:
-            errors.append(f"index: {rid} invalid status {status}")
-        if not (REQ_DIR / link).exists():
-            errors.append(f"index: {rid} card missing: {link}")
-        rows[rid] = {"status": status, "backlog": backlog_ref.strip()}
+        meta, tasks, card_errors = parse_card(path)
+        errors.extend(card_errors)
+        meta["file"] = path.name
+        if not meta.get("title"):
+            for line in path.read_text(encoding="utf-8").splitlines():
+                if line.startswith("# "):
+                    meta["title"] = line[2:].strip()
+                    break
+        cards.append((m.group(1), meta, tasks))
 
-    cards = {item.name[:3] for item in REQ_DIR.glob("[0-9][0-9][0-9]_*.md")}
-    for rid in sorted(set(rows) - cards):
-        errors.append(f"index: {rid} has no card file")
-    for rid in sorted(cards - set(rows)):
-        errors.append(f"card {rid} is not listed in index")
+    if not cards:
+        print("error: no requirement cards found")
+        return 1
 
-    items: dict[str, str] = {}
-    current = ""
-    for line in BACKLOG.read_text(encoding="utf-8").splitlines():
-        head = ITEM.match(line)
-        if head:
-            current = head.group(1)
-            items[current] = ""
-            continue
-        ref = REF.match(line)
-        if ref and current:
-            items[current] = ref.group(1)
-    for item, rid in items.items():
-        if not rid:
-            errors.append(f"backlog {item}: missing '- 需求：<ID>' line")
-        elif rid not in rows:
-            errors.append(f"backlog {item}: unknown requirement {rid}")
+    ids = [rid for rid, _, _ in cards]
+    if len(set(ids)) != len(ids):
+        errors.append("duplicate requirement id")
 
-    for rid, row in rows.items():
-        declared = {x for x in row["backlog"].split() if x not in {"", "—"}}
-        actual = {item for item, ref in items.items() if ref == rid}
-        for missing in sorted(declared - actual):
-            errors.append(f"index {rid}: declares {missing} but backlog does not cite it")
-        for extra in sorted(actual - declared):
-            errors.append(f"index {rid}: backlog cites {extra} but index does not list it")
-        if row["status"] == "dropped" and actual:
-            errors.append(f"index {rid}: status {row['status']} cannot own backlog items")
+    expected = build_index(cards)
+    if args.write:
+        INDEX.write_text(expected + "\n", encoding="utf-8", newline="\n")
+    elif not INDEX.exists():
+        errors.append("requirement/index.md missing; run make index")
+    elif INDEX.read_text(encoding="utf-8").rstrip() != expected.rstrip():
+        errors.append("requirement/index.md is stale; run make index")
 
     for message in errors:
         print(f"ERROR {message}")
     if errors:
-        print(f"FAILED requirements={len(rows)} cards={len(cards)} backlog={len(items)}")
+        print(f"FAILED requirements={len(cards)}")
         return 1
-    print(f"OK requirements={len(rows)} cards={len(cards)} backlog={len(items)}")
+    open_tasks = sum(1 for _, _, tasks in cards for t in tasks if t["done"] == " ")
+    print(f"OK requirements={len(cards)} open_tasks={open_tasks}")
     return 0
 
 

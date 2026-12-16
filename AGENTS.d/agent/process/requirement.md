@@ -15,30 +15,32 @@ confirmed_by: human
 
 ```text
 human 请求 / 讨论
--> 需求清单登记（requirement/index.md）
--> 需求卡（可选，requirement/NNN_topic.md）
--> 执行项（status/backlog.md，引用需求 ID）
+-> 需求卡（requirement/NNN_topic.md，卡头 front matter）
+-> 执行项（卡内 `## 执行项`，带 owner/状态/验收）
 -> 实现 + 验收
--> 需求状态 done
+-> 勾选执行项 + 需求状态 done
+-> 生成清单（make index）
 ```
 
-- 讨论结论必须转成需求，不能只留在对话。
-- 一次讨论产生的一批需求登记为同一批次（`Bxx`），便于追溯来源。
+- 讨论结论必须转成需求卡，不能只留在对话。
+- 一次讨论产生的一批需求用同一 `batch`，便于追溯来源。
 - 需求只能由 human 提出或确认；agent 可起草 `proposed`，不得自行改 `accepted`。
+- 清单 `index.md` 是生成物，不手工编辑。
 
 ## 登记需求
 
-1. 在 `requirement/index.md` 追加一行：ID、标题、状态、owner、批次、验收摘要、backlog。
-2. 需要正文（范围、约束、多验收项）时建卡 `NNN_<topic>.md`，链接回清单。
-3. 状态只在清单维护；卡内不写状态，避免两处漂移。
-4. 没有可执行验收的需求不得转 `accepted`。
+1. `python tooling/scaffold/scaffold.py req <topic>` 生成卡与编号。
+2. 改卡头：`status`、`owner`、`batch`、`labels`、`priority`、`source`。
+3. 写正文：目标、范围（含/不含）、验收、关联。
+4. `make index` 重生成清单；`make check` 校验。
+5. 没有可执行验收的需求不得转 `accepted`。
 
 ## 拆执行项
 
-- 需求进入实施时，在 `status/backlog.md` 增加条目，写 `需求：<ID>`。
+- 需求进入实施时，在卡内 `## 执行项` 增加一行：`- [ ] 标题 | owner=… | 状态=open|doing|blocked | 验收=…`。
 - 一条需求可拆多条；同一执行项只归属一条需求。
-- 无需求的执行项不允许存在；临时结构清理也要先登记需求。
-- 需求 `done` = 其全部 backlog 条目完成且验收通过。
+- 没有需求就没有执行项；临时结构清理也要先登记需求。
+- 完成后勾选 `[x]`；需求 `done` = 全部执行项勾选且验收通过。
 
 ## 分类
 
@@ -74,7 +76,7 @@ human 请求 / 讨论
 ## 输出
 
 - 需求清单行 + 可选需求卡；
-- 对应的 backlog 条目；
+- 对应的卡内执行项；
 - manifest diff；
 - 至少一个第二种类型/反例测试结果；
 - 被拒绝方案及原因。
@@ -90,11 +92,11 @@ human 请求 / 讨论
 ## 反模式
 
 - 讨论完只改代码，不登记需求；
-- backlog 直接写“下一步”，不挂需求；
+- 只写“下一步”不落到需求卡；
 - 先写代码，再补模型；
 - 每个模块自建 credential/notification/config 目录；
 - 用文档清单代替 manifest 单一来源。
 
 ## 引用
 
-- `AGENTS.md` §4.1、§4.4；`AGENTS.d/project/platform/requirement/index.md`；`AGENTS.d/project/platform/status/backlog.md`；`AGENTS.d/project/platform/spec/manifest.md`。
+- `AGENTS.md` §4.1、§4.4；`AGENTS.d/project/platform/requirement/<NNN>_<topic>.md`；`AGENTS.d/project/platform/spec/manifest.md`。

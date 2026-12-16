@@ -30,8 +30,8 @@ AGENTS.d/
 ├── project/platform/          # 做什么：与代码目录对齐
 │   ├── decision/landing.md
 │   ├── spec/task.md|manifest.md|naming.md|workflow.md|validation.md|ai.md|scaffold.md
-│   ├── requirement/index.md|<NNN>_<topic>.md
-│   ├── status/compliance.md|backlog.md
+│   ├── requirement/<NNN>_<topic>.md|index.md
+│   ├── status/compliance.md
 │   ├── domain/server_acceptance.md
 │   └── history/rule_history.md|release_<topic>.md
 ├── archive/                   # 以前是什么；status: archived
@@ -92,7 +92,7 @@ project/platform/
 | 已决策项 | `AGENTS.d/project/platform/decision/landing.md` |
 | 需求状态与缺口 | `AGENTS.d/project/platform/status/compliance.md` |
 | 需求清单与需求状态 | `AGENTS.d/project/platform/requirement/index.md` |
-| 工作待办 | `AGENTS.d/project/platform/status/backlog.md` |
+| 执行项与进度 | `AGENTS.d/project/platform/requirement/NNN_*.md` 的 `## 执行项` |
 | 服务器接维等领域设计 | `AGENTS.d/project/platform/domain/server_acceptance.md` |
 | 规则历史、发布说明 | `AGENTS.d/project/platform/history/` |
 | 历史架构基线 | `AGENTS.d/archive/v4_landing_plan.md`；仅追溯时读 |
@@ -117,14 +117,14 @@ project/platform/
 | 角色 | 必读细则 | 可写 |
 |---|---|---|
 | lead | `AGENTS.d/agent/lead/rules.md` | `AGENTS.md`、`.gitignore`、`AGENTS.d/agent/`、`AGENTS.d/project/platform/{requirement,decision,spec,status,history}/`、`AGENTS.d/archive/`、`outputs/output_agent/lead/` |
-| dev | `AGENTS.d/agent/dev/rules.md` | `project/`、`AGENTS.d/project/platform/domain/`、`AGENTS.d/project/platform/status/backlog.md` 的 Development 区、`outputs/output_project/`、`outputs/output_agent/dev/` |
+| dev | `AGENTS.d/agent/dev/rules.md` | `project/`、`AGENTS.d/project/platform/domain/`、`AGENTS.d/project/platform/requirement/NNN_*.md` 的 `## 执行项`、`outputs/output_project/`、`outputs/output_agent/dev/` |
 | review | `AGENTS.d/agent/review/rules.md` | 仅 `outputs/output_agent/review/`；其余只读 |
 | release | `AGENTS.d/agent/release/rules.md` | `AGENTS.d/project/platform/history/release_<topic>.md`、`outputs/output_agent/release/`；`project/` 只读 |
 
 - 无对应细则或细则未加载：不得写。
 - 一个路径同一时间只允许一个写 owner。
-- `requirement/index.md` 仅 lead 写；dev 只读需求，实施时在 backlog 登记执行项。
-- `status/backlog.md` 是唯一共享账本：`## 1. Agent structure` 仅 lead 写；`## 2. Development` 由 dev 写自己名下条目，lead 可改全部。
+- `requirement/NNN_*.md` 是唯一需求来源；`requirement/index.md` 由脚本生成，禁止手改。
+- dev 只在自己名下需求的 `## 执行项` 勾选或改状态；需求状态与新增需求仅 lead 写。
 - lead 维护模型、ID/命名、路径登记、流程与最终一致性；不代替 review 出技术结论。
 - dev 按实体/feature/维度实现，manifest-first；feature 代码不进 core。
 - review 只读，只写评审报告；release 只做冻结/发布，不改代码。
@@ -166,13 +166,14 @@ cd project/platform/core/shell && npm run build
 - [ ] 无密钥、真实凭据、大文件、生成物、临时文件。
 - [ ] `git status --short` 仅本任务文件；`git diff --check` 通过；diff 已读。
 
-### 4.4 需求与待办
+### 4.4 需求与执行项
 
-- 需求唯一来源：`AGENTS.d/project/platform/requirement/index.md`；一条需求一行，状态只在此维护。
-- 讨论结论必须转成需求；agent 只能起草 `proposed`，不得自行确认 `accepted`。
-- 执行队列：`AGENTS.d/project/platform/status/backlog.md`，每条必须写 `需求：<ID>`；无需求的执行项不允许存在。
-- 需求状态：`proposed | accepted | doing | done | dropped`；待办状态：`open | doing | blocked`。
-- 需求 `done` = 全部关联待办完成且验收通过；已决策只写 `decision/landing.md`；能力状态只写 `compliance.md`。
+- 需求唯一来源：`AGENTS.d/project/platform/requirement/<NNN>_<topic>.md`；卡头 front matter 是状态与标签的唯一位置。
+- `requirement/index.md` 是生成视图：`make index` 重生成，`make check` 校验新鲜度；禁止手改。
+- 讨论结论必须转成需求卡；agent 只能起草 `proposed`，不得自行确认 `accepted`。
+- 执行项写在卡内 `## 执行项`：`- [ ] 标题 | owner=… | 状态=open|doing|blocked | 验收=…`。
+- 需求状态：`proposed | accepted | doing | done | dropped`；执行项状态：`open | doing | blocked`。
+- 需求 `done` = 全部执行项勾选且验收通过；已决策只写 `decision/landing.md`；能力状态只写 `compliance.md`。
 
 ## 5. 红线
 

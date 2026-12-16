@@ -1,6 +1,9 @@
 <!--
+status: {{status}}
 owner: {{owner}}
 batch: {{batch}}
+labels: {{labels}}
+priority: {{priority}}
 updated: {{updated}}
 source: {{source}}
 -->
@@ -23,4 +26,3 @@ source: {{source}}
 ## 关联
 
 - 文档：{{related}}
-- backlog：{{backlog}}

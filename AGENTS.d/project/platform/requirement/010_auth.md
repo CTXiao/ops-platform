@@ -1,8 +1,11 @@
 <!--
+status: accepted
 owner: human
 batch: B04
+labels: security, api
+priority: p0
 updated: 2026-12-16
-source: human 2026-12-15：V4 要求预留权限边界，未定实现
+source: human 2026-12-16：认证需要，方法默认反向代理鉴权优先
 -->
 
 # 认证与鉴权方式
@@ -20,7 +23,13 @@ source: human 2026-12-15：V4 要求预留权限边界，未定实现
 
 - 只有一处鉴权实现；未登录被拒；权限不足报错可审计。
 
+## 执行项
+
+- [ ] 反向代理鉴权接入 | owner=dev | 状态=open | 验收=未登录 401、越权 403、审计可查
+  - 分类：type（在既有访问控制概念下选择实现方式）；只允许一处鉴权实现。
+  - 复用：`core/api` 中间件；禁止模块各自实现登录。
+  - 反例：代理鉴权与内建鉴权不得并存两套权限模型。
+
 ## 关联
 
-- 文档：`status/compliance.md` §5
-- backlog：D004
+- 文档：`status/compliance.md` §5、`decision/landing.md` D8

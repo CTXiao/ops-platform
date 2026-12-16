@@ -1,27 +1,29 @@
 <!--
+status: done
 owner: lead
 batch: B02
+labels: process
+priority: p0
 updated: 2026-12-16
-source: human 2026-12-16：缺少需求目录与清单；backlog 被动、疑似残留；讨论结论应转需求
+source: human 2026-12-16：缺需求目录与清单；backlog 被动、疑似残留；讨论结论应转需求；改为卡即 issue
 -->
 
-# 需求体系与工作待办
+# 需求体系与执行项
 
 ## 目标
 
-讨论结论转成需求清单与需求卡；backlog 只放需求派生的执行项。
+需求为唯一 issue；执行项写在卡内；清单由脚本生成，不再维护第二套编号。
 
 ## 范围
 
-- 包含：`requirement/` 目录、清单、卡格式、backlog 与需求的引用关系。
-- 不含：需求优先级排期算法。
+- 包含：`requirement/` 目录、卡格式、执行项、生成清单与校验。
+- 不含：优先级排期算法。
 
 ## 验收
 
-- 每条 backlog 都引用需求 ID；无需求的条目不得存在。
-- 需求状态只在清单维护，卡内不复写。
+- 卡内含 front matter 与执行项；清单为生成物且与卡一致。
+- 不存在独立 backlog 文件与 A/D 编号。
 
 ## 关联
 
-- 文档：`requirement/index.md`、`process/requirement.md`、`status/backlog.md`
-- backlog：—
+- 文档：`requirement/index.md`、`process/requirement.md`

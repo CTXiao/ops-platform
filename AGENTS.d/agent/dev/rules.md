@@ -31,7 +31,7 @@ confirmed_by: human
 - 先定义实体路径和 feature ID：`<entity-path>.<feature>`；全局唯一。
 - 实体路径只允许 `[a-z][a-z0-9]*` 段；名称内禁止 `-`、`_`、`.`。
 - 模块目录使用固定命名空间 `core/|module/|flow/|extension/|tooling/`；不得新增未登记命名空间。
-- 建模块前先写方案到 `AGENTS.d/project/platform/domain/`，状态 `draft`，写明职责和边界；同次在 `status/backlog.md` 的 Development 区登记条目。
+- 建模块前先写方案到 `AGENTS.d/project/platform/domain/`，状态 `draft`，写明职责和边界；同次在对应需求卡的 `## 执行项` 登记条目。
 - 模块内按语言惯例组织 `src`、`test`、`config`；不得在模块外新建未登记目录。
 - 模块名不得含 `new|final|temp|draft|v1|v2` 等状态、阶段、版本词。
 - 模块职责变化导致路径不再匹配：先更新文档；需要新路径模式时由 lead 更新 `AGENTS.md`，再迁移。

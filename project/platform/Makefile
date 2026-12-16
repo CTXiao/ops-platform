@@ -1,11 +1,14 @@
 PYTHON ?= python
 
-.PHONY: check validate test build backend frontend
+.PHONY: check validate test index build backend frontend
 
 check: validate test build frontend
 
 validate:
 	$(PYTHON) tooling/validator/validate.py --root .
+
+index:
+	$(PYTHON) tooling/check/consistency.py --write
 
 test: validate
 	$(PYTHON) tooling/check/consistency.py

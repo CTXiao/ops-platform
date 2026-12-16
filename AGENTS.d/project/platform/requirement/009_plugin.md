@@ -1,8 +1,11 @@
 <!--
+status: proposed
 owner: dev
 batch: B04
+labels: plugin
+priority: p2
 updated: 2026-12-16
-source: human 2026-12-15：插件与内置统一模型，导入需校验注册
+source: human 2026-12-15：插件与内置统一模型，导入需校验注册；2026-12-16 确认暂无需求
 -->
 
 # 插件导入与注册
@@ -24,4 +27,3 @@ source: human 2026-12-15：插件与内置统一模型，导入需校验注册
 ## 关联
 
 - 文档：`extension/example`、`status/compliance.md` §1
-- backlog：D003

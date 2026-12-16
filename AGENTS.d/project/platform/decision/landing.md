@@ -7,7 +7,7 @@ confirmed_by: human
 -->
 # 落地决策
 
-本文件只记录已决策项。未决项与工作待办见 `AGENTS.d/project/platform/status/backlog.md`；需求状态见 `status/compliance.md`。
+本文件只记录已决策项。未决事项与执行项见需求卡 `AGENTS.d/project/platform/requirement/`；能力状态见 `status/compliance.md`。
 
 ## 已决策
 
@@ -29,6 +29,6 @@ confirmed_by: human
 ## 决策规则
 
 - 已决策项变更：先改本表，再改实现/文档；同次更新 `updated`。
-- 未决项只写 `status/backlog.md`，不在此复述。
+- 未决项只写在需求卡或 `proposed` 需求中，不在此复述。
 - 决策失效：标 `archived` 并写替代，不静默删除。
 - 新增待确认项必须带 owner、建议默认、触发条件；无触发条件不得登记。

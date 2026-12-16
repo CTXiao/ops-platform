@@ -1,8 +1,11 @@
 <!--
+status: proposed
 owner: dev
 batch: B05
+labels: deploy
+priority: p2
 updated: 2026-12-16
-source: human 2026-12-15：离线单目录、一键注册服务
+source: human 2026-12-15：离线单目录、一键注册服务；2026-12-16 确认落地时再定
 -->
 
 # 离线部署脚本
@@ -23,4 +26,3 @@ source: human 2026-12-15：离线单目录、一键注册服务
 ## 关联
 
 - 文档：`status/compliance.md` §6
-- backlog：D005

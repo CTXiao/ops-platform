@@ -1,41 +1,28 @@
 <!--
-status: active
-owner: lead
-updated: 2026-12-16
-confirmed_by: human
+generated: tooling/check/consistency.py --write
+do not edit: 修改需求请改 NNN_*.md 后重跑 make index
 -->
 # 需求清单
 
-需求唯一索引与状态来源。一条需求一行；正文在 `NNN_<topic>.md`，状态只在本表维护。
+由需求卡生成，勿手工编辑。状态与执行项以卡为准。
 
-- 状态：`proposed` 待确认，`accepted` 已确认未开工，`doing` 实施中，`done` 已完成，`dropped` 废弃。
-- 需求只能由 human 提出或由 human 确认的讨论结论产生；agent 不得自行新增 `accepted`。
-- 每条 backlog 必须引用需求 ID；无需求的执行项不允许存在。
-- 需求完成 = 其全部 backlog 条目完成且验收通过；完成后状态改 `done`，卡与 backlog 行保留。
+| ID | 需求 | 状态 | owner | 优先级 | 批次 | 标签 | 执行项 |
+|---|---|---|---|---|---|---|---|
+| 001 | [平台目录与命名模型](001_platformmodel.md) | done | lead | p1 | B01 | structure, naming | — |
+| 002 | [文档体系与唯一入口](002_docsstructure.md) | done | lead | p1 | B01 | docs | — |
+| 003 | [模板生成与结构强校验](003_scaffold.md) | done | lead | p1 | B02 | tooling | — |
+| 004 | [需求体系与执行项](004_requirement.md) | done | lead | p0 | B02 | process | — |
+| 005 | [服务器接维验收](005_serveracceptance.md) | accepted | dev | p1 | B03 | domain, acceptance | — |
+| 006 | [凭据集中管理](006_credential.md) | accepted | lead | p2 | B03 | security | — |
+| 007 | [执行引擎（任务 + workflow DAG）](007_execution.md) | accepted | dev | p0 | B04 | runtime | 0/1 |
+| 008 | [规则匹配器与无适配报错](008_rulematch.md) | accepted | dev | p1 | B04 | runtime, registry | 0/1 |
+| 009 | [插件导入与注册](009_plugin.md) | proposed | dev | p2 | B04 | plugin | — |
+| 010 | [认证与鉴权方式](010_auth.md) | accepted | human | p0 | B04 | security, api | 0/1 |
+| 011 | [离线部署脚本](011_deploy.md) | proposed | dev | p2 | B05 | deploy | — |
+| 012 | [文档链接与旧路径检查](012_doclink.md) | accepted | lead | p1 | B02 | docs, tooling | 0/1 |
 
-## 清单
+## 口径
 
-| ID | 需求 | 状态 | owner | 批次 | 验收摘要 | backlog |
-|---|---|---|---|---|---|---|
-| 001 | [平台目录与命名模型](001_platformmodel.md) | done | lead | B01 | 旧概念目录（infra/os/cloud/server）不存在；命名空间固定 5 个。 | — |
-| 002 | [文档体系与唯一入口](002_docsstructure.md) | done | lead | B01 | 不存在第二入口或 README 索引。 | — |
-| 003 | [模板生成与结构强校验](003_scaffold.md) | done | lead | B02 | `scaffold.py` 可生成 5 类骨架；未知字段与空话描述被 validator 拒绝。 | — |
-| 004 | [需求体系与工作待办](004_requirement.md) | done | lead | B02 | 空跑一致性检查通过；每条 backlog 都引用需求 ID。 | — |
-| 005 | [服务器接维验收](005_serveracceptance.md) | accepted | dev | B03 | BMC 与 OS 各自有实体和 feature；验收 flow 可执行并出证据链。 | — |
-| 006 | [凭据集中管理](006_credential.md) | accepted | lead | B03 | 同一概念只有一套表和一套轮换/审计；模块不建凭据目录。 | — |
-| 007 | [执行引擎（任务 + workflow DAG）](007_execution.md) | accepted | dev | B04 | 同步/异步/失败重试共用同一模型；执行状态复用现有 task 表。 | D001 |
-| 008 | [规则匹配器与无适配报错](008_rulematch.md) | accepted | dev | B04 | 强相关无匹配必须报错；弱相关空维度通过。 | D002 |
-| 009 | [插件导入与注册](009_plugin.md) | proposed | dev | B04 | 内置与插件同一 manifest 模型都能加载。 | — |
-| 010 | [认证与鉴权方式](010_auth.md) | accepted | human | B04 | 只有一处鉴权实现；未登录被拒；权限不足报错可审计。 | D004 |
-| 011 | [离线部署脚本](011_deploy.md) | proposed | dev | B05 | 全新机器一次安装可启动；升级不丢 data 与 conf。 | — |
-| 012 | [文档链接与旧路径检查](012_doclink.md) | accepted | lead | B02 | 故意写入旧路径能被拦下；`make check` 通过。 | A001 |
-
-## 批次
-
-| 批次 | 主题 | 来源 |
-|---|---|---|
-| B01 | 结构收敛：目录、命名、文档体系 | 2026-12-16 讨论 |
-| B02 | 契约与工具：模板、schema、需求体系、文档检查 | 2026-12-16 讨论 |
-| B03 | 领域验收：服务器接维、凭据模型 | 2026-12-16 讨论 |
-| B04 | 运行时能力：执行、匹配、插件、认证 | 2026-12-15 讨论 |
-| B05 | 交付：离线部署 | 2026-12-15 讨论 |
+- 状态：`proposed` 待确认，`accepted` 已确认，`doing` 实施中，`done` 完成，`dropped` 废弃。
+- 执行项写在卡内 `## 执行项`，格式 `- [ ] 标题 | owner=… | 状态=open|doing|blocked | 验收=…`。
+- 需求 `done` 要求全部执行项勾选。

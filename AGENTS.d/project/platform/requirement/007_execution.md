@@ -1,6 +1,9 @@
 <!--
+status: accepted
 owner: dev
 batch: B04
+labels: runtime
+priority: p0
 updated: 2026-12-16
 source: human 2026-12-16：合规缺口中的 workflow 执行器
 -->
@@ -21,7 +24,13 @@ source: human 2026-12-16：合规缺口中的 workflow 执行器
 - 同步/异步/失败重试共用同一模型；执行状态复用现有 task 表。
 - 单测覆盖顺序、失败、重试、并发上限。
 
+## 执行项
+
+- [ ] 执行引擎（任务 + workflow DAG） | owner=dev | 状态=open | 验收=单测覆盖顺序、失败、重试、并发上限
+  - 分类：feature（`core/runtime` 新增 `execute`）。
+  - 复用：`Task/Node/Step`、状态八态、SSE、`core/store` 持久化；不新增 workflow 执行器目录与 `workflow_task` 表。
+  - 反例：同步、异步、失败重试三种步骤与无 workflow 任务共用同一推进器。
+
 ## 关联
 
 - 文档：`spec/task.md`、`status/compliance.md` §2 §4
-- backlog：D001
