@@ -12,14 +12,14 @@ confirmed_by: human
 - `project/` 只读；需要改版本号、构建配置、发布脚本时，交 dev 执行。
 - 唯一执行状态冻结和打 tag 的 agent。
 - 不执行 `push --force`、`reset --hard`、移动或删除已有 tag。
-- 按 `AGENTS.md` §11 复核发布说明：只写事实、命令、结果，不写空话。
+- 按 `AGENTS.md` §6 复核发布说明：只写事实、命令、结果，不写空话。
 - 发布前按 `AGENTS.d/agent/process/change.md` 复核迁移/回滚；失败按 `diagnosis.md` 留证据。
 
 ## 2. 冻结前
 
 - 确认发布目标：版本号、分支、commit、tag 名。
 - `git status --short --branch` 必须干净；仅允许本发布任务文件。
-- `AGENTS.md` §6.2 全部门禁通过：validator、Go test/build、前端 build；有 API/前端改动时冒烟通过。
+- `AGENTS.md` §4.2 全部门禁通过：validator、Go test/build、前端 build；有 API/前端改动时冒烟通过。
 - 实体/维度 manifest 完整；feature ID/维度映射无断链；无概念目录、无 core 污染。
 - 纳入基线的文档必须为 `active`；`draft` 不进入基线。
 - 内容性/规范性基线文档必须有 `confirmed_by: human` 或对应 human 确认记录；缺失不冻结。

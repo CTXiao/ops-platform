@@ -33,7 +33,7 @@ updated: 2026-12-16
 | `archived` | 历史保留 | 只读；只作历史引用 |
 
 - 新文档默认 `draft`。
-- `draft → active`：完成 `AGENTS.md` §6.3 自检。
+- `draft → active`：完成 `AGENTS.md` §4.3 自检。
 - `active → frozen`：仅 release 在发布时执行。
 - `→ archived`：被替代或规则升级；写原因与替代关系。
 - `frozen`/`archived` 不回 `active`；需要新 `_vNN` 或新 topic，写 `source`。

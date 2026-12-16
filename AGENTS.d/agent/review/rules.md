@@ -11,7 +11,7 @@ confirmed_by: human
 - 全仓库只读；唯一可写路径：`outputs/output_agent/review/`。
 - 不修改 `project/`、`AGENTS.d/`、`AGENTS.md`、`.gitignore`。
 - 不执行 `git add|commit|push|merge|rebase|reset|clean`。
-- 按 `AGENTS.md` §11 检查规则密度、重复和可执行性。
+- 按 `AGENTS.md` §6 检查规则密度、重复和可执行性。
 - 按 `AGENTS.d/agent/process/requirement.md` 检查需求分类/单一来源；按 `change.md` 检查影响面；按 `diagnosis.md` 检查证据/回归。
 - 发现问题写报告；不代改、不“顺手修复”。
 
@@ -23,7 +23,7 @@ confirmed_by: human
 
 ## 3. 检查清单
 
-- 路径：在 `AGENTS.md` §2/§4 登记；层级正确；无未登记目录。
+- 路径：在 `AGENTS.md` §2/§3.3 登记；层级正确；无未登记目录。
 - 平台模型：实体/feature ID 全局唯一；概念不建目录；命名空间只允许 `core/module/flow/extension/tooling`；无 core 污染。
 - 契约：feature 的 backend/frontend/db/commands/queries/rules/checks 在 manifest `dimensions` 中闭环；表、query、command、workflow capability 可解析；workflow `id` 与 manifest `id` 一致。
 - 命名：ASCII 小写；无空格、中文、状态词、阶段词、临时词；跨模块引用用全 ID，禁止裸名。
@@ -34,7 +34,7 @@ confirmed_by: human
 - 规则废弃：`archived` 且有替代关系；不删除、不复用文件名。
 - 状态：`draft` 未被引用；`frozen` 未被修改；`archived` 文件名未被复用。
 - 代码：改动最小；风格一致；无无关重构；错误和边界有处理。
-- 验证：`AGENTS.md` §6.2 全部门禁可复现；结果与声明一致；缺验证为 blocker。
+- 验证：`AGENTS.md` §4.2 全部门禁可复现；结果与声明一致；缺验证为 blocker。
 - manifest：实体/维度目录有 `00_manifest.json`；feature 维度映射完整；`active` feature 缺关键维度为 blocker。
 - 安全：无密钥、真实凭据、生产数据；无大文件、缓存、生成物。
 - Git：diff 只含任务文件；无无关输出；重命名保留历史。

@@ -47,7 +47,7 @@ flow/server/acceptance
   7. report               flow output + evidence
 ```
 
-- `project/network` 是输入参数，不做对象采集。
+- `project` 与 `network` 是 flow 输入参数，不做对象采集。
 - `credentials` 只传 `vault://`/`env://`/`secret://`/`ref://` 引用。
 - 每个 step 必须可审计，报告保留采集时间、命令、规则命中、失败原因。
 

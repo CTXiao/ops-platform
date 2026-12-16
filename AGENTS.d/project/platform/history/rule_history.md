@@ -17,4 +17,5 @@ updated: 2026-12-16
 | 2026-12-16 | 手写 manifest 骨架；模板放 `tooling/validator/template` 且未被使用 | `tooling/scaffold`（模板 + 渲染脚本） | 模板与校验分离；消除手写漂移 |
 | 2026-12-16 | JSON Schema 只作展示，未参与校验 | validator 强制执行 node/workflow schema，`additionalProperties: false` | 结构单一来源；拒绝未知字段 |
 | 2026-12-16 | AGENTS 内含命名全文、文件头、归档细则 | `spec/naming.md`、`process/document.md` | 按需索引；AGENTS 只留摘要与路由 |
-| 2026-12-16 | 角色隐含推断，未定义选择标准 | `AGENTS.md` §4.1 | 角色由会话预设决定；未声明只读 |
+| 2026-12-16 | 角色隐含推断，未定义选择标准 | `AGENTS.md` §3.2 | 角色由会话预设决定；未声明只读 |
+| 2026-12-16 | AGENTS 按主题平铺 11 节，路由与流程分散 | `AGENTS.md` 6 节：边界、目录、路由、工作流、红线、AI 效率 | 同类合并；文档规则移入 `process/document.md` |

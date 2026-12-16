@@ -19,7 +19,7 @@ confirmed_by: human
 
 - 问题：路径迁移后旧引用只能人工搜索，容易漂移。
 - 变更：`tooling/check` 增加检查——禁止 `docs/` 等旧路径、失效相对链接、指向不存在文件的引用。
-- 影响面：`tooling/check`、`tooling/validator`、`AGENTS.md` §6.2。
+- 影响面：`tooling/check`、`tooling/validator`、`AGENTS.md` §4.2。
 - 验收：故意写入一个旧路径引用能被拦下；`make check` 通过。
 - owner：lead
 - 状态：open

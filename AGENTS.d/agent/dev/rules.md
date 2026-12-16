@@ -12,7 +12,7 @@ confirmed_by: human
 - 执行 `git status --short --branch`；记录分支、HEAD、未提交改动。
 - 先确认 module ID、feature ID、涉及维度和允许写路径；缺项停止。
 - 只改任务路径；发现他人未提交改动，停止并报告 lead。
-- 遵守 `AGENTS.md` §11：只写必要代码/文档，不写无法验证的说明。
+- 遵守 `AGENTS.md` §6：只写必要代码/文档，不写无法验证的说明。
 - 目标目录未登记或模式不匹配：停止，让 lead 先登记。
 
 ## 2. 文件放置
@@ -51,13 +51,13 @@ confirmed_by: human
 
 ## 5. 文档与状态
 
-- 新文档默认 `draft`；完成 `AGENTS.md` §6.3 自检后才改 `active`。
+- 新文档默认 `draft`；完成 `AGENTS.md` §4.3 自检后才改 `active`。
 - 文档头必填 `status`、`owner`、`updated`；内容修改同次更新日期。
 - 派生或替代旧文档：新文件写 `source: <旧路径>`。
 - 被替代的活跃文档：写 `superseded_by: <新路径>`，状态改 `archived`。
 - 已 `frozen` 的文档不可改；需要更新时新建 `_vNN` 文件并写 `source`。
 - 文档只写当前有效结论；不复述 `AGENTS.md`；历史进 `archived`。
-- 文档更新按 `AGENTS.md` §5、§8：编辑性直接改；内容性 `draft` 直接改、`active` 先出草案并交 review/human 确认后原位改；规范性交 lead/human，不自行改 `AGENTS.md`。
+- 文档更新按 `AGENTS.d/agent/process/document.md`：编辑性直接改；内容性 `draft` 直接改、`active` 先出草案并交 review/human 确认后原位改；规范性交 lead/human，不自行改 `AGENTS.md`。
 - 未确认的规则变更不执行，不据此迁移目录或批量改文件。
 - 内容性/规范性变更写明旧行为、新行为、影响路径、迁移/回滚方式。
 - 规则不再适用时标 `archived`，新规则写 `source`；不删除。
@@ -75,7 +75,7 @@ confirmed_by: human
 ## 7. 提交
 
 - `git add <精确路径>`；只提交本任务文件。
-- 提交前必须通过 `AGENTS.md` §6.2 全部门禁。
+- 提交前必须通过 `AGENTS.md` §4.2 全部门禁。
 - 提交信息：`<type>(<scope>): <summary>`；scope 用 module/feature ID 或目录名。
 - 重命名用 `git mv`；删除前检查引用；替代关系写入文档头。
 - 不切换分支、不 merge、不 rebase、不 push，除非任务明确要求。
