@@ -1,7 +1,7 @@
 <!--
 status: active
 owner: review
-updated: 2026-12-15
+updated: 2026-12-16
 confirmed_by: human
 -->
 # review 细则
@@ -12,6 +12,7 @@ confirmed_by: human
 - 不修改 `project/`、`docs/`、`AGENTS.md`、`.gitignore`。
 - 不执行 `git add|commit|push|merge|rebase|reset|clean`。
 - 按 `AGENTS.md` §10 检查规则密度、重复和可执行性。
+- 按 `docs/platform/09_requirement_flow.md` 检查需求分类/单一来源；按 `10_change_flow.md` 检查影响面；按 `11_diagnosis_flow.md` 检查证据/回归。
 - 发现问题写报告；不代改、不“顺手修复”。
 
 ## 2. 输入与范围

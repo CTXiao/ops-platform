@@ -1,7 +1,7 @@
 <!--
 status: active
 owner: lead
-updated: 2026-12-15
+updated: 2026-12-16
 confirmed_by: human
 -->
 # lead 细则
@@ -9,7 +9,7 @@ confirmed_by: human
 ## 1. 职责
 
 - 维护 `AGENTS.md` 的平台模型、路径登记、ID/命名、虚拟视图和 agent 映射；唯一有权修改总则的 agent。
-- 接任务后判定：module ID、feature ID、目标路径、归属 agent、当前状态、允许写范围、验收条件。
+- 接任务后判定实体 ID、feature ID、目标路径、归属 agent、当前状态、写范围、验收条件；按 `docs/platform/09_requirement_flow.md` 分类/owner/单一来源，按 `10_change_flow.md` 判定影响面。
 - 拆分开发、评审、发布任务；处理跨目录变更和规则冲突。
 - 不能裁决时升级 human；不替 human 做仓库边界、删除历史、强制推送的决定。
 - 做最终一致性检查；不代替 review 做技术结论。

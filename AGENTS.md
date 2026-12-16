@@ -1,7 +1,7 @@
 <!--
 status: active
 owner: lead
-updated: 2026-12-15
+updated: 2026-12-16
 confirmed_by: human
 -->
 # AGENTS.md
@@ -169,12 +169,12 @@ updated: 2026-12-15
 
 ## 7. Agent 全流程闸门
 
-1. 接单：读本文件→§3 对应细则→目标 manifest/文档；确认 Git 根、分支、工作区。
-2. 立契：写清 module ID、feature ID、允许路径、涉及维度、验收命令、期望状态；缺项停止。
-3. 设计：先改 `00_manifest.json`（entity/features/dimensions/contracts），再改 payload；概念不建目录。
-4. 实现：feature 代码只在所属模块维度内；core 只加通用能力；同次更新 manifest 和 docs。
-5. 验证：跑 §7.1 全部命令；失败不得进入评审或提交。
-6. 评审：review 按契约/ID/维度/测试逐项审；blocker 未关闭不得交付。
+1. 接单：读本文件→§3 对应细则→目标 manifest/文档；确认 Git 根、分支、工作区。新需求先走 09。
+2. 立契：按 09 写清对象/动作/生命周期/边界/变化轴，完成四分类与第二来源检查；缺项停止。
+3. 设计：先改 `00_manifest.json`（entity/features/dimensions/contracts），再改 payload；契约或结构变更走 10。
+4. 实现：feature 代码只在所属实体维度内；core 只加通用能力；同次更新 manifest 和 docs。
+5. 验证：跑 §7.1 全部命令；失败按 11 诊断，不得直接改代码。
+6. 评审：review 按 09/10/11 的契约、影响面、证据逐项审；blocker 未关闭不得交付。
 7. 提交：只 add 本任务路径；commit `<type>(<scope>): <summary>`；不混 outputs/temp。
 8. 交付：记录命令、结果摘要、diff；需要发布时走 release 细则。
 
@@ -194,6 +194,13 @@ cd project/platform/core/shell && npm run build
 
 - 有 API/前端改动时追加冒烟：`/healthz`、任务创建/查询、静态页 200。
 - 有对象/能力/维度变更时追加：`00_manifest.json` 存在、feature ID 唯一、维度引用可解析。
+
+### 7.2 流程索引
+
+- 新需求分类与方案判定：`docs/platform/09_requirement_flow.md`。
+- 变更、迁移、兼容、回滚：`docs/platform/10_change_flow.md`。
+- 故障诊断、根因、回归：`docs/platform/11_diagnosis_flow.md`。
+- 评审、发布：`docs/agent/review/rules.md`、`docs/agent/release/rules.md`。
 
 ## 8. 违规与升级
 

@@ -1,7 +1,7 @@
 <!--
 status: active
 owner: lead
-updated: 2026-12-15
+updated: 2026-12-16
 source: docs/platform/v4_landing_plan.md
 -->
 # Ops Platform V4 落地骨架
@@ -51,5 +51,8 @@ npm run build
 - `docs/platform/00_landing_decisions.md`：已决策项。
 - `docs/platform/07_v4_compliance.md`：V4 合规矩阵、缺口与待决策项。
 - `docs/platform/08_server_acceptance.md`：服务器接维验收范围与流程设计。
+- `docs/platform/09_requirement_flow.md`：新需求分类与方案判定。
+- `docs/platform/10_change_flow.md`：变更、迁移、兼容、回滚。
+- `docs/platform/11_diagnosis_flow.md`：故障诊断与回归。
 - `docs/platform/rule_history.md`：旧规则归档记录。
 - `project/platform/tooling/validator/validate.py`：启动/CI 校验入口。

@@ -1,7 +1,7 @@
 <!--
 status: active
 owner: release
-updated: 2026-12-15
+updated: 2026-12-16
 confirmed_by: human
 -->
 # release 细则
@@ -13,6 +13,7 @@ confirmed_by: human
 - 唯一执行状态冻结和打 tag 的 agent。
 - 不执行 `push --force`、`reset --hard`、移动或删除已有 tag。
 - 按 `AGENTS.md` §10 复核发布说明：只写事实、命令、结果，不写空话。
+- 发布前按 `docs/platform/10_change_flow.md` 复核迁移/回滚；失败按 `11_diagnosis_flow.md` 留证据。
 
 ## 2. 冻结前
 

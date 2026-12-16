@@ -1,14 +1,14 @@
 <!--
 status: active
 owner: dev
-updated: 2026-12-15
+updated: 2026-12-16
 confirmed_by: human
 -->
 # dev 细则
 
 ## 1. 开工前
 
-- 读 `AGENTS.md`（含 §1.1 平台模型、§7 全流程闸门）、本细则、`docs/platform/` 中与任务相关的 `active` 文档。
+- 读 `AGENTS.md`（含 §1.1 平台模型、§7 全流程闸门）、本细则、`docs/platform/09_requirement_flow.md`、`10_change_flow.md`、`11_diagnosis_flow.md` 中与任务相关的部分。
 - 执行 `git status --short --branch`；记录分支、HEAD、未提交改动。
 - 先确认 module ID、feature ID、涉及维度和允许写路径；缺项停止。
 - 只改任务路径；发现他人未提交改动，停止并报告 lead。
