@@ -28,6 +28,10 @@ python tooling/scaffold/scaffold.py workflow k8s certrotate --title 证书轮换
 python tooling/scaffold/scaffold.py doc spec backup --title 备份规范
 python tooling/scaffold/scaffold.py doc domain postgres_acceptance --title PostgreSQL 接维 --owner dev
 
+# 新需求（写卡并追加到需求清单）
+python tooling/scaffold/scaffold.py req backup --title 备份规范 --batch B06 \
+  --accept "备份可恢复；演练记录可查" --accept-text "可恢复"
+
 # 新发布说明
 python tooling/scaffold/scaffold.py release v010 --version 0.1.0
 ```
@@ -40,6 +44,7 @@ python tooling/scaffold/scaffold.py release v010 --version 0.1.0
 | `dimension` | 维度 `00_manifest.json` + 占位载荷；回写父 manifest 的 `dimensions` |
 | `workflow` | `00_manifest.json` + `workflow.yaml`；YAML `id` 直接等于实体 ID |
 | `doc` | 带头部的 Markdown；`doc <kind> <path>`，kind 取 `agent|process|spec|status|decision|domain|history|archive` |
+| `req` | `requirement/<NNN>_<topic>.md` + 追加 `requirement/index.md` 一行 |
 | `release` | `history/release_<topic>.md` |
 
 ## 约束
@@ -60,4 +65,5 @@ python tooling/scaffold/scaffold.py release v010 --version 0.1.0
 | `workflow.manifest.json` | flow 实体 |
 | `workflow.yaml` | flow DAG |
 | `doc.md` | AGENTS.d 文档 |
+| `requirement.md` | 需求卡 |
 | `release.md` | 发布说明 |

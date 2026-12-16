@@ -19,6 +19,7 @@ updated: 2026-12-16
 -->
 
 - 必填：`status`、`owner`、`updated`。
+- 例外：需求卡 `project/platform/requirement/NNN_*.md` 不写 `status`，状态只在 `requirement/index.md` 维护。
 - `source`：派生来源。
 - `superseded_by`：被替代文件，同时把本文件改 `archived`。
 - `confirmed_by: human`：规范类变更经 human 确认后写。

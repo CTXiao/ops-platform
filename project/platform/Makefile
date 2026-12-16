@@ -8,6 +8,7 @@ validate:
 	$(PYTHON) tooling/validator/validate.py --root .
 
 test: validate
+	$(PYTHON) tooling/check/consistency.py
 	$(PYTHON) -m unittest discover -s tooling/validator -p "test_*.py"
 
 build:

@@ -19,3 +19,4 @@ updated: 2026-12-16
 | 2026-12-16 | AGENTS 内含命名全文、文件头、归档细则 | `spec/naming.md`、`process/document.md` | 按需索引；AGENTS 只留摘要与路由 |
 | 2026-12-16 | 角色隐含推断，未定义选择标准 | `AGENTS.md` §3.2 | 角色由会话预设决定；未声明只读 |
 | 2026-12-16 | AGENTS 按主题平铺 11 节，路由与流程分散 | `AGENTS.md` 6 节：边界、目录、路由、工作流、红线、AI 效率 | 同类合并；文档规则移入 `process/document.md` |
+| 2026-12-16 | 需求只存在于对话与 backlog，无需求目录与清单 | `requirement/index.md` + 需求卡 + `tooling/check/consistency.py` | 讨论结论转需求；待办必须挂需求 |

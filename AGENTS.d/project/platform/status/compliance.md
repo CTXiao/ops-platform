@@ -82,6 +82,7 @@ confirmed_by: human
 | 集成/E2E 测试 | pending | 无 | 无端到端用例 | — |
 | 正式 release/tag | pending | `AGENTS.d/agent/release/rules.md` | 未产生 tag 与发布说明 | — |
 | 文档链接与旧路径检查 | pending | 无 | 无自动检查脚本 | A001 |
+| 需求登记与追踪 | done | `requirement/index.md`、`status/backlog.md` | 无自动编号与跨表校验 | R004 |
 
 ## 8. 维护规则
 

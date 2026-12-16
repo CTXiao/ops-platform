@@ -4,21 +4,23 @@ owner: lead
 updated: 2026-12-16
 confirmed_by: human
 -->
-# 工作待办
+# 工作待办（需求派生）
 
-唯一工作待办。两个区：`Agent structure`（lead 写）、`Development`（dev 写自己名下条目，lead 可改全部）。
+唯一执行队列。每条必须来自 `../requirement/index.md` 的需求；无需求的执行项不得存在。
 
-- 状态只取 `open | doing | blocked`。完成后删除条目；结果由 `compliance.md` 或提交历史承载。
-- `Development` 条目进入 `open/doing` 前必须写全 `../agent/process/requirement.md` 的字段。
-- 因决策未定的 `blocked` 条目只需写：决策、建议默认、触发条件；决策完成后先补全字段再转 `open`。
-- 一个事项一行归属；跨角色协作拆子项，保留父 ID。
+- 两区：`Agent structure`（lead 写）、`Development`（dev 写自己名下条目，lead 可改全部）。
+- 状态只取 `open | doing | blocked`；完成后删除条目，需求状态由 `requirement/index.md` 维护。
+- `Development` 条目进入 `open/doing` 前必须写全 `../../agent/process/requirement.md` 的字段。
+- 决策未定的 `blocked` 条目只写决策、建议默认、触发条件；决策完成后先补全字段再转 `open`。
+- 2026-12-16 复核：原 7 条全部仍有效，非历史残留；已逐条绑定需求。
 
 ## 1. Agent structure
 
 ### A001 文档链接与旧路径自动检查
 
+- 需求：012
 - 问题：路径迁移后旧引用只能人工搜索，容易漂移。
-- 变更：`tooling/check` 增加检查——禁止 `docs/` 等旧路径、失效相对链接、指向不存在文件的引用。
+- 变更：`tooling/check` 增加检查——禁止旧 `docs/` 路径、失效相对链接、指向不存在文件的引用。
 - 影响面：`tooling/check`、`tooling/validator`、`AGENTS.md` §4.2。
 - 验收：故意写入一个旧路径引用能被拦下；`make check` 通过。
 - owner：lead
@@ -26,9 +28,10 @@ confirmed_by: human
 
 ### A002 manifest 描述结构化
 
+- 需求：003
 - 问题：`description` 仍可能退化为标题复述，缺少边界字段。
 - 变更：评估用 `purpose/scope_in/scope_out` 替换或补充 `description`。
-- 影响面：`spec/manifest.md`、schema、69 个 `00_manifest.json`。
+- 影响面：`spec/manifest.md`、schema、70 个 `00_manifest.json`。
 - 验收：validator 可拒绝复述型描述；存量 manifest 完成迁移。
 - owner：lead
 - 状态：blocked（决策：字段方案；建议默认：purpose + scope_in + scope_out；触发：下一轮 manifest 规范修订）
@@ -37,6 +40,7 @@ confirmed_by: human
 
 ### D001 执行引擎（任务 + workflow DAG）
 
+- 需求：007
 - 对象：task 与其关联的 workflow 定义。
 - 动作：按 DAG 推进 node/step、传参、并发、重试、失败处理、写入进度事件。
 - 生命周期：任务创建 → 运行 → 结束；不新增独立生命周期。
@@ -55,6 +59,7 @@ confirmed_by: human
 
 ### D002 规则匹配器与无适配报错
 
+- 需求：008
 - 对象：feature × 资源实例。
 - 动作：按 `applicability` 匹配可执行 feature；无匹配时返回明确错误码。
 - 生命周期：无独立生命周期（纯计算）。
@@ -73,6 +78,7 @@ confirmed_by: human
 
 ### D003 插件目录导入与注册
 
+- 需求：009
 - 对象：extension 包。
 - 动作：导入目录、校验 manifest 与 feature、注册；失败回滚。
 - 生命周期：导入 → 启用 → 停用 → 移除。
@@ -91,6 +97,7 @@ confirmed_by: human
 
 ### D004 认证方式
 
+- 需求：010
 - 对象：HTTP 访问入口。
 - 动作：确定认证与鉴权模型。
 - 边界：`core/api` 与部署层；不改变业务 feature。
@@ -106,6 +113,7 @@ confirmed_by: human
 
 ### D005 离线部署脚本
 
+- 需求：011
 - 对象：单目录部署产物。
 - 动作：生成目录结构、注册 systemd、启停与升级。
 - 边界：`tooling` 与 `conf`；不改业务代码。

@@ -90,12 +90,21 @@ def load_template(name: str):
     return path.read_text(encoding="utf-8")
 
 
+def display(path: Path) -> str:
+    for base in (PLATFORM, PLATFORM.parents[1]):
+        try:
+            return str(path.relative_to(base))
+        except ValueError:
+            continue
+    return str(path)
+
+
 def write_text(path: Path, content: str) -> None:
     if path.exists():
         fail(f"refusing to overwrite: {path}")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content, encoding="utf-8")
-    print(f"created {path.relative_to(PLATFORM)}")
+    print(f"created {display(path)}")
 
 
 def write_json(path: Path, data) -> None:
@@ -277,6 +286,57 @@ def cmd_workflow(args) -> None:
     print("\nnext: 补齐 capability 与 inputs，然后 cd project/platform && make check")
 
 
+def cmd_requirement(args) -> None:
+    req_dir = AGENTS_D / "project/platform/requirement"
+    index = req_dir / "index.md"
+    if not index.exists():
+        fail(f"requirement index missing: {index}")
+    existing = sorted(p.name for p in req_dir.glob("[0-9][0-9][0-9]_*.md"))
+    next_id = "001" if not existing else f"{int(existing[-1][:3]) + 1:03d}"
+    topic = check_name(args.topic, "topic")
+    target = req_dir / f"{next_id}_{topic}.md"
+    if target.exists():
+        fail(f"requirement exists: {target}")
+
+    write_text(
+        target,
+        render(
+            load_template("requirement.md"),
+            {
+                "owner": args.owner,
+                "batch": args.batch,
+                "updated": datetime.date.today().isoformat(),
+                "source": args.source,
+                "title": args.title,
+                "goal": args.goal,
+                "scope_in": args.scope_in,
+                "scope_out": args.scope_out,
+                "accept": args.accept,
+                "related": args.related,
+                "backlog": args.backlog,
+            },
+        ),
+    )
+
+    row = (
+        f"| {next_id} | [{args.title}]({target.name}) | {args.status} | {args.owner} | "
+        f"{args.batch} | {args.accept_text} | {args.backlog} |"
+    )
+    lines = index.read_text(encoding="utf-8").splitlines()
+    header_at = next(i for i, line in enumerate(lines) if line.startswith("| ID |"))
+    last = header_at
+    for i in range(header_at + 1, len(lines)):
+        line = lines[i]
+        if not line.startswith("|"):
+            break
+        if set(line.strip()) <= set("|- "):
+            continue
+        last = i
+    lines.insert(last + 1, row)
+    index.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"registered {next_id} in requirement/index.md")
+
+
 def cmd_doc(args) -> None:
     kind = args.kind
     if kind not in DOC_DIRS:
@@ -353,6 +413,21 @@ def main(argv: list[str] | None = None) -> int:
     workflow.add_argument("--description", default="TODO: 说明串联哪些对象、输出什么证据。")
     workflow.add_argument("--capability", default=None)
 
+    req = sub.add_parser("req", help="create a requirement card and append it to the index")
+    req.add_argument("topic")
+    req.add_argument("--title")
+    req.add_argument("--owner", default="lead")
+    req.add_argument("--batch", default="B01")
+    req.add_argument("--status", default="proposed", choices=["proposed", "accepted", "doing", "done", "dropped"])
+    req.add_argument("--source", default="human 请求")
+    req.add_argument("--goal", default="TODO: 一句话目标。")
+    req.add_argument("--scope-in", default="TODO")
+    req.add_argument("--scope-out", default="TODO")
+    req.add_argument("--accept", default="TODO: 可执行验收。")
+    req.add_argument("--accept-text", default="TODO")
+    req.add_argument("--related", default="—")
+    req.add_argument("--backlog", default="—")
+
     doc = sub.add_parser("doc", help="create an AGENTS.d document with header")
     doc.add_argument("kind", choices=sorted(DOC_DIRS))
     doc.add_argument("path")
@@ -374,6 +449,9 @@ def main(argv: list[str] | None = None) -> int:
     elif args.command == "workflow":
         args.title = args.title or args.name
         cmd_workflow(args)
+    elif args.command == "req":
+        args.title = args.title or args.topic
+        cmd_requirement(args)
     elif args.command == "doc":
         args.title = args.title or Path(args.path).stem
         cmd_doc(args)
