@@ -46,7 +46,7 @@ class Result:
     manifests: dict[str, dict[str, Any]] = field(default_factory=dict)
     features: dict[str, dict[str, Any]] = field(default_factory=dict)
     workflows: dict[str, dict[str, Any]] = field(default_factory=dict)
-    pending_workflows: list[Path] = field(default_factory=list)
+    pending_workflows: list[tuple[Path, str]] = field(default_factory=list)
 
     def error(self, msg: str) -> None:
         self.errors.append(msg)
@@ -274,10 +274,10 @@ def check_manifest(data: dict[str, Any], path: Path, root: Path, all_data: dict[
         else:
             wf = resolve(path.parent, workflow, where, result)
             if wf:
-                result.pending_workflows.append(wf)
+                result.pending_workflows.append((wf, expected_id(rel)))
 
 
-def validate_workflow(path: Path, result: Result) -> None:
+def validate_workflow(path: Path, expected: str, result: Result) -> None:
     data = load_yaml(path, result)
     if data is None:
         return
@@ -285,6 +285,10 @@ def validate_workflow(path: Path, result: Result) -> None:
     require(data, {"schema_version", "id", "title", "steps"}, where, result)
     if data.get("schema_version") != "1.0":
         result.error(f"{where}: schema_version must be 1.0")
+    if data.get("id") != expected:
+        result.error(f"{where}: workflow id must equal manifest id '{expected}'")
+    if data.get("id") in result.workflows:
+        result.error(f"{where}: duplicate workflow id '{data.get('id')}'")
     steps = data.get("steps")
     if not isinstance(steps, list) or not steps:
         result.error(f"{where}: steps must be non-empty")
@@ -355,8 +359,8 @@ def validate_tree(root: Path) -> Result:
         return result
     for rel, data in parsed.items():
         check_manifest(data, paths[rel], root, parsed, result)
-    for workflow in result.pending_workflows:
-        validate_workflow(workflow, result)
+    for workflow, expected in result.pending_workflows:
+        validate_workflow(workflow, expected, result)
     for directory in sorted(root.rglob("*")):
         if not directory.is_dir():
             continue

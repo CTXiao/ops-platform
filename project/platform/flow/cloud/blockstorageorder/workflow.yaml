@@ -1,5 +1,5 @@
 schema_version: "1.0"
-id: block-storage-order-troubleshoot
+id: platform.flow.cloud.blockstorageorder
 title: "块存储订单异常排查"
 description: "按订单号串联订单、K8s Pod/Container、MySQL 记录与块存储状态；输出证据链。"
 owner: dev

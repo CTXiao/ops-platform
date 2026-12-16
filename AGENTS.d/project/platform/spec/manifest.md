@@ -2,7 +2,7 @@
 status: active
 owner: lead
 updated: 2026-12-16
-source: docs/platform/v4_landing_plan.md
+source: AGENTS.d/archive/v4_landing_plan.md
 -->
 # manifest 规范
 
@@ -104,11 +104,6 @@ source: docs/platform/v4_landing_plan.md
 
 同一 feature 的 frontend/backend/db/commands/queries/rules/checks 通过同一个 feature ID 和维度映射关联。
 
-## 校验规则
+## 校验
 
-- `id`/`path`/`parent` 必须一致；父节点必须是实体或已登记命名空间。
-- 命名空间目录不要求 manifest；叶子实体/维度缺 `00_manifest.json` 直接失败。
-- 路径段、feature 名不得含 `-`、`_`、`.`。
-- feature ID 全局唯一；维度引用必须存在。
-- workflow 能力引用必须能解析到 feature；DAG 不允许环。
-- destructive workflow 步骤必须 `confirm: true`。
+由 `tooling/validator` 执行，检查项与命令见 `spec/validation.md`；本文件只定义字段与结构约束。

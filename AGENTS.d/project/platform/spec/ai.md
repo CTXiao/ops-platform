@@ -1,8 +1,8 @@
 <!--
 status: active
 owner: lead
-updated: 2026-12-15
-source: docs/platform/v4_landing_plan.md
+updated: 2026-12-16
+source: AGENTS.d/archive/v4_landing_plan.md
 -->
 # AI 边界
 
@@ -10,4 +10,5 @@ source: docs/platform/v4_landing_plan.md
 - 允许字段白名单：task/node/step 状态、摘要、错误分类、能力 ID、对象标准字段；禁止凭据、原始日志全文、完整配置。
 - 外部模型返回的建议必须回到平台，经人工确认后才能触发操作。
 - 任何 AI 相关读取/建议调用写审计：谁、何时、取了哪些字段、返回了什么摘要。
-- 预留 `internal/ai` 接口；本地模型到位后可替换实现，不改变 Task/Workflow 主干。
+- 只读接口在 `core/ai`；实现可替换，不改变 Task/Workflow 主干。
+- 凭据、密钥、令牌永不出现在 AI 上下文；只传引用与掩码值。

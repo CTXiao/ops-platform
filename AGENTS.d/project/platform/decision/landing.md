@@ -2,12 +2,12 @@
 status: active
 owner: lead
 updated: 2026-12-16
-source: docs/platform/v4_landing_plan.md
+source: AGENTS.d/archive/v4_landing_plan.md
 confirmed_by: human
 -->
 # 落地决策
 
-本文件只记录已决策项；未决项、合规缺口、下一步统一见 `docs/platform/07_v4_compliance.md`。
+本文件只记录已决策项。未决项与工作待办见 `AGENTS.d/project/platform/status/backlog.md`；需求状态见 `status/compliance.md`。
 
 ## 已决策
 
@@ -21,11 +21,11 @@ confirmed_by: human
 | D6 | SSE 默认进度，轮询降级 | `core/api/` | WebSocket 默认 |
 | D7 | 目录 = 固定命名空间（`core/module/flow/extension/tooling`）+ 叶子实体；名称无分隔符，层级只用 `/` | 实体路径、manifest ID、feature ID | 名称内编码分类或使用 `-`/`_` |
 
-原始附件保留在 `docs/temp/`（忽略、不入库）；基线副本为 `docs/platform/v4_landing_plan.md`。
+历史架构基线已归档：`AGENTS.d/archive/v4_landing_plan.md`；外部原始附件在 `AGENTS.d/raw/`，忽略不入库。
 
 ## 决策规则
 
 - 已决策项变更：先改本表，再改实现/文档；同次更新 `updated`。
-- 未决项只写 `07_v4_compliance.md` §8，不在此复述。
+- 未决项只写 `status/backlog.md`，不在此复述。
 - 决策失效：标 `archived` 并写替代，不静默删除。
 - 新增待确认项必须带 owner、建议默认、触发条件；无触发条件不得登记。

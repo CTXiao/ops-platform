@@ -2,7 +2,7 @@
 status: active
 owner: dev
 updated: 2026-12-16
-source: docs/platform/v4_landing_plan.md
+source: AGENTS.d/archive/v4_landing_plan.md
 -->
 # 服务器接维验收范围
 
@@ -36,14 +36,14 @@ source: docs/platform/v4_landing_plan.md
 
 ```text
 flow/server/acceptance
-  1. validate_inputs      project/network/credentials refs
-  2. bmc_inventory        platform.module.server.bmc.inventory
-  3. os_inventory         platform.module.os.linux.inventory
+  1. validateinputs       project/network/credentials refs
+  2. bmcinventory         platform.module.server.bmc.inventory
+  3. osinventory          platform.module.os.linux.inventory
   4. associate            platform.module.server.bmc.associate
-  5. acceptance_check     platform.module.server.bmc.acceptancecheck
-                         platform.module.os.linux.check
+  5. acceptancecheck      platform.module.server.bmc.acceptancecheck
+                          platform.module.os.linux.check
   6. inspect              platform.module.server.bmc.inspect
-                         platform.module.os.linux.inspect
+                          platform.module.os.linux.inspect
   7. report               flow output + evidence
 ```
 
@@ -79,9 +79,11 @@ flow/server/acceptance
 - 运维：NTP/DNS、监控 agent、备份 agent、日志采集、告警接入。
 - 验收证据：命令输出、规则命中、异常项、签字/时间。
 
-## 6. 下一步
+## 6. 落地顺序
 
-1. 创建 `module/os/linux` 契约模块，至少包含 `os_inventory`、`os_check`、`os_inspect`。
-2. 在 `module/server/bmc` 增加 `acceptance_check`、`inspect`。
-3. 创建 `flow/server/acceptance`，引用上述 feature。
-4. 为 secret 引用增加启动校验和审计字段。
+1. 建 `module/os/linux` 实体，feature：`inventory`、`check`、`inspect`。
+2. 在 `module/server/bmc` 增加 feature：`acceptancecheck`、`inspect`。
+3. 建 `flow/server/acceptance`，引用上述 feature。
+4. 为 secret 引用增加启动校验与审计字段。
+
+以上为设计顺序，不是待办来源；工作待办见 `../status/backlog.md`。

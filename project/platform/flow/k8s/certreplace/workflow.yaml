@@ -1,5 +1,5 @@
 schema_version: "1.0"
-id: k8s-cert_replace
+id: platform.flow.k8s.certreplace
 title: "K8s 证书替换"
 description: "预检、计划、人工确认、备份、替换、重启、验证；每步可审计。"
 owner: release

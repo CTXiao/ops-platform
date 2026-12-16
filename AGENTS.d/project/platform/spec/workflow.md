@@ -1,8 +1,8 @@
 <!--
 status: active
 owner: lead
-updated: 2026-12-15
-source: docs/platform/v4_landing_plan.md
+updated: 2026-12-16
+source: AGENTS.d/archive/v4_landing_plan.md
 -->
 # workflow 规范
 
@@ -17,7 +17,7 @@ source: docs/platform/v4_landing_plan.md
 | 字段 | 说明 |
 |---|---|
 | `schema_version` | 固定 `1.0` |
-| `id` | 全局唯一 |
+| `id` | 必须等于实体路径点号 ID，例如 `platform.flow.k8s.certreplace`；全局唯一 |
 | `title` | 名称 |
 | `owner` | `lead/dev/review/release/human` |
 | `status` | `draft/active/frozen/archived` |
@@ -40,6 +40,7 @@ source: docs/platform/v4_landing_plan.md
 
 ## 约束
 
+- workflow `id` 必须与所属实体 manifest 的 `id` 完全一致；不一致视为非法。
 - 步骤 ID 唯一；依赖必须存在；DAG 不允许环。
 - 引用能力必须存在于 manifest 注册表。
 - `destructive: true` 必须 `confirm: true`。

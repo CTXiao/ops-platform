@@ -83,4 +83,4 @@ confirmed_by: human
 
 ## 引用
 
-- `AGENTS.md` §7；`docs/platform/03_manifest_spec.md`；`docs/platform/07_v4_compliance.md`。
+- `AGENTS.md` §6、§7；`AGENTS.d/project/platform/spec/manifest.md`；`AGENTS.d/project/platform/status/backlog.md`。

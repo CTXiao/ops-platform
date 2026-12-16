@@ -96,7 +96,7 @@ def build_project(root: Path) -> None:
         root / "flow/k8s/demo" / "workflow.yaml",
         {
             "schema_version": "1.0",
-            "id": "flow/k8s/demo",
+            "id": "platform.flow.k8s.demo",
             "title": "demo",
             "steps": [
                 {
@@ -121,7 +121,7 @@ class ValidatorTests(unittest.TestCase):
             self.assertTrue(result.ok, result.errors)
             self.assertEqual(result.manifests["module/server/demo"]["kind"], "module")
             self.assertIn("platform.module.server.demo.run", result.features)
-            self.assertIn("flow/k8s/demo", result.workflows)
+            self.assertIn("platform.flow.k8s.demo", result.workflows)
 
     def test_missing_module_manifest_is_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -140,6 +140,18 @@ class ValidatorTests(unittest.TestCase):
             result = validate_tree(root)
             self.assertFalse(result.ok)
             self.assertTrue(any("dimensions.backend" in e for e in result.errors), result.errors)
+
+    def test_workflow_id_must_match_manifest(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_project(root)
+            workflow = root / "flow/k8s/demo" / "workflow.yaml"
+            data = yaml.safe_load(workflow.read_text(encoding="utf-8"))
+            data["id"] = "flow/k8s/demo"
+            write_yaml(workflow, data)
+            result = validate_tree(root)
+            self.assertFalse(result.ok)
+            self.assertTrue(any("workflow id must equal manifest id" in e for e in result.errors), result.errors)
 
     def test_dependency_cycle_is_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

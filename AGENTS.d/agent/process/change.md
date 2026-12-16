@@ -22,11 +22,11 @@ confirmed_by: human
 ## 步骤
 
 1. 判断变更类型：结构/契约/实现/依赖/文档。
-2. 扫描引用：ID、路径、workflow capability、脚本、测试、docs。
+2. 扫描引用：ID、路径、workflow capability、脚本、测试、文档。
 3. 先改 manifest/契约，再改 payload。
 4. 写迁移方案：旧数据、旧引用、旧脚本如何处理。
 5. 写回滚方案：代码、schema、配置、数据如何回退。
-6. 同次更新代码、测试、validator、check 脚本、docs。
+6. 同次更新代码、测试、validator、check 脚本、`AGENTS.d` 文档。
 7. 跑全量门禁，读 diff。
 
 ## 兼容矩阵
@@ -73,4 +73,4 @@ confirmed_by: human
 
 ## 引用
 
-- `AGENTS.md` §7；`docs/platform/03_manifest_spec.md`；`docs/platform/05_validation.md`。
+- `AGENTS.md` §6、§8；`AGENTS.d/project/platform/spec/manifest.md`；`AGENTS.d/project/platform/spec/validation.md`。
