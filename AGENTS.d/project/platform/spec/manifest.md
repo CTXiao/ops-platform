@@ -106,4 +106,6 @@ source: AGENTS.d/archive/v4_landing_plan.md
 
 ## 校验
 
-由 `tooling/validator` 执行，检查项与命令见 `spec/validation.md`；本文件只定义字段与结构约束。
+- 结构：JSON Schema `tooling/validator/schema/node_manifest.schema.json`，未知字段直接失败。
+- 语义：`tooling/validator/validate.py`，检查项见 `spec/validation.md`。
+- 新建实体用 `tooling/scaffold` 生成骨架，见 `spec/scaffold.md`。

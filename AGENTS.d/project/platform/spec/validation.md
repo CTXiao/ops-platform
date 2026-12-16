@@ -24,6 +24,7 @@ python -m unittest discover -s project/platform/tooling/validator -p "test_*.py"
 
 | 面 | 检查 |
 |---|---|
+| 结构 | JSON Schema 校验 `00_manifest.json` 与 `workflow.yaml`；未知字段直接失败 |
 | 根与叶子 | `00_manifest.json` 存在；`path`/`id`/`parent` 一致 |
 | 命名空间 | 只允许 `core/module/flow/extension/tooling` 及其登记 context |
 | 命名 | 路径段单 token；feature 名单 token；含 `-`/`_`/`.` 直接失败 |
@@ -34,7 +35,11 @@ python -m unittest discover -s project/platform/tooling/validator -p "test_*.py"
 | 契约 | feature 的 `inputs/outputs/config/secrets/permissions/audit` 必须是数组；`secrets` 只允许 `vault://`、`env://`、`secret://`、`ref://` |
 | applicability | `strength` 合法；strong 必须至少一个维度 |
 
+结构由 `schema/node_manifest.schema.json`、`schema/workflow.schema.json` 定义；`additionalProperties: false`，拼错或残留字段（如 `dimensions_order`）直接失败。
+语义（ID、父子、feature/维度闭环、DAG）由 `validate.py` 检查，两者不重复定义。
+
 输出 `--json` 供 CI 采集；退出码 0 通过，1 失败。
+- 依赖：`pip install -r tooling/validator/requirements.txt`（PyYAML、jsonschema）。
 
 ## CI 顺序
 

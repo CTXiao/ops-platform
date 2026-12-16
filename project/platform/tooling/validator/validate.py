@@ -13,6 +13,13 @@ from typing import Any
 
 import yaml
 
+try:
+    import jsonschema
+except ImportError:  # pragma: no cover - CI installs requirements.txt
+    jsonschema = None
+
+SCHEMA_DIR = Path(__file__).resolve().parent / "schema"
+
 
 STATUSES = {"draft", "active", "frozen", "archived"}
 OWNERS = {"lead", "dev", "review", "release", "human"}
@@ -57,6 +64,25 @@ class Result:
     @property
     def ok(self) -> bool:
         return not self.errors
+
+
+def load_schema(name: str) -> dict[str, Any] | None:
+    if jsonschema is None:
+        return None
+    path = SCHEMA_DIR / name
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+
+def check_schema(data: Any, schema: dict[str, Any] | None, where: str, result: Result) -> None:
+    if schema is None:
+        return
+    validator = jsonschema.Draft202012Validator(schema)
+    for error in sorted(validator.iter_errors(data), key=lambda e: list(e.path)):
+        location = ".".join(str(x) for x in error.path) or "<root>"
+        result.error(f"{where}: schema {location}: {error.message}")
 
 
 def load_json(path: Path, result: Result) -> dict[str, Any] | None:
@@ -277,11 +303,15 @@ def check_manifest(data: dict[str, Any], path: Path, root: Path, all_data: dict[
                 result.pending_workflows.append((wf, expected_id(rel)))
 
 
+WORKFLOW_SCHEMA = load_schema("workflow.schema.json")
+
+
 def validate_workflow(path: Path, expected: str, result: Result) -> None:
     data = load_yaml(path, result)
     if data is None:
         return
     where = str(path)
+    check_schema(data, WORKFLOW_SCHEMA, where, result)
     require(data, {"schema_version", "id", "title", "steps"}, where, result)
     if data.get("schema_version") != "1.0":
         result.error(f"{where}: schema_version must be 1.0")
@@ -342,6 +372,9 @@ def validate_tree(root: Path) -> Result:
     if not files:
         result.error(f"{root}: no 00_manifest.json found")
         return result
+    node_schema = load_schema("node_manifest.schema.json")
+    if jsonschema is None:
+        result.warn("jsonschema not installed; structural schema checks skipped")
     parsed: dict[str, dict[str, Any]] = {}
     paths: dict[str, Path] = {}
     for path in files:
@@ -351,6 +384,7 @@ def validate_tree(root: Path) -> Result:
         data = load_json(path, result)
         if data is None:
             continue
+        check_schema(data, node_schema, str(path), result)
         parsed[rel] = data
         paths[rel] = path
     result.manifests = parsed

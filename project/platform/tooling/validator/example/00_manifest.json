@@ -4,7 +4,7 @@
   "path": "tooling/validator/example",
   "kind": "support",
   "title": "校验示例",
-  "description": "校验示例资产。",
+  "description": "task schema 的最小示例；不作为运行时数据。",
   "owner": "dev",
   "status": "active",
   "parent": "tooling/validator",

@@ -1,0 +1,23 @@
+schema_version: "1.0"
+id: "{{id}}"
+title: "{{title}}"
+description: "{{description}}"
+owner: dev
+status: draft
+version: "0.1.0"
+inputs:
+  - name: "{{input}}"
+    type: string
+    required: true
+steps:
+  - id: "{{step}}"
+    title: "{{step_title}}"
+    capability: "{{capability}}"
+    mode: async
+    depends_on: []
+    confirm: false
+    destructive: false
+    outputs: ["{{output}}"]
+outputs:
+  - name: "{{result}}"
+    source: ["{{output}}"]

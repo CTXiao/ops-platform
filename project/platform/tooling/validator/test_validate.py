@@ -98,6 +98,10 @@ def build_project(root: Path) -> None:
             "schema_version": "1.0",
             "id": "platform.flow.k8s.demo",
             "title": "demo",
+            "owner": "dev",
+            "status": "draft",
+            "version": "0.1.0",
+            "inputs": [{"name": "input", "type": "string", "required": True}],
             "steps": [
                 {
                     "id": "run",
@@ -107,7 +111,7 @@ def build_project(root: Path) -> None:
                     "confirm": False,
                 }
             ],
-            "outputs": [],
+            "outputs": [{"name": "report", "source": ["run"]}],
         },
     )
 
@@ -140,6 +144,18 @@ class ValidatorTests(unittest.TestCase):
             result = validate_tree(root)
             self.assertFalse(result.ok)
             self.assertTrue(any("dimensions.backend" in e for e in result.errors), result.errors)
+
+    def test_unknown_manifest_field_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_project(root)
+            manifest_path = root / "module/server/demo" / "00_manifest.json"
+            data = json.loads(manifest_path.read_text(encoding="utf-8"))
+            data["dimensions_order"] = ["backend"]
+            write_json(manifest_path, data)
+            result = validate_tree(root)
+            self.assertFalse(result.ok)
+            self.assertTrue(any("Additional properties" in e for e in result.errors), result.errors)
 
     def test_workflow_id_must_match_manifest(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

@@ -1,0 +1,30 @@
+{
+  "schema_version": "2.0",
+  "id": "{{id}}",
+  "path": "{{path}}",
+  "kind": "module",
+  "title": "{{title}}",
+  "description": "{{description}}",
+  "owner": "dev",
+  "status": "draft",
+  "parent": "{{parent}}",
+  "entity": {
+    "domain": "{{domain}}",
+    "type": "{{type}}",
+    "tags": [
+      "{{tag}}"
+    ]
+  },
+  "applicability": {
+    "strength": "{{strength}}"
+  },
+  "responsibilities": [
+    "{{responsibility}}"
+  ],
+  "allowed_child_kinds": [
+    "dimension"
+  ],
+  "dimensions": "{{dimensions}}",
+  "features": "{{features}}",
+  "checks": []
+}

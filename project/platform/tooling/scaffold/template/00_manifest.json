@@ -1,0 +1,23 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.tooling.scaffold.template",
+  "path": "tooling/scaffold/template",
+  "kind": "support",
+  "title": "骨架模板",
+  "description": "实体与文档模板；只放占位符骨架，不放业务内容。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "tooling/scaffold",
+  "entity": {
+    "domain": "platform",
+    "type": "template",
+    "tags": [
+      "template"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "entry": "module.manifest.json"
+}

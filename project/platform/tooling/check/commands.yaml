@@ -1,4 +1,7 @@
 commands:
+  scaffold:
+    description: "Generate entity or document skeleton from templates"
+    command: "python tooling/scaffold/scaffold.py --help"
   serve:
     description: "Start the platform HTTP service"
     command: "bin/ops-platform -tree . -web core/shell/dist"

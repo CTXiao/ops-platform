@@ -80,7 +80,9 @@
     },
     "responsibilities": {
       "type": "array",
-      "items": { "type": "string" }
+      "items": {
+        "type": "string"
+      }
     },
     "allowed_child_kinds": {
       "type": "array",
@@ -115,28 +117,17 @@
     "workflow": {
       "type": "string"
     },
-    "dimensions_order": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      }
-    },
-    "children_order": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      }
+    "dimension": {
+      "type": "string"
     },
     "entry": {
       "type": "string"
     },
+    "files": true,
     "build": {
       "type": "string"
     },
     "test": {
-      "type": "string"
-    },
-    "dimension": {
       "type": "string"
     }
   },
@@ -161,7 +152,7 @@
           }
         }
       },
-      "additionalProperties": true
+      "additionalProperties": false
     },
     "dimensionRef": {
       "type": "object",
@@ -177,7 +168,7 @@
           "type": "string"
         }
       },
-      "additionalProperties": true
+      "additionalProperties": false
     },
     "feature": {
       "type": "object",
@@ -223,27 +214,39 @@
         },
         "inputs": {
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         },
         "outputs": {
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         },
         "config": {
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         },
         "secrets": {
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         },
         "permissions": {
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         },
         "audit": {
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         },
         "requires_confirmation": {
           "type": "boolean"
@@ -255,8 +258,8 @@
           "type": "object"
         }
       },
-      "additionalProperties": true
+      "additionalProperties": false
     }
   },
-  "additionalProperties": true
+  "additionalProperties": false
 }

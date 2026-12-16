@@ -26,10 +26,10 @@ confirmed_by: human
 AGENTS.d/
 ├── agent/                     # 怎么做
 │   ├── lead|dev|review|release/rules.md
-│   └── process/requirement.md|change.md|diagnosis.md
+│   └── process/requirement.md|change.md|diagnosis.md|document.md|git.md
 ├── project/platform/          # 做什么：与代码目录对齐
 │   ├── decision/landing.md
-│   ├── spec/task.md|manifest.md|workflow.md|validation.md|ai.md
+│   ├── spec/task.md|manifest.md|naming.md|workflow.md|validation.md|ai.md
 │   ├── status/compliance.md|backlog.md
 │   ├── domain/server_acceptance.md
 │   └── history/rule_history.md|release_<topic>.md
@@ -53,7 +53,7 @@ project/platform/
 ├── module/      server network os service cluster cloud
 ├── flow/        server k8s cloud
 ├── extension/
-├── tooling/     validator check
+├── tooling/     validator check scaffold
 ├── conf/ data/ bin/
 ```
 
@@ -61,14 +61,12 @@ project/platform/
 - 只有叶子实体和维度目录有 `00_manifest.json`。
 - 平台根就是树根；`tree` 是抽象，不建目录。
 
-### 2.3 命名不变量
+### 2.3 命名（摘要）
 
-- 层级只用 `/`。
-- 平台实体名、context 名、feature 名只允许 `[a-z][a-z0-9]*`；禁止 `-`、`_`、`.`。
-- 文档文件名允许小写 topic 与 `_` 连接多词；已有 `release_<topic>.md`、`_vNN` 版本后缀是唯一例外。
-- 全局 ID = 路径点号形式；feature ID = `<entity-id>.<feature>`。
-- 跨实体引用只用全 ID，禁止裸名。
-- 概念（`infra/os/cloud/server`）只写 `entity.domain/type/tags`，不建资源实例目录。
+- `/` 是唯一层级分隔符；实体名与 feature 名单 token，禁止 `-`、`_`、`.`。
+- 全局 ID = 路径点号；feature ID = `<entity-id>.<feature>`；跨实体引用只用全 ID。
+- 概念只写 `entity.domain/type/tags`，不建资源实例目录。
+- 完整规则与反例：`AGENTS.d/project/platform/spec/naming.md`。
 
 ## 3. 文档路由
 
@@ -80,7 +78,8 @@ project/platform/
 | 新需求分类与方案判定 | `AGENTS.d/agent/process/requirement.md` |
 | 变更、迁移、兼容、回滚 | `AGENTS.d/agent/process/change.md` |
 | 故障诊断、根因、回归 | `AGENTS.d/agent/process/diagnosis.md` |
-| manifest 字段、命名、维度 | `AGENTS.d/project/platform/spec/manifest.md` |
+| manifest 字段、维度 | `AGENTS.d/project/platform/spec/manifest.md` |
+| 命名与反例 | `AGENTS.d/project/platform/spec/naming.md` |
 | 任务与进度模型 | `AGENTS.d/project/platform/spec/task.md` |
 | workflow 设计 | `AGENTS.d/project/platform/spec/workflow.md` |
 | 校验器与 CI | `AGENTS.d/project/platform/spec/validation.md` |
@@ -89,6 +88,9 @@ project/platform/
 | 需求状态与缺口 | `AGENTS.d/project/platform/status/compliance.md` |
 | 工作待办 | `AGENTS.d/project/platform/status/backlog.md` |
 | 服务器接维等领域设计 | `AGENTS.d/project/platform/domain/server_acceptance.md` |
+| 文档状态机、归档、变更分级 | `AGENTS.d/agent/process/document.md` |
+| Git 提交与跟踪范围 | `AGENTS.d/agent/process/git.md` |
+| 新建实体/文档骨架 | `AGENTS.d/project/platform/spec/scaffold.md` |
 | 规则历史、发布说明 | `AGENTS.d/project/platform/history/` |
 | 历史架构基线 | `AGENTS.d/archive/v4_landing_plan.md`；仅追溯时读 |
 
@@ -108,28 +110,28 @@ project/platform/
 - dev 按实体/feature/维度实现，manifest-first；feature 代码不进 core。
 - review 只读，只写评审报告；release 只做冻结/发布，不改代码。
 
-## 5. 文档状态与文件头
+### 4.1 角色如何确定
 
-| 状态 | 含义 | 引用规则 |
-|---|---|---|
-| `draft` | 未完成或未自检 | 可跟踪协作；不进基线；不得作为 REF |
-| `active` | 已通过自检 | 可跟踪、可引用 |
-| `frozen` | 发布或基线冻结 | 只读；与 tag 或基线 commit 同次 |
-| `archived` | 历史保留 | 只读；只作历史引用 |
+- 角色 = 会话的 agent 名称/预设；本工作区只有 `lead`、`dev`、`review`、`release` 四个。
+- 会话不会因任务内容自动切换角色；一个会话同一时间只有一个角色。
+- 未声明角色或角色不在上表：只读，不得写（fail-closed）；先由 human 指定。
+- 需要另一角色时：新建对应预设的会话；或由 human 在本会话明确指派，并在任务开始时声明“以 X 角色执行”。
+- 指派后写范围按 X 收窄；不得同时持有两个角色的写范围，不得用 A 角色身份做 B 角色的事。
 
-文件头必须是第一段，字段一行一个，日期 `YYYY-MM-DD`：
+| 任务形态 | 角色 |
+|---|---|
+| 改 `AGENTS.md`、规则、流程、路径登记、索引 | lead |
+| 建/改 `project/` 代码、manifest、测试 | dev |
+| 只读评审、出 blocker 报告 | review |
+| 冻结、打 tag、写发布说明 | release |
+| 需要裁决边界、删历史、强推 | human |
 
-<!--
-status: draft
-owner: dev
-updated: 2026-12-16
--->
+## 5. 文档规则
 
-- 必填：`status`、`owner`、`updated`。
-- 可选：`source`（派生来源）、`superseded_by`（被替代文件，同时 `archived`）、`confirmed_by`（规范类经 human 确认写 `human`）。
-- 新文档默认 `draft`；`draft→active` 需完成 §6.3 自检；`frozen`/`archived` 不回 `active`。
-- 内容修改同次更新 `updated`；只改日期不算更新。
+- 文件头必填 `status`、`owner`、`updated`；可选 `source`、`superseded_by`、`confirmed_by`。
+- 新文档默认 `draft`；`draft → active` 需完成 §6.3 自检。
 - 规范类变更必须有 `confirmed_by: human` 或 commit 内 `Human-Confirmed: yes`。
+- 状态机、变更分级、归档与清理：`AGENTS.d/agent/process/document.md`。
 
 ## 6. 全流程门禁
 
@@ -177,27 +179,19 @@ cd project/platform/core/shell && npm run build
 - 需求状态矩阵只写 `status/compliance.md`，用 `backlog: <ID>` 引用待办，不复述。
 - 已决策只写 `decision/landing.md`；未决项只写 `backlog.md`。
 
-## 8. 变更、归档与清理
+## 8. 变更与归档
 
-- 结构性变更按 `process/change.md`；先改契约，再改实现，同次改文档、脚本、测试。
-- 规则废弃：移入 `AGENTS.d/archive/` 或标 `archived` + `superseded_by`；不静默删除。
-- 规则升级：旧规则进 `history/rule_history.md` 并标 `archived`。
-- 同任务内清理残留：旧路径引用、空目录、临时文件、失效链接。
-- 不留下悬空引用：改路径必须同次全局替换并搜索验证。
+- 结构性变更按 `AGENTS.d/agent/process/change.md`：先契约，再实现，同次改脚本与文档。
+- 废弃规则只归档不删除；记录进 `AGENTS.d/project/platform/history/rule_history.md`。
+- 改路径必须同次全局替换并搜索验证；同任务内清理旧引用、空目录、临时文件。
 
 ## 9. Git 规则
 
-- 开工前 `git rev-parse --show-toplevel` 必须等于工作区根；`git status --short --branch` 记录分支、HEAD、未提交改动。
-- 写入前重查 `git status --short`；有非本任务改动则停止。
-- 不自行切分支、merge、rebase、push，任务明确要求除外。
-- 未经 human 确认不执行 `push --force`、`reset --hard`、`clean -fd` 或公共历史改写。
-- 推送失败：保留本地 commit，报告远端错误；未成功不得声称已推送。
+- 开工前确认 Git 根与 `git status --short --branch`；有非本任务改动则停止。
 - 只 `git add <精确路径>`；禁止 `git add -A`、`git add .`。
-- 一次 commit 一个任务或一个目录主题；不混无关输出、格式化、顺手修复。
-- 提交信息：`<type>(<scope>): <summary>`；type 取 `docs|feat|fix|chore|release`。
-- 重命名用 `git mv`；删除前查引用；不删他人未提交内容。
-- 入库：`project/` 源码与构建配置、`AGENTS.md`、`.gitignore`、`AGENTS.d/`（`raw/` 除外）、已登记留存文件。
-- 不入库：`outputs/` 中间产物、`AGENTS.d/raw/`、缓存、日志、大文件、密钥、真实凭据。
+- 未经 human 确认不执行 `push --force`、`reset --hard`、`clean -fd` 或改写公共历史。
+- 入库范围：`project/`、`AGENTS.md`、`.gitignore`、`AGENTS.d/`（`raw/` 除外）；`outputs/` 不入库。
+- 完整规则：`AGENTS.d/agent/process/git.md`。
 
 ## 10. 违规与升级
 

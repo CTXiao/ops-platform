@@ -1,0 +1,30 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.tooling.scaffold",
+  "path": "tooling/scaffold",
+  "kind": "component",
+  "title": "脚手架",
+  "description": "按模板生成实体与文档骨架；不自带业务逻辑。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "tooling",
+  "entity": {
+    "domain": "platform",
+    "type": "scaffold",
+    "tags": [
+      "tool"
+    ]
+  },
+  "allowed_child_kinds": [
+    "support"
+  ],
+  "dimensions": {
+    "template": {
+      "path": "template",
+      "manifest": "template/00_manifest.json"
+    }
+  },
+  "features": [],
+  "checks": [],
+  "entry": "scaffold.py"
+}
