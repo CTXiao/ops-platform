@@ -4,7 +4,7 @@
   "path": "module/cloud/blockstorage/queries",
   "kind": "dimension",
   "title": "块存储订单查询",
-  "description": "订单查询。",
+  "description": "订单查询；按 order_id 读取订单与状态，不做跨产品聚合。",
   "owner": "dev",
   "status": "active",
   "parent": "module/cloud/blockstorage",

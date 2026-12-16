@@ -4,7 +4,7 @@
   "path": "tooling/validator/schema",
   "kind": "support",
   "title": "校验 schema",
-  "description": "校验 schema资产。",
+  "description": "manifest 与 workflow 的 JSON Schema；只定义结构，不做语义校验。",
   "owner": "dev",
   "status": "active",
   "parent": "tooling/validator",

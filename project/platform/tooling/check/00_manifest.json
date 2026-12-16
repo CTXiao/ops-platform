@@ -4,7 +4,7 @@
   "path": "tooling/check",
   "kind": "component",
   "title": "一键检查",
-  "description": "运行校验器、测试、Go/前端构建和 diff 检查。",
+  "description": "运行校验器、一致性检查、测试与构建；不实现业务逻辑。",
   "owner": "dev",
   "status": "active",
   "parent": "tooling",

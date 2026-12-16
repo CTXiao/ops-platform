@@ -4,7 +4,7 @@
   "path": "module/service/mysql/queries",
   "kind": "dimension",
   "title": "MySQL 查询",
-  "description": "实例查询。",
+  "description": "实例查询；按 asset_id 或 instance_id 读取实例，不做聚合分析。",
   "owner": "dev",
   "status": "active",
   "parent": "module/service/mysql",

@@ -4,7 +4,7 @@
   "path": "module/cloud/blockstorage/db",
   "kind": "dimension",
   "title": "块存储订单 DB",
-  "description": "订单增量表。",
+  "description": "订单增量表；记录 order_id、状态与工作流实例，不含历史归档。",
   "owner": "dev",
   "status": "active",
   "parent": "module/cloud/blockstorage",

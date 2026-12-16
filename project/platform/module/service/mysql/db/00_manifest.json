@@ -4,7 +4,7 @@
   "path": "module/service/mysql/db",
   "kind": "dimension",
   "title": "MySQL DB",
-  "description": "实例增量表。",
+  "description": "实例增量表；记录 instance_id、端口与版本，不含性能指标明细。",
   "owner": "dev",
   "status": "active",
   "parent": "module/service/mysql",

@@ -4,7 +4,7 @@
   "path": "module/cluster/k8s/image/frontend",
   "kind": "dimension",
   "title": "镜像 前端",
-  "description": "镜像 卡片。",
+  "description": "镜像汇总卡片；展示镜像分布与版本，不负责构建。",
   "owner": "dev",
   "status": "active",
   "parent": "module/cluster/k8s/image",

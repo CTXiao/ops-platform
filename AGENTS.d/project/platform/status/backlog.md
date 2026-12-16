@@ -12,7 +12,7 @@ confirmed_by: human
 - 状态只取 `open | doing | blocked`；完成后删除条目，需求状态由 `requirement/index.md` 维护。
 - `Development` 条目进入 `open/doing` 前必须写全 `../../agent/process/requirement.md` 的字段。
 - 决策未定的 `blocked` 条目只写决策、建议默认、触发条件；决策完成后先补全字段再转 `open`。
-- 2026-12-16 复核：原 7 条全部仍有效，非历史残留；已逐条绑定需求。
+- 2026-12-16 复核：原 7 条逐条绑定需求；A002 已由描述规则替代，D003/D005 因需求未定而撤下。
 
 ## 1. Agent structure
 
@@ -25,16 +25,6 @@ confirmed_by: human
 - 验收：故意写入一个旧路径引用能被拦下；`make check` 通过。
 - owner：lead
 - 状态：open
-
-### A002 manifest 描述结构化
-
-- 需求：003
-- 问题：`description` 仍可能退化为标题复述，缺少边界字段。
-- 变更：评估用 `purpose/scope_in/scope_out` 替换或补充 `description`。
-- 影响面：`spec/manifest.md`、schema、70 个 `00_manifest.json`。
-- 验收：validator 可拒绝复述型描述；存量 manifest 完成迁移。
-- owner：lead
-- 状态：blocked（决策：字段方案；建议默认：purpose + scope_in + scope_out；触发：下一轮 manifest 规范修订）
 
 ## 2. Development
 
@@ -76,25 +66,6 @@ confirmed_by: human
 - owner：dev
 - 状态：open
 
-### D003 插件目录导入与注册
-
-- 需求：009
-- 对象：extension 包。
-- 动作：导入目录、校验 manifest 与 feature、注册；失败回滚。
-- 生命周期：导入 → 启用 → 停用 → 移除。
-- 边界：`core/plugin`；不实现采集能力，不改内置模块。
-- 变化轴：包格式（目录/zip）、签名策略。
-
-- 分类：entity（新增 `core/plugin`）。
-- 现有复用：manifest v2 模型、validator、extension 示例实体。
-- 单一来源：`core/plugin`。
-- 第二来源检查：不复制 feature 模型；插件实体仍走 `00_manifest.json`。
-- 反例测试：内置模块与插件同一模型都能被加载并出现在注册表。
-- manifest diff：新增 `core/plugin` 实体与 feature `import`。
-- 验收：导入成功、校验失败拒绝、回滚三组用例；`make check` 通过。
-- owner：dev
-- 状态：blocked（决策：包格式与签名；建议默认：目录导入 + 校验，zip 与签名后置；触发：第一个外挂包）
-
 ### D004 认证方式
 
 - 需求：010
@@ -108,21 +79,5 @@ confirmed_by: human
 - 第二来源检查：禁止模块各自实现登录。
 - 反例测试：代理鉴权与内置鉴权不得并存两套权限模型。
 - 验收：未登录请求被拒绝；权限不足返回明确错误；审计可查。
-- owner：human
-- 状态：blocked（决策：认证方式；建议默认：反向代理鉴权优先；触发：多人或远程访问）
-
-### D005 离线部署脚本
-
-- 需求：011
-- 对象：单目录部署产物。
-- 动作：生成目录结构、注册 systemd、启停与升级。
-- 边界：`tooling` 与 `conf`；不改业务代码。
-
-- 分类：feature（在 `tooling` 下新增部署脚本实体）。
-- 现有复用：`Makefile`、`conf/config.example.yaml`、`bin/`。
-- 单一来源：`tooling`；不复制部署逻辑到文档。
-- 第二来源检查：不新增第二套路径约定；沿用 `project/platform/` 结构。
-- 反例测试：全新机器一次安装可启动；升级不丢 `data/` 与 `conf/`。
-- 验收：目标机执行安装后 `/healthz` 通过；服务重启自启。
 - owner：dev
-- 状态：blocked（决策：部署形态；建议默认：systemd + 单目录脚本；触发：首次发布）
+- 状态：open（方法默认：反向代理鉴权优先；如需内建鉴权另立需求）

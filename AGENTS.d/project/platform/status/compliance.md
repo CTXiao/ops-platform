@@ -17,7 +17,7 @@ confirmed_by: human
 |---|---|---|---|---|
 | 唯一树状真相源 | done | `project/platform/00_manifest.json`；5 个命名空间；69 个 `00_manifest` | 新增实体必须过校验器 | — |
 | 概念不建目录 | done | `AGENTS.md` §2.3；无资源实例概念目录 | 虚拟视图未实现 | — |
-| 插件与内置统一模型 | partial | `module/` 与 `extension/example` 同 manifest 模型 | 无导入与注册加载器 | D003 |
+| 插件与内置统一模型 | partial | `module/` 与 `extension/example` 同 manifest 模型 | 无导入与注册加载器（需求未定） | — |
 | 树节点 + 资源实例 | partial | `entity` 字段；SQLite `asset` 表 | 无实例注册与标准字段 API | — |
 | 对象按 module/feature 组织 | done | `module/<context>/<entity>` + `features[]` + `dimensions` | `os` 上下文无实体 | — |
 | 一级 module 按 context 划分 | done | `server/network/os/service/cluster/cloud` | — | — |
@@ -68,8 +68,8 @@ confirmed_by: human
 | Go 单二进制 | done | `core`；`go test`/`go build` 通过 | 前端未 embed 进二进制 | — |
 | SQLite WAL | done | `core/store/schema/001_init.sql`；`core/store/sqlite.go` | 无版本化 migration | — |
 | Vue3 静态资源 | done | `core/shell`；`npm run build` 通过 | — | — |
-| 插件目录/zip | partial | `extension/example` | 无导入器与签名校验 | D003 |
-| 离线单目录部署 | pending | `Makefile`、`conf/config.example.yaml` | 无 systemd 与一键部署脚本 | D005 |
+| 插件目录/zip | partial | `extension/example` | 无导入器与签名校验（需求未定） | — |
+| 离线单目录部署 | pending | `Makefile`、`conf/config.example.yaml` | 无 systemd 与一键部署脚本（落地时再定） | — |
 
 ## 7. 开发、测试、发布流程
 

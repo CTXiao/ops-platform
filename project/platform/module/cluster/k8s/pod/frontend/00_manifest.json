@@ -4,7 +4,7 @@
   "path": "module/cluster/k8s/pod/frontend",
   "kind": "dimension",
   "title": "Pod 前端",
-  "description": "Pod 卡片。",
+  "description": "Pod 状态卡片；展示状态、事件与重启原因，不进入容器内部。",
   "owner": "dev",
   "status": "active",
   "parent": "module/cluster/k8s/pod",

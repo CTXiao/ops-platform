@@ -20,6 +20,9 @@ confirmed_by: human
 | D5 | SQLite WAL + `modernc.org/sqlite` + `store.Store` 适配器 | `core/store/`、`data/ops-platform.db` | 暂缓 SQLite，先用内存 |
 | D6 | SSE 默认进度，轮询降级 | `core/api/` | WebSocket 默认 |
 | D7 | 目录 = 固定命名空间（`core/module/flow/extension/tooling`）+ 叶子实体；名称无分隔符，层级只用 `/` | 实体路径、manifest ID、feature ID | 名称内编码分类或使用 `-`/`_` |
+| D8 | 认证需要，方法默认反向代理鉴权优先 | `core/api`、部署层 | 内建鉴权（暂不做） |
+| D9 | 插件导入与部署形态暂缓，无明确需求时不定方案 | `core/plugin`、`tooling` | 先定方案再实现 |
+| D10 | manifest `description` 用单句文本成分（做什么；不做什么），不拆结构化字段 | `spec/manifest.md`、validator、70 个 manifest | `purpose/scope_in/scope_out` 三字段 |
 
 历史架构基线已归档：`AGENTS.d/archive/v4_landing_plan.md`；外部原始附件在 `AGENTS.d/raw/`，忽略不入库。
 

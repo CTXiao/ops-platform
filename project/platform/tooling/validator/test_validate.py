@@ -36,7 +36,7 @@ def node(
         "path": path,
         "kind": kind,
         "title": path or "platform",
-        "description": "test",
+        "description": "测试实体：说明做什么，以及与谁相邻；不负责其他职责。",
         "owner": "dev" if path else "lead",
         "status": "active",
         "parent": parent,
@@ -144,6 +144,18 @@ class ValidatorTests(unittest.TestCase):
             result = validate_tree(root)
             self.assertFalse(result.ok)
             self.assertTrue(any("dimensions.backend" in e for e in result.errors), result.errors)
+
+    def test_filler_description_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_project(root)
+            manifest_path = root / "module/server/demo" / "00_manifest.json"
+            data = json.loads(manifest_path.read_text(encoding="utf-8"))
+            data["description"] = "演示对象卡片"
+            write_json(manifest_path, data)
+            result = validate_tree(root)
+            self.assertFalse(result.ok)
+            self.assertTrue(any("filler" in e for e in result.errors), result.errors)
 
     def test_unknown_manifest_field_is_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

@@ -139,6 +139,32 @@ def check_applicability(value: Any, where: str, result: Result) -> None:
             result.error(f"{where}: strong applicability requires at least one dimension")
 
 
+DESC_FILLER = ("对象卡片", "完整参考", "TODO", "待补充")
+BOUNDARY_KINDS = {"platform", "component", "module"}
+
+
+def check_description(data: dict[str, Any], where: str, result: Result) -> None:
+    desc = data.get("description")
+    if not isinstance(desc, str):
+        return
+    value = desc.strip()
+    title = str(data.get("title") or "").strip()
+    if not value:
+        result.error(f"{where}: description must not be empty")
+        return
+    if value == title:
+        result.error(f"{where}: description repeats title")
+    if len(value) < 8:
+        result.error(f"{where}: description too short to carry meaning")
+    if len(value) > 200:
+        result.error(f"{where}: description longer than 200 chars")
+    for token in DESC_FILLER:
+        if token in value:
+            result.error(f"{where}: description contains filler '{token}'")
+    if data.get("kind") in BOUNDARY_KINDS and "；" not in value:
+        result.error(f"{where}: entity description must include a boundary clause separated by a fullwidth semicolon")
+
+
 def expected_id(path: str) -> str:
     return "platform" if path == "" else "platform." + path.replace("/", ".")
 
@@ -186,6 +212,7 @@ def check_manifest(data: dict[str, Any], path: Path, root: Path, all_data: dict[
     entity = data.get("entity")
     if not isinstance(entity, dict) or not isinstance(entity.get("domain"), str) or not isinstance(entity.get("type"), str):
         result.error(f"{where}: entity.domain/type required")
+    check_description(data, where, result)
     check_applicability(data.get("applicability"), where, result)
     responsibilities = data.get("responsibilities")
     if responsibilities is not None and (not isinstance(responsibilities, list) or not all(isinstance(x, str) and x for x in responsibilities)):

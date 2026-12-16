@@ -4,7 +4,7 @@
   "path": "module/cluster/k8s/cert/frontend",
   "kind": "dimension",
   "title": "证书 前端",
-  "description": "证书 卡片。",
+  "description": "证书替换卡片；展示检查、备份与替换结果，不直接执行命令。",
   "owner": "dev",
   "status": "active",
   "parent": "module/cluster/k8s/cert",

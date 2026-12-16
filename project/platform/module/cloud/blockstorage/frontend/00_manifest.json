@@ -4,7 +4,7 @@
   "path": "module/cloud/blockstorage/frontend",
   "kind": "dimension",
   "title": "块存储订单前端",
-  "description": "订单排查卡片。",
+  "description": "订单排查卡片；展示订单状态与证据链，不提供编辑入口。",
   "owner": "dev",
   "status": "active",
   "parent": "module/cloud/blockstorage",

@@ -4,7 +4,7 @@
   "path": "core/registry",
   "kind": "component",
   "title": "注册表",
-  "description": "manifest 加载、feature 索引与运行期契约校验。",
+  "description": "manifest 加载、feature 索引与运行期契约校验；不执行任务，不访问业务表。",
   "owner": "dev",
   "status": "active",
   "parent": "core",
