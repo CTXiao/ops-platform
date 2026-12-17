@@ -17,7 +17,7 @@ confirmed_by: human
 |---|---|---|---|---|---|---|---|---|
 | D0001 | 2026-12-16 | 平台根 = `project/platform/`，`project/` 只是容器 | 部署边界清晰，workspace 与交付物分离 | 根直接放 workspace 根 | `AGENTS.md` §2 | landed | 001 | — |
 | D0002 | 2026-12-16 | 前端 = Vue3 + Vite | 组件生态与任务进度组件契合 | React + Vite | `project/platform/core/shell` | landed | 000 | — |
-| D0003 | 2026-12-16 | manifest JSON v2；workflow YAML | JSON 便于校验，YAML 便于编排 | 统一 YAML | `AGENTS.d/agent/spec/manifest.md`、`project/platform/tooling/validator/schema` | landed | 000 | — |
+| D0003 | 2026-12-16 | manifest JSON v2；workflow YAML | JSON 便于校验，YAML 便于编排 | 统一 YAML | `AGENTS.d/project/platform/spec/manifest.md`、`project/platform/tooling/validator/schema` | landed | 000 | — |
 | D0004 | 2026-12-16 | 开发期校验器 = Python | 轻量、CI 即用、不进运行时 | Go 校验器 | `project/platform/tooling/validator` | landed | 000 | — |
 | D0005 | 2026-12-16 | SQLite WAL + `modernc.org/sqlite` | 纯 Go、单二进制、离线可用 | 内存存储、CGO 驱动 | `project/platform/core/store` | landed | 000 | — |
 | D0006 | 2026-12-16 | SSE 默认进度，轮询降级 | 单向推送够用，实现简单 | WebSocket 默认 | `project/platform/core/api` | landed | 000 | — |

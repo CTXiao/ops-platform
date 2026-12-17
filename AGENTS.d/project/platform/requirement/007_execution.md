@@ -33,4 +33,4 @@ source: human 2026-12-16：合规缺口中的 workflow 执行器
 
 ## 关联
 
-- 文档：`AGENTS.d/agent/spec/task.md`
+- 文档：`AGENTS.d/project/platform/spec/task.md`

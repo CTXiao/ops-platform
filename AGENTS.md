@@ -26,11 +26,11 @@ confirmed_by: human
 AGENTS.d/
 ├── agent/                     # 通用：怎么做
 │   ├── lead|dev|review|release/rules.md
-│   ├── process/               # 需求、变更、诊断、文档、决策、设计、Git
-│   └── spec/                  # manifest、命名、任务、workflow、校验、AI、骨架
+│   └── process/               # 需求、变更、诊断、文档、决策、设计、执行、Git
 ├── project/platform/          # 本项目：做过什么、为什么
 │   ├── requirement/           # 需求卡 + 生成清单
 │   ├── design/                # 跨需求设计（当前真相）
+│   ├── spec/                  # 平台规范/契约：manifest、命名、任务、workflow、校验、AI、骨架
 │   ├── decision.md            # 决策表：理由、落点、来源
 │   └── release_<topic>.md
 ├── archive/                   # 以前是什么；status: archived
@@ -40,9 +40,11 @@ AGENTS.d/
 - `AGENTS.d` 是唯一允许带点的目录名。
 - `agent/` 只放工作方式；`project/` 只放平台事实；两者不互相复制。
 - `archive/` 只读；`raw/` 不入库、不作为规则来源。
+- `raw/` 是 L3 证据：冷存储，不默认读；需要时按引用检索。
 - 子目录按用途分；文件名不用编号前缀。
 - `outputs/` 只放过程产物：`output_agent/<role>/`、`output_project/`；不入库、不作权威来源。
 - 决策、设计的格式与生命周期：`process/decision.md`、`process/design.md`。
+- `project/platform/spec/` 是平台规范/契约；`design/` 是当前真相；`agent/process/` 是 agent 方法。
 
 ### 2.2 平台代码 `project/platform/`
 
@@ -66,7 +68,7 @@ project/platform/
 - `/` 是唯一层级分隔符；实体名与 feature 名单 token，禁止 `-`、`_`、`.`。
 - 全局 ID = 路径点号；feature ID = `<entity-id>.<feature>`；跨实体引用只用全 ID。
 - 概念只写 `entity.domain/type/tags`，不建资源实例目录。
-- 完整规则与反例：`AGENTS.d/agent/spec/naming.md`。
+- 完整规则与反例：`AGENTS.d/project/platform/spec/naming.md`。
 
 ## 3. 路由
 
@@ -83,14 +85,15 @@ project/platform/
 | 文档状态机、文件头、归档、写作 | `AGENTS.d/agent/process/document.md` |
 | 决策格式、状态、落点 | `AGENTS.d/agent/process/decision.md` |
 | 设计生命周期、scope | `AGENTS.d/agent/process/design.md` |
+| 从需求卡执行开发、命令与 skill 边界 | `AGENTS.d/agent/process/execution.md` |
 | Git 提交与跟踪范围 | `AGENTS.d/agent/process/git.md` |
-| manifest 字段、维度 | `AGENTS.d/agent/spec/manifest.md` |
-| 命名与反例 | `AGENTS.d/agent/spec/naming.md` |
-| 任务与进度模型 | `AGENTS.d/agent/spec/task.md` |
-| workflow 设计 | `AGENTS.d/agent/spec/workflow.md` |
-| 校验器与 CI | `AGENTS.d/agent/spec/validation.md` |
-| AI 只读边界 | `AGENTS.d/agent/spec/ai.md` |
-| 新建实体/文档骨架 | `AGENTS.d/agent/spec/scaffold.md` |
+| manifest 字段、维度 | `AGENTS.d/project/platform/spec/manifest.md` |
+| 命名与反例 | `AGENTS.d/project/platform/spec/naming.md` |
+| 任务与进度模型 | `AGENTS.d/project/platform/spec/task.md` |
+| workflow 设计 | `AGENTS.d/project/platform/spec/workflow.md` |
+| 校验器与 CI | `AGENTS.d/project/platform/spec/validation.md` |
+| AI 只读边界 | `AGENTS.d/project/platform/spec/ai.md` |
+| 新建实体/文档骨架 | `AGENTS.d/project/platform/spec/scaffold.md` |
 | 已决策项、决策落点 | `AGENTS.d/project/platform/decision.md` |
 | 需求清单与需求状态 | `AGENTS.d/project/platform/requirement/index.md` |
 | 执行项与进度 | `AGENTS.d/project/platform/requirement/NNN_*.md` 的 `## 执行项` |
@@ -117,7 +120,7 @@ project/platform/
 
 | 角色 | 必读细则 | 可写 |
 |---|---|---|
-| lead | `AGENTS.d/agent/lead/rules.md` | `AGENTS.md`、`.gitignore`、`AGENTS.d/agent/`、`AGENTS.d/project/platform/{requirement,design}/`、`AGENTS.d/project/platform/decision.md`、`AGENTS.d/archive/`、`outputs/output_agent/lead/` |
+| lead | `AGENTS.d/agent/lead/rules.md` | `AGENTS.md`、`.gitignore`、`AGENTS.d/agent/`、`AGENTS.d/project/platform/{requirement,design,spec}/`、`AGENTS.d/project/platform/decision.md`、`AGENTS.d/archive/`、`outputs/output_agent/lead/` |
 | dev | `AGENTS.d/agent/dev/rules.md` | `project/`、`AGENTS.d/project/platform/design/`、`AGENTS.d/project/platform/requirement/NNN_*.md` 的 `## 执行项`、`outputs/output_project/`、`outputs/output_agent/dev/` |
 | review | `AGENTS.d/agent/review/rules.md` | 仅 `outputs/output_agent/review/`；其余只读 |
 | release | `AGENTS.d/agent/release/rules.md` | `AGENTS.d/project/platform/release_<topic>.md`、`outputs/output_agent/release/`；`project/` 只读 |
@@ -133,9 +136,9 @@ project/platform/
 ## 4. 工作流
 
 1. 接单：读本文件 → §3 路由 → 目标 manifest/文档；确认 Git 根、分支、工作区。
-2. 立契：新需求按 `process/requirement.md` 完成来源、目标、范围、验收；缺项停止。
+2. 立契：新需求按 `process/requirement.md` 的规则写卡；缺项停止。
 3. 设计：先改 manifest 或 design，再改 payload；契约或结构变更按 `process/change.md`。
-4. 实现：feature 代码只在所属实体维度内；core 只加通用能力；同次更新 manifest 与文档。
+4. 实现：从 accepted/doing 需求卡进入新执行会话；feature 代码只在所属实体维度内；core 只加通用能力；同次更新 manifest 与文档。
 5. 验证：`cd project/platform && make check`；失败按 `process/diagnosis.md` 定位，不得先改代码。
 6. 评审：review 按 `process/requirement|change|diagnosis.md` 检查分类、影响面、证据；blocker 未关闭不交付。
 7. 提交：只 add 本任务路径；提交信息见 `process/git.md`。
@@ -146,6 +149,9 @@ project/platform/
 - 唯一来源：`AGENTS.d/project/platform/requirement/<NNN>_<topic>.md`；卡头 front matter 是状态与标签的唯一位置。
 - `requirement/index.md` 是生成视图：`make index` 重生成，`make check` 校验新鲜度；禁止手改。
 - 讨论结论必须转成需求卡；agent 只能起草 `proposed`，不得自行确认 `accepted`。
+- 需求卡必须让未参与讨论的新会话判断：做什么、不做什么、为什么、约束、验收、未决；不规定章节和条数。
+- 卡必须声明执行会话的必读/按需/不读范围；卡外信息不作为执行依据。
+- 开发只从 `accepted`/`doing` 且至少有一个未完成执行项的卡开始，不从聊天直接改代码。
 - 执行项写在卡内 `## 执行项`：`- [ ] 标题 | owner=… | 状态=open|doing|blocked | 验收=…`。
 - 需求状态：`proposed | accepted | doing | done | dropped`；需求 `done` = 全部执行项勾选且验收通过。
 - 详见 `AGENTS.d/agent/process/requirement.md`。
@@ -169,4 +175,5 @@ project/platform/
 
 - 任务开始只读最小集：本文件 → §3 路由 → 目标文档；禁止全仓扫描。
 - 变更只改必要文件；不边做边重构无关内容；证据 = 命令 + 结果摘要 + diff；禁止“应该可以”。
+- 聊天是证据，工件是上下文；执行会话不默认读聊天，缺信息就停下问。
 - 规则密度、写作格式、门禁脚本化：见 `AGENTS.d/agent/process/document.md`。

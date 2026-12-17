@@ -34,7 +34,7 @@ confirmed_by: human
 - 规则废弃：`archived` 且有替代关系；不删除、不复用文件名。
 - 状态：`draft` 未被引用；`frozen` 未被修改；`archived` 文件名未被复用。
 - 代码：改动最小；风格一致；无无关重构；错误和边界有处理。
-- 验证：`AGENTS.d/agent/spec/validation.md` 全部门禁可复现；结果与声明一致；缺验证为 blocker。
+- 验证：`AGENTS.d/project/platform/spec/validation.md` 全部门禁可复现；结果与声明一致；缺验证为 blocker。
 - manifest：实体/工作流/扩展/支撑节点有 `00_manifest.json`；维度由父 manifest 声明；feature 维度映射完整；`active` feature 缺关键维度为 blocker。
 - 安全：无密钥、真实凭据、生产数据；无大文件、缓存、生成物。
 - Git：diff 只含任务文件；无无关输出；重命名保留历史。

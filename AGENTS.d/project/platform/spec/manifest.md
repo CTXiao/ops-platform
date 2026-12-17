@@ -123,5 +123,5 @@ source: AGENTS.d/archive/v4_landing_plan.md
 ## 校验
 
 - 结构：JSON Schema `tooling/validator/schema/node_manifest.schema.json`，未知字段直接失败。
-- 语义：`tooling/validator/validate.py`，检查项见 `AGENTS.d/agent/spec/validation.md`。
-- 新建实体用 `tooling/scaffold` 生成骨架，见 `AGENTS.d/agent/spec/scaffold.md`。
+- 语义：`tooling/validator/validate.py`，检查项见 `AGENTS.d/project/platform/spec/validation.md`。
+- 新建实体用 `tooling/scaffold` 生成骨架，见 `AGENTS.d/project/platform/spec/scaffold.md`。

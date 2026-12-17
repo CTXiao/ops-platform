@@ -12,27 +12,7 @@ decisions: {{decisions}}
 
 # {{title}}
 
-## 目标
-
-{{goal}}
-
-## 背景
-
-{{background}}
-
-## 范围
-
-- 包含：{{scope_in}}
-- 不含：{{scope_out}}
-
-## 讨论结论
-
-{{conclusion}}
-
-## 验收
-
-- {{accept}}
-
-## 关联
-
-- 文档：{{related}}
+<!--
+按 AGENTS.d/agent/process/requirement.md 的规则写；不规定章节和条数。
+写完后删掉本注释。
+-->

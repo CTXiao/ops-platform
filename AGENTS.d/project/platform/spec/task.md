@@ -1,10 +1,12 @@
 <!--
 status: active
 owner: lead
-updated: 2026-12-16
+updated: 2026-12-17
 source: AGENTS.d/archive/v4_landing_plan.md
 -->
 # 任务与反馈模型
+
+> Task/Node/Step 层次与流水线是设计；状态枚举、事件字段、持久化要求是规范。
 
 ## 层级
 

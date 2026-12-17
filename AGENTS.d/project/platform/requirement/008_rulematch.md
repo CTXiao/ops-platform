@@ -33,4 +33,4 @@ source: human 2026-12-15：版本强弱相关必须规则化，无匹配要明�
 
 ## 关联
 
-- 文档：`AGENTS.d/agent/spec/manifest.md` applicability
+- 文档：`AGENTS.d/project/platform/spec/manifest.md` applicability

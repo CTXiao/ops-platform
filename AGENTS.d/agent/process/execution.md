@@ -1,0 +1,77 @@
+<!--
+status: active
+owner: lead
+updated: 2026-12-17
+confirmed_by: human
+-->
+# 从需求卡执行
+
+## 触发
+
+- human 确认需求卡后，用 `/dev <需求号>` 或等价命令启动执行会话。
+- 执行会话是新会话；不带探索阶段的聊天历史。
+- 没有 accepted/doing 卡、没有未完成执行项：不启动。
+
+## 输入
+
+- 需求卡：目标、非目标、约束、验收、未决、执行项。
+- 卡声明的必读链接：design、spec、decision、manifest。
+- 按需：当前 diff、测试结果、manifest、日志。
+- 不默认读：`AGENTS.d/raw/`、历史聊天、探索阶段的错误推理。
+
+- 需求卡就是交接对象；不新建 handoff 文件。
+- 卡信息不足：停下，向 human 提具体问题；不回退到聊天猜。
+
+## 步骤
+
+1. 校验工作区：`git rev-parse --show-toplevel` 等于工作区根，`AGENTS.md` 存在。
+2. 校验角色：执行会话角色为 `dev`；不是则停。
+3. 校验卡：状态为 `accepted`/`doing`，至少一个未完成执行项；否则停。
+4. 读卡与必读链接；列出未决问题；有阻塞项先问。
+5. 只改卡声明的范围；先 manifest/design，再 payload；契约变更按 `AGENTS.d/agent/process/change.md`。
+6. 跑 `project/platform/tooling/check/check.ps1`；失败按 `AGENTS.d/agent/process/diagnosis.md` 定位。
+7. 勾执行项、更新卡状态（仅 owner 范围内）；不自行改需求范围。
+8. 交付：命令、结果、diff、未覆盖项。
+
+## 命令面
+
+| 命令 | 新会话 | 角色 | 允许输入 | 说明 |
+|---|---|---|---|---|
+| `/dev <req>` | 是 | dev | 需求号 | 从卡执行；不接受自由文本需求 |
+| `/review <req>` | 是 | review | 需求号/commit | 只读评审，写报告 |
+| `/check` | 否 | 任意 | 无 | 跑全量门禁，只报告 |
+| `/index` | 否 | lead | 无 | 重生成需求清单 |
+| `/status` | 否 | 任意 | 无 | 实时输出状态，不落文件 |
+| `/release <version>` | 是 | release | 版本号 | 写发布说明、打 tag |
+| `/archive <path>` | 是 | lead | 路径 | 归档/替代，不删除 |
+| `/req`、`/decision`、`/design`、`/spec` | 否 | lead/dev | 对话 | 产生意图/规范，不能无输入 |
+
+- 命令只带标识，不携带需求正文；正文在卡里。
+- 命令缺卡、卡状态不对、角色不对：fail-closed。
+
+## skill 工作区边界
+
+- skill 文件只从本工作区加载，不安装到全局。
+- skill 开头声明 `scope: workspace`，并检查 Git 根、`AGENTS.md`、卡路径。
+- 任一检查失败：停止，不读全局配置、不写工作区外。
+- skill 只允许写 `project/`、`AGENTS.d/`、`outputs/` 中已登记路径。
+
+## 停止条件
+
+- 没有卡，或卡不是 accepted/doing。
+- 没有未完成执行项，或执行项不在本会话 owner 下。
+- 卡缺少约束/验收/未决信息，无法判断。
+- 需要改卡外路径、加新需求、改 spec/design 契约。
+- 工作区根不符，或 skill/命令不在本工作区。
+
+## 与需求、设计、spec 的关系
+
+- 需求卡是执行输入；design 是当前真相；spec 是必须遵守的契约。
+- 执行会话不改需求意图；需要改意图：回 human，开新卡或改卡。
+- 执行会话不改 spec；需要改契约：走变更流程，由 lead/human 确认。
+
+## 证据
+
+- 门禁命令与结果。
+- diff 与未覆盖项。
+- 执行项勾选与卡状态变化。

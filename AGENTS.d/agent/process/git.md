@@ -19,7 +19,7 @@ confirmed_by: human
 - 提交信息：`<type>(<scope>): <summary>`；type 取 `docs|feat|fix|chore|release`。
 - 示例：`docs(agents): split naming rules out of AGENTS`。
 - 重命名用 `git mv`；删除前查引用；不删他人未提交内容。
-- 提交前必须通过 `AGENTS.d/agent/spec/validation.md` 的全部门禁。
+- 提交前必须通过 `AGENTS.d/project/platform/spec/validation.md` 的全部门禁。
 
 ## 跟踪范围
 

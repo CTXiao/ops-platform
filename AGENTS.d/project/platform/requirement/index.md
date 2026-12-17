@@ -23,6 +23,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 make index
 | 012 | [文档链接与旧路径检查](012_doclink.md) | accepted | lead | p1 | B02 | docs, tooling | 0/1 |
 | 013 | [V4 硬规矩落地](013_v4compliance.md) | doing | lead | p2 | B03 | compliance, v4 | 3/12 |
 | 014 | [文档与决策治理整改](014_governancecleanup.md) | done | lead | p1 | B03 | docs, structure, governance | 9/9 |
+| 015 | [规范归位与执行边界](015_specplacement.md) | done | lead | p1 | B03 | docs, structure, execution | 5/5 |
 
 ## 口径
 

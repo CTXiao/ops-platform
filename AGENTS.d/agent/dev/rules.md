@@ -75,7 +75,7 @@ confirmed_by: human
 ## 7. 提交
 
 - `git add <精确路径>`；只提交本任务文件。
-- 提交前必须通过 `AGENTS.d/agent/spec/validation.md` 的全部门禁。
+- 提交前必须通过 `AGENTS.d/project/platform/spec/validation.md` 的全部门禁。
 - 提交信息：`<type>(<scope>): <summary>`；scope 用 module/feature ID 或目录名。
 - 重命名用 `git mv`；删除前检查引用；替代关系写入文档头。
 - 不切换分支、不 merge、不 rebase、不 push，除非任务明确要求。

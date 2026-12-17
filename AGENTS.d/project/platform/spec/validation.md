@@ -6,6 +6,8 @@ source: AGENTS.d/archive/v4_landing_plan.md
 -->
 # 校验器与 CI
 
+> 工具/门禁指南，不是平台不变量；平台不变量见 `manifest.md`、`naming.md`、`workflow.md`、`ai.md`。
+
 ## 运行
 
 ```bash

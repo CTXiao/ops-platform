@@ -31,7 +31,7 @@ CONTEXTS = {
 DOC_DIRS = {
     "agent": "agent",
     "process": "agent/process",
-    "spec": "agent/spec",
+    "spec": "project/platform/spec",
     "design": "project/platform/design",
     "archive": "archive",
 }
@@ -276,13 +276,6 @@ def cmd_requirement(args) -> None:
                 "updated": datetime.date.today().isoformat(),
                 "source": args.source,
                 "title": args.title,
-                "goal": args.goal,
-                "background": args.background,
-                "scope_in": args.scope_in,
-                "scope_out": args.scope_out,
-                "conclusion": args.conclusion,
-                "accept": args.accept,
-                "related": args.related,
                 "design": args.design,
                 "decisions": args.decisions,
             },
@@ -373,13 +366,6 @@ def main(argv: list[str] | None = None) -> int:
     req.add_argument("--batch", default="B01")
     req.add_argument("--status", default="proposed", choices=["proposed", "accepted", "doing", "done", "dropped"])
     req.add_argument("--source", default="human 请求")
-    req.add_argument("--goal", default="TODO: 一句话目标。")
-    req.add_argument("--background", default="—")
-    req.add_argument("--scope-in", default="TODO")
-    req.add_argument("--scope-out", default="TODO")
-    req.add_argument("--conclusion", default="—")
-    req.add_argument("--accept", default="TODO: 可执行验收。")
-    req.add_argument("--related", default="—")
     req.add_argument("--design", default="—")
     req.add_argument("--decisions", default="—")
     req.add_argument("--labels", default="—")

@@ -16,6 +16,7 @@ confirmed_by: human
 - human 的来源、背景、约束与期望结果。
 - 现有需求卡、manifest、design、decision，用于判重与判冲突。
 - 讨论中提出的备选方案与被否方案；需要长期保留的取舍写 `decision.md`。
+- 原始聊天是 L3 证据，不默认进执行上下文；需要时按引用检索。
 
 ## 主线
 
@@ -23,6 +24,7 @@ confirmed_by: human
 human 请求 / 讨论
 -> 需求卡（requirement/NNN_topic.md，卡头 front matter）
 -> 执行项（卡内 `## 执行项`，带 owner/状态/验收）
+-> 新执行会话 + 命令（/dev <req>）
 -> 实现 + 验收
 -> 勾选执行项 + 需求状态 done
 -> 生成清单（make index）
@@ -33,11 +35,23 @@ human 请求 / 讨论
 - 需求只能由 human 提出或确认；agent 可起草 `proposed`，不得自行改 `accepted`。
 - 清单 `index.md` 是生成物，不手工编辑。
 
+## 需求卡规则
+
+- 必须让未参与讨论的新会话判断：做什么、不做什么、为什么、约束、验收、未决。
+- 每条事实、约束、取舍必须能追溯到 human 原话、decision、design、spec、代码或命令。
+- 不得复制 decision/design/spec 正文；只引用 ID 或路径。
+- 必须声明执行会话的必读/按需/不读范围；未声明视为不完整。
+- 未决问题必须显式列出；执行会话遇到未决问题必须停，不得猜。
+- 没有可执行验收条件的需求，不得转 `accepted`。
+- 不规定章节、字段数、条数；按内容组织，但必须满足本规则。
+- 不承载完整聊天；聊天是 L3 证据，不是执行上下文。
+- 需求卡就是交接对象；不新建 handoff 文件。
+
 ## 登记需求
 
 1. `python tooling/scaffold/scaffold.py req <topic>` 生成卡与编号。
 2. 改卡头：`status`、`owner`、`batch`、`labels`、`priority`、`source`。
-3. 写正文：目标、范围（含/不含）、验收、关联。
+3. 按 `## 需求卡规则` 写正文；不按固定模板填章节。
 4. `make index` 重生成清单；`make check` 校验。
 5. 没有可执行验收的需求不得转 `accepted`。
 
@@ -47,6 +61,15 @@ human 请求 / 讨论
 - 一条需求可拆多条；同一执行项只归属一条需求。
 - 没有需求就没有执行项；临时结构清理也要先登记需求。
 - 完成后勾选 `[x]`；需求 `done` = 全部执行项勾选且验收通过。
+
+## 执行入口
+
+- 开发只从 `accepted`/`doing` 且至少有一个未完成执行项的卡开始，不从聊天直接改代码。
+- 执行会话用新会话 + `/dev <需求号>`；命令只带需求号，不带自由文本。
+- 执行会话只读卡和卡声明的必读链接；不默认读探索聊天。
+- 信息不足：停下，向 human 提具体问题；不回退到聊天猜。
+- 命令或 skill 必须校验工作区根、`AGENTS.md`、卡路径；不满足即停止。
+- 详细步骤见 `AGENTS.d/agent/process/execution.md`。
 
 ## 分类
 
@@ -94,6 +117,7 @@ human 请求 / 讨论
 - 需要第二张表/第二个目录/第二套生命周期；
 - 无法给出第二种类型测试；
 - 与现有需求冲突但未裁决。
+- 执行会话缺少卡或卡不完整。
 
 ## 反模式
 
@@ -101,8 +125,9 @@ human 请求 / 讨论
 - 只写“下一步”不落到需求卡；
 - 先写代码，再补模型；
 - 每个模块自建 credential/notification/config 目录；
-- 用文档清单代替 manifest 单一来源。
+- 用文档清单代替 manifest 单一来源；
+- 把聊天全文塞进需求卡或执行上下文。
 
 ## 引用
 
-- `AGENTS.md` §4.1；`AGENTS.d/agent/process/decision.md`、`design.md`；`AGENTS.d/project/platform/requirement/<NNN>_<topic>.md`；`AGENTS.d/agent/spec/manifest.md`。
+- `AGENTS.md` §4.1；`AGENTS.d/agent/process/execution.md`、`decision.md`、`design.md`；`AGENTS.d/project/platform/requirement/<NNN>_<topic>.md`；`AGENTS.d/project/platform/spec/manifest.md`。

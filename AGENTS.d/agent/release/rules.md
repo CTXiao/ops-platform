@@ -19,7 +19,7 @@ confirmed_by: human
 
 - 确认发布目标：版本号、分支、commit、tag 名。
 - `git status --short --branch` 必须干净；仅允许本发布任务文件。
-- `AGENTS.d/agent/spec/validation.md` 全部门禁通过：validator、Go test/build、前端 build；有 API/前端改动时冒烟通过。
+- `AGENTS.d/project/platform/spec/validation.md` 全部门禁通过：validator、Go test/build、前端 build；有 API/前端改动时冒烟通过。
 - 实体 manifest 完整；维度 `path/entry` 可解析；feature ID/维度映射无断链；无概念目录、无 core 污染。
 - 纳入基线的文档必须为 `active`；`draft` 不进入基线。
 - 内容性/规范性基线文档必须有 `confirmed_by: human` 或对应 human 确认记录；缺失不冻结。

@@ -1,7 +1,7 @@
 <!--
 status: active
 owner: lead
-updated: 2026-12-16
+updated: 2026-12-17
 confirmed_by: human
 -->
 # 命名规范

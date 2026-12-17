@@ -32,4 +32,4 @@ source: human 2026-12-16：文档迁移后需要自动发现悬空引用
 
 ## 关联
 
-- 文档：`tooling/check`、`AGENTS.d/agent/spec/validation.md`
+- 文档：`tooling/check`、`AGENTS.d/project/platform/spec/validation.md`

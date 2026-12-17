@@ -6,6 +6,8 @@ confirmed_by: human
 -->
 # 骨架生成
 
+> 工具使用指南，不定义平台契约；契约见同目录 `manifest.md`、`naming.md`、`workflow.md`。
+
 来源：`project/platform/tooling/scaffold/scaffold.py`；模板在同目录 `template/`。
 
 ## 用法
@@ -28,9 +30,9 @@ python tooling/scaffold/scaffold.py workflow k8s certrotate --title 证书轮换
 python tooling/scaffold/scaffold.py doc spec backup --title 备份规范
 python tooling/scaffold/scaffold.py doc design postgres_acceptance --title PostgreSQL 接维 --owner dev
 
-# 新需求（写卡并追加到需求清单）
+# 新需求（只生成卡头与标题；正文按 process/requirement.md 规则写）
 python tooling/scaffold/scaffold.py req backup --title 备份规范 --batch B06 \
-  --background "现无备份基线" --accept "备份可恢复；演练记录可查"
+  --source "human 2026-12-17：备份缺失"
 
 # 新发布说明
 python tooling/scaffold/scaffold.py release v010 --version 0.1.0
@@ -44,7 +46,7 @@ python tooling/scaffold/scaffold.py release v010 --version 0.1.0
 | `dimension` | 维度占位载荷；回写父 manifest 的 `dimensions.path/entry` |
 | `workflow` | `00_manifest.json` + `workflow.yaml`；YAML `id` 直接等于实体 ID |
 | `doc` | 带头部的 Markdown；`doc <kind> <path>`，kind 取 `agent|process|spec|design|archive` |
-| `req` | `requirement/<NNN>_<topic>.md` + 追加 `requirement/index.md` 一行 |
+| `req` | `requirement/<NNN>_<topic>.md`；随后运行 `make index` 重生成清单 |
 | `release` | `project/platform/release_<topic>.md` |
 
 ## 约束
