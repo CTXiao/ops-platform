@@ -23,7 +23,7 @@ confirmed_by: human
 
 ## 3. 检查清单
 
-- 路径：在 `AGENTS.md` §2/§3.3 登记；层级正确；无未登记目录。
+- 路径：在 `AGENTS.d/agent/process/workspace.md`/`roles.md` 登记；层级正确；无未登记目录。
 - 平台模型：实体/feature ID 全局唯一；概念不建目录；命名空间只允许 `core/module/flow/extension/tooling`；无 core 污染。
 - 契约：feature 的 backend/frontend/db/commands/queries/rules/checks 在 manifest `dimensions` 中闭环；表、query、command、workflow capability 可解析；workflow `id` 与 manifest `id` 一致。
 - 命名：ASCII 小写；无空格、中文、状态词、阶段词、临时词；跨模块引用用全 ID，禁止裸名。

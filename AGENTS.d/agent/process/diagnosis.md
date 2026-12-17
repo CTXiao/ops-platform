@@ -70,4 +70,4 @@ confirmed_by: human
 
 ## 引用
 
-- `AGENTS.md` §4；`AGENTS.d/project/platform/spec/validation.md`。
+- `AGENTS.md` §3；`AGENTS.d/project/platform/spec/validation.md`。

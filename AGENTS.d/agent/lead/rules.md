@@ -20,13 +20,13 @@ confirmed_by: human
 1. 读 `AGENTS.md`，再读目标路径对应 agent 的 `rules.md`。
 2. 执行 `git rev-parse --show-toplevel`，确认等于工作区根。
 3. 执行 `git status --short --branch`，记录分支、HEAD、未提交改动。
-4. 目标路径必须在 `AGENTS.md` §2/§3.3 登记；未登记先登记，未登记不得派发写任务。
+4. 目标路径必须在 `AGENTS.d/agent/process/workspace.md`/`roles.md` 登记；未登记先登记，未登记不得派发写任务。
 5. 任务描述必须写明：输入路径、输出路径、owner、期望状态、验收命令。
 6. 工作区有非本任务改动：停止派发；要求先由改动 owner 处理或提交。
 
 ## 3. 路径登记
 
-- 登记表只有一份：`AGENTS.md` §2（目录模型）与 §3.3（角色写范围）。
+- 登记表只有一份：`AGENTS.d/agent/process/workspace.md`（目录模型）与 `roles.md`（角色写范围）。
 - 新路径先改 `AGENTS.md`，再创建；禁止先建目录后补登记。
 - 只登记已定义模式或具体目录，不写猜测路径、通配兜底路径。
 - 平台命名空间固定：`core/`、`module/`、`flow/`、`extension/`、`tooling/`；命名空间不是实体。

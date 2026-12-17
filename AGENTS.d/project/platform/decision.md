@@ -15,15 +15,15 @@ confirmed_by: human
 
 | ID | 日期 | 决策 | 理由 | 被否方案 | 落点 | 状态 | 来源需求 | 备注 |
 |---|---|---|---|---|---|---|---|---|
-| D0001 | 2026-12-16 | 平台根 = `project/platform/`，`project/` 只是容器 | 部署边界清晰，workspace 与交付物分离 | 根直接放 workspace 根 | `AGENTS.md` §2 | landed | 001 | — |
+| D0001 | 2026-12-16 | 平台根 = `project/platform/`，`project/` 只是容器 | 部署边界清晰，workspace 与交付物分离 | 根直接放 workspace 根 | `AGENTS.md` §1 | landed | 001 | — |
 | D0002 | 2026-12-16 | 前端 = Vue3 + Vite | 组件生态与任务进度组件契合 | React + Vite | `project/platform/core/shell` | landed | 000 | — |
 | D0003 | 2026-12-16 | manifest JSON v2；workflow YAML | JSON 便于校验，YAML 便于编排 | 统一 YAML | `AGENTS.d/project/platform/spec/manifest.md`、`project/platform/tooling/validator/schema` | landed | 000 | — |
 | D0004 | 2026-12-16 | 开发期校验器 = Python | 轻量、CI 即用、不进运行时 | Go 校验器 | `project/platform/tooling/validator` | landed | 000 | — |
 | D0005 | 2026-12-16 | SQLite WAL + `modernc.org/sqlite` | 纯 Go、单二进制、离线可用 | 内存存储、CGO 驱动 | `project/platform/core/store` | landed | 000 | — |
 | D0006 | 2026-12-16 | SSE 默认进度，轮询降级 | 单向推送够用，实现简单 | WebSocket 默认 | `project/platform/core/api` | landed | 000 | — |
-| D0007 | 2026-12-16 | 固定命名空间 + 无分隔符命名 | 类型由目录表达，名称不承载层级 | 名称内编码分类 | `AGENTS.md` §2、`project/platform/tooling/validator` | landed | 001 | — |
+| D0007 | 2026-12-16 | 固定命名空间 + 无分隔符命名 | 类型由目录表达，名称不承载层级 | 名称内编码分类 | `AGENTS.d/project/platform/spec/naming.md`、`project/platform/tooling/validator` | landed | 001 | — |
 | D0008 | 2026-12-16 | 认证默认反向代理鉴权 | 不引入内建账号体系与凭据存储 | 内建 RBAC | `project/platform/core/api` | pending | 010 | 挂 010 执行项 |
 | D0009 | 2026-12-16 | 插件导入与部署形态暂缓，无明确需求时不定方案 | 避免先定方案再找需求 | 先定方案再实现 | `AGENTS.d/project/platform/requirement/009_plugin.md`、`AGENTS.d/project/platform/requirement/011_deploy.md` | landed | 009 | 两卡未确认前不实现 |
 | D0010 | 2026-12-16 | manifest `description` 用单句文本成分 | 结构化字段收益低、迁移成本高 | `purpose/scope_in/scope_out` | `project/platform/tooling/validator` | landed | 003 | — |
-| D0011 | 2026-12-16 | 需求卡即 issue：状态在卡、执行项在卡、清单生成 | 去掉第二套编号与快照 | 清单表格 + backlog 文件 | `AGENTS.md` §4.1、`project/platform/tooling/check/consistency.py` | landed | 004 | — |
+| D0011 | 2026-12-16 | 需求卡即 issue：状态在卡、执行项在卡、清单生成 | 去掉第二套编号与快照 | 清单表格 + backlog 文件 | `AGENTS.d/agent/process/requirement.md`、`project/platform/tooling/check/consistency.py` | landed | 004 | — |
 | D0012 | 2026-12-17 | 文档治理采用 requirement/decision/design 三时间轴；status 不落盘、history 归档、decision 单文件 | 三种产物生命周期不同，合并会漂移 | 保留 status/history/domain/spec 五目录 | `AGENTS.md`、`AGENTS.d/agent/process/decision.md`、`AGENTS.d/agent/process/design.md` | landed | 014 | 五目录收敛 |

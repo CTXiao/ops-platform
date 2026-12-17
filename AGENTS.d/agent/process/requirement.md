@@ -130,4 +130,4 @@ human 请求 / 讨论
 
 ## 引用
 
-- `AGENTS.md` §4.1；`AGENTS.d/agent/process/execution.md`、`decision.md`、`design.md`；`AGENTS.d/project/platform/requirement/<NNN>_<topic>.md`；`AGENTS.d/project/platform/spec/manifest.md`。
+- `AGENTS.md` §3；`AGENTS.d/agent/process/execution.md`、`decision.md`、`design.md`；`AGENTS.d/project/platform/requirement/<NNN>_<topic>.md`；`AGENTS.d/project/platform/spec/manifest.md`。

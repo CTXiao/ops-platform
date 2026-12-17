@@ -24,6 +24,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 make index
 | 013 | [V4 硬规矩落地](013_v4compliance.md) | doing | lead | p2 | B03 | compliance, v4 | 3/12 |
 | 014 | [文档与决策治理整改](014_governancecleanup.md) | done | lead | p1 | B03 | docs, structure, governance | 9/9 |
 | 015 | [规范归位与执行边界](015_specplacement.md) | done | lead | p1 | B03 | docs, structure, execution | 6/6 |
+| 016 | [AGENTS.md 入口化](016_agentscompact.md) | done | lead | p1 | B03 | docs, structure | 4/4 |
 
 ## 口径
 
