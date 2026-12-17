@@ -1,0 +1,21 @@
+---
+name: ops-archive
+description: 归档旧文档或旧设计；只改状态，不删除。
+disable-model-invocation: true
+user-invocable: true
+---
+# ops-archive
+
+仅当前工作区。角色为 `lead`。
+
+## 输入
+
+- `/ops-archive` 后的路径；缺失即停。
+
+## 执行
+
+1. 校验工作区根、`AGENTS.md`、角色 `lead`。
+2. 确认目标存在、属于 `AGENTS.d/`，且没有被引用为 active 规则。
+3. 写 `status: archived` 与 `superseded_by`（如适用），移入 `AGENTS.d/archive/`。
+4. 不删除历史；同次清理引用并跑 consistency/validator。
+5. 输出旧路径、新路径、被替代关系。

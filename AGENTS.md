@@ -18,7 +18,7 @@ confirmed_by: human
 
 ## 2. 目录模型
 
-根目录只允许：`AGENTS.md`、`.gitignore`、`.git/`、`AGENTS.d/`、`project/`、`outputs/`。
+根目录只允许：`AGENTS.md`、`.gitignore`、`.git/`、`.agents/`、`AGENTS.d/`、`project/`、`outputs/`。
 
 ### 2.1 团队文档 `AGENTS.d/`
 
@@ -70,6 +70,13 @@ project/platform/
 - 概念只写 `entity.domain/type/tags`，不建资源实例目录。
 - 完整规则与反例：`AGENTS.d/project/platform/spec/naming.md`。
 
+### 2.4 项目本地命令
+
+- 只放 `.agents/skills/ops-<verb>/SKILL.md`；只被当前工作区发现，不安装到全局。
+- 命令统一前缀 `ops-`；skill 只做执行绑定，规则引用 `AGENTS.d/agent/process/`。
+- skill 使用 `disable-model-invocation: true`、`user-invocable: true`，只出现在用户命令面。
+- 不建第二入口；`AGENTS.md` 仍是唯一入口。
+
 ## 3. 路由
 
 路由只有三张表：任务找文档、任务定角色、角色定写范围。新路径先登记到 §3.3，再创建。
@@ -86,6 +93,7 @@ project/platform/
 | 决策格式、状态、落点 | `AGENTS.d/agent/process/decision.md` |
 | 设计生命周期、scope | `AGENTS.d/agent/process/design.md` |
 | 从需求卡执行开发、命令与 skill 边界 | `AGENTS.d/agent/process/execution.md` |
+| 项目本地命令 | `.agents/skills/ops-*/SKILL.md` |
 | Git 提交与跟踪范围 | `AGENTS.d/agent/process/git.md` |
 | manifest 字段、维度 | `AGENTS.d/project/platform/spec/manifest.md` |
 | 命名与反例 | `AGENTS.d/project/platform/spec/naming.md` |
@@ -120,7 +128,7 @@ project/platform/
 
 | 角色 | 必读细则 | 可写 |
 |---|---|---|
-| lead | `AGENTS.d/agent/lead/rules.md` | `AGENTS.md`、`.gitignore`、`AGENTS.d/agent/`、`AGENTS.d/project/platform/{requirement,design,spec}/`、`AGENTS.d/project/platform/decision.md`、`AGENTS.d/archive/`、`outputs/output_agent/lead/` |
+| lead | `AGENTS.d/agent/lead/rules.md` | `AGENTS.md`、`.gitignore`、`.agents/`、`AGENTS.d/agent/`、`AGENTS.d/project/platform/{requirement,design,spec}/`、`AGENTS.d/project/platform/decision.md`、`AGENTS.d/archive/`、`outputs/output_agent/lead/` |
 | dev | `AGENTS.d/agent/dev/rules.md` | `project/`、`AGENTS.d/project/platform/design/`、`AGENTS.d/project/platform/requirement/NNN_*.md` 的 `## 执行项`、`outputs/output_project/`、`outputs/output_agent/dev/` |
 | review | `AGENTS.d/agent/review/rules.md` | 仅 `outputs/output_agent/review/`；其余只读 |
 | release | `AGENTS.d/agent/release/rules.md` | `AGENTS.d/project/platform/release_<topic>.md`、`outputs/output_agent/release/`；`project/` 只读 |
@@ -151,7 +159,7 @@ project/platform/
 - 讨论结论必须转成需求卡；agent 只能起草 `proposed`，不得自行确认 `accepted`。
 - 需求卡必须让未参与讨论的新会话判断：做什么、不做什么、为什么、约束、验收、未决；不规定章节和条数。
 - 卡必须声明执行会话的必读/按需/不读范围；卡外信息不作为执行依据。
-- 开发只从 `accepted`/`doing` 且至少有一个未完成执行项的卡开始，不从聊天直接改代码。
+- 开发只从 `accepted`/`doing` 且至少有一个未完成执行项的卡开始，不从聊天直接改代码；入口是 `/ops-build <req>`。
 - 执行项写在卡内 `## 执行项`：`- [ ] 标题 | owner=… | 状态=open|doing|blocked | 验收=…`。
 - 需求状态：`proposed | accepted | doing | done | dropped`；需求 `done` = 全部执行项勾选且验收通过。
 - 详见 `AGENTS.d/agent/process/requirement.md`。

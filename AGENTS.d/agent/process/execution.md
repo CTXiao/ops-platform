@@ -6,9 +6,11 @@ confirmed_by: human
 -->
 # 从需求卡执行
 
+> 本文件是共享契约；每个命令的执行细节在 `.agents/skills/ops-<verb>/SKILL.md`，skill 只做执行绑定，不复制本文件规则。
+
 ## 触发
 
-- human 确认需求卡后，用 `/dev <需求号>` 或等价命令启动执行会话。
+- human 确认需求卡后，用 `/ops-build <需求号>` 启动执行会话。
 - 执行会话是新会话；不带探索阶段的聊天历史。
 - 没有 accepted/doing 卡、没有未完成执行项：不启动。
 
@@ -35,24 +37,26 @@ confirmed_by: human
 
 ## 命令面
 
-| 命令 | 新会话 | 角色 | 允许输入 | 说明 |
-|---|---|---|---|---|
-| `/dev <req>` | 是 | dev | 需求号 | 从卡执行；不接受自由文本需求 |
-| `/review <req>` | 是 | review | 需求号/commit | 只读评审，写报告 |
-| `/check` | 否 | 任意 | 无 | 跑全量门禁，只报告 |
-| `/index` | 否 | lead | 无 | 重生成需求清单 |
-| `/status` | 否 | 任意 | 无 | 实时输出状态，不落文件 |
-| `/release <version>` | 是 | release | 版本号 | 写发布说明、打 tag |
-| `/archive <path>` | 是 | lead | 路径 | 归档/替代，不删除 |
-| `/req`、`/decision`、`/design`、`/spec` | 否 | lead/dev | 对话 | 产生意图/规范，不能无输入 |
+| 命令 | skill | 新会话 | 角色 | 允许输入 | 说明 |
+|---|---|---|---|---|---|
+| `/ops-build <req>` | `ops-build` | 是 | dev | 需求号 | 从卡执行；不接受自由文本需求 |
+| `/ops-review <req>` | `ops-review` | 是 | review | 需求号/commit | 只读评审，写报告 |
+| `/ops-check` | `ops-check` | 否 | 任意 | 无 | 跑全量门禁，只报告 |
+| `/ops-refresh` | `ops-refresh` | 否 | lead | 无 | 重生成需求清单 |
+| `/ops-status` | `ops-status` | 否 | 任意 | 无 | 实时输出状态，不落文件 |
+| `/ops-publish <version>` | `ops-publish` | 是 | release | 版本号 | 写发布说明、打 tag |
+| `/ops-archive <path>` | `ops-archive` | 是 | lead | 路径 | 归档/替代，不删除 |
+| `/req`、`/decision`、`/design`、`/spec` | — | 否 | lead/dev | 对话 | 产生意图/规范，不能无输入 |
 
+- 命令统一前缀 `ops-`；不新增同义命令。
 - 命令只带标识，不携带需求正文；正文在卡里。
 - 命令缺卡、卡状态不对、角色不对：fail-closed。
 
 ## skill 工作区边界
 
-- skill 文件只从本工作区加载，不安装到全局。
-- skill 开头声明 `scope: workspace`，并检查 Git 根、`AGENTS.md`、卡路径。
+- skill 文件只放在 `.agents/skills/ops-*/SKILL.md`，只被当前工作区发现，不安装到全局。
+- skill 使用 `disable-model-invocation: true`、`user-invocable: true`；只出现在用户命令面。
+- skill 检查 Git 根、`AGENTS.md`、卡路径；不依赖 `scope` 字段。
 - 任一检查失败：停止，不读全局配置、不写工作区外。
 - skill 只允许写 `project/`、`AGENTS.d/`、`outputs/` 中已登记路径。
 

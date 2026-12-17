@@ -1,0 +1,21 @@
+---
+name: ops-review
+description: 只读评审需求卡和 diff；输出报告。
+disable-model-invocation: true
+user-invocable: true
+---
+# ops-review
+
+仅当前工作区。角色为 `review`。共享契约见 `execution.md`。
+
+## 输入
+
+- `/ops-review` 后的需求号；缺失即停。
+
+## 执行
+
+1. 校验工作区根、`AGENTS.md`、角色 `review`。
+2. 读卡、design、spec、diff、验证证据。
+3. 按 `AGENTS.md` §3 和 `process/` 检查路径、契约、文档、测试、Git 范围。
+4. 只写 `outputs/output_agent/review/<topic>_review.md`；不改代码、不改卡。
+5. 输出 `blocker|major|minor`，附路径、原因、修复建议。
