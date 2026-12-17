@@ -35,7 +35,6 @@
         "platform",
         "component",
         "module",
-        "dimension",
         "workflow",
         "extension",
         "support",
@@ -88,11 +87,10 @@
       "type": "array",
       "items": {
         "enum": [
-          "platform",
-          "component",
-          "module",
-          "dimension",
-          "workflow",
+            "platform",
+            "component",
+            "module",
+            "workflow",
           "extension",
           "support",
           "runtime"
@@ -115,9 +113,6 @@
       "type": "array"
     },
     "workflow": {
-      "type": "string"
-    },
-    "dimension": {
       "type": "string"
     },
     "entry": {
@@ -157,14 +152,13 @@
     "dimensionRef": {
       "type": "object",
       "required": [
-        "path",
-        "manifest"
+        "path"
       ],
       "properties": {
         "path": {
           "type": "string"
         },
-        "manifest": {
+        "entry": {
           "type": "string"
         }
       },

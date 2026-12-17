@@ -4,8 +4,9 @@ owner: lead
 batch: B02
 labels: process
 priority: p0
-updated: 2026-12-16
+updated: 2026-12-17
 source: human 2026-12-16：缺需求目录与清单；backlog 被动、疑似残留；讨论结论应转需求；改为卡即 issue
+decisions: D0011
 -->
 
 # 需求体系与执行项

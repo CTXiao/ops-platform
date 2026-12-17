@@ -18,16 +18,7 @@
   "allowed_child_kinds": [
     "support"
   ],
-  "dimensions": {
-    "schema": {
-      "path": "schema",
-      "manifest": "schema/00_manifest.json"
-    },
-    "example": {
-      "path": "example",
-      "manifest": "example/00_manifest.json"
-    }
-  },
+  "dimensions": {},
   "features": [],
   "checks": [],
   "entry": "validate.py"

@@ -1,7 +1,7 @@
 <!--
 status: active
 owner: lead
-updated: 2026-12-16
+updated: 2026-12-17
 confirmed_by: human
 -->
 # 需求流程
@@ -10,6 +10,12 @@ confirmed_by: human
 
 - human 提出新需求、改变范围、或确认一份讨论结论。
 - 发现与现有需求重叠、冲突、或缺验收条件。
+
+## 输入
+
+- human 的来源、背景、约束与期望结果。
+- 现有需求卡、manifest、design、decision，用于判重与判冲突。
+- 讨论中提出的备选方案与被否方案；需要长期保留的取舍写 `decision.md`。
 
 ## 主线
 
@@ -99,4 +105,4 @@ human 请求 / 讨论
 
 ## 引用
 
-- `AGENTS.md` §4.1、§4.4；`AGENTS.d/project/platform/requirement/<NNN>_<topic>.md`；`AGENTS.d/project/platform/spec/manifest.md`。
+- `AGENTS.md` §4.1；`AGENTS.d/agent/process/decision.md`、`design.md`；`AGENTS.d/project/platform/requirement/<NNN>_<topic>.md`；`AGENTS.d/agent/spec/manifest.md`。

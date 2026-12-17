@@ -1,7 +1,7 @@
 <!--
 status: active
 owner: lead
-updated: 2026-12-16
+updated: 2026-12-17
 confirmed_by: human
 -->
 # 文档流程
@@ -34,10 +34,21 @@ updated: 2026-12-16
 | `archived` | 历史保留 | 只读；只作历史引用 |
 
 - 新文档默认 `draft`。
-- `draft → active`：完成 `AGENTS.md` §4.3 自检。
+- `draft → active`：完成本文件 `## 状态` 与 `## 写作规则` 自检，并跑 `make check`。
 - `active → frozen`：仅 release 在发布时执行。
 - `→ archived`：被替代或规则升级；写原因与替代关系。
 - `frozen`/`archived` 不回 `active`；需要新 `_vNN` 或新 topic，写 `source`。
+
+## 对象生命周期
+
+| 对象 | 创建 | 更新 | 归档/终止 | 删除 |
+|---|---|---|---|---|
+| 需求卡 | human 意图，`proposed` | `accepted`、`doing`、执行项 | `done`/`dropped` 后只读 | 不删除；Git 保留 |
+| 决策 | 真实取舍，`pending` | `landed`、`superseded`、`withdrawn` | `superseded`/`withdrawn` 后只读 | 不删除行 |
+| 设计 | 跨需求真相，`draft` | `active` 原地修订 | 被新设计取代，`superseded` + `superseded_by` | 不删除；Git 保留 |
+| manifest | 新实体/工作流/扩展/支撑节点声明，`draft` | `active`；与 payload 同次改 | `frozen`/`archived` | 引用清零后才删目录；ID 不复用 |
+| 生成清单 | `make index` | 重生成 | 随源变化 | 不手工编辑 |
+| 规则历史 | 一次性迁移 | 冻结 | `archive/` | 不再作为 active 文件 |
 
 ## 变更分级
 
@@ -50,9 +61,21 @@ updated: 2026-12-16
 ## 归档与清理
 
 - 规则废弃：`superseded_by` + `archived`，或移入 `AGENTS.d/archive/`。
-- 规则升级：旧规则追加到 `AGENTS.d/project/platform/history/rule_history.md`。
+- 规则升级：按 `AGENTS.d/agent/process/decision.md` 记判例；历史由 Git 保存，不再维护独立 history 文件。
 - 同一任务内清理：旧路径引用、空目录、失效链接、临时文件。
 - 改路径必须同次全局替换，并搜索验证无残留。
+
+## 写作规则
+
+- 一行一条规则；只写可执行约束，不写背景、形容词、口号。
+- 全局规则只写一次；角色细节只写角色细则，其余用路径引用。
+- 表格只做映射；列表只做规则；代码块只放命令与模板。
+- 每条门禁必须有命令或检查项；无检查项的规则删除。
+- 文档首屏给结论或当前状态；细节后置。
+- 多值字段用数组；单值才用 scalar；禁止逗号分隔字符串。
+- 稳定高频检查必须脚本化：默认跑 `make check`，LLM 只解释失败。
+- 证据 = 命令 + 结果摘要 + diff；禁止“应该可以”。
+- 新规则先 `draft`；human 确认后 `active`；旧规则 `archived`。
 
 ## 禁止
 

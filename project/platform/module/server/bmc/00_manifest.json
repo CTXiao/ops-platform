@@ -16,37 +16,35 @@
       "hardware"
     ]
   },
-  "allowed_child_kinds": [
-    "dimension"
-  ],
+  "allowed_child_kinds": [],
   "dimensions": {
     "backend": {
       "path": "backend",
-      "manifest": "backend/00_manifest.json"
+      "entry": "collect_inventory.py"
     },
     "frontend": {
       "path": "frontend",
-      "manifest": "frontend/00_manifest.json"
+      "entry": "index.md"
     },
     "db": {
       "path": "db",
-      "manifest": "db/00_manifest.json"
+      "entry": "schema.sql"
     },
     "commands": {
       "path": "commands",
-      "manifest": "commands/00_manifest.json"
+      "entry": "ipmi.yaml"
     },
     "queries": {
       "path": "queries",
-      "manifest": "queries/00_manifest.json"
+      "entry": "bmc.sql"
     },
     "rules": {
       "path": "rules",
-      "manifest": "rules/00_manifest.json"
+      "entry": "filter.yaml"
     },
     "checks": {
       "path": "checks",
-      "manifest": "checks/00_manifest.json"
+      "entry": "standard.yaml"
     }
   },
   "features": [

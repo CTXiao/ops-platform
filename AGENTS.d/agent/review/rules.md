@@ -1,7 +1,7 @@
 <!--
 status: active
 owner: review
-updated: 2026-12-16
+updated: 2026-12-17
 confirmed_by: human
 -->
 # review 细则
@@ -11,7 +11,7 @@ confirmed_by: human
 - 全仓库只读；唯一可写路径：`outputs/output_agent/review/`。
 - 不修改 `project/`、`AGENTS.d/`、`AGENTS.md`、`.gitignore`。
 - 不执行 `git add|commit|push|merge|rebase|reset|clean`。
-- 按 `AGENTS.md` §6 检查规则密度、重复和可执行性。
+- 按 `AGENTS.d/agent/process/document.md` 的写作规则检查规则密度、重复和可执行性。
 - 按 `AGENTS.d/agent/process/requirement.md` 检查需求分类/单一来源；按 `change.md` 检查影响面；按 `diagnosis.md` 检查证据/回归。
 - 发现问题写报告；不代改、不“顺手修复”。
 
@@ -34,8 +34,8 @@ confirmed_by: human
 - 规则废弃：`archived` 且有替代关系；不删除、不复用文件名。
 - 状态：`draft` 未被引用；`frozen` 未被修改；`archived` 文件名未被复用。
 - 代码：改动最小；风格一致；无无关重构；错误和边界有处理。
-- 验证：`AGENTS.md` §4.2 全部门禁可复现；结果与声明一致；缺验证为 blocker。
-- manifest：实体/维度目录有 `00_manifest.json`；feature 维度映射完整；`active` feature 缺关键维度为 blocker。
+- 验证：`AGENTS.d/agent/spec/validation.md` 全部门禁可复现；结果与声明一致；缺验证为 blocker。
+- manifest：实体/工作流/扩展/支撑节点有 `00_manifest.json`；维度由父 manifest 声明；feature 维度映射完整；`active` feature 缺关键维度为 blocker。
 - 安全：无密钥、真实凭据、生产数据；无大文件、缓存、生成物。
 - Git：diff 只含任务文件；无无关输出；重命名保留历史。
 - 仓库边界：无隐式嵌套仓库；无 `project/.git`。

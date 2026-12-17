@@ -18,12 +18,7 @@
   "allowed_child_kinds": [
     "support"
   ],
-  "dimensions": {
-    "template": {
-      "path": "template",
-      "manifest": "template/00_manifest.json"
-    }
-  },
+  "dimensions": {},
   "features": [],
   "checks": [],
   "entry": "scaffold.py"

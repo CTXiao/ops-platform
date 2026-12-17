@@ -23,7 +23,7 @@ SCHEMA_DIR = Path(__file__).resolve().parent / "schema"
 
 STATUSES = {"draft", "active", "frozen", "archived"}
 OWNERS = {"lead", "dev", "review", "release", "human"}
-KINDS = {"platform", "component", "module", "dimension", "workflow", "extension", "support", "runtime"}
+KINDS = {"platform", "component", "module", "workflow", "extension", "support", "runtime"}
 MODES = {"sync", "async", "schedule", "event", "workflow", "interactive", "stream"}
 PROGRESS = {"module", "task", "step"}
 APPLICABILITY_DIMS = {"vendor", "os_family", "os_distro", "version_range", "service_type", "cluster_type", "k8s_version_range"}
@@ -38,7 +38,6 @@ PAYLOAD = {
     "cmd", "internal", "src", "schema", "node_modules", "dist", "__pycache__",
     "backend", "frontend", "db", "rules", "commands", "queries", "checks",
 }
-DIM_KINDS = {"component", "dimension", "support"}
 REQUIRED = {
     "schema_version", "id", "path", "kind", "title", "description", "owner",
     "status", "parent", "entity", "allowed_child_kinds", "dimensions", "features", "checks",
@@ -246,23 +245,28 @@ def check_manifest(data: dict[str, Any], path: Path, root: Path, all_data: dict[
         dimensions = {}
     for name, ref in dimensions.items():
         dwhere = f"{where} dimensions.{name}"
-        if not isinstance(ref, dict) or not isinstance(ref.get("manifest"), str):
-            result.error(f"{dwhere}: manifest path required")
+        if not isinstance(ref, dict):
+            result.error(f"{dwhere}: dimension ref must be an object")
             continue
-        target_path = (path.parent / ref["manifest"]).resolve()
+        rel_path = ref.get("path")
+        if not isinstance(rel_path, str) or not rel_path:
+            result.error(f"{dwhere}: path required")
+            continue
+        dim_dir = (path.parent / rel_path).resolve()
         try:
-            target_rel = target_path.parent.relative_to(root).as_posix()
+            dim_dir.relative_to(root)
         except ValueError:
-            result.error(f"{dwhere}: manifest escapes tree")
+            result.error(f"{dwhere}: path escapes tree")
             continue
-        target = all_data.get(target_rel)
-        if target is None:
-            result.error(f"{dwhere}: manifest missing: {ref['manifest']}")
-        else:
-            if target.get("kind") not in DIM_KINDS:
-                result.error(f"{dwhere}: target kind '{target.get('kind')}' is not component/dimension/support")
-            if target.get("parent") != rel:
-                result.error(f"{dwhere}: target parent must be '{rel}'")
+        if not dim_dir.is_dir():
+            result.error(f"{dwhere}: dimension directory missing: {rel_path}")
+            continue
+        entry = ref.get("entry")
+        if entry is not None:
+            if not isinstance(entry, str) or not entry:
+                result.error(f"{dwhere}: entry must be a non-empty string")
+            else:
+                resolve(dim_dir, entry, dwhere, result)
 
     features = data.get("features")
     if not isinstance(features, list):
@@ -418,6 +422,13 @@ def validate_tree(root: Path) -> Result:
     if "" not in parsed:
         result.error(f"{root}: platform root 00_manifest.json missing")
         return result
+    declared_dims: set[str] = set()
+    for rel, data in parsed.items():
+        dims = data.get("dimensions")
+        if isinstance(dims, dict):
+            for ref in dims.values():
+                if isinstance(ref, dict) and isinstance(ref.get("path"), str):
+                    declared_dims.add((Path(rel) / ref["path"]).as_posix())
     for rel, data in parsed.items():
         check_manifest(data, paths[rel], root, parsed, result)
     for workflow, expected in result.pending_workflows:
@@ -428,7 +439,7 @@ def validate_tree(root: Path) -> Result:
         rel = directory.relative_to(root).as_posix()
         if rel == ".":
             continue
-        if rel in NAMESPACES:
+        if rel in NAMESPACES or rel in declared_dims:
             continue
         parts = directory.relative_to(root).parts
         if any(part in PAYLOAD for part in parts):

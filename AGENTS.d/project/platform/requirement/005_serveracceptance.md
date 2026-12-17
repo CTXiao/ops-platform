@@ -4,8 +4,9 @@ owner: dev
 batch: B03
 labels: domain, acceptance
 priority: p1
-updated: 2026-12-16
+updated: 2026-12-17
 source: human 2026-12-16：服务器接维验收涉及项目/网段/密码、BMC、OS、检查与巡检
+design: design/server_acceptance.md
 -->
 
 # 服务器接维验收
@@ -26,4 +27,13 @@ source: human 2026-12-16：服务器接维验收涉及项目/网段/密码、BMC
 
 ## 关联
 
-- 文档：`domain/server_acceptance.md`
+- 文档：`design/server_acceptance.md`（跨需求真相）
+- 决策：D0001、D0007
+
+## 执行项
+
+- [ ] 建 `module/os/linux` 实体与 inventory/check/inspect feature | owner=dev | 状态=open | 验收=manifest 通过 validator，feature 可解析
+- [ ] `module/server/bmc` 增加 acceptancecheck/inspect feature | owner=dev | 状态=open | 验收=feature ID 唯一，维度闭环
+- [ ] 建 `flow/server/acceptance` 并串联 BMC/OS/关联/检查/巡检 | owner=dev | 状态=open | 验收=workflow capability 全部可解析
+- [ ] secret 引用启动校验与审计字段 | owner=dev | 状态=open | 验收=明文密码被拒绝，审计字段落库
+- [ ] 验收 flow 冒烟并产出证据链 | owner=dev | 状态=open | 验收=报告含采集时间、命令、规则命中、失败原因

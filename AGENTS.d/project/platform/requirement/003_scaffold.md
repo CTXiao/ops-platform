@@ -4,8 +4,9 @@ owner: lead
 batch: B02
 labels: tooling
 priority: p1
-updated: 2026-12-16
+updated: 2026-12-17
 source: human 2026-12-16：模板应复用、JSON 应走 schema、避免手写漂移
+decisions: D0003, D0010
 -->
 
 # 模板生成与结构强校验
@@ -26,4 +27,4 @@ source: human 2026-12-16：模板应复用、JSON 应走 schema、避免手写�
 
 ## 关联
 
-- 文档：`spec/scaffold.md`、`spec/validation.md`、`tooling/scaffold`
+- 文档：`AGENTS.d/agent/spec/scaffold.md`、`AGENTS.d/agent/spec/validation.md`、`tooling/scaffold`

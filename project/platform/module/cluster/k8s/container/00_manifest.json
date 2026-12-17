@@ -16,25 +16,23 @@
       "container"
     ]
   },
-  "allowed_child_kinds": [
-    "dimension"
-  ],
+  "allowed_child_kinds": [],
   "dimensions": {
     "backend": {
       "path": "backend",
-      "manifest": "backend/00_manifest.json"
+      "entry": "collect_containers.py"
     },
     "frontend": {
       "path": "frontend",
-      "manifest": "frontend/00_manifest.json"
+      "entry": "index.md"
     },
     "rules": {
       "path": "rules",
-      "manifest": "rules/00_manifest.json"
+      "entry": "container.yaml"
     },
     "commands": {
       "path": "commands",
-      "manifest": "commands/00_manifest.json"
+      "entry": "kubectl.yaml"
     }
   },
   "features": [

@@ -3,7 +3,7 @@ status: archived
 owner: lead
 updated: 2026-12-16
 confirmed_by: human
-superseded_by: AGENTS.d/project/platform/status/compliance.md
+superseded_by: AGENTS.d/project/platform/requirement/013_v4compliance.md
 -->
 # V4 落地版方案（历史基线，已归档）
 
@@ -13,8 +13,8 @@ superseded_by: AGENTS.d/project/platform/status/compliance.md
 > - `project/platform/` 是唯一开发根与树根；`tree` 是抽象，不是目录，不存在 `tree/`。
 > - `infra/os/cloud/server` 是概念，只写 `entity.domain/type/tags`；只允许固定命名空间 `core/`、`module/`、`flow/`、`extension/`、`tooling/`，不建资源实例目录。
 > - `object` 不是特殊 kind；统一为 `module` + `entity` 元数据；实体是命名空间下的叶子。
-> - manifest 统一为 `00_manifest.json`，v2 字段见 `AGENTS.d/project/platform/spec/manifest.md`。
-> - 开发/测试/发布门禁见 `AGENTS.md` §4 与 `AGENTS.d/project/platform/status/compliance.md`。
+> - manifest 统一为 `00_manifest.json`，v2 字段见 `AGENTS.d/agent/spec/manifest.md`。
+> - 开发/测试/发布门禁见 `AGENTS.md` §4 与 `AGENTS.d/project/platform/requirement/013_v4compliance.md`。
 > - 本文其余内容保留为背景、原则和需求来源；与上述修正冲突时，以上述修正和 AGENTS 为准。
 
 下面按你的要求，先**把散落的需求、追问与思考过程收拢成清晰的需求基线**，再结合你手绘图解析，最后一次性给出**V4 落地版方案**。原则按你定的最高优先级：**找共性、简化、不搞抽象理论、每条规矩能落地、能检查、能持续演进**。

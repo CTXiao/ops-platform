@@ -4,8 +4,9 @@ owner: lead
 batch: B01
 labels: structure, naming
 priority: p1
-updated: 2026-12-16
+updated: 2026-12-17
 source: human 2026-12-16：目录只放实体、命名不带分隔符、按命名空间分类
+decisions: D0001, D0007
 -->
 
 # 平台目录与命名模型
@@ -26,4 +27,4 @@ source: human 2026-12-16：目录只放实体、命名不带分隔符、按命�
 
 ## 关联
 
-- 文档：`spec/naming.md`、`spec/manifest.md`、`AGENTS.md` §2
+- 文档：`AGENTS.d/agent/spec/naming.md`、`AGENTS.d/agent/spec/manifest.md`、`AGENTS.md` §2

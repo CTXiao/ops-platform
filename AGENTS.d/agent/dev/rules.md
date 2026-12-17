@@ -1,7 +1,7 @@
 <!--
 status: active
 owner: dev
-updated: 2026-12-16
+updated: 2026-12-17
 confirmed_by: human
 -->
 # dev 细则
@@ -12,7 +12,7 @@ confirmed_by: human
 - 执行 `git status --short --branch`；记录分支、HEAD、未提交改动。
 - 先确认 module ID、feature ID、涉及维度和允许写路径；缺项停止。
 - 只改任务路径；发现他人未提交改动，停止并报告 lead。
-- 遵守 `AGENTS.md` §6：只写必要代码/文档，不写无法验证的说明。
+- 遵守 `AGENTS.d/agent/process/document.md` 的写作规则：只写必要代码/文档，不写无法验证的说明。
 - 目标目录未登记或模式不匹配：停止，让 lead 先登记。
 
 ## 2. 文件放置
@@ -20,7 +20,7 @@ confirmed_by: human
 - 源码、构建配置、测试、随代码交付的说明：命名空间下的叶子实体目录（`core/`、`module/`、`flow/`、`extension/`、`tooling/`）。
 - feature code 只放实体模块的维度目录；`core/` 只放通用能力，不写 vendor/feature 分支。
 - 每个实体/维度目录先有 `00_manifest.json`，再放 payload。
-- 初始化、计划、方案、开发说明：`AGENTS.d/project/platform/domain/`。
+- 初始化、计划、方案、开发说明：`AGENTS.d/project/platform/design/`。
 - 测试记录、构建记录、过程数据：`outputs/output_project/<topic>.<ext>`。
 - 个人草稿、临时分析：`outputs/output_agent/dev/<topic>.<ext>`。
 - 根目录、`AGENTS.d/` 根、`outputs/` 根、`project/` 根不放散文件。
@@ -31,7 +31,7 @@ confirmed_by: human
 - 先定义实体路径和 feature ID：`<entity-path>.<feature>`；全局唯一。
 - 实体路径只允许 `[a-z][a-z0-9]*` 段；名称内禁止 `-`、`_`、`.`。
 - 模块目录使用固定命名空间 `core/|module/|flow/|extension/|tooling/`；不得新增未登记命名空间。
-- 建模块前先写方案到 `AGENTS.d/project/platform/domain/`，状态 `draft`，写明职责和边界；同次在对应需求卡的 `## 执行项` 登记条目。
+- 建模块前先写方案到 `AGENTS.d/project/platform/design/`，状态 `draft`，写明职责和边界；同次在对应需求卡的 `## 执行项` 登记条目。
 - 模块内按语言惯例组织 `src`、`test`、`config`；不得在模块外新建未登记目录。
 - 模块名不得含 `new|final|temp|draft|v1|v2` 等状态、阶段、版本词。
 - 模块职责变化导致路径不再匹配：先更新文档；需要新路径模式时由 lead 更新 `AGENTS.md`，再迁移。
@@ -51,7 +51,7 @@ confirmed_by: human
 
 ## 5. 文档与状态
 
-- 新文档默认 `draft`；完成 `AGENTS.md` §4.3 自检后才改 `active`。
+- 新文档默认 `draft`；完成 `AGENTS.d/agent/process/document.md` 的状态与写作自检后才改 `active`。
 - 文档头必填 `status`、`owner`、`updated`；内容修改同次更新日期。
 - 派生或替代旧文档：新文件写 `source: <旧路径>`。
 - 被替代的活跃文档：写 `superseded_by: <新路径>`，状态改 `archived`。
@@ -75,7 +75,7 @@ confirmed_by: human
 ## 7. 提交
 
 - `git add <精确路径>`；只提交本任务文件。
-- 提交前必须通过 `AGENTS.md` §4.2 全部门禁。
+- 提交前必须通过 `AGENTS.d/agent/spec/validation.md` 的全部门禁。
 - 提交信息：`<type>(<scope>): <summary>`；scope 用 module/feature ID 或目录名。
 - 重命名用 `git mv`；删除前检查引用；替代关系写入文档头。
 - 不切换分支、不 merge、不 rebase、不 push，除非任务明确要求。

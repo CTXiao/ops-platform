@@ -4,8 +4,9 @@ owner: human
 batch: B04
 labels: security, api
 priority: p0
-updated: 2026-12-16
+updated: 2026-12-17
 source: human 2026-12-16：认证需要，方法默认反向代理鉴权优先
+decisions: D0008
 -->
 
 # 认证与鉴权方式
@@ -32,4 +33,4 @@ source: human 2026-12-16：认证需要，方法默认反向代理鉴权优先
 
 ## 关联
 
-- 文档：`status/compliance.md` §5、`decision/landing.md` D8
+- 文档：`requirement/013_v4compliance.md`、`decision.md` D0008

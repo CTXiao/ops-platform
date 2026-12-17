@@ -26,4 +26,4 @@ source: human 2026-12-15：插件与内置统一模型，导入需校验注册�
 
 ## 关联
 
-- 文档：`extension/example`、`status/compliance.md` §1
+- 文档：`extension/example`

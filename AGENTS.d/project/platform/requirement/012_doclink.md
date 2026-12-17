@@ -4,7 +4,7 @@ owner: lead
 batch: B02
 labels: docs, tooling
 priority: p1
-updated: 2026-12-16
+updated: 2026-12-17
 source: human 2026-12-16：文档迁移后需要自动发现悬空引用
 -->
 
@@ -32,4 +32,4 @@ source: human 2026-12-16：文档迁移后需要自动发现悬空引用
 
 ## 关联
 
-- 文档：`tooling/check`、`AGENTS.md` §4.2
+- 文档：`tooling/check`、`AGENTS.d/agent/spec/validation.md`

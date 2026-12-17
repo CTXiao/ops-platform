@@ -26,4 +26,4 @@ source: human 2026-12-16：凭据在服务器/网络/登录都有，问如何区
 
 ## 关联
 
-- 文档：`spec/manifest.md` feature.secrets、`status/compliance.md`
+- 文档：`AGENTS.d/agent/spec/manifest.md` feature.secrets

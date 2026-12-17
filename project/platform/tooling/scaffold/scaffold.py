@@ -31,11 +31,8 @@ CONTEXTS = {
 DOC_DIRS = {
     "agent": "agent",
     "process": "agent/process",
-    "spec": "project/platform/spec",
-    "status": "project/platform/status",
-    "decision": "project/platform/decision",
-    "domain": "project/platform/domain",
-    "history": "project/platform/history",
+    "spec": "agent/spec",
+    "design": "project/platform/design",
     "archive": "archive",
 }
 DIMENSION_PAYLOAD = {
@@ -143,7 +140,11 @@ def cmd_module(args) -> None:
     features = [check_name(x, "feature") for x in split(args.features)] or ["inventory"]
     entity_id = dot_id(entity_path)
 
-    dimensions_map = {n: {"path": n, "manifest": f"{n}/00_manifest.json"} for n in names}
+    dim_entries = {}
+    for name in names:
+        entry, _payload = DIMENSION_PAYLOAD.get(name, (f"{name}.md", "# {title}\n\n- TODO\n"))
+        dim_entries[name] = entry.format(name=name)
+    dimensions_map = {n: {"path": n, "entry": dim_entries[n]} for n in names}
     feature_list = [
         {
             "id": f"{entity_id}.{f}",
@@ -176,25 +177,9 @@ def cmd_module(args) -> None:
     )
     write_json(target / "00_manifest.json", manifest)
 
-    dimension_tpl = load_template("dimension.manifest.json")
     for name in names:
         entry, payload = DIMENSION_PAYLOAD.get(name, (f"{name}.md", "# {title}\n\n- TODO\n"))
-        entry_name = entry.format(name=name)
-        dim_manifest = render(
-            dimension_tpl,
-            {
-                "id": f"{entity_id}.{name}",
-                "path": f"{entity_path}/{name}",
-                "title": f"{args.title} {name}",
-                "description": f"{args.title} 的 {name} 维度。",
-                "parent": entity_path,
-                "domain": domain,
-                "tag": name,
-                "dimension": name,
-                "entry": entry_name,
-            },
-        )
-        write_json(target / name / "00_manifest.json", dim_manifest)
+        entry_name = dim_entries[name]
         write_text(target / name / entry_name, payload.format(name=subject, title=args.title))
 
     print(f"\nnext: cd project/platform && make check")
@@ -211,30 +196,11 @@ def cmd_dimension(args) -> None:
     if target.exists():
         fail(f"target exists: {entity_path}/{name}")
 
-    entity_id = entity["id"]
-    domain = (entity.get("entity") or {}).get("domain", "platform")
     entry, payload = DIMENSION_PAYLOAD.get(name, (f"{name}.md", "# {title}\n\n- TODO\n"))
     entry_name = args.entry or entry.format(name=name)
-    dim_manifest = render(
-        load_template("dimension.manifest.json"),
-        {
-            "id": f"{entity_id}.{name}",
-            "path": f"{entity_path}/{name}",
-            "title": f"{entity['title']} {name}",
-            "description": f"{entity['title']} 的 {name} 维度。",
-            "parent": entity_path,
-            "domain": domain,
-            "tag": name,
-            "dimension": name,
-            "entry": entry_name,
-        },
-    )
-    write_json(target / "00_manifest.json", dim_manifest)
     write_text(target / entry_name, payload.format(name=name, title=entity["title"]))
 
-    entity.setdefault("dimensions", {})[name] = {"path": name, "manifest": f"{name}/00_manifest.json"}
-    write_text(entity_dir / "00_manifest.json.tmp", "")
-    (entity_dir / "00_manifest.json.tmp").unlink()
+    entity.setdefault("dimensions", {})[name] = {"path": name, "entry": entry_name}
     (entity_dir / "00_manifest.json").write_text(
         json.dumps(entity, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
@@ -311,10 +277,14 @@ def cmd_requirement(args) -> None:
                 "source": args.source,
                 "title": args.title,
                 "goal": args.goal,
+                "background": args.background,
                 "scope_in": args.scope_in,
                 "scope_out": args.scope_out,
+                "conclusion": args.conclusion,
                 "accept": args.accept,
                 "related": args.related,
+                "design": args.design,
+                "decisions": args.decisions,
             },
         ),
     )
@@ -346,7 +316,7 @@ def cmd_doc(args) -> None:
 def cmd_release(args) -> None:
     topic = check_name(args.topic, "topic")
     version = args.version
-    target = AGENTS_D / "project/platform/history" / f"release_{topic}.md"
+    target = AGENTS_D / "project/platform" / f"release_{topic}.md"
     write_text(
         target,
         render(
@@ -404,10 +374,14 @@ def main(argv: list[str] | None = None) -> int:
     req.add_argument("--status", default="proposed", choices=["proposed", "accepted", "doing", "done", "dropped"])
     req.add_argument("--source", default="human 请求")
     req.add_argument("--goal", default="TODO: 一句话目标。")
+    req.add_argument("--background", default="—")
     req.add_argument("--scope-in", default="TODO")
     req.add_argument("--scope-out", default="TODO")
+    req.add_argument("--conclusion", default="—")
     req.add_argument("--accept", default="TODO: 可执行验收。")
     req.add_argument("--related", default="—")
+    req.add_argument("--design", default="—")
+    req.add_argument("--decisions", default="—")
     req.add_argument("--labels", default="—")
     req.add_argument("--priority", default="p2", choices=["p0", "p1", "p2"])
 

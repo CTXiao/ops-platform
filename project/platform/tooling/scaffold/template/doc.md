@@ -10,6 +10,10 @@ updated: {{updated}}
 
 {{summary}}
 
-## 细节
+## 规则
 
-- TODO
+- 一行一条可执行约束；无检查项的规则删除。
+
+## 检查
+
+- `make check`

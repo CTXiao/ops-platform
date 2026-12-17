@@ -11,8 +11,8 @@ import (
 )
 
 type DimensionRef struct {
-	Path     string `json:"path"`
-	Manifest string `json:"manifest"`
+	Path  string `json:"path"`
+	Entry string `json:"entry"`
 }
 
 type Feature struct {

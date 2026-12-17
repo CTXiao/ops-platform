@@ -1,7 +1,7 @@
 <!--
 status: active
 owner: lead
-updated: 2026-12-16
+updated: 2026-12-17
 source: AGENTS.d/archive/v4_landing_plan.md
 -->
 # 校验器与 CI
@@ -25,11 +25,11 @@ python -m unittest discover -s project/platform/tooling/validator -p "test_*.py"
 | 面 | 检查 |
 |---|---|
 | 结构 | JSON Schema 校验 `00_manifest.json` 与 `workflow.yaml`；未知字段直接失败 |
-| 根与叶子 | `00_manifest.json` 存在；`path`/`id`/`parent` 一致 |
+| 根与节点 | 实体/工作流/扩展/支撑节点有 `00_manifest.json`；`path`/`id`/`parent` 一致 |
 | 命名空间 | 只允许 `core/module/flow/extension/tooling` 及其登记 context |
 | 命名 | 路径段单 token；feature 名单 token；含 `-`/`_`/`.` 直接失败 |
 | feature | ID 全局唯一；`dimensions` 在本节点声明；`mode`/`progress` 合法 |
-| 维度 | 维度 manifest 存在且 `parent` 正确；`entry` 指向文件存在 |
+| 维度 | 父 manifest 的 `dimensions.path` 目录存在；`entry` 指向文件存在 |
 | module | `responsibilities` 必填；active 模块必须有 feature 或子模块 |
 | workflow | `id` 必须等于 manifest `id`；DAG 无环；capability 可解析；destructive 必须 confirm |
 | 契约 | feature 的 `inputs/outputs/config/secrets/permissions/audit` 必须是数组；`secrets` 只允许 `vault://`、`env://`、`secret://`、`ref://` |
@@ -45,5 +45,5 @@ python -m unittest discover -s project/platform/tooling/validator -p "test_*.py"
 
 1. `make check`（validator + validator 单测 + Go test/build + 前端 build + `git diff --check`）。
 2. 有 API/前端改动：追加冒烟 `/healthz`、任务创建/查询、静态页 200。
-3. 有实体/feature/维度改动：确认 manifest 齐全、ID 唯一、维度可解析。
+3. 有实体/feature/维度改动：确认实体 manifest 齐全、ID 唯一、维度 `path/entry` 可解析。
 4. 发布时只复制 `project/platform/` 到目标目录。

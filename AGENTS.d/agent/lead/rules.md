@@ -1,7 +1,7 @@
 <!--
 status: active
 owner: lead
-updated: 2026-12-16
+updated: 2026-12-17
 confirmed_by: human
 -->
 # lead 细则
@@ -13,7 +13,7 @@ confirmed_by: human
 - 拆分开发、评审、发布任务；处理跨目录变更和规则冲突。
 - 不能裁决时升级 human；不替 human 做仓库边界、删除历史、强制推送的决定。
 - 做最终一致性检查；不代替 review 做技术结论。
-- 遵守 `AGENTS.md` §6：规则一行一条、有检查项、无重复空话。
+- 遵守 `AGENTS.d/agent/process/document.md` 的写作规则：规则一行一条、有检查项、无重复空话。
 
 ## 2. 任务准入
 

@@ -16,21 +16,19 @@
       "image"
     ]
   },
-  "allowed_child_kinds": [
-    "dimension"
-  ],
+  "allowed_child_kinds": [],
   "dimensions": {
     "backend": {
       "path": "backend",
-      "manifest": "backend/00_manifest.json"
+      "entry": "collect_images.py"
     },
     "frontend": {
       "path": "frontend",
-      "manifest": "frontend/00_manifest.json"
+      "entry": "index.md"
     },
     "rules": {
       "path": "rules",
-      "manifest": "rules/00_manifest.json"
+      "entry": "image.yaml"
     }
   },
   "features": [

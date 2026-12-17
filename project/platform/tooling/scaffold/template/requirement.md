@@ -6,6 +6,8 @@ labels: {{labels}}
 priority: {{priority}}
 updated: {{updated}}
 source: {{source}}
+design: {{design}}
+decisions: {{decisions}}
 -->
 
 # {{title}}
@@ -14,10 +16,18 @@ source: {{source}}
 
 {{goal}}
 
+## 背景
+
+{{background}}
+
 ## 范围
 
 - 包含：{{scope_in}}
 - 不含：{{scope_out}}
+
+## 讨论结论
+
+{{conclusion}}
 
 ## 验收
 

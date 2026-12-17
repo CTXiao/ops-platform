@@ -8,11 +8,12 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 make index
 
 | ID | 需求 | 状态 | owner | 优先级 | 批次 | 标签 | 执行项 |
 |---|---|---|---|---|---|---|---|
+| 000 | [平台基线选型](000_platformbaseline.md) | done | lead | p1 | B00 | baseline, platform | — |
 | 001 | [平台目录与命名模型](001_platformmodel.md) | done | lead | p1 | B01 | structure, naming | — |
 | 002 | [文档体系与唯一入口](002_docsstructure.md) | done | lead | p1 | B01 | docs | — |
 | 003 | [模板生成与结构强校验](003_scaffold.md) | done | lead | p1 | B02 | tooling | — |
 | 004 | [需求体系与执行项](004_requirement.md) | done | lead | p0 | B02 | process | — |
-| 005 | [服务器接维验收](005_serveracceptance.md) | accepted | dev | p1 | B03 | domain, acceptance | — |
+| 005 | [服务器接维验收](005_serveracceptance.md) | accepted | dev | p1 | B03 | domain, acceptance | 0/5 |
 | 006 | [凭据集中管理](006_credential.md) | accepted | lead | p2 | B03 | security | — |
 | 007 | [执行引擎（任务 + workflow DAG）](007_execution.md) | accepted | dev | p0 | B04 | runtime | 0/1 |
 | 008 | [规则匹配器与无适配报错](008_rulematch.md) | accepted | dev | p1 | B04 | runtime, registry | 0/1 |
@@ -20,6 +21,8 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 make index
 | 010 | [认证与鉴权方式](010_auth.md) | accepted | human | p0 | B04 | security, api | 0/1 |
 | 011 | [离线部署脚本](011_deploy.md) | proposed | dev | p2 | B05 | deploy | — |
 | 012 | [文档链接与旧路径检查](012_doclink.md) | accepted | lead | p1 | B02 | docs, tooling | 0/1 |
+| 013 | [V4 硬规矩落地](013_v4compliance.md) | doing | lead | p2 | B03 | compliance, v4 | 3/12 |
+| 014 | [文档与决策治理整改](014_governancecleanup.md) | done | lead | p1 | B03 | docs, structure, governance | 9/9 |
 
 ## 口径
 

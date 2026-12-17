@@ -62,8 +62,8 @@ def build_project(root: Path) -> None:
             "module/server/demo",
             "module",
             "module/server",
-            ["dimension"],
-            {"backend": {"path": "backend", "manifest": "backend/00_manifest.json"}},
+            [],
+            {"backend": {"path": "backend", "entry": "run.py"}},
             [
                 {
                     "id": "platform.module.server.demo.run",
@@ -77,17 +77,9 @@ def build_project(root: Path) -> None:
             extra={"responsibilities": ["demo responsibility"]},
         ),
     )
-    write_json(
-        root / "module/server/demo" / "backend" / "00_manifest.json",
-        node(
-            "module/server/demo/backend",
-            "dimension",
-            "module/server/demo",
-            [],
-            extra={"dimension": "backend", "entry": "run.py"},
-        ),
-    )
-    (root / "module/server/demo" / "backend" / "run.py").write_text("print('ok')\n", encoding="utf-8")
+    backend = root / "module/server/demo" / "backend"
+    backend.mkdir(parents=True, exist_ok=True)
+    (backend / "run.py").write_text("print('ok')\n", encoding="utf-8")
     write_json(
         root / "flow/k8s/demo" / "00_manifest.json",
         node("flow/k8s/demo", "workflow", "flow/k8s", [], extra={"workflow": "workflow.yaml"}),
@@ -136,11 +128,11 @@ class ValidatorTests(unittest.TestCase):
             self.assertFalse(result.ok)
             self.assertTrue(any("missing 00_manifest.json" in e for e in result.errors), result.errors)
 
-    def test_missing_dimension_manifest_is_rejected(self) -> None:
+    def test_missing_dimension_entry_is_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             build_project(root)
-            (root / "module/server/demo" / "backend" / "00_manifest.json").unlink()
+            (root / "module/server/demo" / "backend" / "run.py").unlink()
             result = validate_tree(root)
             self.assertFalse(result.ok)
             self.assertTrue(any("dimensions.backend" in e for e in result.errors), result.errors)

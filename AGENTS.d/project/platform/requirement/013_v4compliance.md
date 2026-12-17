@@ -1,0 +1,58 @@
+<!--
+status: doing
+owner: lead
+batch: B03
+labels: compliance, v4
+priority: p2
+updated: 2026-12-17
+source: human 2026-12-16：V4 硬规矩是否落地需要可勾选的清单，而不是覆盖度快照
+-->
+
+# V4 硬规矩落地
+
+## 目标
+
+把 V4 的 12 条硬规矩变成可勾选的验收清单，用勾选状态代替维护覆盖度快照。
+
+本卡是需求卡，不是独立状态快照；能力状态以 manifest、需求卡和本卡执行项为准，不再新建 `status/` 文件。
+
+## 范围
+
+- 包含：V4 硬规矩的落地判断与证据位置。
+- 不含：V4 背景与推导过程（见 `AGENTS.d/archive/v4_landing_plan.md`）。
+
+## 验收
+
+- 每条硬规矩都有明确落地状态与证据位置。
+- 全部勾选后，V4 基线能力视为已覆盖。
+
+## 执行项
+
+- [x] 唯一树状真相源 | owner=lead | 状态=done | 验收=manifest 树 + validator 通过
+  - 证据：`project/platform/00_manifest.json`、`tooling/validator`。
+- [ ] 插件与内置统一模型 | owner=dev | 状态=blocked | 验收=同一 manifest 模型可加载插件
+  - 证据：`extension/example` 同模型；导入器未实现（需求 009）。
+- [ ] 一切执行任务化 | owner=dev | 状态=open | 验收=任务按 node/step 推进并可查状态
+  - 证据：`core/runtime`；执行器未实现（需求 007）。
+- [ ] 前端展示总进度与失败原因 | owner=dev | 状态=open | 验收=页面可见模块/步骤/失败原因
+  - 证据：`core/shell` 现有 `TaskProgress`；缺模块级视图。
+- [ ] 版本强弱相关规则化 | owner=dev | 状态=open | 验收=按 applicability 匹配，无匹配报错
+  - 证据：`applicability` 字段已有；匹配器未实现（需求 008）。
+- [ ] 采集流水线 raw→filter→refine→match→associate | owner=dev | 状态=open | 验收=每步产物可追踪
+  - 证据：`AGENTS.d/agent/spec/task.md` 定义。
+- [x] 跨对象编排只引用能力 | owner=lead | 状态=done | 验收=workflow capability 必须解析到 feature
+  - 证据：`flow/*/workflow.yaml` + validator。
+- [ ] 多实例按资源实例 + 标准字段 | owner=dev | 状态=open | 验收=实例注册与标准字段 API 可用
+  - 证据：`entity` + SQLite `asset` 表；实例 API 未实现。
+- [ ] 离线单目录部署 | owner=dev | 状态=blocked | 验收=目标机一次安装可启动
+  - 证据：`Makefile`；部署脚本未实现（需求 011）。
+- [ ] AI 只读边界与人工确认 | owner=dev | 状态=open | 验收=外部模型只拿白名单字段，执行需确认
+  - 证据：`AGENTS.d/agent/spec/ai.md`、`core/ai`。
+- [ ] 简化关联：树节点 + 资源实例 | owner=lead | 状态=open | 验收=不引入第二套关系模型
+  - 证据：`entity` 设计；尚无关系表。
+- [x] manifest 即手册，改能力同次改 manifest | owner=lead | 状态=done | 验收=validator + schema 强制
+  - 证据：`tooling/validator`。
+
+## 关联
+
+- 文档：`AGENTS.d/archive/v4_landing_plan.md`（历史基线）、`AGENTS.d/agent/spec/manifest.md`

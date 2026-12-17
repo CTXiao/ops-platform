@@ -1,7 +1,7 @@
 <!--
 status: active
 owner: lead
-updated: 2026-12-16
+updated: 2026-12-17
 source: AGENTS.d/archive/v4_landing_plan.md
 -->
 # manifest 规范
@@ -11,7 +11,8 @@ source: AGENTS.d/archive/v4_landing_plan.md
 - 根：`project/platform/00_manifest.json`。
 - 类型命名空间：`core/`、`module/`、`flow/`、`extension/`、`tooling/`。
 - context 命名空间：`core/runtime|api|store|registry|ai|shell|config|plugin`；`module/server|network|os|service|cluster|cloud`；`flow/server|k8s|cloud`。
-- 命名空间不是实体，不放 manifest、不放实现；只有叶子实体和维度目录有 `00_manifest.json`。
+- 命名空间不是实体，不放 manifest、不放实现；只有实体、工作流、扩展、支撑节点有 `00_manifest.json`。
+- 维度由父 manifest 的 `dimensions` 声明，不再单独放 manifest。
 - 示例叶子：`core/runtime`、`module/server/bmc`、`module/cluster/k8s/pod`、`flow/k8s/certreplace`。
 
 ## 命名规则
@@ -30,8 +31,8 @@ source: AGENTS.d/archive/v4_landing_plan.md
 | `schema_version` | string | 固定 `2.0` |
 | `id` | string | 根为 `platform`；其余为 `platform.<path 点号>`，全局唯一 |
 | `path` | string | 相对 `project/platform/` 的路径；根为空字符串 |
-| `kind` | string | `platform/component/module/dimension/workflow/extension/support/runtime` |
-| `title` | string | 实体/维度标题 |
+| `kind` | string | `platform/component/module/workflow/extension/support/runtime` |
+| `title` | string | 节点标题 |
 | `description` | string | 一句边界描述；不得复述标题 |
 | `owner` | string | `lead/dev/review/release/human` |
 | `status` | string | `draft/active/frozen/archived` |
@@ -39,7 +40,7 @@ source: AGENTS.d/archive/v4_landing_plan.md
 | `entity` | object | `domain/type/tags`；概念只放这里 |
 | `responsibilities` | array | 模块职责；active module 必填 |
 | `allowed_child_kinds` | array | 允许的直属实体 kind；命名空间由校验器登记 |
-| `dimensions` | object | 维度名 → `{path, manifest}` |
+| `dimensions` | object | 维度名 → `{path, entry}` |
 | `features` | array | 可独立称呼的功能 |
 | `checks` | array | 检查项文件/摘要 |
 
@@ -55,7 +56,6 @@ source: AGENTS.d/archive/v4_landing_plan.md
 |---|---|
 | 长度 | 8–200 字符 |
 | 边界 | 实体（platform/component/module）必须含全角 `；`，其后写“不负责…”或归属 |
-| 维度 | 可省略边界，但必须写清对象或产出，不能只写“查询/卡片” |
 | 禁止 | 复述标题；`对象卡片`、`完整参考`、`TODO`、`待补充` |
 
 合格：
@@ -86,19 +86,19 @@ source: AGENTS.d/archive/v4_landing_plan.md
 
 ```json
 "dimensions": {
-  "backend": { "path": "backend", "manifest": "backend/00_manifest.json" },
-  "frontend": { "path": "frontend", "manifest": "frontend/00_manifest.json" },
-  "db": { "path": "db", "manifest": "db/00_manifest.json" },
-  "commands": { "path": "commands", "manifest": "commands/00_manifest.json" },
-  "queries": { "path": "queries", "manifest": "queries/00_manifest.json" },
-  "rules": { "path": "rules", "manifest": "rules/00_manifest.json" },
-  "checks": { "path": "checks", "manifest": "checks/00_manifest.json" }
+  "backend": { "path": "backend", "entry": "backend.py" },
+  "frontend": { "path": "frontend", "entry": "index.md" },
+  "db": { "path": "db", "entry": "schema.sql" },
+  "commands": { "path": "commands", "entry": "commands.yaml" },
+  "queries": { "path": "queries", "entry": "queries.sql" },
+  "rules": { "path": "rules", "entry": "rules.yaml" },
+  "checks": { "path": "checks", "entry": "standard.yaml" }
 }
 ```
 
-- 维度 manifest 的 `parent` 必须指向所属实体。
+- 维度引用只声明 `path` 与 `entry`；目录必须存在，`entry` 必须指向目录内文件。
 - `features[].dimensions` 引用本节点已声明的维度名。
-- 维度 manifest 用 `entry` 表达主入口，用 `files` 数组表达全部载荷文件；多值字段禁止用逗号分隔字符串。
+- 维度载荷文件放维度目录；多值字段禁止用逗号分隔字符串。
 
 ## feature
 
@@ -123,5 +123,5 @@ source: AGENTS.d/archive/v4_landing_plan.md
 ## 校验
 
 - 结构：JSON Schema `tooling/validator/schema/node_manifest.schema.json`，未知字段直接失败。
-- 语义：`tooling/validator/validate.py`，检查项见 `spec/validation.md`。
-- 新建实体用 `tooling/scaffold` 生成骨架，见 `spec/scaffold.md`。
+- 语义：`tooling/validator/validate.py`，检查项见 `AGENTS.d/agent/spec/validation.md`。
+- 新建实体用 `tooling/scaffold` 生成骨架，见 `AGENTS.d/agent/spec/scaffold.md`。

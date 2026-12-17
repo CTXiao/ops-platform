@@ -25,4 +25,4 @@ source: human 2026-12-15：离线单目录、一键注册服务；2026-12-16 确
 
 ## 关联
 
-- 文档：`status/compliance.md` §6
+- 文档：`requirement/013_v4compliance.md`
