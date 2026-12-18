@@ -17,11 +17,11 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 make index
 | 006 | [凭据集中管理](006_credential.md) | accepted | lead | p2 | B03 | security | — |
 | 007 | [执行引擎（任务 + workflow DAG）](007_execution.md) | accepted | dev | p0 | B04 | runtime | 0/1 |
 | 008 | [规则匹配器与无适配报错](008_rulematch.md) | accepted | dev | p1 | B04 | runtime, registry | 0/1 |
-| 009 | [插件导入与注册](009_plugin.md) | proposed | dev | p2 | B04 | plugin | — |
+| 009 | [插件导入与注册](009_plugin.md) | dropped | dev | p2 | B04 | plugin | — |
 | 010 | [认证与鉴权方式](010_auth.md) | accepted | human | p0 | B04 | security, api | 1/1 |
-| 011 | [离线部署脚本](011_deploy.md) | proposed | dev | p2 | B05 | deploy | — |
+| 011 | [离线部署脚本](011_deploy.md) | accepted | dev | p2 | B05 | deploy | 0/4 |
 | 012 | [文档链接与旧路径检查](012_doclink.md) | done | lead | p1 | B02 | docs, tooling | 1/1 |
-| 013 | [V4 硬规矩落地](013_v4compliance.md) | doing | lead | p2 | B03 | compliance, v4 | 4/12 |
+| 013 | [V4 硬规矩落地](013_v4compliance.md) | doing | lead | p2 | B03 | compliance, v4 | 4/11 |
 | 014 | [文档与决策治理整改](014_governancecleanup.md) | done | lead | p1 | B03 | docs, structure, governance | 9/9 |
 | 015 | [规范归位与执行边界](015_specplacement.md) | done | lead | p1 | B03 | docs, structure, execution | 6/6 |
 | 016 | [AGENTS.md 入口化](016_agentscompact.md) | done | lead | p1 | B03 | docs, structure | 4/4 |
@@ -30,6 +30,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 make index
 | 019 | [校验与门禁快档增强](019_gatecheck.md) | done | dev | p1 | B06 | tooling, gate | 5/5 |
 | 020 | [ops 命令前置检查](020_preflight.md) | done | dev | p2 | B06 | tooling, command | 4/4 |
 | 021 | [需求分组交付（batch 语义与批次计划）](021_groupdelivery.md) | done | dev | p1 | B06 | process, group | 4/4 |
+| 022 | [移除 extension 示例](022_removeextension.md) | accepted | dev | p2 | B07 | cleanup,extension | 1/2 |
 
 ## 分组
 
@@ -42,8 +43,9 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 make index
 | B02 | landed | 是 | 003,004,012 | — |
 | B03 | landing | 是 | 005,006,013,014,015,016 | 005 |
 | B04 | ready | 是 | 007,008,009,010 | 007 |
-| B05 | planning | 是 | 011 | — |
+| B05 | ready | 是 | 011 | 011 |
 | B06 | landed | 否 | 017,018,019,020,021 | — |
+| B07 | ready | 否 | 022 | 022 |
 
 ## 口径
 

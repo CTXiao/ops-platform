@@ -6,6 +6,7 @@ labels: compliance, v4
 priority: p2
 updated: 2026-12-18
 design: design/association.md
+decisions: D0014
 source: human 2026-12-16：V4 硬规矩是否落地需要可勾选的清单，而不是覆盖度快照
 -->
 
@@ -13,7 +14,7 @@ source: human 2026-12-16：V4 硬规矩是否落地需要可勾选的清单，�
 
 ## 目标
 
-把 V4 的 12 条硬规矩变成可勾选的验收清单，用勾选状态代替维护覆盖度快照。
+把 V4 的 12 条硬规矩中的 11 条（插件项随 009 暂缓）变成可勾选的验收清单，用勾选状态代替维护覆盖度快照。
 
 本卡是需求卡，不是独立状态快照；能力状态以 manifest、需求卡和本卡执行项为准，不再新建 `status/` 文件。
 
@@ -31,8 +32,6 @@ source: human 2026-12-16：V4 硬规矩是否落地需要可勾选的清单，�
 
 - [x] 唯一树状真相源 | owner=lead | 状态=done | 验收=manifest 树 + validator 通过
   - 证据：`project/platform/00_manifest.json`、`tooling/validator`。
-- [ ] 插件与内置统一模型 | owner=dev | 状态=blocked | 阻塞=009 | 解除=009 | 验收=同一 manifest 模型可加载插件
-  - 证据：`extension/example` 同模型；导入器未实现（需求 009）。
 - [ ] 一切执行任务化 | owner=dev | 状态=open | 验收=任务按 node/step 推进并可查状态
   - 证据：`core/runtime`；执行器未实现（需求 007）。
 - [ ] 前端展示总进度与失败原因 | owner=dev | 状态=open | 验收=页面可见模块/步骤/失败原因
@@ -54,6 +53,9 @@ source: human 2026-12-16：V4 硬规矩是否落地需要可勾选的清单，�
 - [x] manifest 即手册，改能力同次改 manifest | owner=lead | 状态=done | 验收=validator + schema 强制
   - 证据：`tooling/validator`。
 
+> 插件与 extension 项随 009 `dropped`，不计入当前 11 条基线；以后补卡再加回。
+
 ## 关联
 
 - 文档：`AGENTS.d/archive/v4_landing_plan.md`（历史基线）、`AGENTS.d/project/platform/spec/manifest.md`
+- 决策：D0014

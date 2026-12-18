@@ -23,8 +23,9 @@ confirmed_by: human
 | D0006 | 2026-12-16 | SSE 默认进度，轮询降级 | 单向推送够用，实现简单 | WebSocket 默认 | `project/platform/core/api` | landed | 000 | — |
 | D0007 | 2026-12-16 | 固定命名空间 + 无分隔符命名 | 类型由目录表达，名称不承载层级 | 名称内编码分类 | `AGENTS.d/project/platform/spec/naming.md`、`project/platform/tooling/validator` | landed | 001 | — |
 | D0008 | 2026-12-16 | 认证默认反向代理鉴权 | 不引入内建账号体系与凭据存储 | 内建 RBAC | `project/platform/core/api` | landed | 010 | 挂 010 执行项 |
-| D0009 | 2026-12-16 | 插件导入与部署形态暂缓，无明确需求时不定方案 | 避免先定方案再找需求 | 先定方案再实现 | `AGENTS.d/project/platform/requirement/009_plugin.md`、`AGENTS.d/project/platform/requirement/011_deploy.md` | landed | 009 | 两卡未确认前不实现 |
+| D0009 | 2026-12-16 | 插件导入与部署形态暂缓，无明确需求时不定方案 | 避免先定方案再找需求 | 先定方案再实现 | `AGENTS.d/project/platform/requirement/009_plugin.md`、`AGENTS.d/project/platform/requirement/011_deploy.md` | superseded | 009 | 两卡未确认前不实现 |
 | D0010 | 2026-12-16 | manifest `description` 用单句文本成分 | 结构化字段收益低、迁移成本高 | `purpose/scope_in/scope_out` | `project/platform/tooling/validator` | landed | 003 | — |
 | D0011 | 2026-12-16 | 需求卡即 issue：状态在卡、执行项在卡、清单生成 | 去掉第二套编号与快照 | 清单表格 + backlog 文件 | `AGENTS.d/agent/process/requirement.md`、`project/platform/tooling/check/consistency.py` | landed | 004 | — |
 | D0012 | 2026-12-17 | 文档治理采用 requirement/decision/design 三时间轴；status 不落盘、history 归档、decision 单文件 | 三种产物生命周期不同，合并会漂移 | 保留 status/history/domain/spec 五目录 | `AGENTS.md`、`AGENTS.d/agent/process/decision.md`、`AGENTS.d/agent/process/design.md` | landed | 014 | 五目录收敛 |
 | D0013 | 2026-12-18 | batch 即交付分组：B00–B05 为历史批次（闭组），B06 起为会话分组；同时最多一个受约束组 landing | 组内顺序与并发边界必须在立契时可机读，避免多组并行推进 | 先做自动 spawn 编排器、依赖事后从聊天推断 | AGENTS.d/agent/process/requirement.md、project/platform/tooling/check/consistency.py | landed | 021 | legacy 组允许既有 doing 卡收尾 |
+| D0014 | 2026-12-18 | 009 插件与 extension 示例暂缓并从当前基线移除；011 离线部署优先落地 | 插件/扩展模型未成熟，先收窄范围；部署是可验证的交付能力 | 继续保留 009/extension 占位并等需求 | `AGENTS.d/project/platform/requirement/009_plugin.md`、`011_deploy.md`、`013_v4compliance.md` | pending | 011 | 009 标 dropped；extension 示例由 022 移除；022 完成后改 landed |
