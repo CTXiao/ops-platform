@@ -5,6 +5,8 @@ batch: B06
 labels: tooling, status
 priority: p1
 updated: 2026-12-18
+depends: —
+scope: project/platform/tooling/check/status.py, project/platform/tooling/check/commands.yaml, Makefile, .agents/skills/ops-status/SKILL.md
 source: human 2026-12-18：ops-status 太慢（单次约 12 次工具调用、4 分钟），确认先做状态聚合脚本
 design: —
 decisions: —

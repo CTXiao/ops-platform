@@ -5,6 +5,8 @@ batch: B06
 labels: tooling, command
 priority: p2
 updated: 2026-12-18
+depends: 017,019
+scope: project/platform/tooling/check/preflight.py, project/platform/tooling/check/commands.yaml, .agents/skills/ops-publish/SKILL.md, .agents/skills/ops-archive/SKILL.md, .agents/skills/ops-review/SKILL.md, AGENTS.d/agent/process/execution.md
 source: human 2026-12-18：P2 整理；review/publish/archive 前置判定靠人工（017 分析）
 design: —
 decisions: —

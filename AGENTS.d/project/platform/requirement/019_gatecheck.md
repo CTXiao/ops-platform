@@ -5,6 +5,8 @@ batch: B06
 labels: tooling, gate
 priority: p1
 updated: 2026-12-18
+depends: 017,018
+scope: project/platform/tooling/check/consistency.py, project/platform/tooling/check/check.ps1, project/platform/tooling/check/status.py, Makefile, AGENTS.d/agent/process/execution.md
 source: human 2026-12-18：P1 整理；consistency 不校验阻塞原因/updated、check 无快档（017 分析）
 design: —
 decisions: —
