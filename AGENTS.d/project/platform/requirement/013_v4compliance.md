@@ -5,6 +5,7 @@ batch: B03
 labels: compliance, v4
 priority: p2
 updated: 2026-12-18
+design: design/association.md
 source: human 2026-12-16：V4 硬规矩是否落地需要可勾选的清单，而不是覆盖度快照
 -->
 
@@ -48,8 +49,8 @@ source: human 2026-12-16：V4 硬规矩是否落地需要可勾选的清单，�
   - 证据：`Makefile`；部署脚本未实现（需求 011）。
 - [ ] AI 只读边界与人工确认 | owner=dev | 状态=open | 验收=外部模型只拿白名单字段，执行需确认
   - 证据：`AGENTS.d/project/platform/spec/ai.md`、`core/ai`。
-- [ ] 简化关联：树节点 + 资源实例 | owner=lead | 状态=open | 验收=不引入第二套关系模型
-  - 证据：`entity` 设计；尚无关系表。
+- [x] 简化关联：树节点 + 资源实例 | owner=lead | 状态=done | 验收=不引入第二套关系模型
+  - 证据：`design/association.md`；`core/store/schema/001_init.sql` 只有 `asset`，无关系表。
 - [x] manifest 即手册，改能力同次改 manifest | owner=lead | 状态=done | 验收=validator + schema 强制
   - 证据：`tooling/validator`。
 

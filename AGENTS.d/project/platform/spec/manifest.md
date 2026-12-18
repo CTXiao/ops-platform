@@ -1,7 +1,7 @@
 <!--
 status: active
 owner: lead
-updated: 2026-12-17
+updated: 2026-12-18
 source: AGENTS.d/archive/v4_landing_plan.md
 -->
 # manifest 规范
@@ -81,6 +81,7 @@ source: AGENTS.d/archive/v4_landing_plan.md
 
 - `domain/type/tags` 表达概念；概念不建资源实例目录。
 - 强/弱相关、厂商、版本等适配条件写 `applicability`。
+- 资源实例与关联只按 `design/association.md` 的模型落地；不新增关系表、实例目录或模块私有存储。
 
 ## 维度
 
