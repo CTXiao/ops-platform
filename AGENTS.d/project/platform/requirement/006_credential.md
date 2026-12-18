@@ -1,11 +1,12 @@
 <!--
-status: accepted
+status: dropped
 owner: lead
 batch: B03
 labels: security
 priority: p2
-updated: 2026-12-16
+updated: 2026-12-18
 source: human 2026-12-16：凭据在服务器/网络/登录都有，问如何区分
+decisions: D0015
 -->
 
 # 凭据集中管理
@@ -27,3 +28,7 @@ source: human 2026-12-16：凭据在服务器/网络/登录都有，问如何区
 ## 关联
 
 - 文档：`AGENTS.d/project/platform/spec/manifest.md` feature.secrets
+
+## 状态说明
+
+2026-12-18 human 决定：删除，不实现凭据模型；005 的 secret 项随 005 暂缓。以后需要时新开卡，不复活本卡。

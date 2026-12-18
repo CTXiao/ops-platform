@@ -4,8 +4,9 @@ owner: dev
 batch: B04
 labels: runtime, registry
 priority: p1
-updated: 2026-12-16
+updated: 2026-12-18
 source: human 2026-12-15：版本强弱相关必须规则化，无匹配要明确报错
+decisions: D0015
 -->
 
 # 规则匹配器与无适配报错
@@ -23,6 +24,14 @@ source: human 2026-12-15：版本强弱相关必须规则化，无匹配要明�
 
 - 强相关无匹配必须报错；弱相关空维度通过。
 - 不新增 match 表；命中写任务 artifact。
+
+## 复核与暂缓
+
+2026-12-18 复核：未过期，但当前空转。
+
+- 依据仍在：`spec/manifest.md` 要求强/弱相关写 `applicability`；`validate.py` 已校验 `strength=weak|strong` 与维度。
+- 但 `project/platform/**` 目前没有任何 manifest 声明 `applicability`；`core/registry` 只有 loader，没有 match。
+- 结论：不删除；暂缓，等首个多厂商/版本适配场景出现再启动，启动时先补一个带 `applicability` 的 manifest 样本。
 
 ## 执行项
 

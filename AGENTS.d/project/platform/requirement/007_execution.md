@@ -4,8 +4,9 @@ owner: dev
 batch: B04
 labels: runtime
 priority: p0
-updated: 2026-12-16
+updated: 2026-12-18
 source: human 2026-12-16：合规缺口中的 workflow 执行器
+decisions: D0015
 -->
 
 # 执行引擎（任务 + workflow DAG）
@@ -23,6 +24,10 @@ source: human 2026-12-16：合规缺口中的 workflow 执行器
 
 - 同步/异步/失败重试共用同一模型；执行状态复用现有 task 表。
 - 单测覆盖顺序、失败、重试、并发上限。
+
+## 暂缓说明
+
+2026-12-18 human 决定：暂缓，不排期。007 是 005 的前置，005 也暂缓，因此不单独启动；恢复时先确认 005 的范围与 lab。
 
 ## 执行项
 

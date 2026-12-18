@@ -4,9 +4,10 @@ owner: dev
 batch: B03
 labels: domain, acceptance
 priority: p1
-updated: 2026-12-17
+updated: 2026-12-18
 source: human 2026-12-16：服务器接维验收涉及项目/网段/密码、BMC、OS、检查与巡检
 design: design/server_acceptance.md
+decisions: D0015
 -->
 
 # 服务器接维验收
@@ -14,6 +15,10 @@ design: design/server_acceptance.md
 ## 目标
 
 用模块 + feature + flow 表达服务器接维验收全流程。
+
+## 暂缓说明
+
+2026-12-18 human 决定：范围需进一步细化，暂不开展，不排期。恢复前先重写范围、验收与执行项，并确认 BMC/OS lab；`design/server_acceptance.md` 保持 active，恢复时一并复核。
 
 ## 范围
 

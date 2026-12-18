@@ -1,10 +1,10 @@
 <!--
-status: accepted
+status: done
 owner: human
 batch: B04
 labels: security, api
 priority: p0
-updated: 2026-12-17
+updated: 2026-12-18
 source: human 2026-12-16：认证需要，方法默认反向代理鉴权优先
 decisions: D0008
 -->
