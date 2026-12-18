@@ -30,7 +30,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 make index
 | 019 | [校验与门禁快档增强](019_gatecheck.md) | done | dev | p1 | B06 | tooling, gate | 5/5 |
 | 020 | [ops 命令前置检查](020_preflight.md) | done | dev | p2 | B06 | tooling, command | 4/4 |
 | 021 | [需求分组交付（batch 语义与批次计划）](021_groupdelivery.md) | done | dev | p1 | B06 | process, group | 4/4 |
-| 022 | [移除 extension 示例](022_removeextension.md) | accepted | dev | p2 | B07 | cleanup,extension | 1/2 |
+| 022 | [移除 extension 示例](022_removeextension.md) | done | dev | p2 | B07 | cleanup,extension | 2/2 |
 
 ## 分组
 
@@ -45,7 +45,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 make index
 | B04 | ready | 是 | 007,008,009,010 | 007 |
 | B05 | landing | 是 | 011 | 011 |
 | B06 | landed | 否 | 017,018,019,020,021 | — |
-| B07 | ready | 否 | 022 | 022 |
+| B07 | landed | 否 | 022 | — |
 
 ## 口径
 

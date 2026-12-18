@@ -1,10 +1,10 @@
 <!--
-status: accepted
+status: done
 owner: dev
 batch: B07
 labels: cleanup,extension
 priority: p2
-updated: 2026-12-18
+updated: 2026-12-19
 depends: —
 scope: project/platform/extension/example/**
 source: human 2026-12-18：009 与 extension 暂缓，移除示例
@@ -25,12 +25,12 @@ decisions: D0014
 
 ## 验收
 
-- `project/platform/extension/example/` 不存在；`validate.py` 通过，manifests 由 28 降为 27。
+- `project/platform/extension/example/` 不存在；`validate.py` 通过，manifests 由 29 降为 28。
 - 除本卡外，active 文档不再引用 `extension/example`；009 为 `dropped`，013 不再有插件项。
 
 ## 执行项
 
-- [ ] 删除 extension/example 并跑 validator | owner=dev | 状态=open | 验收=目录不存在，validate.py 通过，manifests=27
+- [x] 删除 extension/example 并跑 validator | owner=dev | 状态=done | 验收=目录不存在，validate.py 通过，manifests=28
 - [x] 引用与索引复核 | owner=lead | 状态=done | 验收=除本卡外 active 文档无 extension/example，index 含 022 且 B07 分组可见
 
 ## 关联
