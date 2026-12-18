@@ -48,6 +48,30 @@ human 请求 / 讨论
 - 不承载完整聊天；聊天是 L3 证据，不是执行上下文。
 - 需求卡就是交接对象；不新建 handoff 文件。
 
+## 分组
+
+`batch` 是交付分组，不只是标签：组内顺序、并发与准入以它为单位判定（D0013、需求 021）。
+
+- **语义**：`B00`–`B05` 是历史交付批次（legacy，闭组、不再收新卡，允许既有 `accepted`/`doing` 卡收尾）；`B06` 及以后是「一次定稿的会话分组」，立契时写死 `depends`、`scope`。
+- **组状态**（由卡派生，不单独存盘）：`planning` 全 `proposed`；`ready` 有 `accepted`、无 `doing`；`landing` 有 `doing`；`landed` 全 `done`/`dropped`。
+- **唯一 landing**：`B06` 及以后同时最多 1 个组处于 `landing`；`ready` 组只排队，不得启动执行；新组进 `landing` 前，前一组必须 `landed` 或显式 on-hold。
+- **组内顺序**：按 `depends` 拓扑排序；同一波次要 `depends` 已满足且 `scope` 不相交。
+- **冲突判定**：`scope` 路径相同、互为父子目录、或共享热点文件（`index.md`、`Makefile`、`execution.md`、`requirement.md`、`check.ps1`）都算冲突；冲突卡串行。
+- **跨组禁止**：`depends` 只能指向同组卡；跨组依赖由 `consistency.py` 报错。legacy 组不再收新卡靠人工判断，机检覆盖批次号格式、依赖同组、成环、唯一 landing。
+- **视图与命令**：`index.md` 的「## 分组」随卡生成；`python project/platform/tooling/check/status.py --group B06` 输出波次与串行原因；`/ops-deliver <batch> --plan` 是同一能力的只读命令入口。
+
+示例（B06）：
+
+| 卡 | depends | scope 摘要 | 波次 |
+|---|---|---|---|
+| 017 | — | status.py、Makefile、commands.yaml | 1 |
+| 018 | — | requirement.md、模板、00x/01x 卡 | 1 |
+| 019 | 017,018 | consistency.py、check.ps1、status.py | 2 |
+| 020 | 017,019 | preflight.py、commands.yaml、三个 SKILL | 3 |
+| 021 | 017,018,019,020 | requirement.md、consistency.py、status.py、Makefile | 4 |
+
+017 与 018 同波次：无依赖且 `scope` 不相交。019 起逐张串行，因为依赖链本身就把它们排开了。
+
 ## 登记需求
 
 1. `python tooling/scaffold/scaffold.py req <topic>` 生成卡与编号。

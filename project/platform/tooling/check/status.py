@@ -122,6 +122,8 @@ def collect_status(root: Path | None = None) -> dict[str, Any]:
                 "priority": meta.get("priority", ""),
                 "batch": meta.get("batch", ""),
                 "labels": meta.get("labels", ""),
+                "depends": consistency.split_list(meta.get("depends", "")),
+                "scope": consistency.split_list(meta.get("scope", "")),
                 "items_total": len(tasks),
                 "items_done": sum(1 for task in tasks if task["done"] == "x"),
             }
@@ -265,6 +267,43 @@ def preflight(status: dict[str, Any], rid: str, role: str | None = None) -> dict
         "checks": checks,
         "open_items": items,
     }
+
+
+def group_report(status: dict[str, Any], batch: str) -> dict[str, Any] | None:
+    members = [card for card in status["requirements"]["cards"] if card["batch"] == batch]
+    if not members:
+        return None
+    return {
+        "group": batch,
+        "state": consistency.group_state([card["status"] for card in members]),
+        "legacy": batch in consistency.LEGACY_BATCHES,
+        "waves": consistency.plan_waves(members),
+        "cards": members,
+    }
+
+
+def render_group(status: dict[str, Any], batch: str) -> str:
+    report = group_report(status, batch)
+    if report is None:
+        return f"分组 {batch} 不存在"
+    members = report["cards"]
+    waves = report["waves"]
+    lines = [
+        f"## 分组 {report['group']} · 状态 {report['state']} · legacy {'是' if report['legacy'] else '否'} · 共 {len(members)} 张卡"
+    ]
+    shape = " → ".join("[" + ",".join(member["id"] for member in wave["cards"]) + "]" for wave in waves)
+    lines.append(f"波次：{shape}")
+    by_id = {card["id"]: card for card in members}
+    for index, wave in enumerate(waves, start=1):
+        detail = "、".join(f"{member['id']}（{member['reason']}）" for member in wave["cards"])
+        lines.append(f"- 波次 {index}：{detail}")
+    for wave in waves:
+        for member in wave["cards"]:
+            card = by_id[member["id"]]
+            lines.append(
+                f"  {card['id']} {card['title']} · {card['status']} · {card['items_done']}/{card['items_total']}"
+            )
+    return "\n".join(lines)
 
 
 def _counts(counts: dict[str, int]) -> str:
@@ -438,6 +477,7 @@ def main(argv: list[str] | None = None) -> int:
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--next", metavar="NNN", help="first unfinished execution item of a requirement")
     mode.add_argument("--preflight", metavar="NNN", help="/ops-build pre-flight gate for a requirement")
+    mode.add_argument("--group", metavar="BNN", help="delivery plan for a batch group")
     parser.add_argument("--role", choices=sorted(consistency.ROLES), help="session role, used by --preflight")
     args = parser.parse_args(argv)
 
@@ -456,6 +496,14 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print(render_next(status, args.next))
         return 0
+
+    if args.group:
+        report = group_report(status, args.group)
+        if args.json:
+            _emit_json(report if report is not None else {"group": args.group, "error": "not found"})
+        else:
+            print(render_group(status, args.group))
+        return 0 if report is not None else 1
 
     if args.preflight:
         result = preflight(status, args.preflight, args.role)

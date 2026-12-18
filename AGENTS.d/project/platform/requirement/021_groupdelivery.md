@@ -1,5 +1,5 @@
 <!--
-status: accepted
+status: done
 owner: dev
 batch: B06
 labels: process, group
@@ -73,7 +73,7 @@ decisions: D0013
 
 ## 执行项
 
-- [ ] 分组规则写入 `requirement.md` | owner=lead | 状态=open | 验收=含 batch 语义、legacy 区间、组状态、唯一 landing、跨组禁止与示例
-- [ ] `consistency.py` 分组校验与 `index.md` 分组视图 | owner=dev | 状态=open | 验收=违例逐条非 0，视图随卡生成
-- [ ] `status.py --group` 与 `/ops-deliver --plan` | owner=dev | 状态=open | 验收=B06 输出波次 [017,018]→019→020→021 并标出串行原因
-- [ ] 命令登记与 skill | owner=lead | 状态=open | 验收=`execution.md` 命令面 + `.agents/skills/ops-deliver/SKILL.md` 同时存在
+- [x] 分组规则写入 `requirement.md` | owner=lead | 状态=done | 验收=含 batch 语义、legacy 区间、组状态、唯一 landing、跨组禁止与示例
+- [x] `consistency.py` 分组校验与 `index.md` 分组视图 | owner=dev | 状态=done | 验收=违例逐条非 0，视图随卡生成
+- [x] `status.py --group` 与 `/ops-deliver --plan` | owner=dev | 状态=done | 验收=B06 输出波次 [017,018]→019→020→021 并标出串行原因
+- [x] 命令登记与 skill | owner=lead | 状态=done | 验收=`execution.md` 命令面 + `.agents/skills/ops-deliver/SKILL.md` 同时存在

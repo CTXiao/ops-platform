@@ -27,4 +27,4 @@ confirmed_by: human
 | D0010 | 2026-12-16 | manifest `description` 用单句文本成分 | 结构化字段收益低、迁移成本高 | `purpose/scope_in/scope_out` | `project/platform/tooling/validator` | landed | 003 | — |
 | D0011 | 2026-12-16 | 需求卡即 issue：状态在卡、执行项在卡、清单生成 | 去掉第二套编号与快照 | 清单表格 + backlog 文件 | `AGENTS.d/agent/process/requirement.md`、`project/platform/tooling/check/consistency.py` | landed | 004 | — |
 | D0012 | 2026-12-17 | 文档治理采用 requirement/decision/design 三时间轴；status 不落盘、history 归档、decision 单文件 | 三种产物生命周期不同，合并会漂移 | 保留 status/history/domain/spec 五目录 | `AGENTS.md`、`AGENTS.d/agent/process/decision.md`、`AGENTS.d/agent/process/design.md` | landed | 014 | 五目录收敛 |
-| D0013 | 2026-12-18 | batch 即交付分组：B00–B05 为历史批次（闭组），B06 起为会话分组；同时最多一个受约束组 landing | 组内顺序与并发边界必须在立契时可机读，避免多组并行推进 | 先做自动 spawn 编排器、依赖事后从聊天推断 | AGENTS.d/agent/process/requirement.md、project/platform/tooling/check/consistency.py | pending | 021 | legacy 组允许既有 doing 卡收尾 |
+| D0013 | 2026-12-18 | batch 即交付分组：B00–B05 为历史批次（闭组），B06 起为会话分组；同时最多一个受约束组 landing | 组内顺序与并发边界必须在立契时可机读，避免多组并行推进 | 先做自动 spawn 编排器、依赖事后从聊天推断 | AGENTS.d/agent/process/requirement.md、project/platform/tooling/check/consistency.py | landed | 021 | legacy 组允许既有 doing 卡收尾 |

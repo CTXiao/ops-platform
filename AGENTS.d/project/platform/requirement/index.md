@@ -29,7 +29,21 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 make index
 | 018 | [需求卡字段可机读增强](018_cardformat.md) | done | lead | p1 | B06 | process, format | 3/3 |
 | 019 | [校验与门禁快档增强](019_gatecheck.md) | done | dev | p1 | B06 | tooling, gate | 5/5 |
 | 020 | [ops 命令前置检查](020_preflight.md) | done | dev | p2 | B06 | tooling, command | 4/4 |
-| 021 | [需求分组交付（batch 语义与批次计划）](021_groupdelivery.md) | accepted | dev | p1 | B06 | process, group | 0/4 |
+| 021 | [需求分组交付（batch 语义与批次计划）](021_groupdelivery.md) | done | dev | p1 | B06 | process, group | 4/4 |
+
+## 分组
+
+批次语义见 AGENTS.d/agent/process/requirement.md 的「分组」；本节由需求卡生成。
+
+| 组 | 状态 | legacy | 卡 | 下一张可执行 |
+|---|---|---|---|---|
+| B00 | landed | 是 | 000 | — |
+| B01 | landed | 是 | 001,002 | — |
+| B02 | ready | 是 | 003,004,012 | 012 |
+| B03 | landing | 是 | 005,006,013,014,015,016 | 005 |
+| B04 | ready | 是 | 007,008,009,010 | 007 |
+| B05 | planning | 是 | 011 | — |
+| B06 | landed | 否 | 017,018,019,020,021 | — |
 
 ## 口径
 

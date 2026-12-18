@@ -26,12 +26,18 @@ TASK = re.compile(r"^- \[( |x)\] (.+?)(?:\s*\|\s*(.*))?$")
 CARD = re.compile(r"^(\d{3})_[a-z0-9]+\.md$")
 ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 TASK_REF = re.compile(r"^\d{3}$")
-HEADER = re.compile(r"^(status|owner|batch|labels|priority|updated|source|decisions|design): (.*)$")
+HEADER = re.compile(
+    r"^(status|owner|batch|labels|priority|updated|depends|scope|source|decisions|design): (.*)$"
+)
 DECISION_ROW = re.compile(
     r"^\| (D\d{4}) \| (\d{4}-\d{2}-\d{2}) \| (.*?) \| (.*?) \| (.*?) \| (.*?) "
     r"\| (landed|pending|superseded|withdrawn) \| (.*?) \| (.*?) \|$"
 )
 DESIGN_HEADER = re.compile(r"^(status|owner|updated|scope|requirements|superseded_by): (.*)$")
+BATCH = re.compile(r"^B\d{2}$")
+LEGACY_BATCHES = {"B00", "B01", "B02", "B03", "B04", "B05"}
+CONSTRAINED_MIN = 6
+HOT_FILES = {"index.md", "makefile", "execution.md", "requirement.md", "check.ps1"}
 
 
 def split_list(value: str) -> list[str]:
@@ -140,6 +146,24 @@ def parse_card(path: Path) -> tuple[dict[str, str], list[dict[str, str]], list[s
             date.fromisoformat(value)
         except ValueError:
             errors.append(f"{path.name}: invalid 'updated' {value!r}; expected YYYY-MM-DD")
+    batch = meta.get("batch", "")
+    if batch and not BATCH.match(batch):
+        errors.append(f"{path.name}: invalid 'batch' {batch!r}; expected BNN")
+    if batch_is_constrained(batch):
+        for key in ("depends", "scope"):
+            if not meta.get(key):
+                errors.append(f"{path.name}: front matter missing '{key}' (required for {batch})")
+        for dep in split_list(meta.get("depends", "")):
+            if not TASK_REF.match(dep):
+                errors.append(f"{path.name}: invalid 'depends' token {dep!r}; expected a 3-digit requirement id")
+            elif dep == path.name[:3]:
+                errors.append(f"{path.name}: 'depends' must not reference the card itself")
+        scope_tokens = split_list(meta.get("scope", ""))
+        if not scope_tokens:
+            errors.append(f"{path.name}: 'scope' must list at least one path")
+        for token in scope_tokens:
+            if token in {"全部", "all", "*", "**"}:
+                errors.append(f"{path.name}: 'scope' must not use wildcard {token!r}")
     for line in lines:
         m = TASK.match(line)
         if not m:
@@ -182,6 +206,124 @@ def parse_card(path: Path) -> tuple[dict[str, str], list[dict[str, str]], list[s
     return meta, tasks, errors
 
 
+def batch_is_constrained(batch: str) -> bool:
+    """B06 and later are session groups that carry landing and ordering rules."""
+    if not BATCH.match(batch or ""):
+        return False
+    return int(batch[1:]) >= CONSTRAINED_MIN
+
+
+def group_state(statuses: list[str]) -> str:
+    """planning / ready / landing / landed, derived from member card statuses."""
+    unique = {status for status in statuses if status}
+    if "doing" in unique:
+        return "landing"
+    if unique and unique <= {"done", "dropped"}:
+        return "landed"
+    if "accepted" in unique:
+        return "ready"
+    return "planning"
+
+
+def scopes_conflict(left: list[str], right: list[str]) -> list[str]:
+    """Paths two cards would both touch: same path, nested path, or a shared hot file."""
+    conflicts: set[str] = set()
+    for first in left:
+        for second in right:
+            if first == second:
+                conflicts.add(first)
+                continue
+            first_dir = first.rstrip("/")
+            second_dir = second.rstrip("/")
+            if second_dir.startswith(first_dir + "/") or first_dir.startswith(second_dir + "/"):
+                conflicts.add(first if len(first) <= len(second) else second)
+                continue
+            name = Path(first).name
+            if name.lower() == Path(second).name.lower() and name.lower() in HOT_FILES:
+                conflicts.add(name)
+    return sorted(conflicts)
+
+
+def plan_waves(entries: list[dict]) -> list[dict]:
+    """Topologically order cards into waves; one wave holds cards whose scopes do not conflict."""
+    remaining = [dict(entry) for entry in entries]
+    placed: set[str] = set()
+    waves: list[dict] = []
+    blocked_reason: dict[str, str] = {}
+    while remaining:
+        ready = [entry for entry in remaining if set(entry.get("depends", [])) <= placed]
+        if not ready:
+            break
+        wave: list[dict] = []
+        for entry in sorted(ready, key=lambda item: item["id"]):
+            conflict = ""
+            for chosen in wave:
+                found = scopes_conflict(entry.get("scope", []), chosen.get("scope", []))
+                if found:
+                    conflict = f"与 {chosen['id']} 共享 {found[0]}"
+                    break
+            if conflict:
+                blocked_reason[entry["id"]] = conflict
+                continue
+            wave.append(entry)
+        if not wave:
+            wave = [ready[0]]
+        members = []
+        for entry in wave:
+            depends = sorted(set(entry.get("depends", [])))
+            reason = blocked_reason.pop(entry["id"], "") or (f"依赖 {','.join(depends)}" if depends else "无依赖")
+            members.append({"id": entry["id"], "reason": reason})
+            placed.add(entry["id"])
+        remaining = [entry for entry in remaining if entry["id"] not in placed]
+        waves.append({"cards": members})
+    return waves
+
+
+def group_entries(cards) -> dict[str, list[dict]]:
+    groups: dict[str, list[dict]] = {}
+    for rid, meta, tasks in cards:
+        groups.setdefault(meta.get("batch", "?"), []).append(
+            {
+                "id": rid,
+                "status": meta.get("status", ""),
+                "depends": split_list(meta.get("depends", "")),
+                "scope": split_list(meta.get("scope", "")),
+                "open": sum(1 for task in tasks if task["done"] == " "),
+            }
+        )
+    for members in groups.values():
+        members.sort(key=lambda item: item["id"])
+    return groups
+
+
+def build_group_section(cards) -> list[str]:
+    groups = group_entries(cards)
+    lines = [
+        "## 分组",
+        "",
+        "批次语义见 AGENTS.d/agent/process/requirement.md 的「分组」；本节由需求卡生成。",
+        "",
+        "| 组 | 状态 | legacy | 卡 | 下一张可执行 |",
+        "|---|---|---|---|---|",
+    ]
+    for batch in sorted(groups):
+        members = groups[batch]
+        state = group_state([entry["status"] for entry in members])
+        legacy = "是" if batch in LEGACY_BATCHES else "否"
+        ids = ",".join(entry["id"] for entry in members)
+        next_card = "—"
+        for wave in plan_waves(members):
+            for member in wave["cards"]:
+                entry = next(item for item in members if item["id"] == member["id"])
+                if entry["status"] in {"accepted", "doing"}:
+                    next_card = entry["id"]
+                    break
+            if next_card != "—":
+                break
+        lines.append(f"| {batch} | {state} | {legacy} | {ids} | {next_card} |")
+    return lines
+
+
 def build_index(cards: list[tuple[str, dict[str, str], list[dict[str, str]]]]) -> str:
     rows = []
     for rid, meta, tasks in cards:
@@ -204,6 +346,8 @@ def build_index(cards: list[tuple[str, dict[str, str], list[dict[str, str]]]]) -
         "| ID | 需求 | 状态 | owner | 优先级 | 批次 | 标签 | 执行项 |",
         "|---|---|---|---|---|---|---|---|",
         *rows,
+        "",
+        *build_group_section(cards),
         "",
         "## 口径",
         "",
@@ -255,6 +399,29 @@ def main() -> int:
         for rid in requirements:
             if rid not in cards_by_id:
                 errors.append(f"{rel}: references unknown requirement {rid}")
+    groups = group_entries(cards)
+    for batch, members in groups.items():
+        if not BATCH.match(batch):
+            errors.append(f"batch {batch!r}: invalid batch id; expected BNN")
+            continue
+        for entry in members:
+            for dep in entry["depends"]:
+                if dep not in cards_by_id:
+                    errors.append(f"{entry['id']}: 'depends' references unknown requirement {dep}")
+                elif cards_by_id[dep][0].get("batch") != batch:
+                    other = cards_by_id[dep][0].get("batch")
+                    errors.append(f"{entry['id']}: cross-group dependency {dep} ({other} != {batch})")
+        placed = sum(len(wave["cards"]) for wave in plan_waves(members))
+        if placed != len(members):
+            errors.append(f"batch {batch}: dependency cycle")
+    landing = sorted(
+        batch
+        for batch, members in groups.items()
+        if batch_is_constrained(batch) and group_state([entry["status"] for entry in members]) == "landing"
+    )
+    if len(landing) > 1:
+        errors.append("multiple constrained groups in landing: " + ", ".join(landing))
+
     for rid, meta, _tasks in cards:
         for did in split_list(meta.get("decisions", "")):
             if did not in decision_rows:
