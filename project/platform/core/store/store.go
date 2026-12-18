@@ -16,8 +16,9 @@ type Store interface {
 }
 
 type MemoryStore struct {
-	mu    sync.RWMutex
-	tasks map[string]*runtime.Task
+	mu     sync.RWMutex
+	tasks  map[string]*runtime.Task
+	audits []AuditEntry
 }
 
 func NewMemoryStore() *MemoryStore {

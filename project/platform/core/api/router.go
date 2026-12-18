@@ -16,7 +16,7 @@ type Server struct {
 	WebDir   string
 }
 
-func NewRouter(engine *runtime.Engine, registry *registry.Registry, webDir string) http.Handler {
+func NewRouter(engine *runtime.Engine, registry *registry.Registry, webDir string, auth AuthConfig) http.Handler {
 	server := &Server{Engine: engine, Registry: registry, WebDir: webDir}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", server.health)
@@ -25,7 +25,7 @@ func NewRouter(engine *runtime.Engine, registry *registry.Registry, webDir strin
 	mux.HandleFunc("GET /api/v1/tasks/{id}", server.getTask)
 	mux.HandleFunc("GET /api/v1/tasks/{id}/events", server.taskEvents)
 	mux.Handle("/", http.FileServer(http.Dir(webDir)))
-	return mux
+	return auth.Wrap(mux)
 }
 
 func (s *Server) health(w http.ResponseWriter, _ *http.Request) {

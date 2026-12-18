@@ -18,7 +18,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 make index
 | 007 | [执行引擎（任务 + workflow DAG）](007_execution.md) | accepted | dev | p0 | B04 | runtime | 0/1 |
 | 008 | [规则匹配器与无适配报错](008_rulematch.md) | accepted | dev | p1 | B04 | runtime, registry | 0/1 |
 | 009 | [插件导入与注册](009_plugin.md) | proposed | dev | p2 | B04 | plugin | — |
-| 010 | [认证与鉴权方式](010_auth.md) | accepted | human | p0 | B04 | security, api | 0/1 |
+| 010 | [认证与鉴权方式](010_auth.md) | accepted | human | p0 | B04 | security, api | 1/1 |
 | 011 | [离线部署脚本](011_deploy.md) | proposed | dev | p2 | B05 | deploy | — |
 | 012 | [文档链接与旧路径检查](012_doclink.md) | done | lead | p1 | B02 | docs, tooling | 1/1 |
 | 013 | [V4 硬规矩落地](013_v4compliance.md) | doing | lead | p2 | B03 | compliance, v4 | 4/12 |
