@@ -26,8 +26,8 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 make index
 | 015 | [规范归位与执行边界](015_specplacement.md) | done | lead | p1 | B03 | docs, structure, execution | 6/6 |
 | 016 | [AGENTS.md 入口化](016_agentscompact.md) | done | lead | p1 | B03 | docs, structure | 4/4 |
 | 017 | [状态聚合脚本与 ops-status 绑定](017_statusagg.md) | accepted | dev | p1 | B06 | tooling, status | 0/5 |
-| 018 | [需求卡字段可机读增强](018_cardformat.md) | accepted | lead | p1 | B06 | process, format | 1/5 |
-| 019 | [校验与门禁快档增强](019_gatecheck.md) | accepted | dev | p1 | B06 | tooling, gate | 0/4 |
+| 018 | [需求卡字段可机读增强](018_cardformat.md) | done | lead | p1 | B06 | process, format | 3/3 |
+| 019 | [校验与门禁快档增强](019_gatecheck.md) | accepted | dev | p1 | B06 | tooling, gate | 0/5 |
 | 020 | [ops 命令前置检查](020_preflight.md) | accepted | dev | p2 | B06 | tooling, command | 0/4 |
 | 021 | [需求分组交付（batch 语义与批次计划）](021_groupdelivery.md) | accepted | dev | p1 | B06 | process, group | 0/4 |
 

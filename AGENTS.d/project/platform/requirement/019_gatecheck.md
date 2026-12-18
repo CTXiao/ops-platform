@@ -6,7 +6,7 @@ labels: tooling, gate
 priority: p1
 updated: 2026-12-18
 depends: 017,018
-scope: project/platform/tooling/check/consistency.py, project/platform/tooling/check/check.ps1, project/platform/tooling/check/status.py, Makefile, AGENTS.d/agent/process/execution.md
+scope: project/platform/tooling/check/consistency.py, project/platform/tooling/check/check.ps1, project/platform/tooling/check/status.py, project/platform/tooling/scaffold/template/requirement.md, Makefile, AGENTS.d/agent/process/execution.md
 source: human 2026-12-18：P1 整理；consistency 不校验阻塞原因/updated、check 无快档（017 分析）
 design: —
 decisions: —
@@ -69,4 +69,5 @@ decisions: —
 - [ ] `consistency.py` 校验 `updated` 与 `阻塞=`/`解除=` | owner=dev | 状态=open | 验收=缺字段时非 0 并定位文件与字段
 - [ ] `check.ps1 -Quick` 与 `make quick` | owner=dev | 状态=open | 验收=quick 全绿 <15s、全量仍绿
 - [ ] `status.py` 渲染阻塞原因 | owner=dev | 状态=open | 验收=013 显示 阻塞/解除，缺字段显示 —
+- [ ] 脚手架模板生成 `depends`/`scope` 占位 | owner=dev | 状态=open | 验收=新卡自动带两字段（`—`），`make check` 绿
 - [ ] 快档用途写入 `execution.md` 命令面 | owner=lead | 状态=open | 验收=命令面注明 quick 与全量分工

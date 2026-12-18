@@ -1,7 +1,7 @@
 <!--
 status: active
 owner: lead
-updated: 2026-12-17
+updated: 2026-12-18
 confirmed_by: human
 -->
 # 需求流程
@@ -41,6 +41,7 @@ human 请求 / 讨论
 - 每条事实、约束、取舍必须能追溯到 human 原话、decision、design、spec、代码或命令。
 - 不得复制 decision/design/spec 正文；只引用 ID 或路径。
 - 必须声明执行会话的必读/按需/不读范围；未声明视为不完整。
+- 卡头必填 `updated`（当天日期，任何改卡同步更新）；`depends`、`scope` 在立契时写死，用于组内排序与冲突判定。
 - 未决问题必须显式列出；执行会话遇到未决问题必须停，不得猜。
 - 没有可执行验收条件的需求，不得转 `accepted`。
 - 不规定章节、字段数、条数；按内容组织，但必须满足本规则。
@@ -50,7 +51,10 @@ human 请求 / 讨论
 ## 登记需求
 
 1. `python tooling/scaffold/scaffold.py req <topic>` 生成卡与编号。
-2. 改卡头：`status`、`owner`、`batch`、`labels`、`priority`、`source`。
+2. 改卡头：`status`、`owner`、`batch`、`labels`、`priority`、`updated`、`depends`、`scope`、`source`。
+   - `updated`：当天日期 `YYYY-MM-DD`；任何改卡（含勾执行项）同步更新，不写未来日期。
+   - `depends`：同组卡号，逗号分隔（如 `017,018`）；无依赖写 `—`；禁止跨组依赖。
+   - `scope`：本卡允许改动的路径 glob，逗号分隔（如 `project/platform/tooling/check/status.py`）；不确定时写目录，不写“全部”。
 3. 按 `## 需求卡规则` 写正文；不按固定模板填章节。
 4. `make index` 重生成清单；`make check` 校验。
 5. 没有可执行验收的需求不得转 `accepted`。
@@ -61,6 +65,12 @@ human 请求 / 讨论
 - 一条需求可拆多条；同一执行项只归属一条需求。
 - 没有需求就没有执行项；临时结构清理也要先登记需求。
 - 完成后勾选 `[x]`；需求 `done` = 全部执行项勾选且验收通过。
+
+`状态=blocked` 时必填 `阻塞=`（依赖的需求号，如 `阻塞=009`）；`解除=` 写解除条件或依赖需求号，可选。字段之外的原因说明仍写缩进的证据行，脚本只读字段：
+
+```text
+- [ ] 插件与内置统一模型 | owner=dev | 状态=blocked | 阻塞=009 | 解除=009 | 验收=同一 manifest 模型可加载插件
+```
 
 ## 执行入口
 

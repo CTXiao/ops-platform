@@ -4,7 +4,7 @@ owner: lead
 batch: B03
 labels: compliance, v4
 priority: p2
-updated: 2026-12-17
+updated: 2026-12-18
 source: human 2026-12-16：V4 硬规矩是否落地需要可勾选的清单，而不是覆盖度快照
 -->
 
@@ -30,7 +30,7 @@ source: human 2026-12-16：V4 硬规矩是否落地需要可勾选的清单，�
 
 - [x] 唯一树状真相源 | owner=lead | 状态=done | 验收=manifest 树 + validator 通过
   - 证据：`project/platform/00_manifest.json`、`tooling/validator`。
-- [ ] 插件与内置统一模型 | owner=dev | 状态=blocked | 验收=同一 manifest 模型可加载插件
+- [ ] 插件与内置统一模型 | owner=dev | 状态=blocked | 阻塞=009 | 解除=009 | 验收=同一 manifest 模型可加载插件
   - 证据：`extension/example` 同模型；导入器未实现（需求 009）。
 - [ ] 一切执行任务化 | owner=dev | 状态=open | 验收=任务按 node/step 推进并可查状态
   - 证据：`core/runtime`；执行器未实现（需求 007）。
@@ -44,7 +44,7 @@ source: human 2026-12-16：V4 硬规矩是否落地需要可勾选的清单，�
   - 证据：`flow/*/workflow.yaml` + validator。
 - [ ] 多实例按资源实例 + 标准字段 | owner=dev | 状态=open | 验收=实例注册与标准字段 API 可用
   - 证据：`entity` + SQLite `asset` 表；实例 API 未实现。
-- [ ] 离线单目录部署 | owner=dev | 状态=blocked | 验收=目标机一次安装可启动
+- [ ] 离线单目录部署 | owner=dev | 状态=blocked | 阻塞=011 | 解除=011 | 验收=目标机一次安装可启动
   - 证据：`Makefile`；部署脚本未实现（需求 011）。
 - [ ] AI 只读边界与人工确认 | owner=dev | 状态=open | 验收=外部模型只拿白名单字段，执行需确认
   - 证据：`AGENTS.d/project/platform/spec/ai.md`、`core/ai`。
