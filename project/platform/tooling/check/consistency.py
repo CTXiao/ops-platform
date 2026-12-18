@@ -24,7 +24,9 @@ DECISION_STATUS = {"landed", "pending", "superseded", "withdrawn"}
 DESIGN_STATUS = {"draft", "active", "superseded", "archived"}
 TASK = re.compile(r"^- \[( |x)\] (.+?)(?:\s*\|\s*(.*))?$")
 CARD = re.compile(r"^(\d{3})_[a-z0-9]+\.md$")
-HEADER = re.compile(r"^(status|owner|batch|labels|priority|source|decisions|design): (.*)$")
+ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+TASK_REF = re.compile(r"^\d{3}$")
+HEADER = re.compile(r"^(status|owner|batch|labels|priority|updated|source|decisions|design): (.*)$")
 DECISION_ROW = re.compile(
     r"^\| (D\d{4}) \| (\d{4}-\d{2}-\d{2}) \| (.*?) \| (.*?) \| (.*?) \| (.*?) "
     r"\| (landed|pending|superseded|withdrawn) \| (.*?) \| (.*?) \|$"
@@ -123,13 +125,21 @@ def parse_card(path: Path) -> tuple[dict[str, str], list[dict[str, str]], list[s
         m = HEADER.match(line.strip())
         if m:
             meta[m.group(1)] = m.group(2).strip()
-    for key in ("status", "owner", "batch", "labels", "priority", "source"):
+    for key in ("status", "owner", "batch", "labels", "priority", "updated", "source"):
         if not meta.get(key):
             errors.append(f"{path.name}: front matter missing '{key}'")
     if meta.get("status") and meta["status"] not in STATUS:
         errors.append(f"{path.name}: invalid status '{meta['status']}'")
     if meta.get("priority") and meta["priority"] not in PRIORITY:
         errors.append(f"{path.name}: invalid priority '{meta['priority']}'")
+    if meta.get("updated"):
+        value = meta["updated"]
+        try:
+            if not ISO_DATE.match(value):
+                raise ValueError
+            date.fromisoformat(value)
+        except ValueError:
+            errors.append(f"{path.name}: invalid 'updated' {value!r}; expected YYYY-MM-DD")
     for line in lines:
         m = TASK.match(line)
         if not m:
@@ -154,6 +164,15 @@ def parse_card(path: Path) -> tuple[dict[str, str], list[dict[str, str]], list[s
             errors.append(f"{path.name}: task '{task['title']}' checked but status is '{state}'")
         if task["done"] == " " and state == "done":
             errors.append(f"{path.name}: task '{task['title']}' unchecked but status is 'done'")
+        blocked_by = task.get("阻塞")
+        unblock = task.get("解除")
+        if state == "blocked":
+            if not blocked_by:
+                errors.append(f"{path.name}: task '{task['title']}' status blocked requires '阻塞='")
+            elif not TASK_REF.match(blocked_by):
+                errors.append(f"{path.name}: task '{task['title']}' invalid '阻塞=' {blocked_by!r}; expected a 3-digit requirement id")
+        if unblock and unblock != "—" and not TASK_REF.match(unblock):
+            errors.append(f"{path.name}: task '{task['title']}' invalid '解除=' {unblock!r}; expected a 3-digit requirement id or —")
     if meta.get("status") in {"proposed", "dropped"} and tasks:
         errors.append(f"{path.name}: status '{meta['status']}' cannot carry execution items")
     if meta.get("status") == "done" and any(t["done"] == " " for t in tasks):
@@ -223,6 +242,12 @@ def main() -> int:
 
     cards_by_id = {rid: (meta, tasks) for rid, meta, tasks in cards}
     open_by_rid = {rid: [t for t in tasks if t["done"] == " "] for rid, _meta, tasks in cards}
+    for rid, _meta, tasks in cards:
+        for task in tasks:
+            for field in ("阻塞", "解除"):
+                ref = task.get(field)
+                if ref and ref != "—" and TASK_REF.match(ref) and ref not in cards_by_id:
+                    errors.append(f"{rid}: task '{task['title']}' {field}={ref} references unknown requirement")
 
     decision_rows = parse_decisions(errors)
     design_docs = parse_designs(errors)

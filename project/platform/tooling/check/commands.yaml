@@ -8,6 +8,12 @@ commands:
   validate:
     description: "Validate the platform tree"
     command: "python tooling/validator/validate.py --root ."
+  status:
+    description: "Aggregate requirement/decision/design/manifest status (read-only)"
+    command: "python tooling/check/status.py"
+  preflight:
+    description: "Read-only pre-flight checks for publish, archive and review"
+    command: "python tooling/check/preflight.py --help"
   build:
     description: "Build backend and frontend"
     command: "make build frontend"

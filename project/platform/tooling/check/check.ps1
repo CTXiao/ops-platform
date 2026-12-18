@@ -1,3 +1,4 @@
+param([switch]$Quick)
 $ErrorActionPreference = "Stop"
 $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -11,20 +12,22 @@ Assert-Ok "validator tests"
 Write-Host "[check] requirement consistency (make index to regenerate)"
 python "$root/tooling/check/consistency.py"
 Assert-Ok "requirement consistency"
-Write-Host "[check] go test/build"
-Push-Location "$root/core"
-try {
-  go test ./...
-  Assert-Ok "go test"
-  go build -o "$root/bin/ops-platform.exe" ./cmd/ops-platform
-  Assert-Ok "go build"
-} finally { Pop-Location }
-Write-Host "[check] frontend build"
-Push-Location "$root/core/shell"
-try {
-  npm run build
-  Assert-Ok "npm build"
-} finally { Pop-Location }
+if (-not $Quick) {
+  Write-Host "[check] go test/build"
+  Push-Location "$root/core"
+  try {
+    go test ./...
+    Assert-Ok "go test"
+    go build -o "$root/bin/ops-platform.exe" ./cmd/ops-platform
+    Assert-Ok "go build"
+  } finally { Pop-Location }
+  Write-Host "[check] frontend build"
+  Push-Location "$root/core/shell"
+  try {
+    npm run build
+    Assert-Ok "npm build"
+  } finally { Pop-Location }
+}
 Write-Host "[check] git diff --check"
 git -C "$root/../.." diff --check
 Assert-Ok "git diff --check"

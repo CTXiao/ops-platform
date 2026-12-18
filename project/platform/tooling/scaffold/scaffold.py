@@ -274,6 +274,8 @@ def cmd_requirement(args) -> None:
                 "labels": args.labels,
                 "priority": args.priority,
                 "updated": datetime.date.today().isoformat(),
+                "depends": args.depends,
+                "scope": args.scope,
                 "source": args.source,
                 "title": args.title,
                 "design": args.design,
@@ -365,6 +367,8 @@ def main(argv: list[str] | None = None) -> int:
     req.add_argument("--owner", default="lead")
     req.add_argument("--batch", default="B01")
     req.add_argument("--status", default="proposed", choices=["proposed", "accepted", "doing", "done", "dropped"])
+    req.add_argument("--depends", default="—")
+    req.add_argument("--scope", default="—")
     req.add_argument("--source", default="human 请求")
     req.add_argument("--design", default="—")
     req.add_argument("--decisions", default="—")

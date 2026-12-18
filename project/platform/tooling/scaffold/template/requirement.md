@@ -5,6 +5,8 @@ batch: {{batch}}
 labels: {{labels}}
 priority: {{priority}}
 updated: {{updated}}
+depends: {{depends}}
+scope: {{scope}}
 source: {{source}}
 design: {{design}}
 decisions: {{decisions}}
