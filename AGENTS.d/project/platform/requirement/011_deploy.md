@@ -1,5 +1,5 @@
 <!--
-status: accepted
+status: doing
 owner: dev
 batch: B05
 labels: deploy
@@ -25,8 +25,9 @@ decisions: D0014
 
 ## 设计要点
 
-- 安装根：`--prefix` 指定，默认 `/opt/ops-platform/{bin,conf,data}`；包内只带 `bin/conf`，不带 `data`。
-- 服务：`ops-platform.service`，`ExecStart=/opt/ops-platform/bin/ops-platform`，`WorkingDirectory=/opt/ops-platform`。
+- 安装根：`--prefix` 指定，默认 `/opt/ops-platform/{bin,tree,web,conf,data}`；`tree/` 是 manifest 与 schema 的运行时副本，`web/` 是前端构建产物，`data/` 不在包内。
+- 包内：`bin/ops-platform`、`tree/`、`web/`、`conf/config.example.yaml`、`deploy/{install.sh,ops-platform.service,README.md}`。
+- 服务：`ops-platform.service`，`ExecStart=/opt/ops-platform/bin/ops-platform -tree ... -web ... -db ... -schema ...`，`WorkingDirectory=/opt/ops-platform`。
 - 升级：先备份 `conf/data`，替换 `bin` 与部署脚本，`data/conf` 原地保留；失败回滚上一版本 `bin`。
 - 离线：安装包自带二进制与前端静态文件，不访问网络。
 
@@ -36,10 +37,14 @@ decisions: D0014
 
 ## 执行项
 
-- [ ] 离线单目录安装脚本 | owner=dev | 状态=open | 验收=全新目录一次安装后 `bin/ops-platform` 可启动，conf/data 分离
+- [x] 离线单目录安装脚本 | owner=dev | 状态=done | 验收=全新目录一次安装后 `bin/ops-platform` 可启动，conf/data 分离
+  - 证据：`sh tooling/deploy/test_install.sh` 通过；本地安装布局冒烟 `/healthz` 200、静态页与 capabilities 可读。
 - [ ] systemd unit 注册与启停 | owner=dev | 状态=open | 验收=install 注册 `ops-platform.service`，start/stop/status 正常
-- [ ] 升级保留 data/conf | owner=dev | 状态=open | 验收=替换 bin/部署脚本后 data/conf 不变，服务可启动
-- [ ] 冒烟与回滚说明 | owner=dev | 状态=open | 验收=冒烟命令与回滚步骤写入 `tooling/deploy/README.md`
+  - 证据：unit 模板与 `install.sh --systemd-dir` 伪 systemctl 注册已覆盖；真实 systemd 未在本机验证，待 Linux 目标机。
+- [x] 升级保留 data/conf | owner=dev | 状态=done | 验收=替换 bin/部署脚本后 data/conf 不变，服务可启动
+  - 证据：`test_install.sh` 覆盖 data/conf 保留、备份与启动失败回滚。
+- [x] 冒烟与回滚说明 | owner=dev | 状态=done | 验收=冒烟命令与回滚步骤写入 `tooling/deploy/README.md`
+  - 证据：`tooling/deploy/README.md`。
 
 ## 关联
 

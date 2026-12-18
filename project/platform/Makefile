@@ -1,6 +1,6 @@
 PYTHON ?= python
 
-.PHONY: check quick validate test status index build backend frontend
+.PHONY: check quick validate test status index build backend frontend package
 
 check: validate test build frontend
 
@@ -28,3 +28,6 @@ backend:
 
 frontend:
 	cd core/shell && npm run build
+
+package: build frontend
+	./tooling/deploy/package.sh
