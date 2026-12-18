@@ -21,7 +21,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 make index
 | 010 | [认证与鉴权方式](010_auth.md) | accepted | human | p0 | B04 | security, api | 1/1 |
 | 011 | [离线部署脚本](011_deploy.md) | accepted | dev | p2 | B05 | deploy | 0/4 |
 | 012 | [文档链接与旧路径检查](012_doclink.md) | done | lead | p1 | B02 | docs, tooling | 1/1 |
-| 013 | [V4 硬规矩落地](013_v4compliance.md) | doing | lead | p2 | B03 | compliance, v4 | 4/11 |
+| 013 | [V4 硬规矩落地](013_v4compliance.md) | accepted | lead | p2 | B03 | compliance, v4 | 4/11 |
 | 014 | [文档与决策治理整改](014_governancecleanup.md) | done | lead | p1 | B03 | docs, structure, governance | 9/9 |
 | 015 | [规范归位与执行边界](015_specplacement.md) | done | lead | p1 | B03 | docs, structure, execution | 6/6 |
 | 016 | [AGENTS.md 入口化](016_agentscompact.md) | done | lead | p1 | B03 | docs, structure | 4/4 |
@@ -41,7 +41,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 make index
 | B00 | landed | 是 | 000 | — |
 | B01 | landed | 是 | 001,002 | — |
 | B02 | landed | 是 | 003,004,012 | — |
-| B03 | landing | 是 | 005,006,013,014,015,016 | 005 |
+| B03 | ready | 是 | 005,006,013,014,015,016 | 005 |
 | B04 | ready | 是 | 007,008,009,010 | 007 |
 | B05 | ready | 是 | 011 | 011 |
 | B06 | landed | 否 | 017,018,019,020,021 | — |
