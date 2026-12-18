@@ -38,6 +38,10 @@ BATCH = re.compile(r"^B\d{2}$")
 LEGACY_BATCHES = {"B00", "B01", "B02", "B03", "B04", "B05"}
 CONSTRAINED_MIN = 6
 HOT_FILES = {"index.md", "makefile", "execution.md", "requirement.md", "check.ps1"}
+DOC_LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
+DOC_FENCE = re.compile(r"^\s*(`{3}|~~~)")
+RETIRED_DOC = re.compile(r"(?<![\w/])docs/[A-Za-z0-9_./-]+")
+DOC_SKIP_DIRS = {"raw", "archive"}
 
 
 def split_list(value: str) -> list[str]:
@@ -115,6 +119,62 @@ def parse_designs(errors: list[str]) -> dict[str, set[str]]:
             errors.append(f"{rel}: superseded design requires superseded_by")
         docs[rel] = set(split_list(meta.get("requirements", "")))
     return docs
+
+
+def iter_doc_files() -> list[Path]:
+    files = [WORKSPACE / "AGENTS.md"]
+    docs_root = WORKSPACE / "AGENTS.d"
+    if docs_root.exists():
+        for path in sorted(docs_root.rglob("*.md")):
+            if any(part in DOC_SKIP_DIRS for part in path.relative_to(docs_root).parts):
+                continue
+            files.append(path)
+    return [path for path in files if path.exists()]
+
+
+def resolve_doc_link(source: Path, target: str) -> Path | None:
+    cleaned = target.strip().strip("<>").split("#", 1)[0].strip()
+    if not cleaned:
+        return None
+    if re.match(r"^/[A-Za-z]:/", cleaned):
+        cleaned = cleaned[1:]
+    candidate = Path(cleaned)
+    if candidate.is_absolute():
+        return candidate
+    return (source.parent / candidate).resolve()
+
+
+def check_doc_links(errors: list[str], files: list[Path] | None = None) -> None:
+    """Reject broken relative links and retired docs/ paths under AGENTS.md and AGENTS.d.
+
+    Skips AGENTS.d/raw (L3 evidence) and fenced code blocks, which hold counterexamples.
+    """
+    for path in files if files is not None else iter_doc_files():
+        if not path.exists():
+            continue
+        try:
+            rel = path.relative_to(WORKSPACE).as_posix()
+        except ValueError:
+            rel = str(path)
+        in_fence = False
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+            if DOC_FENCE.match(line):
+                in_fence = not in_fence
+                continue
+            if in_fence:
+                continue
+            for match in DOC_LINK.finditer(line):
+                target = match.group(1)
+                if target.startswith(("http://", "https://", "mailto:", "#")):
+                    continue
+                resolved = resolve_doc_link(path, target)
+                if resolved is not None and not resolved.exists():
+                    errors.append(f"{rel}:{number}: broken link {target!r}")
+            for match in RETIRED_DOC.finditer(line):
+                token = match.group(0).rstrip(".,;:)]")
+                if token in {"docs", "docs/"}:
+                    continue
+                errors.append(f"{rel}:{number}: retired path {token!r}; docs/ was removed")
 
 
 def parse_card(path: Path) -> tuple[dict[str, str], list[dict[str, str]], list[str]]:
@@ -364,6 +424,7 @@ def main() -> int:
     args = parser.parse_args()
 
     errors: list[str] = []
+    check_doc_links(errors)
     cards: list[tuple[str, dict[str, str], list[dict[str, str]]]] = []
     for path in sorted(REQ_DIR.glob("[0-9][0-9][0-9]_*.md")):
         m = CARD.match(path.name)
