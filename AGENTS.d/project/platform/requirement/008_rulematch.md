@@ -25,13 +25,14 @@ decisions: D0015
 - 强相关无匹配必须报错；弱相关空维度通过。
 - 不新增 match 表；命中写任务 artifact。
 
-## 复核与暂缓
+## 复核记录
 
-2026-12-18 复核：未过期，但当前空转。
+2026-12-18 复核：未过期，仍是有效缺口。
 
-- 依据仍在：`spec/manifest.md` 要求强/弱相关写 `applicability`；`validate.py` 已校验 `strength=weak|strong` 与维度。
-- 但 `project/platform/**` 目前没有任何 manifest 声明 `applicability`；`core/registry` 只有 loader，没有 match。
-- 结论：不删除；暂缓，等首个多厂商/版本适配场景出现再启动，启动时先补一个带 `applicability` 的 manifest 样本。
+- 依据仍在：`spec/manifest.md` 要求强/弱相关写 `applicability`；`validate.py` 校验 `strength=weak|strong` 与维度。
+- 数据仍在：9 个 manifest 已声明 `applicability`（8 个 strong、1 个 weak），覆盖 BMC、MySQL、K8s、网络设备、块存储。
+- 缺口仍在：`core/registry` 只有 loader，未解析 `applicability`，也没有 match 入口；强弱匹配与无适配报错尚未实现。
+- 结论：不删除，也不按“过期”处理；是否现在做由排期决定，建议排在 011/022 之后。
 
 ## 执行项
 
