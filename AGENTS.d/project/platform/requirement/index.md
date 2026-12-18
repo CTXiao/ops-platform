@@ -25,7 +25,10 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 make index
 | 014 | [文档与决策治理整改](014_governancecleanup.md) | done | lead | p1 | B03 | docs, structure, governance | 9/9 |
 | 015 | [规范归位与执行边界](015_specplacement.md) | done | lead | p1 | B03 | docs, structure, execution | 6/6 |
 | 016 | [AGENTS.md 入口化](016_agentscompact.md) | done | lead | p1 | B03 | docs, structure | 4/4 |
-| 017 | [状态聚合脚本与 ops-status 绑定](017_statusagg.md) | proposed | dev | p1 | B06 | tooling, status | — |
+| 017 | [状态聚合脚本与 ops-status 绑定](017_statusagg.md) | accepted | dev | p1 | B06 | tooling, status | 0/5 |
+| 018 | [需求卡字段可机读增强](018_cardformat.md) | accepted | lead | p1 | B06 | process, format | 0/3 |
+| 019 | [校验与门禁快档增强](019_gatecheck.md) | accepted | dev | p1 | B06 | tooling, gate | 0/4 |
+| 020 | [ops 命令前置检查](020_preflight.md) | accepted | dev | p2 | B06 | tooling, command | 0/4 |
 
 ## 口径
 

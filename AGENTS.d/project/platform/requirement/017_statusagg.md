@@ -1,5 +1,5 @@
 <!--
-status: proposed
+status: accepted
 owner: dev
 batch: B06
 labels: tooling, status
@@ -40,6 +40,7 @@ decisions: —
 - 输出顺序稳定；某段无数据时输出空段并注明，不省略段落。
 - git 事实（分支、脏文件数）只读 `rev-parse` 与 `status --porcelain`。
 - 计数必须与 `consistency.py`、`validate.py` 同源同值；任一不一致按缺陷处理，不得在 status.py 里另立口径。
+- 拆出 `collect_status(root)` 纯函数：解析与渲染分离，供 020 的前置检查复用；`__main__` 只做参数与输出。
 
 ## 验收
 
@@ -74,10 +75,10 @@ decisions: —
 
 - `AGENTS.d/raw/`、历史聊天与探索记录（L3 证据，不进执行上下文）。
 
-## 执行项（待 human 确认转 accepted 后拆为卡内 `## 执行项`）
+## 执行项
 
-1. 读侧复用：import `consistency.parse_card/parse_decisions/parse_designs` 与 `validate.validate_tree`，产出结构化结果。owner=dev，验收=计数与两个现有命令逐项相等。
-2. 文本与 `--json` 两种渲染：固定 5 段、稳定字段名与排序。owner=dev，验收=输出可解析且二次运行一致。
-3. `--next`/`--preflight`：卡状态、角色判定 fail-closed，失败原因可读。owner=dev，验收=009 失败、013 成功。
-4. 命令登记：`commands.yaml` 加 `status`、`Makefile` 加 `status` 目标。owner=dev，验收=登记后命令可执行。
-5. skill 绑定：`SKILL.md` 第 2 步改为执行 status.py。owner=lead，验收=会话 1 次调用拿到 5 段。
+- [ ] 读侧复用与 `collect_status` 纯函数 | owner=dev | 状态=open | 验收=import 可调用，计数与 consistency.py、validate.py 逐项相等
+- [ ] 文本与 `--json` 渲染 | owner=dev | 状态=open | 验收=5 段齐全、JSON 可解析、二次运行一致
+- [ ] `--next`/`--preflight` | owner=dev | 状态=open | 验收=009 非 0 且给出原因、013 为 0 并列出未完成项
+- [ ] 命令登记（`commands.yaml`、`Makefile`） | owner=dev | 状态=open | 验收=`make status` 可执行
+- [ ] `SKILL.md` 绑定 | owner=lead | 状态=open | 验收=会话 1 次调用产出 5 段
