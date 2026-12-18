@@ -1,5 +1,5 @@
 <!--
-status: accepted
+status: done
 owner: dev
 batch: B06
 labels: tooling, gate
@@ -42,7 +42,7 @@ decisions: —
 
 1. 删除任一卡的 `updated`，或删掉 blocked 行的 `阻塞=`：`consistency.py` 非 0，报出文件与字段名。
 2. `powershell -File project/platform/tooling/check/check.ps1 -Quick` 全绿且 < 15 秒；`make quick` 同效；全量 `check.ps1` 仍绿。
-3. `status.py` 在 013 上输出两条阻塞原因（`阻塞=009`/`解除=—`、`阻塞=011`），字段缺失时显示 `—` 且不报错。
+3. `status.py` 在 013 上输出两条阻塞原因（`阻塞=009`/`解除=009`、`阻塞=011`/`解除=011`，取自卡内数据），字段缺失时显示 `—` 且不报错。
 4. `-Quick` 仍执行 `git diff --check`；`execution.md` 命令面注明快档与全量的分工。
 
 ## 未决
@@ -66,8 +66,8 @@ decisions: —
 
 ## 执行项
 
-- [ ] `consistency.py` 校验 `updated` 与 `阻塞=`/`解除=` | owner=dev | 状态=open | 验收=缺字段时非 0 并定位文件与字段
-- [ ] `check.ps1 -Quick` 与 `make quick` | owner=dev | 状态=open | 验收=quick 全绿 <15s、全量仍绿
-- [ ] `status.py` 渲染阻塞原因 | owner=dev | 状态=open | 验收=013 显示 阻塞/解除，缺字段显示 —
-- [ ] 脚手架模板生成 `depends`/`scope` 占位 | owner=dev | 状态=open | 验收=新卡自动带两字段（`—`），`make check` 绿
-- [ ] 快档用途写入 `execution.md` 命令面 | owner=lead | 状态=open | 验收=命令面注明 quick 与全量分工
+- [x] `consistency.py` 校验 `updated` 与 `阻塞=`/`解除=` | owner=dev | 状态=done | 验收=缺字段时非 0 并定位文件与字段
+- [x] `check.ps1 -Quick` 与 `make quick` | owner=dev | 状态=done | 验收=quick 全绿 <15s、全量仍绿
+- [x] `status.py` 渲染阻塞原因 | owner=dev | 状态=done | 验收=013 显示 阻塞/解除，缺字段显示 —
+- [x] 脚手架模板生成 `depends`/`scope` 占位 | owner=dev | 状态=done | 验收=新卡自动带两字段（`—`），`make check` 绿
+- [x] 快档用途写入 `execution.md` 命令面 | owner=lead | 状态=done | 验收=命令面注明 quick 与全量分工

@@ -1,5 +1,5 @@
 <!--
-status: accepted
+status: done
 owner: dev
 batch: B06
 labels: tooling, command
@@ -68,7 +68,7 @@ decisions: —
 
 ## 执行项
 
-- [ ] `preflight.py publish` | owner=dev | 状态=open | 验收=脏树/已存在 tag 非 0，干净+quick 绿为 0
-- [ ] `preflight.py archive --dry-run` | owner=dev | 状态=open | 验收=列引用与改写预览且零写入
-- [ ] `preflight.py review` 改动归属 | owner=dev | 状态=open | 验收=每文件有归属，project 路径带 manifest owner
-- [ ] 命令登记与文档引用 | owner=lead | 状态=open | 验收=commands.yaml 登记、execution.md 与三个 SKILL 引用前置命令
+- [x] `preflight.py publish` | owner=dev | 状态=done | 验收=脏树/已存在 tag 非 0，干净+quick 绿为 0
+- [x] `preflight.py archive --dry-run` | owner=dev | 状态=done | 验收=列引用与改写预览且零写入
+- [x] `preflight.py review` 改动归属 | owner=dev | 状态=done | 验收=每文件有归属，project 路径带 manifest owner
+- [x] 命令登记与文档引用 | owner=lead | 状态=done | 验收=commands.yaml 登记、execution.md 与三个 SKILL 引用前置命令

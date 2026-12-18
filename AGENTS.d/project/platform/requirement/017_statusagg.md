@@ -1,5 +1,5 @@
 <!--
-status: accepted
+status: done
 owner: dev
 batch: B06
 labels: tooling, status
@@ -46,7 +46,7 @@ decisions: —
 
 ## 验收
 
-1. `python project/platform/tooling/check/status.py` 退出 0，5 段齐全；当前工作区实测值与基准一致：需求 done=8/accepted=6/doing=1/proposed=2、未完成执行项 18 条、pending 决策 1 条（D0008）、active 设计 1 份、manifests=28、features=9、workflows=2。
+1. `python project/platform/tooling/check/status.py` 退出 0，5 段齐全；各段计数与 `consistency.py`、`validate.py` 当次输出逐项相等（计数随卡变化，不写死为门槛）。2026-12-18 实测：done=11/accepted=8/doing=1/proposed=2、未完成执行项 25 条、pending 决策 2 条（D0008、D0013）、active 设计 2 份、manifests=28、features=9、workflows=2。
 2. `--json` 输出可被 `python -c "import json,sys;json.load(sys.stdin)"` 解析；字段名与排序固定，二次运行逐字节一致（除 git 段）。
 3. 断言脚本或人工核对：status.py 的 requirements/decisions/designs/open_items 计数与 `consistency.py` 输出逐项相等；manifests/features/workflows 与 `validate.py` 逐项相等。
 4. `--preflight 009` 因 `proposed` 返回非 0 并给出原因；`--preflight 013` 返回 0 并列出未完成项；`--next 013` 只返回一条执行项。
@@ -79,8 +79,8 @@ decisions: —
 
 ## 执行项
 
-- [ ] 读侧复用与 `collect_status` 纯函数 | owner=dev | 状态=open | 验收=import 可调用，计数与 consistency.py、validate.py 逐项相等
-- [ ] 文本与 `--json` 渲染 | owner=dev | 状态=open | 验收=5 段齐全、JSON 可解析、二次运行一致
-- [ ] `--next`/`--preflight` | owner=dev | 状态=open | 验收=009 非 0 且给出原因、013 为 0 并列出未完成项
-- [ ] 命令登记（`commands.yaml`、`Makefile`） | owner=dev | 状态=open | 验收=`make status` 可执行
-- [ ] `SKILL.md` 绑定 | owner=lead | 状态=open | 验收=会话 1 次调用产出 5 段
+- [x] 读侧复用与 `collect_status` 纯函数 | owner=dev | 状态=done | 验收=import 可调用，计数与 consistency.py、validate.py 逐项相等
+- [x] 文本与 `--json` 渲染 | owner=dev | 状态=done | 验收=5 段齐全、JSON 可解析、二次运行一致
+- [x] `--next`/`--preflight` | owner=dev | 状态=done | 验收=009 非 0 且给出原因、013 为 0 并列出未完成项
+- [x] 命令登记（`commands.yaml`、`Makefile`） | owner=dev | 状态=done | 验收=`make status` 可执行
+- [x] `SKILL.md` 绑定 | owner=lead | 状态=done | 验收=会话 1 次调用产出 5 段

@@ -48,6 +48,17 @@ confirmed_by: human
 | `/ops-archive <path>` | `ops-archive` | 是 | lead | 路径 | 归档/替代，不删除 |
 | `/req`、`/decision`、`/design`、`/spec` | — | 否 | lead/dev | 对话 | 产生意图/规范，不能无输入 |
 
+### 门禁分档
+
+| 档 | 命令 | 用途 |
+|---|---|---|
+| quick | `make quick`（等价 `powershell -NoProfile -File project/platform/tooling/check/check.ps1 -Quick`） | 只读评审、前置判定、改完自查；跳过 go 与前端，目标 < 15s |
+| 全量 | `make check`（等价 `check.ps1`） | 提交前、交付前；含 `go test/build` 与 `npm build` |
+
+- 两档的 validate、consistency、`git diff --check` 段输出一致，quick 只少 go 与前端两段。
+- quick 绿不等于可交付：改动触及 `core/`、`core/shell/` 时，交付前必须跑全量。
+
+- `/ops-publish`、`/ops-archive`、`/ops-review` 执行前先跑 `python project/platform/tooling/check/preflight.py <子命令>`；退出码 0 通过、1 阻断、2 用法错误。
 - 命令统一前缀 `ops-`；不新增同义命令。
 - 命令只带标识，不携带需求正文；正文在卡里。
 - 命令缺卡、卡状态不对、角色不对：fail-closed。

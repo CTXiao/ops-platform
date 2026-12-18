@@ -10,7 +10,18 @@ user-invocable: true
 
 ## 执行
 
-1. 校验工作区根和 `AGENTS.md`。
-2. 读需求清单、decision、design、manifest 状态。
-3. 输出：需求状态计数、未完成执行项、pending 决策、active 设计、manifest/feature 数。
-4. 只在对话输出，不写文件、不改任何内容。
+1. 校验工作区根和 `AGENTS.md`；不满足即停。
+2. 运行 `python project/platform/tooling/check/status.py`（只读，5 段输出）。
+3. 原样转述 5 段：需求状态计数、未完成执行项、pending 决策、active 设计、manifest/feature/workflow 计数。
+4. 只在对话输出；不写文件、不改卡、不改代码。
+
+## 命令附加
+
+| 参数 | 用途 |
+|---|---|
+| `--json` | 稳定字段与排序，供脚本复用 |
+| `--next <NNN>` | 该需求下一个未完成执行项 |
+| `--preflight <NNN>` | `/ops-build` 前置判定（卡状态、未完成项、角色） |
+
+- 计数与 `consistency.py`、`validate.py` 同源；不一致按缺陷处理。
+- `--preflight` 不通过时退出码非 0，按输出原因停下。
