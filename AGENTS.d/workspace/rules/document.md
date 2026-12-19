@@ -61,15 +61,15 @@ updated: 2026-12-16
 
 ## 归档与清理
 
-- 规则废弃：`superseded_by` + `archived`，或移入 `AGENTS.d/archive/`。
-- 规则升级：按 `AGENTS.d/methods/decision.md` 记判例；历史由 Git 保存，不再维护独立 history 文件。
+- 规则废弃：`superseded_by` + `archived`，或移入对应维度的 `archive/`。
+- 规则升级：按 `AGENTS.d/decisions/method.md` 记判例；历史由 Git 保存，不再维护独立 history 文件。
 - 同一任务内清理：旧路径引用、空目录、失效链接、临时文件。
 - 改路径必须同次全局替换，并搜索验证无残留。
 
 ## 写作规则
 
 - 一行一条规则；只写可执行约束，不写背景、形容词、口号。
-- 全局规则只写一次；角色细节只写 `AGENTS.d/agent/roles.md`，其余用路径引用。
+- 全局规则只写一次；角色细节只写 `AGENTS.d/agent/rules/roles.md`，其余用路径引用。
 - 表格只做映射；列表只做规则；代码块只放命令与模板。
 - 每条门禁必须有命令或检查项；无检查项的规则删除。
 - 文档首屏给结论或当前状态；细节后置。

@@ -19,7 +19,7 @@ confirmed_by: human
 - 需求卡：目标、非目标、约束、验收、未决、执行项。
 - 卡声明的必读链接：design、spec、decision、manifest。
 - 按需：当前 diff、测试结果、manifest、日志。
-- 不默认读：`AGENTS.d/raw/`、历史聊天、探索阶段的错误推理。
+- 不默认读：历史聊天、探索阶段的错误推理。
 
 - 需求卡就是交接对象；不新建 handoff 文件。
 - 卡信息不足：停下，向 human 提具体问题；不回退到聊天猜。
@@ -30,8 +30,8 @@ confirmed_by: human
 2. 校验帽子：执行会话声明 `hat: dev`；不要求会话预设为 dev；帽子不对则停。
 3. 校验卡：状态为 `accepted`/`doing`，至少一个未完成执行项；否则停。
 4. 读卡与必读链接；列出未决问题；有阻塞项先问。
-5. 只改卡声明的范围；先 manifest/design，再 payload；契约变更按 `AGENTS.d/methods/change.md`。
-6. 跑 `project/platform/tooling/check/check.ps1`；失败按 `AGENTS.d/methods/diagnosis.md` 定位。
+5. 只改卡声明的范围；先 manifest/design，再 payload；契约变更按 `AGENTS.d/project/rules/change.md`。
+6. 跑 `project/platform/tooling/check/check.ps1`；失败按 `AGENTS.d/project/rules/diagnosis.md` 定位。
 7. 勾执行项、更新卡状态（仅 owner 范围内）；不自行改需求范围。
 8. 交付：命令、结果、diff、未覆盖项。
 

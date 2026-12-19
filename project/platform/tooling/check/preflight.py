@@ -163,7 +163,7 @@ def _references(rel_target: str, target: Path) -> list[tuple[str, int, str]]:
         if path == target:
             continue
         rel = path.relative_to(WORKSPACE).as_posix()
-        if rel.startswith("AGENTS.d/archive/"):
+        if "/archive/" in rel:
             continue
         try:
             text = path.read_text(encoding="utf-8")
@@ -196,7 +196,20 @@ def cmd_archive(args: argparse.Namespace) -> int:
         print("[fail] archive 预检期间工作树发生变化，拒绝输出预览")
         return EXIT_BLOCKED
 
-    move_target = "AGENTS.d/archive/" + target.name
+    if "/archive/" in rel:
+        return _usage(f"目标已在归档目录：{rel}")
+    if args.target:
+        dimension = args.target
+    elif rel.startswith("AGENTS.d/agent/"):
+        dimension = "agent"
+    elif rel.startswith("AGENTS.d/project/"):
+        dimension = "project"
+    elif rel.startswith("AGENTS.d/workspace/"):
+        dimension = "workspace"
+    else:
+        return _usage("requirements/decisions 归档请显式传 --target agent|project|workspace")
+
+    move_target = f"AGENTS.d/{dimension}/archive/" + target.name
     passed = not hits
     print(("[ok] " if passed else "[fail] ") + f"archive {rel} (--dry-run, 零写入)")
     print(f"  引用命中：{len(hits)} 处" + ("" if hits else "（无，可归档）"))
@@ -247,11 +260,9 @@ def _attribute(rel: str) -> tuple[str, str]:
     if rel.startswith("AGENTS.d/project/platform/release_"):
         return "release", "release"
     if rel.startswith("AGENTS.d/agent/"):
-        return "agent/process", "lead"
-    if rel.startswith("AGENTS.d/archive/"):
+        return "agent", "lead"
+    if "/archive/" in rel:
         return "archive (read-only)", "—"
-    if rel.startswith("AGENTS.d/raw/"):
-        return "raw evidence", "—"
     if rel == "AGENTS.md":
         return "root entry", "lead"
     if rel.startswith(".agents/skills/"):
@@ -300,6 +311,7 @@ def main(argv: list[str] | None = None) -> int:
     archive = sub.add_parser("archive", help="dry-run gate for /ops-archive")
     archive.add_argument("path", help="target path under AGENTS.d/")
     archive.add_argument("--dry-run", action="store_true", help="required; writes stay with /ops-archive")
+    archive.add_argument("--target", choices=["agent", "project", "workspace"], help="dimension archive when path is not under a dimension")
 
     sub.add_parser("review", help="changed files and their owners")
 

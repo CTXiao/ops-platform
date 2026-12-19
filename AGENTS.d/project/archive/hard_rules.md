@@ -2,7 +2,7 @@
 status: archived
 owner: lead
 updated: 2026-12-16
-source: AGENTS.d/archive/v4_landing_plan.md
+source: AGENTS.d/project/archive/v4_landing_plan.md
 superseded_by: AGENTS.d/project/platform/requirement/013_v4compliance.md
 -->
 # 平台硬规矩（V4 可执行版）

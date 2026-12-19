@@ -28,4 +28,4 @@ decisions: D0011
 
 ## 关联
 
-- 文档：`requirements/index.md`、`AGENTS.d/methods/requirement.md`
+- 文档：`requirements/index.md`、`AGENTS.d/requirements/method.md`

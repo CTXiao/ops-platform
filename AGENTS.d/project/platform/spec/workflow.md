@@ -2,7 +2,7 @@
 status: active
 owner: lead
 updated: 2026-12-17
-source: AGENTS.d/archive/v4_landing_plan.md
+source: AGENTS.d/project/archive/v4_landing_plan.md
 -->
 # workflow 规范
 

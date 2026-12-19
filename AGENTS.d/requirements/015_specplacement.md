@@ -46,4 +46,4 @@ source: human 2026-12-17：spec 归位、需求卡规则化、执行命令/skill
 
 ## 关联
 
-- 文档：`AGENTS.d/methods/requirement.md`、`execution.md`、`AGENTS.d/project/platform/spec/`
+- 文档：`AGENTS.d/requirements/method.md`、`execution.md`、`AGENTS.d/project/platform/spec/`

@@ -36,6 +36,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 make index
 | 025 | [决策层跨维度（Phase 2）](025_decisionlayer.md) | done | lead | p1 | B10 | workspace, project, agent | process, decisions | 4/4 |
 | 026 | [方法层独立（Phase 3）](026_methodslayer.md) | done | lead | p1 | B11 | workspace, agent, project | process, methods | 3/3 |
 | 027 | [真相层分层（Phase 4）](027_truthlayer.md) | done | lead | p1 | B12 | agent, workspace | process, truth | 3/3 |
+| 028 | [三维统一与方法/归档下沉（Phase 5）](028_dimensions.md) | done | lead | p1 | B13 | agent, project, workspace | process, dimensions | 4/4 |
 
 ## 维度
 
@@ -43,13 +44,13 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 make index
 
 | 维度 | 卡 |
 |---|---|
-| agent | 023,027 |
+| agent | 023,027,028 |
 | project | 000,001,003,005,006,007,008,009,010,013,017,019,020,022 |
 | workspace | 002,004,011,012,014,015,016,018,021,024,025,026 |
 
 ## 分组
 
-批次语义见 AGENTS.d/methods/requirement.md 的「分组」；本节由需求卡生成。
+批次语义见 AGENTS.d/requirements/method.md 的「分组」；本节由需求卡生成。
 
 | 组 | 状态 | legacy | 卡 | 下一张可执行 |
 |---|---|---|---|---|
@@ -66,6 +67,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 make index
 | B10 | landed | 否 | 025 | — |
 | B11 | landed | 否 | 026 | — |
 | B12 | landed | 否 | 027 | — |
+| B13 | landed | 否 | 028 | — |
 
 ## 口径
 

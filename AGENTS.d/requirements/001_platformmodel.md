@@ -28,4 +28,4 @@ decisions: D0001, D0007
 
 ## 关联
 
-- 文档：`AGENTS.d/project/platform/spec/naming.md`、`AGENTS.d/project/platform/spec/manifest.md`、`AGENTS.d/workspace/layout.md`
+- 文档：`AGENTS.d/project/platform/spec/naming.md`、`AGENTS.d/project/platform/spec/manifest.md`、`AGENTS.md §2.3`

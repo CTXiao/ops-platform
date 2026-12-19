@@ -52,5 +52,5 @@ decisions: D0019
 
 ## 关联
 
-- 文档：`AGENTS.d/methods/requirement.md`、`AGENTS.d/workspace/layout.md`
+- 文档：`AGENTS.d/requirements/method.md`、`AGENTS.md §2.3`
 - 决策：D0019

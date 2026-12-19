@@ -7,7 +7,7 @@ priority: p1
 targets: workspace
 updated: 2026-12-18
 depends: —
-scope: AGENTS.d/methods/requirement.md, AGENTS.d/requirements/00[0-9]_*.md, AGENTS.d/requirements/01[0-6]_*.md, project/platform/tooling/scaffold/template/requirement.md
+scope: AGENTS.d/requirements/method.md, AGENTS.d/requirements/00[0-9]_*.md, AGENTS.d/requirements/01[0-6]_*.md, project/platform/tooling/scaffold/template/requirement.md
 source: human 2026-12-18：P1 整理；blocked 原因与 updated 无法机读（017 分析）
 design: —
 decisions: —
@@ -23,14 +23,14 @@ decisions: —
 
 ## 目标
 
-- `AGENTS.d/methods/requirement.md`：执行项格式增补 `阻塞=`（`状态=blocked` 时必填）与 `解除=`（可选，写依赖需求号）；卡头 `updated` 定为必填。
+- `AGENTS.d/requirements/method.md`：执行项格式增补 `阻塞=`（`状态=blocked` 时必填）与 `解除=`（可选，写依赖需求号）；卡头 `updated` 定为必填。
 - 迁移存量：017–021 补 `depends`/`scope`（已完成）；013 两条 blocked 把「证据」行里的依赖提炼成 `阻塞=009`、`阻塞=011` 并补 `解除=`（已完成）；`updated` 存量已满足，只补校验（019）。
 - 卡头增补 `depends:`（组内卡号列表）与 `scope:`（写域 glob），由立契会话在源头写死；语义与状态机见 `021`。
 - 与 019 配对：本卡只补字段与规则，校验由 019 实现；顺序必须先本卡后 019。
 
 ## 范围
 
-- 包含：`AGENTS.d/methods/requirement.md`、`requirements/000–016` 卡头（`updated`）、`requirements/017–021` 卡头（`depends`/`scope`）、013 的两条执行项、`tooling/scaffold/template/requirement.md`。
+- 包含：`AGENTS.d/requirements/method.md`、`requirements/000–016` 卡头（`updated`）、`requirements/017–021` 卡头（`depends`/`scope`）、013 的两条执行项、`tooling/scaffold/template/requirement.md`。
 - 不含：`consistency.py` 校验实现（019）、分组状态机与计划命令（021）、索引生成逻辑、设计文件、决策表、执行项标题与验收内容。
 
 ## 约束
@@ -56,7 +56,7 @@ decisions: —
 
 ## 必读
 
-- `AGENTS.d/methods/requirement.md`（执行项与卡头规则）。
+- `AGENTS.d/requirements/method.md`（执行项与卡头规则）。
 - `project/platform/tooling/check/consistency.py` 的 `HEADER`、`TASK` 正则（确认字段名不会破坏现有解析）。
 
 ## 按需
@@ -66,7 +66,7 @@ decisions: —
 
 ## 不读
 
-- `AGENTS.d/raw/`、历史聊天。
+- ``、历史聊天。
 
 ## 执行项
 

@@ -50,4 +50,4 @@ confirmed_by: human
 
 - `tooling/check/consistency.py` 校验 ID、日期、来源、落点、pending 执行项、withdrawn 备注。
 - 新增决策同次更新落点；不能落地的挂执行项。
-- 决策变更属于内容性变更，按 `AGENTS.d/workspace/document.md` 处理。
+- 决策变更属于内容性变更，按 `AGENTS.d/workspace/rules/document.md` 处理。

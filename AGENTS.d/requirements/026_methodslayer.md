@@ -15,6 +15,8 @@ decisions: D0021
 
 # 方法层独立（Phase 3）
 
+> 2026-12-19 Phase 5（028）已把 methods 下沉到各维 `rules/`；本卡保留为 Phase 3 历史。
+
 ## 问题
 
 - requirement/decision/design/change/diagnosis/workflow 是跨维度方法，却和 roles/execution 混在 `agent/process`。

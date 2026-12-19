@@ -7,7 +7,7 @@ priority: p1
 targets: project
 updated: 2026-12-18
 depends: 017,018
-scope: project/platform/tooling/check/consistency.py, project/platform/tooling/check/check.ps1, project/platform/tooling/check/status.py, project/platform/tooling/scaffold/template/requirement.md, Makefile, AGENTS.d/agent/execution.md
+scope: project/platform/tooling/check/consistency.py, project/platform/tooling/check/check.ps1, project/platform/tooling/check/status.py, project/platform/tooling/scaffold/template/requirement.md, Makefile, AGENTS.d/agent/rules/execution.md
 source: human 2026-12-18：P1 整理；consistency 不校验阻塞原因/updated、check 无快档（017 分析）
 design: —
 decisions: —
@@ -59,11 +59,11 @@ decisions: —
 ## 按需
 
 - `project/platform/tooling/validator/test_validate.py`（单测风格参考）。
-- `AGENTS.d/agent/execution.md`（命令面段落）。
+- `AGENTS.d/agent/rules/execution.md`（命令面段落）。
 
 ## 不读
 
-- `AGENTS.d/raw/`、历史聊天。
+- ``、历史聊天。
 
 ## 执行项
 

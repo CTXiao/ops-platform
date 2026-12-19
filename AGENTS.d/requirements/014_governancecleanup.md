@@ -32,7 +32,7 @@ decisions: D0012
 - [x] 归档 rule_history，移除 active history 路由 | owner=lead | 状态=done | 验收=AGENTS.md 无 history 目录引用
 - [x] 修 scaffold/release 旧路径 | owner=lead | 状态=done | 验收=scaffold 不再生成 status/spec/domain/history
 - [x] decision 表加日期、补零 ID、withdrawn、来源与落点 | owner=lead | 状态=done | 验收=consistency.py 校验通过
-- [x] 新增 AGENTS.d/methods/decision.md 与 AGENTS.d/methods/design.md | owner=lead | 状态=done | 验收=AGENTS.md 路由可解析
+- [x] 新增 AGENTS.d/decisions/method.md 与 AGENTS.d/project/rules/design.md | owner=lead | 状态=done | 验收=AGENTS.md 路由可解析
 - [x] 需求 000/014 建卡，005 补执行项，013 挂源 | owner=lead | 状态=done | 验收=requirements/index.md 新鲜
 - [x] AGENTS.md 减薄，规则下沉 | owner=lead | 状态=done | 验收=无重复规则，路由完整
 - [x] 维度 manifest 收敛 | owner=lead | 状态=done | 验收=manifest 数 70→28，validator 通过
@@ -49,4 +49,4 @@ decisions: D0012
 ## 关联
 
 - 决策：D0012
-- 文档：`AGENTS.d/methods/decision.md`、`AGENTS.d/methods/design.md`
+- 文档：`AGENTS.d/decisions/method.md`、`AGENTS.d/project/rules/design.md`

@@ -28,7 +28,7 @@ source: human 2026-12-18：AGENTS.md 缩减，按条件访问内容独立到 pro
 
 ## 执行项
 
-- [x] 新增 AGENTS.d/workspace/layout.md、roles.md、workflow.md | owner=lead | 状态=done | 验收=AGENTS.md 路由可解析
+- [x] 新增 AGENTS.md §2.3、roles.md、workflow.md | owner=lead | 状态=done | 验收=AGENTS.md 路由可解析
 - [x] 压缩 AGENTS.md 为入口与路由 | owner=lead | 状态=done | 验收=只留硬边界/路由/流程/红线/读写
 - [x] 更新 active 文档中的旧章节引用 | owner=lead | 状态=done | 验收=无悬空 AGENTS.md 章节引用
 - [x] 重生成 index 并跑全量门禁 | owner=lead | 状态=done | 验收=check.ps1 ok
@@ -41,4 +41,4 @@ source: human 2026-12-18：AGENTS.md 缩减，按条件访问内容独立到 pro
 
 ## 关联
 
-- 文档：`AGENTS.d/workspace/layout.md`、`roles.md`、`workflow.md`
+- 文档：`AGENTS.md §2.3`、`roles.md`、`workflow.md`

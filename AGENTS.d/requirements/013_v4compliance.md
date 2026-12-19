@@ -26,7 +26,7 @@ source: human 2026-12-16：V4 硬规矩是否落地需要可勾选的清单，�
 ## 范围
 
 - 包含：V4 硬规矩的落地判断与证据位置。
-- 不含：V4 背景与推导过程（见 `AGENTS.d/archive/v4_landing_plan.md`）。
+- 不含：V4 背景与推导过程（见 `AGENTS.d/project/archive/v4_landing_plan.md`）。
 
 ## 验收
 
@@ -60,5 +60,5 @@ source: human 2026-12-16：V4 硬规矩是否落地需要可勾选的清单，�
 
 ## 关联
 
-- 文档：`AGENTS.d/archive/v4_landing_plan.md`（历史基线）、`AGENTS.d/project/platform/spec/manifest.md`
+- 文档：`AGENTS.d/project/archive/v4_landing_plan.md`（历史基线）、`AGENTS.d/project/platform/spec/manifest.md`
 - 决策：D0014、D0015、D0017

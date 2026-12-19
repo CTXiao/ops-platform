@@ -63,7 +63,7 @@ decisions: —
 
 ## 必读
 
-- `AGENTS.d/methods/requirement.md`、`AGENTS.d/agent/execution.md`（命令面与前置校验口径）。
+- `AGENTS.d/requirements/method.md`、`AGENTS.d/agent/rules/execution.md`（命令面与前置校验口径）。
 - `project/platform/tooling/check/consistency.py`、`project/platform/tooling/validator/validate.py`（可复用 parser 与校验入口）。
 - `.agents/skills/ops-status/SKILL.md`。
 
@@ -76,7 +76,7 @@ decisions: —
 
 ## 不读
 
-- `AGENTS.d/raw/`、历史聊天与探索记录（L3 证据，不进执行上下文）。
+- ``、历史聊天与探索记录（L3 证据，不进执行上下文）。
 
 ## 执行项
 

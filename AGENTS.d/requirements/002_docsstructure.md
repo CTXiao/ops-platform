@@ -27,4 +27,4 @@ source: human 2026-12-16：docs 命名歧义、README 双入口、平台文档�
 
 ## 关联
 
-- 文档：`AGENTS.d/workspace/document.md`、`AGENTS.d/workspace/layout.md`、`AGENTS.md` §2
+- 文档：`AGENTS.d/workspace/rules/document.md`、`AGENTS.md §2.3`、`AGENTS.md` §2

@@ -2,7 +2,7 @@
 status: active
 owner: lead
 updated: 2026-12-18
-source: AGENTS.d/archive/v4_landing_plan.md
+source: AGENTS.d/project/archive/v4_landing_plan.md
 -->
 # manifest 规范
 
