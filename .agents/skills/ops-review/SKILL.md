@@ -6,7 +6,7 @@ user-invocable: true
 ---
 # ops-review
 
-仅当前工作区。使用帽子 `review`（`hat: review`）。共享契约见 `execution.md`。
+仅当前工作区。使用帽子 `review`（`hat: review`）。共享契约见 `AGENTS.d/agent/methods/execution.md`。
 
 ## 输入
 
