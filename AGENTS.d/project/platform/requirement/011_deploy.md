@@ -1,5 +1,5 @@
 <!--
-status: doing
+status: accepted
 owner: dev
 batch: B05
 labels: deploy
@@ -7,9 +7,9 @@ priority: p2
 updated: 2026-12-19
 depends: —
 scope: project/platform/tooling/deploy/**, project/platform/conf/**, project/platform/00_manifest.json, project/platform/Makefile
-source: human 2026-12-15：离线单目录、一键注册服务；2026-12-16 确认落地时再定；2026-12-18 human 确认先做
+source: human 2026-12-15：离线单目录、一键注册服务；2026-12-16 确认落地时再定；2026-12-18 human 确认先做；2026-12-19 human 决定暂缓离线包
 design: —
-decisions: D0014
+decisions: D0014, D0016
 -->
 
 # 离线部署脚本
@@ -17,6 +17,10 @@ decisions: D0014
 ## 目标
 
 单目录安装、systemd 注册、启停与升级。
+
+## 暂缓说明
+
+2026-12-19 human 决定：目标机在 Linux 上直接 `git clone` + 构建，离线 tar 暂不做、不排期；`install.sh`/systemd unit 代码保留备用。恢复时再验 Linux systemd 与打包。
 
 ## 范围
 
@@ -49,4 +53,4 @@ decisions: D0014
 ## 关联
 
 - 文档：`requirement/013_v4compliance.md`
-- 决策：D0014
+- 决策：D0014、D0016

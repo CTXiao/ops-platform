@@ -2,6 +2,8 @@
 
 单目录安装、systemd 注册、升级与回滚。部署包不包含 `data/`，升级时保留 `data/` 与 `conf/`。
 
+> 2026-12-19 起离线包暂缓：目标机可直接 `git clone` + `make build`/`make frontend`。本目录脚本保留备用，不排期。
+
 ## 包布局
 
 ```text
