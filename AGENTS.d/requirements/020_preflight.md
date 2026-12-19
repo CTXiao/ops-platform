@@ -7,7 +7,7 @@ priority: p2
 targets: project, agent
 updated: 2026-12-18
 depends: 017,019
-scope: project/tooling/check/preflight.py, project/tooling/check/commands.yaml, .agents/skills/ops-publish/SKILL.md, .agents/skills/ops-archive/SKILL.md, .agents/skills/ops-review/SKILL.md, AGENTS.d/agent/rules/execution.md
+scope: project/tooling/check/preflight.py, project/tooling/check/commands.yaml, .agents/skills/ops-publish/SKILL.md, .agents/skills/ops-archive/SKILL.md, .agents/skills/ops-review/SKILL.md, AGENTS.d/agent/methods/execution.md
 source: human 2026-12-18：P2 整理；review/publish/archive 前置判定靠人工（017 分析）
 design: —
 decisions: —

@@ -7,7 +7,7 @@ priority: p1
 targets: workspace
 updated: 2026-12-18
 depends: 017,018,019,020
-scope: AGENTS.d/requirements/method.md, AGENTS.d/agent/rules/execution.md, project/tooling/check/consistency.py, project/tooling/check/status.py, project/tooling/check/commands.yaml, Makefile, .agents/skills/ops-deliver/SKILL.md
+scope: AGENTS.d/requirements/method.md, AGENTS.d/agent/methods/execution.md, project/tooling/check/consistency.py, project/tooling/check/status.py, project/tooling/check/commands.yaml, Makefile, .agents/skills/ops-deliver/SKILL.md
 source: human 2026-12-18：由立契会话记录组内依赖，分组作为交付与并发单位；落实
 design: —
 decisions: D0013
@@ -60,7 +60,7 @@ decisions: D0013
 
 ## 必读
 
-- `AGENTS.d/requirements/method.md`（批次与执行项规则）、`AGENTS.d/agent/rules/execution.md`（命令面）。
+- `AGENTS.d/requirements/method.md`（批次与执行项规则）、`AGENTS.d/agent/methods/execution.md`（命令面）。
 - `project/tooling/check/consistency.py`、`project/tooling/check/status.py`（017 产物）。
 
 ## 按需

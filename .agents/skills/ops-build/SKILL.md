@@ -6,7 +6,7 @@ user-invocable: true
 ---
 # ops-build
 
-仅当前工作区。共享契约：`AGENTS.d/agent/rules/execution.md`；需求规则：`AGENTS.d/requirements/method.md`。
+仅当前工作区。共享契约：`AGENTS.d/agent/methods/execution.md`；需求规则：`AGENTS.d/requirements/method.md`。
 
 本 skill 只定义命令入口与额外约束，不复制 `execution.md` 的步骤。
 

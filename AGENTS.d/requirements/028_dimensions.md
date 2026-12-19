@@ -7,7 +7,7 @@ priority: p1
 updated: 2026-12-19
 targets: agent, project, workspace
 depends: —
-scope: AGENTS.md, AGENTS.d/agent/**, AGENTS.d/workspace/**, AGENTS.d/project/rules/**, AGENTS.d/project/archive/**, AGENTS.d/workspace/archive/**, AGENTS.d/requirements/**, AGENTS.d/decisions/**, .agents/skills/**, project/tooling/check/**
+scope: AGENTS.md, AGENTS.d/agent/**, AGENTS.d/workspace/**, AGENTS.d/project/methods/**, AGENTS.d/project/archive/**, AGENTS.d/workspace/archive/**, AGENTS.d/requirements/**, AGENTS.d/decisions/**, .agents/skills/**, project/tooling/check/**
 source: human 2026-12-19：三维统一；methods/archive 下沉到维度；raw 删除；layout 并入 AGENTS.md
 design: —
 decisions: D0023
@@ -25,7 +25,7 @@ decisions: D0023
 
 - 每维统一 `rules/`；project 另有 `platform/`；archive 进各维。
 - requirement/decision 方法进各自层（`requirements/method.md`、`decisions/method.md`）。
-- design/change/diagnosis/workflow → `project/rules/`；roles/execution → `agent/rules/`；document/git → `workspace/rules/`。
+- design/change/diagnosis/workflow → `project/methods/`；roles/execution → `agent/rules/`；document/git → `workspace/rules/`。
 - layout 有用规则并入 AGENTS.md §2.3；删除 layout、顶层 methods/archive、raw。
 
 ## 非目标
@@ -51,5 +51,5 @@ decisions: D0023
 
 ## 关联
 
-- 文档：`AGENTS.md` §2.3、`AGENTS.d/agent/rules/`、`AGENTS.d/project/rules/`、`AGENTS.d/workspace/rules/`
+- 文档：`AGENTS.md` §2.3、`AGENTS.d/agent/rules/`、`AGENTS.d/project/methods/`、`AGENTS.d/workspace/rules/`
 - 决策：D0023

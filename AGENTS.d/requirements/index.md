@@ -38,6 +38,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 make index
 | 027 | [真相层分层（Phase 4）](027_truthlayer.md) | done | lead | p1 | B12 | agent, workspace | process, truth | 3/3 |
 | 028 | [三维统一与方法/归档下沉（Phase 5）](028_dimensions.md) | done | lead | p1 | B13 | agent, project, workspace | process, dimensions | 4/4 |
 | 029 | [去掉 platform 子目录](029_liftplatform.md) | done | lead | p1 | B14 | project, workspace | project, structure | 4/4 |
+| 030 | [规则/方法/设计/规范分工](030_rulesmethods.md) | done | lead | p1 | B15 | agent, project, workspace | process, structure | 3/3 |
 
 ## 维度
 
@@ -45,7 +46,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 make index
 
 | 维度 | 卡 |
 |---|---|
-| agent | 023,027,028 |
+| agent | 023,027,028,030 |
 | project | 000,001,003,005,006,007,008,009,010,013,017,019,020,022,029 |
 | workspace | 002,004,011,012,014,015,016,018,021,024,025,026 |
 
@@ -70,6 +71,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 make index
 | B12 | landed | 否 | 027 | — |
 | B13 | landed | 否 | 028 | — |
 | B14 | landed | 否 | 029 | — |
+| B15 | landed | 否 | 030 | — |
 
 ## 口径
 

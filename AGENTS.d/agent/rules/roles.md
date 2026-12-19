@@ -28,7 +28,7 @@ confirmed_by: human
 
 | 帽子 | 主要写域 |
 |---|---|
-| lead | `AGENTS.md`、`.agents/`、`AGENTS.d/agent/`、`AGENTS.d/workspace/`、`AGENTS.d/project/rules/`、`AGENTS.d/project/archive/`、`AGENTS.d/requirements/`、`AGENTS.d/decisions/`、`AGENTS.d/project/{design,spec}/`、`outputs/output_agent/lead/` |
+| lead | `AGENTS.md`、`.agents/`、`AGENTS.d/agent/`、`AGENTS.d/workspace/`、`AGENTS.d/project/methods/`、`AGENTS.d/project/archive/`、`AGENTS.d/requirements/`、`AGENTS.d/decisions/`、`AGENTS.d/project/{design,spec}/`、`outputs/output_agent/lead/` |
 | dev | `project/`、`AGENTS.d/project/design/`、`AGENTS.d/requirements/NNN_*.md` 的 `## 执行项`、`outputs/output_project/`、`outputs/output_agent/dev/` |
 | review | `outputs/output_agent/review/`；其余只读 |
 | release | `AGENTS.d/project/release_<topic>.md`、`outputs/output_agent/release/`；`project/` 只读 |
@@ -48,7 +48,7 @@ confirmed_by: human
 
 ## 引用
 
-- 任务执行入口：`AGENTS.d/agent/rules/execution.md`。
+- 任务执行入口：`AGENTS.d/agent/methods/execution.md`。
 - 工作区放置：`AGENTS.md` §2.3。
 
 ## lead 细则
@@ -60,7 +60,7 @@ confirmed_by: human
 - 拆分开发、评审、发布任务；处理跨目录变更和规则冲突。
 - 不能裁决时升级 human；不替 human 做仓库边界、删除历史、强制推送的决定。
 - 做最终一致性检查；不代替 review 做技术结论。
-- 遵守 `AGENTS.d/workspace/rules/document.md` 的写作规则：规则一行一条、有检查项、无重复空话。
+- 遵守 `AGENTS.d/workspace/methods/document.md` 的写作规则：规则一行一条、有检查项、无重复空话。
 
 ### 2. 任务准入
 
@@ -117,7 +117,7 @@ confirmed_by: human
 
 ### 7. 文档变更与人审
 
-- 接到文档变更先按 `AGENTS.d/workspace/rules/document.md` 分级：编辑性、内容性、规范性。
+- 接到文档变更先按 `AGENTS.d/workspace/methods/document.md` 分级：编辑性、内容性、规范性。
 - 编辑性：owner 直接改，lead 抽查；不要求 human 确认。
 - 内容性：`draft` 直接改；`active` 先在任务 diff 或草案中提出，经 review 和 human 确认后原位改并更新 `updated`；未确认不合并。
 - 规范性：lead 起草或汇总，human 确认后再更新 `AGENTS.md`、§2/§3.3 登记、状态与 Git 规则；未确认不改 `active`。
@@ -133,7 +133,7 @@ confirmed_by: human
 - 执行 `git status --short --branch`；记录分支、HEAD、未提交改动。
 - 先确认 module ID、feature ID、涉及维度和允许写路径；缺项停止。
 - 只改任务路径；发现他人未提交改动，停止并报告 lead。
-- 遵守 `AGENTS.d/workspace/rules/document.md` 的写作规则：只写必要代码/文档，不写无法验证的说明。
+- 遵守 `AGENTS.d/workspace/methods/document.md` 的写作规则：只写必要代码/文档，不写无法验证的说明。
 - 目标目录未登记或模式不匹配：停止，让 lead 先登记。
 
 ### 2. 文件放置
@@ -172,13 +172,13 @@ confirmed_by: human
 
 ### 5. 文档与状态
 
-- 新文档默认 `draft`；完成 `AGENTS.d/workspace/rules/document.md` 的状态与写作自检后才改 `active`。
+- 新文档默认 `draft`；完成 `AGENTS.d/workspace/methods/document.md` 的状态与写作自检后才改 `active`。
 - 文档头必填 `status`、`owner`、`updated`；内容修改同次更新日期。
 - 派生或替代旧文档：新文件写 `source: <旧路径>`。
 - 被替代的活跃文档：写 `superseded_by: <新路径>`，状态改 `archived`。
 - 已 `frozen` 的文档不可改；需要更新时新建 `_vNN` 文件并写 `source`。
 - 文档只写当前有效结论；不复述 `AGENTS.md`；历史进 `archived`。
-- 文档更新按 `AGENTS.d/workspace/rules/document.md`：编辑性直接改；内容性 `draft` 直接改、`active` 先出草案并交 review/human 确认后原位改；规范性交 lead/human，不自行改 `AGENTS.md`。
+- 文档更新按 `AGENTS.d/workspace/methods/document.md`：编辑性直接改；内容性 `draft` 直接改、`active` 先出草案并交 review/human 确认后原位改；规范性交 lead/human，不自行改 `AGENTS.md`。
 - 未确认的规则变更不执行，不据此迁移目录或批量改文件。
 - 内容性/规范性变更写明旧行为、新行为、影响路径、迁移/回滚方式。
 - 规则不再适用时标 `archived`，新规则写 `source`；不删除。
@@ -209,7 +209,7 @@ confirmed_by: human
 - 全仓库只读；唯一可写路径：`outputs/output_agent/review/`。
 - 不修改 `project/`、`AGENTS.d/`、`AGENTS.md`、`.gitignore`。
 - 不执行 `git add|commit|push|merge|rebase|reset|clean`。
-- 按 `AGENTS.d/workspace/rules/document.md` 的写作规则检查规则密度、重复和可执行性。
+- 按 `AGENTS.d/workspace/methods/document.md` 的写作规则检查规则密度、重复和可执行性。
 - 按 `AGENTS.d/requirements/method.md` 检查需求分类/单一来源；按 `change.md` 检查影响面；按 `diagnosis.md` 检查证据/回归。
 - 发现问题写报告；不代改、不“顺手修复”。
 
@@ -262,8 +262,8 @@ confirmed_by: human
 - `project/` 只读；需要改版本号、构建配置、发布脚本时，交 dev 执行。
 - 唯一执行状态冻结和打 tag 的帽。
 - 不执行 `push --force`、`reset --hard`、移动或删除已有 tag。
-- 按 `AGENTS.d/workspace/rules/document.md` 的写作规则复核发布说明：只写事实、命令、结果，不写空话。
-- 发布前按 `AGENTS.d/project/rules/change.md` 复核迁移/回滚；失败按 `diagnosis.md` 留证据。
+- 按 `AGENTS.d/workspace/methods/document.md` 的写作规则复核发布说明：只写事实、命令、结果，不写空话。
+- 发布前按 `AGENTS.d/project/methods/change.md` 复核迁移/回滚；失败按 `diagnosis.md` 留证据。
 
 ### 2. 冻结前
 
