@@ -1,7 +1,7 @@
 <!--
 status: active
 owner: lead
-updated: 2026-12-17
+updated: 2026-12-19
 confirmed_by: human
 -->
 # 决策
@@ -28,6 +28,7 @@ confirmed_by: human
 | D0011 | 2026-12-16 | 需求卡即 issue：状态在卡、执行项在卡、清单生成 | 去掉第二套编号与快照 | 清单表格 + backlog 文件 | `AGENTS.d/agent/process/requirement.md`、`project/platform/tooling/check/consistency.py` | landed | 004 | — |
 | D0012 | 2026-12-17 | 文档治理采用 requirement/decision/design 三时间轴；status 不落盘、history 归档、decision 单文件 | 三种产物生命周期不同，合并会漂移 | 保留 status/history/domain/spec 五目录 | `AGENTS.md`、`AGENTS.d/agent/process/decision.md`、`AGENTS.d/agent/process/design.md` | landed | 014 | 五目录收敛 |
 | D0013 | 2026-12-18 | batch 即交付分组：B00–B05 为历史批次（闭组），B06 起为会话分组；同时最多一个受约束组 landing | 组内顺序与并发边界必须在立契时可机读，避免多组并行推进 | 先做自动 spawn 编排器、依赖事后从聊天推断 | AGENTS.d/agent/process/requirement.md、project/platform/tooling/check/consistency.py | landed | 021 | legacy 组允许既有 doing 卡收尾 |
-| D0014 | 2026-12-18 | 009 插件与 extension 示例暂缓并从当前基线移除；011 离线部署优先落地 | 插件/扩展模型未成熟，先收窄范围；部署是可验证的交付能力 | 继续保留 009/extension 占位并等需求 | `AGENTS.d/project/platform/requirement/009_plugin.md`、`AGENTS.d/project/platform/requirement/011_deploy.md`、`AGENTS.d/project/platform/requirement/013_v4compliance.md` | landed | 011 | 009 标 dropped；extension 示例已由 022 移除 |
+| D0014 | 2026-12-18 | 009 插件与 extension 示例暂缓并从当前基线移除；011 离线部署优先落地 | 插件/扩展模型未成熟，先收窄范围；部署是可验证的交付能力 | 继续保留 009/extension 占位并等需求 | `AGENTS.d/project/platform/requirement/009_plugin.md`、`AGENTS.d/project/platform/requirement/011_deploy.md`、`AGENTS.d/project/platform/requirement/013_v4compliance.md` | superseded | 011 | 009 标 dropped；extension 示例已由 022 移除；011 部分由 D0017 取代 |
 | D0015 | 2026-12-18 | 当前只推进 011/022；008 复核未过期、保留待排期；007/005/013 暂缓、006 废弃 | 先收交付与清理，未成熟项不预建；008 有 applicability 数据，保留为有效缺口 | 继续并推 runtime/credential/domain | `AGENTS.d/project/platform/requirement/005_serveracceptance.md`、`AGENTS.d/project/platform/requirement/006_credential.md`、`AGENTS.d/project/platform/requirement/007_execution.md`、`AGENTS.d/project/platform/requirement/008_rulematch.md`、`AGENTS.d/project/platform/requirement/013_v4compliance.md` | landed | 011 | 011/022 完成后本轮收口；008 是否接续另定 |
-| D0016 | 2026-12-19 | 011 离线部署暂缓：目标机直接 git clone + 构建，不产出/使用离线 tar | Linux 目标机已有 Git/Go/Node，离线包维护成本高于收益 | 继续维护 tar 包与离线安装链路 | `AGENTS.d/project/platform/requirement/011_deploy.md` | landed | 011 | install/systemd 代码保留备用，不排期 |
+| D0016 | 2026-12-19 | 011 离线部署暂缓：目标机直接 git clone + 构建，不产出/使用离线 tar | Linux 目标机已有 Git/Go/Node，离线包维护成本高于收益 | 继续维护 tar 包与离线安装链路 | `AGENTS.d/project/platform/requirement/011_deploy.md` | superseded | 011 | 由 D0017 取代；部署目录已删除 |
+| D0017 | 2026-12-19 | 删除 tooling/deploy；部署不属于平台项目本身；011 dropped | 部署脚本是交付环境产物，不应进入源码树；需要时另立交付卡 | 保留 install/systemd 备用 | `AGENTS.d/project/platform/requirement/011_deploy.md` | landed | 011 | 013 部署项同步移除 |

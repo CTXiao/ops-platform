@@ -4,9 +4,9 @@ owner: lead
 batch: B03
 labels: compliance, v4
 priority: p2
-updated: 2026-12-18
+updated: 2026-12-19
 design: design/association.md
-decisions: D0014, D0015
+decisions: D0014, D0015, D0017
 source: human 2026-12-16：V4 硬规矩是否落地需要可勾选的清单，而不是覆盖度快照；2026-12-18 human 决定暂不开展
 -->
 
@@ -14,13 +14,13 @@ source: human 2026-12-16：V4 硬规矩是否落地需要可勾选的清单，�
 
 ## 目标
 
-把 V4 的 12 条硬规矩中的 11 条（插件项随 009 暂缓）变成可勾选的验收清单，用勾选状态代替维护覆盖度快照。
+把 V4 的 12 条硬规矩中的 10 条（插件项随 009、部署项随 011 暂缓）变成可勾选的验收清单，用勾选状态代替维护覆盖度快照。
 
 本卡是需求卡，不是独立状态快照；能力状态以 manifest、需求卡和本卡执行项为准，不再新建 `status/` 文件。
 
 ## 暂缓说明
 
-2026-12-18 human 决定：V4 清单尚不成熟，暂不开展，不排期、不新建孤儿卡。保留已勾选的 4 条与现有 11 条基线；恢复时重新评估清单范围与剩余项，不按当前勾选状态直接收口。
+2026-12-18 human 决定：V4 清单尚不成熟，暂不开展，不排期、不新建孤儿卡。保留已勾选的 4 条与现有 10 条基线；恢复时重新评估清单范围与剩余项，不按当前勾选状态直接收口。
 
 ## 范围
 
@@ -48,8 +48,6 @@ source: human 2026-12-16：V4 硬规矩是否落地需要可勾选的清单，�
   - 证据：`flow/*/workflow.yaml` + validator。
 - [ ] 多实例按资源实例 + 标准字段 | owner=dev | 状态=open | 验收=实例注册与标准字段 API 可用
   - 证据：`entity` + SQLite `asset` 表；实例 API 未实现。
-- [ ] 离线单目录部署 | owner=dev | 状态=blocked | 阻塞=011 | 解除=011 | 验收=目标机一次安装可启动
-  - 证据：`Makefile`；部署脚本未实现（需求 011）。
 - [ ] AI 只读边界与人工确认 | owner=dev | 状态=open | 验收=外部模型只拿白名单字段，执行需确认
   - 证据：`AGENTS.d/project/platform/spec/ai.md`、`core/ai`。
 - [x] 简化关联：树节点 + 资源实例 | owner=lead | 状态=done | 验收=不引入第二套关系模型
@@ -57,9 +55,9 @@ source: human 2026-12-16：V4 硬规矩是否落地需要可勾选的清单，�
 - [x] manifest 即手册，改能力同次改 manifest | owner=lead | 状态=done | 验收=validator + schema 强制
   - 证据：`tooling/validator`。
 
-> 插件与 extension 项随 009 `dropped`，不计入当前 11 条基线；以后补卡再加回。
+> 插件与部署项分别随 009/011 `dropped`，不计入当前 10 条基线；以后补卡再加回。
 
 ## 关联
 
 - 文档：`AGENTS.d/archive/v4_landing_plan.md`（历史基线）、`AGENTS.d/project/platform/spec/manifest.md`
-- 决策：D0014
+- 决策：D0014、D0015、D0017
