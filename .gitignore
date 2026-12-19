@@ -55,9 +55,9 @@ venv/
 /AGENTS.d/raw/
 
 # Platform runtime / local config / build outputs
-/project/platform/data/*
-!/project/platform/data/00_manifest.json
-/project/platform/bin/*
-!/project/platform/bin/00_manifest.json
-/project/platform/conf/config.yaml
-/project/platform/conf/config.local.yaml
+/project/data/*
+!/project/data/00_manifest.json
+/project/bin/*
+!/project/bin/00_manifest.json
+/project/conf/config.yaml
+/project/conf/config.local.yaml
