@@ -5,7 +5,8 @@ batch: B04
 labels: runtime, registry
 priority: p1
 targets: project
-updated: 2026-12-18
+updated: 2026-12-19
+hold: D0015
 source: human 2026-12-15：版本强弱相关必须规则化，无匹配要明确报错
 decisions: D0015
 -->

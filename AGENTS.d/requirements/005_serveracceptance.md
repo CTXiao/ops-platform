@@ -5,7 +5,8 @@ batch: B03
 labels: domain, acceptance
 priority: p1
 targets: project
-updated: 2026-12-18
+updated: 2026-12-19
+hold: D0015
 source: human 2026-12-16：服务器接维验收涉及项目/网段/密码、BMC、OS、检查与巡检
 design: design/server_acceptance.md
 decisions: D0015
@@ -34,7 +35,7 @@ decisions: D0015
 ## 关联
 
 - 文档：`design/server_acceptance.md`（跨需求真相）
-- 决策：D0001、D0007
+- 决策：D0007、D0015
 
 ## 执行项
 

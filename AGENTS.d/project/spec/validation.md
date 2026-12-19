@@ -36,8 +36,10 @@ python -m unittest discover -s project/tooling/validator -p "test_*.py"
 | workflow | `id` 必须等于 manifest `id`；DAG 无环；capability 可解析；destructive 必须 confirm |
 | 契约 | feature 的 `inputs/outputs/config/secrets/permissions/audit` 必须是数组；`secrets` 只允许 `vault://`、`env://`、`secret://`、`ref://` |
 | applicability | `strength` 合法；strong 必须至少一个维度 |
+| 文档引用 | 行内代码路径（`AGENTS.d/`、`project/`、`.agents/`、`AGENTS.md`）存在；`§` 章节号在 `AGENTS.md` 中存在 |
 
 结构由 `schema/node_manifest.schema.json`、`schema/workflow.schema.json` 定义；`additionalProperties: false`，拼错或残留字段（如 `dimensions_order`）直接失败。
+行内路径与 `§` 检查覆盖 `AGENTS.md` 与治理文档（agent/workspace/decisions、spec、design）；需求卡内路径、归档与决策表历史行不检查。
 语义（ID、父子、feature/维度闭环、DAG）由 `validate.py` 检查，两者不重复定义。
 
 输出 `--json` 供 CI 采集；退出码 0 通过，1 失败。

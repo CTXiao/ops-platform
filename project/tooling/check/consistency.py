@@ -28,7 +28,7 @@ CARD = re.compile(r"^(\d{3})_[a-z0-9]+\.md$")
 ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 TASK_REF = re.compile(r"^\d{3}$")
 HEADER = re.compile(
-    r"^(status|owner|batch|labels|priority|updated|targets|depends|scope|source|decisions|design): (.*)$"
+    r"^(status|owner|batch|labels|priority|updated|targets|hold|depends|scope|source|decisions|design): (.*)$"
 )
 DECISION_ROW = re.compile(
     r"^\| (D\d{4}) \| (\d{4}-\d{2}-\d{2}) \| (.*?) \| (.*?) \| (.*?) \| (.*?) \| (.*?) "
@@ -185,6 +185,43 @@ def check_doc_links(errors: list[str], files: list[Path] | None = None) -> None:
                 errors.append(f"{rel}:{number}: retired path {token!r}; docs/ was removed")
 
 
+DOC_SECTION = re.compile(r"^(#{2,3}) (\d+(?:\.\d+)?)", re.MULTILINE)
+CODE_SPAN = re.compile(r"`([^`\n]+)`")
+ROOT_PATH = re.compile(r"^(AGENTS\.d/|project/|\.agents/|AGENTS\.md$)")
+
+
+def check_doc_refs(errors: list[str]) -> None:
+    """Reject stale inline paths and unknown AGENTS.md section numbers in governance docs."""
+    agents = (WORKSPACE / "AGENTS.md").read_text(encoding="utf-8")
+    sections = {match.group(2) for match in DOC_SECTION.finditer(agents)}
+    for path in iter_doc_files():
+        rel = path.relative_to(WORKSPACE).as_posix()
+        if path.parent == REQ_DIR and re.match(r"^\d{3}_", path.name):
+            continue
+        if rel == "AGENTS.d/decisions/decision.md":
+            continue
+        in_fence = False
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+            if DOC_FENCE.match(line):
+                in_fence = not in_fence
+                continue
+            if in_fence:
+                continue
+            for match in re.finditer(r"§(\d+(?:\.\d+)?)", line):
+                if match.group(1) not in sections:
+                    errors.append(f"{rel}:{number}: unknown AGENTS.md section §{match.group(1)}")
+            for match in CODE_SPAN.finditer(line):
+                token = match.group(1).strip()
+                if not ROOT_PATH.match(token):
+                    continue
+                if any(char in token for char in "*<>{}|#") or "..." in token or "://" in token:
+                    continue
+                if token.startswith("outputs/") or "/.git" in token:
+                    continue
+                if not (WORKSPACE / token.rstrip("/")).exists():
+                    errors.append(f"{rel}:{number}: missing inline path {token!r}")
+
+
 def parse_card(path: Path) -> tuple[dict[str, str], list[dict[str, str]], list[str]]:
     errors: list[str] = []
     meta: dict[str, str] = {}
@@ -212,6 +249,14 @@ def parse_card(path: Path) -> tuple[dict[str, str], list[dict[str, str]], list[s
     for target in targets:
         if target not in TARGETS:
             errors.append(f"{path.name}: invalid target {target!r}; expected agent|project|workspace")
+    hold = meta.get("hold", "").strip()
+    if hold and hold != "—":
+        if not re.fullmatch(r"D\d{4}", hold):
+            errors.append(f"{path.name}: invalid 'hold' {hold!r}; expected DNNNN or —")
+        elif meta.get("status") not in {"accepted", "doing"}:
+            errors.append(
+                f"{path.name}: 'hold' only allowed on accepted/doing cards, not '{meta.get('status')}'"
+            )
     if meta.get("updated"):
         value = meta["updated"]
         try:
@@ -362,6 +407,7 @@ def group_entries(cards) -> dict[str, list[dict]]:
                 "status": meta.get("status", ""),
                 "depends": split_list(meta.get("depends", "")),
                 "scope": split_list(meta.get("scope", "")),
+                "hold": meta.get("hold", "").strip(),
                 "open": sum(1 for task in tasks if task["done"] == " "),
             }
         )
@@ -398,24 +444,28 @@ def build_group_section(cards) -> list[str]:
         "",
         "批次语义见 AGENTS.d/requirements/method.md 的「分组」；本节由需求卡生成。",
         "",
-        "| 组 | 状态 | legacy | 卡 | 下一张可执行 |",
-        "|---|---|---|---|---|",
+        "| 组 | 状态 | legacy | 卡 | 下一张可执行 | 挂起 |",
+        "|---|---|---|---|---|---|",
     ]
     for batch in sorted(groups):
         members = groups[batch]
         state = group_state([entry["status"] for entry in members])
         legacy = "是" if batch in LEGACY_BATCHES else "否"
         ids = ",".join(entry["id"] for entry in members)
+        held = [entry["id"] for entry in members if entry.get("hold") and entry["hold"] != "—"]
         next_card = "—"
         for wave in plan_waves(members):
             for member in wave["cards"]:
                 entry = next(item for item in members if item["id"] == member["id"])
-                if entry["status"] in {"accepted", "doing"}:
+                if entry["status"] in {"accepted", "doing"} and not (
+                    entry.get("hold") and entry["hold"] != "—"
+                ):
                     next_card = entry["id"]
                     break
             if next_card != "—":
                 break
-        lines.append(f"| {batch} | {state} | {legacy} | {ids} | {next_card} |")
+        hold_cell = ",".join(held) or "—"
+        lines.append(f"| {batch} | {state} | {legacy} | {ids} | {next_card} | {hold_cell} |")
     return lines
 
 
@@ -426,21 +476,22 @@ def build_index(cards: list[tuple[str, dict[str, str], list[dict[str, str]]]]) -
         progress = f"{done}/{len(tasks)}" if tasks else "—"
         title = meta.get("title", "")
         targets = ", ".join(split_list(meta.get("targets", "")))
+        hold = meta.get("hold", "").strip() or "—"
         rows.append(
             f"| {rid} | [{title}]({meta['file']}) | {meta['status']} | {meta['owner']} | "
-            f"{meta['priority']} | {meta['batch']} | {targets} | {meta['labels']} | {progress} |"
+            f"{meta['priority']} | {meta['batch']} | {targets} | {meta['labels']} | {progress} | {hold} |"
         )
     head = [
         "<!--",
         "generated: tooling/check/consistency.py --write",
-        "do not edit: 修改需求请改 NNN_*.md 后重跑 make index",
+        "do not edit: 修改需求请改 NNN_*.md 后重跑 consistency.py --write",
         "-->",
         "# 需求清单",
         "",
         "由需求卡生成，勿手工编辑。状态与执行项以卡为准。",
         "",
-        "| ID | 需求 | 状态 | owner | 优先级 | 批次 | 维度 | 标签 | 执行项 |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "| ID | 需求 | 状态 | owner | 优先级 | 批次 | 维度 | 标签 | 执行项 | 挂起 |",
+        "|---|---|---|---|---|---|---|---|---|---|",
         *rows,
         "",
         *build_target_section(cards),
@@ -450,6 +501,7 @@ def build_index(cards: list[tuple[str, dict[str, str], list[dict[str, str]]]]) -
         "## 口径",
         "",
         "- 状态：`proposed` 待确认，`accepted` 已确认，`doing` 实施中，`done` 完成，`dropped` 废弃。",
+        "- `hold` 标记暂缓卡；挂起卡不计入「下一张可执行」，恢复时清 `hold`。",
         "- 执行项写在卡内 `## 执行项`，格式 `- [ ] 标题 | owner=… | 状态=open|doing|blocked | 验收=…`。",
         "- 需求 `done` 要求全部执行项勾选。",
     ]
@@ -463,6 +515,7 @@ def main() -> int:
 
     errors: list[str] = []
     check_doc_links(errors)
+    check_doc_refs(errors)
     cards: list[tuple[str, dict[str, str], list[dict[str, str]]]] = []
     for path in sorted(REQ_DIR.glob("[0-9][0-9][0-9]_*.md")):
         m = CARD.match(path.name)
@@ -525,6 +578,13 @@ def main() -> int:
         for did in split_list(meta.get("decisions", "")):
             if did not in decision_rows:
                 errors.append(f"{rid}: references unknown decision {did}")
+        hold = meta.get("hold", "").strip()
+        if hold and hold != "—":
+            row = decision_rows.get(hold)
+            if row is None:
+                errors.append(f"{rid}: hold references unknown decision {hold}")
+            elif row["status"] in {"superseded", "withdrawn"}:
+                errors.append(f"{rid}: hold decision {hold} is {row['status']}")
         design = meta.get("design", "").strip()
         if design and design != "—":
             target = PLATFORM_DOCS / design

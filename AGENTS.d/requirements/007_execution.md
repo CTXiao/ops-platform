@@ -5,7 +5,8 @@ batch: B04
 labels: runtime
 priority: p0
 targets: project
-updated: 2026-12-18
+updated: 2026-12-19
+hold: D0015
 source: human 2026-12-16：合规缺口中的 workflow 执行器
 decisions: D0015
 -->

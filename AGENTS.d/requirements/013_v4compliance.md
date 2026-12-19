@@ -6,6 +6,7 @@ labels: compliance, v4
 priority: p2
 targets: project
 updated: 2026-12-19
+hold: D0015
 design: design/association.md
 decisions: D0014, D0015, D0017
 source: human 2026-12-16：V4 硬规矩是否落地需要可勾选的清单，而不是覆盖度快照；2026-12-18 human 决定暂不开展

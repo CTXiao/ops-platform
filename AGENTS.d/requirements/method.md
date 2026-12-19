@@ -42,6 +42,7 @@ human 请求 / 讨论
 - 不得复制 decision/design/spec 正文；只引用 ID 或路径。
 - 必须声明执行会话的必读/按需/不读范围；未声明视为不完整。
 - 卡头必填 `updated`（当天日期，任何改卡同步更新）；`depends`、`scope` 在立契时写死，用于组内排序与冲突判定。
+- 暂缓卡写 `hold: DNNNN`（指向暂缓决策）；挂起卡不得启动执行，恢复时清 `hold` 并重写范围与执行项。
 - 未决问题必须显式列出；执行会话遇到未决问题必须停，不得猜。
 - 没有可执行验收条件的需求，不得转 `accepted`。
 - 不规定章节、字段数、条数；按内容组织，但必须满足本规则。
@@ -59,6 +60,7 @@ human 请求 / 讨论
 - **冲突判定**：`scope` 路径相同、互为父子目录、或共享热点文件（`index.md`、`Makefile`、`execution.md`、`requirement.md`、`check.ps1`）都算冲突；冲突卡串行。
 - **跨组禁止**：`depends` 只能指向同组卡；跨组依赖由 `consistency.py` 报错。legacy 组不再收新卡靠人工判断，机检覆盖批次号格式、依赖同组、成环、唯一 landing。
 - **视图与命令**：`index.md` 的「## 分组」随卡生成；`python project/tooling/check/status.py --group B06` 输出波次与串行原因；`/ops-deliver <batch> --plan` 是同一能力的只读命令入口。
+- **挂起**：`hold` 卡仍计入组与波次，但不作为「下一张可执行」；恢复时清 `hold`。
 
 示例（B06）：
 
@@ -80,6 +82,7 @@ human 请求 / 讨论
    - `depends`：同组卡号，逗号分隔（如 `017,018`）；无依赖写 `—`；禁止跨组依赖。
    - `scope`：本卡允许改动的路径 glob，逗号分隔（如 `project/tooling/check/status.py`）；不确定时写目录，不写“全部”。
    - `targets`：`agent|project|workspace`，逗号分隔；至少一个，第一个为主 target，决定卡在 index 的维度。
+   - `hold`：暂缓时写决策号（如 `D0015`）；恢复时写 `—`；只能用于 `accepted`/`doing`。
 3. 按 `## 需求卡规则` 写正文；不按固定模板填章节。
 4. 重生成清单：`python project/tooling/check/consistency.py --write`（工作区根；等价 `make -C project index`）；校验：`project/tooling/check/check.ps1`。
 5. 没有可执行验收的需求不得转 `accepted`。
@@ -99,7 +102,7 @@ human 请求 / 讨论
 
 ## 执行入口
 
-- 开发只从 `accepted`/`doing` 且至少有一个未完成执行项的卡开始，不从聊天直接改代码。
+- 开发只从 `accepted`/`doing`、无 `hold`、且至少有一个未完成执行项的卡开始，不从聊天直接改代码。
 - 执行会话用新会话 + `/ops-build <需求号>`；命令只带需求号，不带自由文本。
 - 执行会话只读卡和卡声明的必读链接；不默认读探索聊天。
 - 信息不足：停下，向 human 提具体问题；不回退到聊天猜。

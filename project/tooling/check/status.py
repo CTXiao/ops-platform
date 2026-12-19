@@ -124,6 +124,7 @@ def collect_status(root: Path | None = None) -> dict[str, Any]:
                 "labels": meta.get("labels", ""),
                 "depends": consistency.split_list(meta.get("depends", "")),
                 "scope": consistency.split_list(meta.get("scope", "")),
+                "hold": meta.get("hold", "").strip(),
                 "items_total": len(tasks),
                 "items_done": sum(1 for task in tasks if task["done"] == "x"),
             }
@@ -255,6 +256,8 @@ def preflight(status: dict[str, Any], rid: str, hat: str | None = None) -> dict[
     items = requirement_items(status, rid)
     add("card", True, f"{rid} {card_title}（{card_file}）")
     add("status", card_status in BUILD_STATUSES, f"状态={card_status}（需 accepted/doing）")
+    hold = card.get("hold", "")
+    add("hold", not hold or hold == "—", f"已挂起（hold={hold}）" if hold and hold != "—" else "未挂起")
     detail = f"未完成 {len(items)}/{total_items}" if total_items else "无执行项"
     add("open_items", bool(items), detail)
     if hat is None:
@@ -278,6 +281,7 @@ def group_report(status: dict[str, Any], batch: str) -> dict[str, Any] | None:
         "group": batch,
         "state": consistency.group_state([card["status"] for card in members]),
         "legacy": batch in consistency.LEGACY_BATCHES,
+        "held": [card["id"] for card in members if card.get("hold") and card["hold"] != "—"],
         "waves": consistency.plan_waves(members),
         "cards": members,
     }
@@ -301,8 +305,9 @@ def render_group(status: dict[str, Any], batch: str) -> str:
     for wave in waves:
         for member in wave["cards"]:
             card = by_id[member["id"]]
+            held = f" · 挂起 {card['hold']}" if card.get("hold") and card["hold"] != "—" else ""
             lines.append(
-                f"  {card['id']} {card['title']} · {card['status']} · {card['items_done']}/{card['items_total']}"
+                f"  {card['id']} {card['title']} · {card['status']} · {card['items_done']}/{card['items_total']}{held}"
             )
     return "\n".join(lines)
 

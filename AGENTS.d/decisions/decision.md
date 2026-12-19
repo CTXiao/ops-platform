@@ -24,7 +24,7 @@ confirmed_by: human
 | D0006 | 2026-12-16 | project | SSE 默认进度，轮询降级 | 单向推送够用，实现简单 | WebSocket 默认 | `project/core/api` | landed | 000 | — |
 | D0007 | 2026-12-16 | project | 固定命名空间 + 无分隔符命名 | 类型由目录表达，名称不承载层级 | 名称内编码分类 | `AGENTS.d/project/spec/naming.md`、`project/tooling/validator` | landed | 001 | — |
 | D0008 | 2026-12-16 | project | 认证默认反向代理鉴权 | 不引入内建账号体系与凭据存储 | 内建 RBAC | `project/core/api` | landed | 010 | 挂 010 执行项 |
-| D0009 | 2026-12-16 | project, workspace | 插件导入与部署形态暂缓，无明确需求时不定方案 | 避免先定方案再找需求 | 先定方案再实现 | `AGENTS.d/requirements/009_plugin.md`、`AGENTS.d/requirements/011_deploy.md` | superseded | 009 | 两卡未确认前不实现 |
+| D0009 | 2026-12-16 | project, workspace | 插件导入与部署形态暂缓，无明确需求时不定方案 | 避免先定方案再找需求 | 先定方案再实现 | `AGENTS.d/requirements/009_plugin.md`、`AGENTS.d/requirements/011_deploy.md` | superseded | 009 | 由 D0014 取代；009 已 dropped |
 | D0010 | 2026-12-16 | project | manifest `description` 用单句文本成分 | 结构化字段收益低、迁移成本高 | `purpose/scope_in/scope_out` | `project/tooling/validator` | landed | 003 | — |
 | D0011 | 2026-12-16 | workspace | 需求卡即 issue：状态在卡、执行项在卡、清单生成 | 去掉第二套编号与快照 | 清单表格 + backlog 文件 | `AGENTS.d/requirements/method.md`、`project/tooling/check/consistency.py` | landed | 004 | — |
 | D0012 | 2026-12-17 | workspace | 文档治理采用 requirement/decision/design 三时间轴；status 不落盘、history 归档、decision 单文件 | 三种产物生命周期不同，合并会漂移 | 保留 status/history/domain/spec 五目录 | `AGENTS.md`、`AGENTS.d/decisions/method.md`、`AGENTS.d/agent/methods/design.md` | landed | 014 | 五目录收敛 |
@@ -42,3 +42,4 @@ confirmed_by: human
 | D0024 | 2026-12-19 | project, workspace | 去掉 platform 子目录：`project/` 即项目根，`AGENTS.d/project/` 即项目维度根 | 多一层 platform 没有语义，只增加路径与工具根 | 保留 platform 子目录作为容器 | `project/`、`AGENTS.d/project/` | landed | 029 | D0001 被取代 |
 | D0025 | 2026-12-19 | agent, project, workspace | 四类分工：rules=约束/红线，methods=怎么做，design=当前方案真相，spec=稳定契约；方法按维度下沉 | rules 混入方法导致与 design/spec 边界不清 | 继续把方法放 rules 或顶层 methods | `AGENTS.md`、`AGENTS.d/agent/methods/`、`AGENTS.d/workspace/methods/` | superseded | 030 | 由 D0026 取代：project 不再有 methods |
 | D0026 | 2026-12-19 | agent, project, workspace | project 只留 spec/design/archive；design/change/diagnosis/workflow 方法归 agent/methods，project/methods 删除 | spec 对应 project 开发目录；design 文档是 project 方案，但 design 方法是 agent 工作流 | 继续在 project/methods 放方法 | `AGENTS.md`、`AGENTS.d/agent/methods/`、`AGENTS.d/project/spec/`、`AGENTS.d/project/design/` | landed | 031 | D0025 的 project/methods 部分被取代 |
+| D0027 | 2026-12-19 | agent, project, workspace | 暂缓用卡头 `hold: DNNNN` 表达；index/status/preflight 跳过挂起卡 | 正文「暂缓说明」不可机读，index 会把暂缓卡列为可执行 | 新增 `onhold` 状态；只靠正文说明 | `AGENTS.d/requirements/method.md`、`project/tooling/check/consistency.py`、`project/tooling/check/status.py` | landed | 033 | 挂起集合仍由 D0015 决定 |
