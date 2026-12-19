@@ -34,7 +34,7 @@ updated: 2026-12-16
 | `archived` | 历史保留 | 只读；只作历史引用 |
 
 - 新文档默认 `draft`。
-- `draft → active`：完成本文件 `## 状态` 与 `## 写作规则` 自检，并跑 `make check`。
+- `draft → active`：完成本文件 `## 状态` 与 `## 写作规则` 自检，并跑 `project/tooling/check/check.ps1`（Linux 用 `project/tooling/check/check.sh`）。
 - `active → frozen`：仅 release 在发布时执行。
 - `→ archived`：被替代或规则升级；写原因与替代关系。
 - `frozen`/`archived` 不回 `active`；需要新 `_vNN` 或新 topic，写 `source`。
@@ -48,7 +48,7 @@ updated: 2026-12-16
 | 决策 | 真实取舍，`pending` | `landed`、`superseded`、`withdrawn` | `superseded`/`withdrawn` 后只读 | 不删除行 |
 | 设计 | 跨需求真相，`draft` | `active` 原地修订 | 被新设计取代，`superseded` + `superseded_by` | 不删除；Git 保留 |
 | manifest | 新实体/工作流/扩展/支撑节点声明，`draft` | `active`；与 payload 同次改 | `frozen`/`archived` | 引用清零后才删目录；ID 不复用 |
-| 生成清单 | `make index` | 重生成 | 随源变化 | 不手工编辑 |
+| 生成清单 | `python project/tooling/check/consistency.py --write` | 重生成 | 随源变化 | 不手工编辑 |
 | 规则历史 | 一次性迁移 | 冻结 | `archive/` | 不再作为 active 文件 |
 | L3 证据 | 聊天/会议原始记录 | 按需追加 | 需求关闭后按审计价值归档或删除 | 不作为规则来源；不默认读 |
 
@@ -76,7 +76,7 @@ updated: 2026-12-16
 - 每条门禁必须有命令或检查项；无检查项的规则删除。
 - 文档首屏给结论或当前状态；细节后置。
 - manifest/JSON/YAML 的结构字段多值用数组；卡头的 `targets`/`labels`/`depends`/`scope`、决策表的 `target` 沿用逗号分隔约定；禁止在结构数据里用逗号串。
-- 稳定高频检查必须脚本化：默认跑 `make check`，LLM 只解释失败。
+- 稳定高频检查必须脚本化：默认跑 `project/tooling/check/check.ps1`（Linux 用 `check.sh`），LLM 只解释失败。
 - 证据 = 命令 + 结果摘要 + diff；禁止“应该可以”。
 - 新规则先 `draft`；human 确认后 `active`；旧规则 `archived`。
 

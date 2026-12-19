@@ -11,11 +11,14 @@ source: AGENTS.d/project/archive/v4_landing_plan.md
 ## 运行
 
 ```bash
-# 一键
-cd project && make check
-
-# Windows 一键
+# 一键（Windows）
 project/tooling/check/check.ps1
+
+# 一键（Linux/macOS）
+project/tooling/check/check.sh
+
+# 等价备选（装有 make 时）
+cd project && make check
 
 # 分步
 python project/tooling/validator/validate.py --root project
@@ -47,7 +50,7 @@ python -m unittest discover -s project/tooling/validator -p "test_*.py"
 
 ## CI 顺序
 
-1. `make check`（validator + validator 单测 + Go test/build + 前端 build + `git diff --check`）。
+1. `project/tooling/check/check.ps1` 或 `check.sh`（validator + validator 单测 + consistency + Go test/build + 前端 build + `git diff --check`）。
 2. 有 API/前端改动：追加冒烟 `/healthz`、任务创建/查询、静态页 200。
 3. 有实体/feature/维度改动：确认实体 manifest 齐全、ID 唯一、维度 `path/entry` 可解析。
 4. 发布时只复制 `project/` 到目标目录。

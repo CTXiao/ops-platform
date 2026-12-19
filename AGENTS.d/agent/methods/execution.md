@@ -53,8 +53,8 @@ confirmed_by: human
 
 | 档 | 命令 | 用途 |
 |---|---|---|
-| quick | `make quick`（等价 `powershell -NoProfile -File project/tooling/check/check.ps1 -Quick`） | 只读评审、前置判定、改完自查；跳过 go 与前端，目标 < 15s |
-| 全量 | `make check`（等价 `check.ps1`） | 提交前、交付前；含 `go test/build` 与 `npm build` |
+| quick | `powershell -NoProfile -File project/tooling/check/check.ps1 -Quick`（Linux：`project/tooling/check/check.sh -q`；等价 `make quick`） | 只读评审、前置判定、改完自查；跳过 go 与前端，目标 < 15s |
+| 全量 | `powershell -NoProfile -File project/tooling/check/check.ps1`（Linux：`project/tooling/check/check.sh`；等价 `make check`） | 提交前、交付前；含 `go test/build` 与 `npm build` |
 
 - 两档的 validate、consistency、`git diff --check` 段输出一致，quick 只少 go 与前端两段。
 - quick 绿不等于可交付：改动触及 `core/`、`core/shell/` 时，交付前必须跑全量。

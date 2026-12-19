@@ -43,6 +43,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 consistency.py --write
 | 032 | [文档一致性修正（第一批）](032_docconsistency.md) | done | lead | p1 | B17 | agent, workspace, project | docs, consistency, cleanup | 9/9 | — |
 | 033 | [暂缓状态模型与决策账本修正](033_holdstate.md) | done | lead | p1 | B18 | project, agent, workspace | governance, status, tooling | 9/9 | — |
 | 034 | [卫生清理与规则去重](034_hygiene.md) | done | lead | p1 | B19 | agent, workspace, project | cleanup, docs, structure | 6/6 | — |
+| 035 | [命令面与红线收敛](035_commandsurface.md) | done | lead | p2 | B20 | agent, workspace, project | docs, commands, roles | 5/5 | — |
 
 ## 维度
 
@@ -50,7 +51,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 consistency.py --write
 
 | 维度 | 卡 |
 |---|---|
-| agent | 023,027,028,030,031,032,034 |
+| agent | 023,027,028,030,031,032,034,035 |
 | project | 000,001,003,005,006,007,008,009,010,013,017,019,020,022,029,033 |
 | workspace | 002,004,011,012,014,015,016,018,021,024,025,026 |
 
@@ -80,6 +81,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 consistency.py --write
 | B17 | landed | 否 | 032 | — | — |
 | B18 | landed | 否 | 033 | — | — |
 | B19 | landed | 否 | 034 | — | — |
+| B20 | landed | 否 | 035 | — | — |
 
 ## 口径
 

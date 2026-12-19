@@ -56,7 +56,7 @@ python tooling/scaffold/scaffold.py release v010 --version 0.1.0
 - 目标已存在直接失败；不覆盖。
 - 名称必须是单 token `[a-z][a-z0-9]*`；context 必须属于固定集合。
 - 文档与 manifest 默认 `draft`；需求卡默认 `proposed`；占位 `TODO` 必须替换后才能转 `active`。
-- 生成后必须跑 `make check`；失败按 `AGENTS.d/agent/methods/diagnosis.md` 处理。
+- 生成后必须跑 `project/tooling/check/check.ps1`（Linux：`check.sh`）；失败按 `AGENTS.d/agent/methods/diagnosis.md` 处理。
 - 模板是唯一骨架来源；禁止手写重复骨架或在别处复制模板。
 - 模板变更属于规则变更：同次更新本文件与 `validation.md`。
 

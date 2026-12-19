@@ -111,7 +111,7 @@ confirmed_by: human
 ### 6. 升级与禁止
 
 - 需 human 确认：仓库边界变化、删除历史、强制推送、规范升级、批量归档。
-- 禁止：`git add -A`、`git add .`、`push --force`、`reset --hard`、`clean -fd`。
+- Git 禁止项与需 human 确认的动作：见 `AGENTS.d/workspace/rules/git.md`，本帽不重复列举。
 - 禁止：在根目录创建临时文件；保留未登记目录；用 `outputs/` 兜底源码或文档；新建 README 或第二入口。
 - 禁止：替 review 出通过结论；替 release 打 tag；修改其他帽的细则后不通知。
 
@@ -195,12 +195,11 @@ confirmed_by: human
 
 ### 7. 提交
 
-- `git add <精确路径>`；只提交本任务文件。
+- 提交按 `AGENTS.d/workspace/rules/git.md`：只 add 精确路径，只提交本任务文件。
 - 提交前必须通过 `AGENTS.d/project/spec/validation.md` 的全部门禁。
 - 提交信息：`<type>(<scope>): <summary>`；scope 用 module/feature ID 或目录名。
 - 重命名用 `git mv`；删除前检查引用；替代关系写入文档头。
 - 不切换分支、不 merge、不 rebase、不 push，除非任务明确要求。
-- 不执行 `push --force`、`reset --hard`、`clean -fd`。
 
 ## review 细则
 
@@ -208,7 +207,7 @@ confirmed_by: human
 
 - 全仓库只读；唯一可写路径：`outputs/output_agent/review/`。
 - 不修改 `project/`、`AGENTS.d/`、`AGENTS.md`、`.gitignore`。
-- 不执行 `git add|commit|push|merge|rebase|reset|clean`。
+- Git 写操作一律禁止（`add/commit/push/merge/rebase/reset/clean`）；细则见 `AGENTS.d/workspace/rules/git.md`。
 - 按 `AGENTS.d/workspace/methods/document.md` 的写作规则检查规则密度、重复和可执行性。
 - 按 `AGENTS.d/requirements/method.md` 检查需求分类/单一来源；按 `change.md` 检查影响面；按 `diagnosis.md` 检查证据/回归。
 - 发现问题写报告；不代改、不“顺手修复”。
@@ -261,7 +260,7 @@ confirmed_by: human
 - 写 `AGENTS.d/project/release_<topic>.md`、`outputs/output_agent/release/`。
 - `project/` 只读；需要改版本号、构建配置、发布脚本时，交 dev 执行。
 - 唯一执行状态冻结和打 tag 的帽。
-- 不执行 `push --force`、`reset --hard`、移动或删除已有 tag。
+- Git 禁止项见 `AGENTS.d/workspace/rules/git.md`；本帽额外禁止移动或删除已有 tag。
 - 按 `AGENTS.d/workspace/methods/document.md` 的写作规则复核发布说明：只写事实、命令、结果，不写空话。
 - 发布前按 `AGENTS.d/agent/methods/change.md` 复核迁移/回滚；失败按 `diagnosis.md` 留证据。
 

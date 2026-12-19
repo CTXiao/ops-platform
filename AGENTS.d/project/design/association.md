@@ -44,4 +44,4 @@ requirements: 013
 
 ## 5. 变更入口
 
-要改本模型：先改本文件（`active` 原地修订并更新 `updated`），再改 schema/spec，同次跑 `make check`；不得先建表后补文档。
+要改本模型：先改本文件（`active` 原地修订并更新 `updated`），再改 schema/spec，同次跑 `project/tooling/check/check.ps1`；不得先建表后补文档。
