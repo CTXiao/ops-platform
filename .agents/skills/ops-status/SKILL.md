@@ -25,5 +25,6 @@ user-invocable: true
 | `--hat <hat>` | 配合 `--preflight` 校验当前帽子；`--role` 兼容旧调用 |
 | `--group <BNN>` | 批次分组的波次、串行原因与挂起卡（只读） |
 
+- 批次计划用 `--group <BNN>`（原 `/ops-deliver --plan` 已并入本命令）。
 - 计数与 `consistency.py`、`validate.py` 同源；不一致按缺陷处理。
 - `--preflight` 不通过时退出码非 0，按输出原因停下。

@@ -44,7 +44,6 @@ confirmed_by: human
 | `/ops-status` | `ops-status` | 否 | 任意 | 无 | 实时输出状态，不落文件 |
 | `/ops-publish <version>` | `ops-publish` | 是 | release | 版本号 | 写发布说明、打 tag |
 | `/ops-archive <path>` | `ops-archive` | 是 | lead | 路径 | 归档/替代，不删除 |
-| `/ops-deliver <batch> --plan` | `ops-deliver` | 否 | 任意 | 批次号 | 只读输出波次、并行与串行原因 |
 | `/req`、`/decision`、`/design`、`/spec` | — | 否 | lead/dev | 对话 | 产生意图/规范，不能无输入 |
 
 ### 门禁分档
