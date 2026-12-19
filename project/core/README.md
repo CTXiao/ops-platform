@@ -8,7 +8,7 @@ updated: 2026-12-15
 Go 1.26+ 单二进制骨架。任务/节点/步骤通过 SQLite（`modernc.org/sqlite`）持久化；未设置 `-db` 时回退内存存储。
 
 ```bash
-cd project/platform/core
+cd project/core
 go run ./cmd/ops-platform -tree .. -web shell/dist -db ../data/ops-platform.db -schema store/schema/001_init.sql
 go test ./...
 go build -o ../bin/ops-platform ./cmd/ops-platform

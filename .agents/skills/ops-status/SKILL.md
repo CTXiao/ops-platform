@@ -11,7 +11,7 @@ user-invocable: true
 ## 执行
 
 1. 校验工作区根和 `AGENTS.md`；不满足即停。
-2. 运行 `python project/platform/tooling/check/status.py`（只读，5 段输出）。
+2. 运行 `python project/tooling/check/status.py`（只读，5 段输出）。
 3. 原样转述 5 段：需求状态计数、未完成执行项、pending 决策、active 设计、manifest/feature/workflow 计数。
 4. 只在对话输出；不写文件、不改卡、不改代码。
 

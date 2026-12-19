@@ -15,7 +15,7 @@ user-invocable: true
 ## 执行
 
 1. 校验工作区根和 `AGENTS.md`；不满足即停。
-2. 运行 `python project/platform/tooling/check/status.py --group <BNN>`（只读）。
+2. 运行 `python project/tooling/check/status.py --group <BNN>`（只读）。
 3. 原样转述：组状态、波次（`[017,018] → [019] → …`）、每张卡的串行原因。
 4. 只读；不写文件、不改卡、不启动执行。
 

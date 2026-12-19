@@ -8,7 +8,7 @@ source: AGENTS.d/project/archive/v4_landing_plan.md
 
 ## 位置与命名空间
 
-- 根：`project/platform/00_manifest.json`。
+- 根：`project/00_manifest.json`。
 - 类型命名空间：`core/`、`module/`、`flow/`、`extension/`、`tooling/`。
 - context 命名空间：`core/runtime|api|store|registry|ai|shell|config|plugin`；`module/server|network|os|service|cluster|cloud`；`flow/server|k8s|cloud`。
 - 命名空间不是实体，不放 manifest、不放实现；只有实体、工作流、扩展、支撑节点有 `00_manifest.json`。
@@ -30,7 +30,7 @@ source: AGENTS.d/project/archive/v4_landing_plan.md
 |---|---|---|
 | `schema_version` | string | 固定 `2.0` |
 | `id` | string | 根为 `platform`；其余为 `platform.<path 点号>`，全局唯一 |
-| `path` | string | 相对 `project/platform/` 的路径；根为空字符串 |
+| `path` | string | 相对 `project/` 的路径；根为空字符串 |
 | `kind` | string | `platform/component/module/workflow/extension/support/runtime` |
 | `title` | string | 节点标题 |
 | `description` | string | 一句边界描述；不得复述标题 |
@@ -124,5 +124,5 @@ source: AGENTS.d/project/archive/v4_landing_plan.md
 ## 校验
 
 - 结构：JSON Schema `tooling/validator/schema/node_manifest.schema.json`，未知字段直接失败。
-- 语义：`tooling/validator/validate.py`，检查项见 `AGENTS.d/project/platform/spec/validation.md`。
-- 新建实体用 `tooling/scaffold` 生成骨架，见 `AGENTS.d/project/platform/spec/scaffold.md`。
+- 语义：`tooling/validator/validate.py`，检查项见 `AGENTS.d/project/spec/validation.md`。
+- 新建实体用 `tooling/scaffold` 生成骨架，见 `AGENTS.d/project/spec/scaffold.md`。

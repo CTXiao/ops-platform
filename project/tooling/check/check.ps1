@@ -29,6 +29,6 @@ if (-not $Quick) {
   } finally { Pop-Location }
 }
 Write-Host "[check] git diff --check"
-git -C "$root/../.." diff --check
+git -C "$root/.." diff --check
 Assert-Ok "git diff --check"
 Write-Host "[check] ok"

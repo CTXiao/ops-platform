@@ -9,10 +9,10 @@ import sys
 from datetime import date
 from pathlib import Path
 
-WORKSPACE = Path(__file__).resolve().parents[4]
+WORKSPACE = Path(__file__).resolve().parents[3]
 REQ_DIR = WORKSPACE / "AGENTS.d/requirements"
 INDEX = REQ_DIR / "index.md"
-PLATFORM_DOCS = WORKSPACE / "AGENTS.d/project/platform"
+PLATFORM_DOCS = WORKSPACE / "AGENTS.d/project"
 DECISION = WORKSPACE / "AGENTS.d/decisions/decision.md"
 DESIGN_DIR = PLATFORM_DOCS / "design"
 
@@ -544,7 +544,7 @@ def main() -> int:
                 errors.append(f"decision {did}: source requirement {sid} not found")
         if row["status"] == "landed":
             for loc in split_list(row["landing"]):
-                if not any((base / loc).exists() for base in (WORKSPACE, WORKSPACE / "project/platform")):
+                if not any((base / loc).exists() for base in (WORKSPACE, WORKSPACE / "project")):
                     errors.append(f"decision {did}: landing path missing: {loc}")
         if row["status"] == "pending":
             if not any(open_by_rid.get(sid) for sid in source_ids if sid in open_by_rid):

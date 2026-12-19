@@ -7,7 +7,7 @@ priority: p1
 targets: workspace
 updated: 2026-12-18
 depends: 017,018,019,020
-scope: AGENTS.d/requirements/method.md, AGENTS.d/agent/rules/execution.md, project/platform/tooling/check/consistency.py, project/platform/tooling/check/status.py, project/platform/tooling/check/commands.yaml, Makefile, .agents/skills/ops-deliver/SKILL.md
+scope: AGENTS.d/requirements/method.md, AGENTS.d/agent/rules/execution.md, project/tooling/check/consistency.py, project/tooling/check/status.py, project/tooling/check/commands.yaml, Makefile, .agents/skills/ops-deliver/SKILL.md
 source: human 2026-12-18：由立契会话记录组内依赖，分组作为交付与并发单位；落实
 design: —
 decisions: D0013
@@ -48,7 +48,7 @@ decisions: D0013
 
 1. `consistency.py` 校验：`batch` 匹配 `B\d{2}`；`depends` 指向存在卡且同 batch；DAG 无环；`scope` 非空；受约束组 landing 数 > 1 时非 0；跨组 depends 非 0。
 2. `make index` 后 `index.md` 含「## 分组」段：B06 列出 017–021、各自状态与下一张可执行卡；B00–B05 标 legacy。
-3. `python project/platform/tooling/check/status.py --group B06` 输出组状态与可执行/阻塞卡；`/ops-deliver B06 --plan` 输出波次 `[017,018] → 019 → 020 → 021`，且 020 标出与 019 共享 `execution.md` 的串行原因。
+3. `python project/tooling/check/status.py --group B06` 输出组状态与可执行/阻塞卡；`/ops-deliver B06 --plan` 输出波次 `[017,018] → 019 → 020 → 021`，且 020 标出与 019 共享 `execution.md` 的串行原因。
 4. 人为把 021 的 `depends` 改成 `016`（跨组）或制造环，`consistency.py` 非 0 并按文件报错。
 5. `check.ps1` 全绿；`/ops-deliver` 在 `execution.md` 命令面与 skill 目录可见。
 
@@ -61,7 +61,7 @@ decisions: D0013
 ## 必读
 
 - `AGENTS.d/requirements/method.md`（批次与执行项规则）、`AGENTS.d/agent/rules/execution.md`（命令面）。
-- `project/platform/tooling/check/consistency.py`、`project/platform/tooling/check/status.py`（017 产物）。
+- `project/tooling/check/consistency.py`、`project/tooling/check/status.py`（017 产物）。
 
 ## 按需
 

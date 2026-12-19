@@ -28,7 +28,7 @@ decisions: D0015
 
 ## 关联
 
-- 文档：`AGENTS.d/project/platform/spec/manifest.md` feature.secrets
+- 文档：`AGENTS.d/project/spec/manifest.md` feature.secrets
 
 ## 状态说明
 

@@ -7,7 +7,7 @@ priority: p2
 targets: project
 updated: 2026-12-19
 depends: —
-scope: project/platform/extension/example/**
+scope: project/extension/example/**
 source: human 2026-12-18：009 与 extension 暂缓，移除示例
 design: —
 decisions: D0014
@@ -21,12 +21,12 @@ decisions: D0014
 
 ## 范围
 
-- 包含：删除 `project/platform/extension/example/`（`00_manifest.json` 与 `README.md`）。
+- 包含：删除 `project/extension/example/`（`00_manifest.json` 与 `README.md`）。
 - 不含：`extension` 命名空间本身、`plugin` 表、`core/plugin` context；这些暂留，等插件需求回来再定。
 
 ## 验收
 
-- `project/platform/extension/example/` 不存在；`validate.py` 通过，manifests 由 29 降为 28。
+- `project/extension/example/` 不存在；`validate.py` 通过，manifests 由 29 降为 28。
 - 除本卡外，active 文档不再引用 `extension/example`；009 为 `dropped`，013 不再有插件项。
 
 ## 执行项

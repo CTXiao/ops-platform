@@ -10,7 +10,7 @@ updated: {{updated}}
 
 - 版本：{{version}}
 - tag：{{tag}}
-- 基线：project/platform/
+- 基线：project/
 
 ## 变更
 
@@ -18,7 +18,7 @@ updated: {{updated}}
 
 ## 验证
 
-- cd project/platform && make check
+- cd project && make check
 
 ## 已知问题
 

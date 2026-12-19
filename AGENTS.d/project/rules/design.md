@@ -9,7 +9,7 @@ confirmed_by: human
 ## 定义
 
 - 设计 = 当前真相；不是需求、不是决策、不是计划。
-- 跨需求的设计放 `AGENTS.d/project/platform/design/`；单需求内联在需求卡 `## 设计`。
+- 跨需求的设计放 `AGENTS.d/project/design/`；单需求内联在需求卡 `## 设计`。
 - 设计只写现在是什么，不写下一步做什么；执行项在需求卡。
 
 ## 生命周期

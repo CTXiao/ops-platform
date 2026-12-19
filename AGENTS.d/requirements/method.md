@@ -58,7 +58,7 @@ human 请求 / 讨论
 - **组内顺序**：按 `depends` 拓扑排序；同一波次要 `depends` 已满足且 `scope` 不相交。
 - **冲突判定**：`scope` 路径相同、互为父子目录、或共享热点文件（`index.md`、`Makefile`、`execution.md`、`requirement.md`、`check.ps1`）都算冲突；冲突卡串行。
 - **跨组禁止**：`depends` 只能指向同组卡；跨组依赖由 `consistency.py` 报错。legacy 组不再收新卡靠人工判断，机检覆盖批次号格式、依赖同组、成环、唯一 landing。
-- **视图与命令**：`index.md` 的「## 分组」随卡生成；`python project/platform/tooling/check/status.py --group B06` 输出波次与串行原因；`/ops-deliver <batch> --plan` 是同一能力的只读命令入口。
+- **视图与命令**：`index.md` 的「## 分组」随卡生成；`python project/tooling/check/status.py --group B06` 输出波次与串行原因；`/ops-deliver <batch> --plan` 是同一能力的只读命令入口。
 
 示例（B06）：
 
@@ -78,7 +78,7 @@ human 请求 / 讨论
 2. 改卡头：`status`、`owner`、`batch`、`labels`、`priority`、`updated`、`depends`、`scope`、`source`。
    - `updated`：当天日期 `YYYY-MM-DD`；任何改卡（含勾执行项）同步更新，不写未来日期。
    - `depends`：同组卡号，逗号分隔（如 `017,018`）；无依赖写 `—`；禁止跨组依赖。
-   - `scope`：本卡允许改动的路径 glob，逗号分隔（如 `project/platform/tooling/check/status.py`）；不确定时写目录，不写“全部”。
+   - `scope`：本卡允许改动的路径 glob，逗号分隔（如 `project/tooling/check/status.py`）；不确定时写目录，不写“全部”。
 3. 按 `## 需求卡规则` 写正文；不按固定模板填章节。
 4. `make index` 重生成清单；`make check` 校验。
 5. 没有可执行验收的需求不得转 `accepted`。
@@ -164,4 +164,4 @@ human 请求 / 讨论
 
 ## 引用
 
-- `AGENTS.md` §3；`AGENTS.d/agent/rules/execution.md`、`decision.md`、`design.md`；`AGENTS.d/requirements/<NNN>_<topic>.md`；`AGENTS.d/project/platform/spec/manifest.md`。
+- `AGENTS.md` §3；`AGENTS.d/agent/rules/execution.md`、`decision.md`、`design.md`；`AGENTS.d/requirements/<NNN>_<topic>.md`；`AGENTS.d/project/spec/manifest.md`。

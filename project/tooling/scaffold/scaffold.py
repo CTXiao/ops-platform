@@ -20,7 +20,7 @@ from pathlib import Path
 
 PLATFORM = Path(__file__).resolve().parents[2]
 TEMPLATE = Path(__file__).resolve().parent / "template"
-AGENTS_D = PLATFORM.parents[1] / "AGENTS.d"
+AGENTS_D = PLATFORM.parent / "AGENTS.d"
 
 NAME = re.compile(r"^[a-z][a-z0-9]*$")
 CONTEXTS = {
@@ -31,8 +31,8 @@ CONTEXTS = {
 DOC_DIRS = {
     "agent": "agent",
     "process": "agent/process",
-    "spec": "project/platform/spec",
-    "design": "project/platform/design",
+    "spec": "project/spec",
+    "design": "project/design",
     "archive": "archive",
 }
 DIMENSION_PAYLOAD = {
@@ -88,7 +88,7 @@ def load_template(name: str):
 
 
 def display(path: Path) -> str:
-    for base in (PLATFORM, PLATFORM.parents[1]):
+    for base in (PLATFORM, PLATFORM.parent):
         try:
             return str(path.relative_to(base))
         except ValueError:
@@ -182,7 +182,7 @@ def cmd_module(args) -> None:
         entry_name = dim_entries[name]
         write_text(target / name / entry_name, payload.format(name=subject, title=args.title))
 
-    print(f"\nnext: cd project/platform && make check")
+    print(f"\nnext: cd project && make check")
 
 
 def cmd_dimension(args) -> None:
@@ -205,7 +205,7 @@ def cmd_dimension(args) -> None:
         json.dumps(entity, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     print(f"updated {entity_path}/00_manifest.json dimensions")
-    print("\nnext: cd project/platform && make check")
+    print("\nnext: cd project && make check")
 
 
 def cmd_workflow(args) -> None:
@@ -249,7 +249,7 @@ def cmd_workflow(args) -> None:
         },
     )
     write_text(target / "workflow.yaml", yaml_text)
-    print("\nnext: 补齐 capability 与 inputs，然后 cd project/platform && make check")
+    print("\nnext: 补齐 capability 与 inputs，然后 cd project && make check")
 
 
 def cmd_requirement(args) -> None:
@@ -312,7 +312,7 @@ def cmd_doc(args) -> None:
 def cmd_release(args) -> None:
     topic = check_name(args.topic, "topic")
     version = args.version
-    target = AGENTS_D / "project/platform" / f"release_{topic}.md"
+    target = AGENTS_D / "project" / f"release_{topic}.md"
     write_text(
         target,
         render(

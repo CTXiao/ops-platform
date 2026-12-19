@@ -14,7 +14,7 @@ decisions: D0001, D0007
 
 ## 目标
 
-把开发根收敛到 project/platform，用命名空间表达类型，用单 token 表达名称。
+把开发根收敛到 project，用命名空间表达类型，用单 token 表达名称。
 
 ## 范围
 
@@ -28,4 +28,4 @@ decisions: D0001, D0007
 
 ## 关联
 
-- 文档：`AGENTS.d/project/platform/spec/naming.md`、`AGENTS.d/project/platform/spec/manifest.md`、`AGENTS.md §2.3`
+- 文档：`AGENTS.d/project/spec/naming.md`、`AGENTS.d/project/spec/manifest.md`、`AGENTS.md §2.3`

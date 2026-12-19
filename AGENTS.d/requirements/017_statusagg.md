@@ -7,7 +7,7 @@ priority: p1
 targets: project
 updated: 2026-12-18
 depends: —
-scope: project/platform/tooling/check/status.py, project/platform/tooling/check/commands.yaml, Makefile, .agents/skills/ops-status/SKILL.md
+scope: project/tooling/check/status.py, project/tooling/check/commands.yaml, Makefile, .agents/skills/ops-status/SKILL.md
 source: human 2026-12-18：ops-status 太慢（单次约 12 次工具调用、4 分钟），确认先做状态聚合脚本
 design: —
 decisions: —
@@ -24,7 +24,7 @@ decisions: —
 
 ## 目标
 
-- 新增 `project/platform/tooling/check/status.py`，一条命令只读输出 5 段：需求状态计数、未完成执行项（需求号/owner/状态/验收）、pending 决策、active 设计、manifest 与 feature/workflow 计数及 kind 分布。
+- 新增 `project/tooling/check/status.py`，一条命令只读输出 5 段：需求状态计数、未完成执行项（需求号/owner/状态/验收）、pending 决策、active 设计、manifest 与 feature/workflow 计数及 kind 分布。
 - 提供 `--json`：字段名与排序稳定（需求号、决策号升序），供后续命令与自动检查复用。
 - 提供 `--next <NNN>` 与 `--preflight <NNN>`：返回该需求的下一个未完成执行项、以及 `/ops-build` 前置判定（角色、卡状态、未完成项）。
 - `.agents/skills/ops-status/SKILL.md` 改为命令绑定：跑该命令，原样转述 5 段；仍不写文件。
@@ -47,12 +47,12 @@ decisions: —
 
 ## 验收
 
-1. `python project/platform/tooling/check/status.py` 退出 0，5 段齐全；各段计数与 `consistency.py`、`validate.py` 当次输出逐项相等（计数随卡变化，不写死为门槛）。2026-12-18 实测：done=11/accepted=8/doing=1/proposed=2、未完成执行项 25 条、pending 决策 2 条（D0008、D0013）、active 设计 2 份、manifests=28、features=9、workflows=2。
+1. `python project/tooling/check/status.py` 退出 0，5 段齐全；各段计数与 `consistency.py`、`validate.py` 当次输出逐项相等（计数随卡变化，不写死为门槛）。2026-12-18 实测：done=11/accepted=8/doing=1/proposed=2、未完成执行项 25 条、pending 决策 2 条（D0008、D0013）、active 设计 2 份、manifests=28、features=9、workflows=2。
 2. `--json` 输出可被 `python -c "import json,sys;json.load(sys.stdin)"` 解析；字段名与排序固定，二次运行逐字节一致（除 git 段）。
 3. 断言脚本或人工核对：status.py 的 requirements/decisions/designs/open_items 计数与 `consistency.py` 输出逐项相等；manifests/features/workflows 与 `validate.py` 逐项相等。
 4. `--preflight 009` 因 `proposed` 返回非 0 并给出原因；`--preflight 013` 返回 0 并列出未完成项；`--next 013` 只返回一条执行项。
 5. `.agents/skills/ops-status/SKILL.md` 已绑定命令；会话执行 `/ops-status` 只需 1 次命令调用即可产出 5 段。
-6. `project/platform/tooling/check/check.ps1` 全绿（含 `git diff --check`）。
+6. `project/tooling/check/check.ps1` 全绿（含 `git diff --check`）。
 
 ## 未决
 
@@ -64,15 +64,15 @@ decisions: —
 ## 必读
 
 - `AGENTS.d/requirements/method.md`、`AGENTS.d/agent/rules/execution.md`（命令面与前置校验口径）。
-- `project/platform/tooling/check/consistency.py`、`project/platform/tooling/validator/validate.py`（可复用 parser 与校验入口）。
+- `project/tooling/check/consistency.py`、`project/tooling/validator/validate.py`（可复用 parser 与校验入口）。
 - `.agents/skills/ops-status/SKILL.md`。
 
 ## 按需
 
-- `project/platform/00_manifest.json`（tooling 节点与 kind 取值）。
+- `project/00_manifest.json`（tooling 节点与 kind 取值）。
 - `AGENTS.d/requirements/013_v4compliance.md`（`--next`/`--preflight` 的活样本）。
 - `AGENTS.d/decisions/decision.md`（D0008 是唯一 pending，用于核对）。
-- `AGENTS.d/project/platform/design/server_acceptance.md`（唯一 active 设计）。
+- `AGENTS.d/project/design/server_acceptance.md`（唯一 active 设计）。
 
 ## 不读
 

@@ -15,7 +15,7 @@ user-invocable: true
 ## 执行
 
 1. 校验工作区根、`AGENTS.md`、帽子 `release`。
-2. 跑 `python project/platform/tooling/check/preflight.py publish --version <版本>`（工作树干净、quick 绿、tag 不存在、设计全 `active`）；非 0 即停。
-3. 写 `AGENTS.d/project/platform/release_<topic>.md`，冻结纳入基线的文档。
+2. 跑 `python project/tooling/check/preflight.py publish --version <版本>`（工作树干净、quick 绿、tag 不存在、设计全 `active`）；非 0 即停。
+3. 写 `AGENTS.d/project/release_<topic>.md`，冻结纳入基线的文档。
 4. 创建 annotated tag；不改代码、不改需求。
 5. 输出 tag、commit、验证结果、已知问题。

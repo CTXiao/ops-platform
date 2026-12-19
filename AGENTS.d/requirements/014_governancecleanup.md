@@ -41,10 +41,10 @@ decisions: D0012
 
 ## 证据
 
-- `python project/platform/tooling/validator/validate.py --root project/platform` → `OK manifests=28 features=9 workflows=2`
-- `python -m unittest discover -s project/platform/tooling/validator -p "test_*.py"` → `Ran 9 tests ... OK`
-- `python project/platform/tooling/check/consistency.py` → `OK requirements=15 decisions=12 designs=1`
-- `powershell -File project/platform/tooling/check/check.ps1` → `[check] ok`
+- `python project/tooling/validator/validate.py --root project` → `OK manifests=28 features=9 workflows=2`
+- `python -m unittest discover -s project/tooling/validator -p "test_*.py"` → `Ran 9 tests ... OK`
+- `python project/tooling/check/consistency.py` → `OK requirements=15 decisions=12 designs=1`
+- `powershell -File project/tooling/check/check.ps1` → `[check] ok`
 
 ## 关联
 

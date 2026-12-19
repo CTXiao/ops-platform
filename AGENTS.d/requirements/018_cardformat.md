@@ -7,7 +7,7 @@ priority: p1
 targets: workspace
 updated: 2026-12-18
 depends: —
-scope: AGENTS.d/requirements/method.md, AGENTS.d/requirements/00[0-9]_*.md, AGENTS.d/requirements/01[0-6]_*.md, project/platform/tooling/scaffold/template/requirement.md
+scope: AGENTS.d/requirements/method.md, AGENTS.d/requirements/00[0-9]_*.md, AGENTS.d/requirements/01[0-6]_*.md, project/tooling/scaffold/template/requirement.md
 source: human 2026-12-18：P1 整理；blocked 原因与 updated 无法机读（017 分析）
 design: —
 decisions: —
@@ -17,7 +17,7 @@ decisions: —
 ## 问题
 
 - 执行项缺 `阻塞=`/`解除=` 字段：`状态=blocked` 的 2 条（013 的“插件与内置统一模型”“离线单目录部署”）只能把原因写在缩进的「证据」行里，格式自由，脚本无法统计阻塞依赖。
-- 卡头 `updated` 实际都有：模板 [requirement.md](</D:/ai_workspace/dsh_workspace/ops-platform/project/platform/tooling/scaffold/template/requirement.md>) 带该字段，000–016 与 017–021 也都带；但 `consistency.py` 的 `HEADER` 不解析它，字段删了也不会报错，等于没有约束。
+- 卡头 `updated` 实际都有：模板 [requirement.md](</D:/ai_workspace/dsh_workspace/ops-platform/project/tooling/scaffold/template/requirement.md>) 带该字段，000–016 与 017–021 也都带；但 `consistency.py` 的 `HEADER` 不解析它，字段删了也不会报错，等于没有约束。
 - 卡头缺 `depends:`/`scope:`：组内先后只写在正文散文（“在 017 合入后启动”），无法算顺序与并行；写域也只有自然语言，无法判冲突。
 - 两项都不影响现有门禁（`consistency.py` 不校验），所以缺口不会被发现。
 
@@ -57,7 +57,7 @@ decisions: —
 ## 必读
 
 - `AGENTS.d/requirements/method.md`（执行项与卡头规则）。
-- `project/platform/tooling/check/consistency.py` 的 `HEADER`、`TASK` 正则（确认字段名不会破坏现有解析）。
+- `project/tooling/check/consistency.py` 的 `HEADER`、`TASK` 正则（确认字段名不会破坏现有解析）。
 
 ## 按需
 

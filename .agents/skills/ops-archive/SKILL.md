@@ -15,7 +15,7 @@ user-invocable: true
 ## 执行
 
 1. 校验工作区根、`AGENTS.md`、帽子 `lead`。
-2. 跑 `python project/platform/tooling/check/preflight.py archive <路径> --dry-run [--target agent|project|workspace]`（目标在 `AGENTS.d/` 下、列出引用命中与改写预览）；非 0 即停。
+2. 跑 `python project/tooling/check/preflight.py archive <路径> --dry-run [--target agent|project|workspace]`（目标在 `AGENTS.d/` 下、列出引用命中与改写预览）；非 0 即停。
 3. 写 `status: archived` 与 `superseded_by`（如适用），移入对应维度的 `archive/`。
 4. 不删除历史；同次清理引用并跑 consistency/validator。
 5. 输出旧路径、新路径、被替代关系。

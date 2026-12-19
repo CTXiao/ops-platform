@@ -17,7 +17,7 @@ from pathlib import Path
 CHECK_DIR = Path(__file__).resolve().parent
 VALIDATOR_DIR = CHECK_DIR.parent / "validator"
 PLATFORM_ROOT = CHECK_DIR.parent.parent
-WORKSPACE = PLATFORM_ROOT.parents[1]
+WORKSPACE = PLATFORM_ROOT.parent
 
 for _import_path in (CHECK_DIR, VALIDATOR_DIR):
     if str(_import_path) not in sys.path:
@@ -250,14 +250,14 @@ def _attribute(rel: str) -> tuple[str, str]:
         return (domain or "project", owner or "—")
     if rel.startswith("AGENTS.d/requirements/"):
         return "requirement", "lead"
-    if rel.startswith("AGENTS.d/project/platform/design/"):
-        meta = status._design_meta(rel[len("AGENTS.d/project/platform/"):])
+    if rel.startswith("AGENTS.d/project/design/"):
+        meta = status._design_meta(rel[len("AGENTS.d/project/"):])
         return "design", meta.get("owner", "") or "—"
-    if rel.startswith("AGENTS.d/project/platform/spec/"):
+    if rel.startswith("AGENTS.d/project/spec/"):
         return "spec", "lead"
     if rel == "AGENTS.d/decisions/decision.md":
         return "platform decision", "lead"
-    if rel.startswith("AGENTS.d/project/platform/release_"):
+    if rel.startswith("AGENTS.d/project/release_"):
         return "release", "release"
     if rel.startswith("AGENTS.d/agent/"):
         return "agent", "lead"

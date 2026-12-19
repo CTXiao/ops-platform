@@ -28,10 +28,10 @@ confirmed_by: human
 
 | 帽子 | 主要写域 |
 |---|---|
-| lead | `AGENTS.md`、`.agents/`、`AGENTS.d/agent/`、`AGENTS.d/workspace/`、`AGENTS.d/project/rules/`、`AGENTS.d/project/archive/`、`AGENTS.d/requirements/`、`AGENTS.d/decisions/`、`AGENTS.d/project/platform/{design,spec}/`、`outputs/output_agent/lead/` |
-| dev | `project/`、`AGENTS.d/project/platform/design/`、`AGENTS.d/requirements/NNN_*.md` 的 `## 执行项`、`outputs/output_project/`、`outputs/output_agent/dev/` |
+| lead | `AGENTS.md`、`.agents/`、`AGENTS.d/agent/`、`AGENTS.d/workspace/`、`AGENTS.d/project/rules/`、`AGENTS.d/project/archive/`、`AGENTS.d/requirements/`、`AGENTS.d/decisions/`、`AGENTS.d/project/{design,spec}/`、`outputs/output_agent/lead/` |
+| dev | `project/`、`AGENTS.d/project/design/`、`AGENTS.d/requirements/NNN_*.md` 的 `## 执行项`、`outputs/output_project/`、`outputs/output_agent/dev/` |
 | review | `outputs/output_agent/review/`；其余只读 |
-| release | `AGENTS.d/project/platform/release_<topic>.md`、`outputs/output_agent/release/`；`project/` 只读 |
+| release | `AGENTS.d/project/release_<topic>.md`、`outputs/output_agent/release/`；`project/` 只读 |
 
 - 一个路径同一时间只允许一个写 owner。
 - 设计文件的 owner 以文件头 `owner` 为准；同一文件同一时间只有一个写 owner。
@@ -141,7 +141,7 @@ confirmed_by: human
 - 源码、构建配置、测试、随代码交付的说明：命名空间下的叶子实体目录（`core/`、`module/`、`flow/`、`extension/`、`tooling/`）。
 - feature code 只放实体模块的维度目录；`core/` 只放通用能力，不写 vendor/feature 分支。
 - 每个实体/维度目录先有 `00_manifest.json`，再放 payload。
-- 初始化、计划、方案、开发说明：`AGENTS.d/project/platform/design/`。
+- 初始化、计划、方案、开发说明：`AGENTS.d/project/design/`。
 - 测试记录、构建记录、过程数据：`outputs/output_project/<topic>.<ext>`。
 - 个人草稿、临时分析：`outputs/output_agent/dev/<topic>.<ext>`。
 - 根目录、`AGENTS.d/` 根、`outputs/` 根、`project/` 根不放散文件。
@@ -152,7 +152,7 @@ confirmed_by: human
 - 先定义实体路径和 feature ID：`<entity-path>.<feature>`；全局唯一。
 - 实体路径只允许 `[a-z][a-z0-9]*` 段；名称内禁止 `-`、`_`、`.`。
 - 模块目录使用固定命名空间 `core/|module/|flow/|extension/|tooling/`；不得新增未登记命名空间。
-- 建模块前先写方案到 `AGENTS.d/project/platform/design/`，状态 `draft`，写明职责和边界；同次在对应需求卡的 `## 执行项` 登记条目。
+- 建模块前先写方案到 `AGENTS.d/project/design/`，状态 `draft`，写明职责和边界；同次在对应需求卡的 `## 执行项` 登记条目。
 - 模块内按语言惯例组织 `src`、`test`、`config`；不得在模块外新建未登记目录。
 - 模块名不得含 `new|final|temp|draft|v1|v2` 等状态、阶段、版本词。
 - 模块职责变化导致路径不再匹配：先更新文档；需要新路径模式时由 lead 更新 `AGENTS.md`，再迁移。
@@ -187,7 +187,7 @@ confirmed_by: human
 ### 6. 验证
 
 - 运行模块测试、构建、静态检查；记录命令和结果。
-- 全量门禁：`python project/platform/tooling/validator/validate.py --root project/platform`；`cd project/platform/core && go test ./... && go build -o ../bin/ops-platform ./cmd/ops-platform`；`cd project/platform/core/shell && npm run build`。
+- 全量门禁：`python project/tooling/validator/validate.py --root project`；`cd project/core && go test ./... && go build -o ../bin/ops-platform ./cmd/ops-platform`；`cd project/core/shell && npm run build`。
 - API/前端改动追加冒烟：`/healthz`、任务创建/查询、静态页 200。
 - 无测试框架时至少做语法检查、导入/启动检查或最小可复现脚本。
 - 检查 `git diff --check`；确认无生成物、大文件、密钥、未登记路径。
@@ -196,7 +196,7 @@ confirmed_by: human
 ### 7. 提交
 
 - `git add <精确路径>`；只提交本任务文件。
-- 提交前必须通过 `AGENTS.d/project/platform/spec/validation.md` 的全部门禁。
+- 提交前必须通过 `AGENTS.d/project/spec/validation.md` 的全部门禁。
 - 提交信息：`<type>(<scope>): <summary>`；scope 用 module/feature ID 或目录名。
 - 重命名用 `git mv`；删除前检查引用；替代关系写入文档头。
 - 不切换分支、不 merge、不 rebase、不 push，除非任务明确要求。
@@ -232,7 +232,7 @@ confirmed_by: human
 - 规则废弃：`archived` 且有替代关系；不删除、不复用文件名。
 - 状态：`draft` 未被引用；`frozen` 未被修改；`archived` 文件名未被复用。
 - 代码：改动最小；风格一致；无无关重构；错误和边界有处理。
-- 验证：`AGENTS.d/project/platform/spec/validation.md` 全部门禁可复现；结果与声明一致；缺验证为 blocker。
+- 验证：`AGENTS.d/project/spec/validation.md` 全部门禁可复现；结果与声明一致；缺验证为 blocker。
 - manifest：实体/工作流/扩展/支撑节点有 `00_manifest.json`；维度由父 manifest 声明；feature 维度映射完整；`active` feature 缺关键维度为 blocker。
 - 安全：无密钥、真实凭据、生产数据；无大文件、缓存、生成物。
 - Git：diff 只含任务文件；无无关输出；重命名保留历史。
@@ -258,7 +258,7 @@ confirmed_by: human
 
 ### 1. 权限
 
-- 写 `AGENTS.d/project/platform/release_<topic>.md`、`outputs/output_agent/release/`。
+- 写 `AGENTS.d/project/release_<topic>.md`、`outputs/output_agent/release/`。
 - `project/` 只读；需要改版本号、构建配置、发布脚本时，交 dev 执行。
 - 唯一执行状态冻结和打 tag 的帽。
 - 不执行 `push --force`、`reset --hard`、移动或删除已有 tag。
@@ -269,13 +269,13 @@ confirmed_by: human
 
 - 确认发布目标：版本号、分支、commit、tag 名。
 - `git status --short --branch` 必须干净；仅允许本发布任务文件。
-- `AGENTS.d/project/platform/spec/validation.md` 全部门禁通过：validator、Go test/build、前端 build；有 API/前端改动时冒烟通过。
+- `AGENTS.d/project/spec/validation.md` 全部门禁通过：validator、Go test/build、前端 build；有 API/前端改动时冒烟通过。
 - 实体 manifest 完整；维度 `path/entry` 可解析；feature ID/维度映射无断链；无概念目录、无 core 污染。
 - 纳入基线的文档必须为 `active`；`draft` 不进入基线。
 - 内容性/规范性基线文档必须有 `confirmed_by: human` 或对应 human 确认记录；缺失不冻结。
-- 冻结范围仅限 `AGENTS.d/project/platform/` 中登记纳入基线的文档；不冻结 `AGENTS.md`、agent 细则、`AGENTS.d/workspace/archive/rule_history.md`。
+- 冻结范围仅限 `AGENTS.d/project/` 中登记纳入基线的文档；不冻结 `AGENTS.md`、agent 细则、`AGENTS.d/workspace/archive/rule_history.md`。
 - 无未登记路径、密钥、大文件、构建产物；`outputs/` 中间产物不入发布 commit。
-- 写 `AGENTS.d/project/platform/release_<topic>.md`，状态 `draft`，含：版本、tag 名、变更、验证、已知问题、回滚方案；不写自身 commit hash。
+- 写 `AGENTS.d/project/release_<topic>.md`，状态 `draft`，含：版本、tag 名、变更、验证、已知问题、回滚方案；不写自身 commit hash。
 
 ### 3. 冻结与打 tag
 
@@ -292,7 +292,7 @@ confirmed_by: human
 ### 4. 回滚
 
 - 用 `git revert <commit>` 生成反向提交；禁止 `reset --hard` 或改写公共历史。
-- 回滚后新建 `AGENTS.d/project/platform/release_<topic>_vNN.md`（写 `source`）记录原因和新状态；不回改 frozen 发布说明。
+- 回滚后新建 `AGENTS.d/project/release_<topic>_vNN.md`（写 `source`）记录原因和新状态；不回改 frozen 发布说明。
 - 保留原 tag 和发布说明，不删除历史证据。
 
 ### 5. 禁止

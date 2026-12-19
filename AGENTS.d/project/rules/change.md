@@ -73,4 +73,4 @@ confirmed_by: human
 
 ## 引用
 
-- `AGENTS.md` §4；`AGENTS.d/requirements/method.md`；`AGENTS.d/project/platform/spec/manifest.md`；`AGENTS.d/project/platform/spec/validation.md`。
+- `AGENTS.md` §4；`AGENTS.d/requirements/method.md`；`AGENTS.d/project/spec/manifest.md`；`AGENTS.d/project/spec/validation.md`。

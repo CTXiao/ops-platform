@@ -10,7 +10,7 @@ confirmed_by: human
 
 ## 1. 硬边界
 
-- 优先级：human 明确指令 > 本文件 > 同维度具体规则（`agent/rules`、`workspace/rules`、`project/rules`、`requirements`、`decisions`） > `AGENTS.d/project/platform/**` > 局部说明；跨维度冲突停下裁决。
+- 优先级：human 明确指令 > 本文件 > 同维度具体规则（`agent/rules`、`workspace/rules`、`project/rules`、`requirements`、`decisions`） > `AGENTS.d/project/**` > 局部说明；跨维度冲突停下裁决。
 - 冲突、缺信息、目标路径未登记：停止写入，报告 lead。
 - 工作区根 = 本文件所在目录；唯一 Git 根 = 工作区根；禁止子仓库。
 - 根目录只允许：`AGENTS.md`、`.gitignore`、`.git/`、`.agents/`、`AGENTS.d/`、`project/`、`outputs/`。
@@ -31,11 +31,11 @@ confirmed_by: human
 | 角色、写范围 | `AGENTS.d/agent/rules/roles.md` |
 | 从卡执行、命令、skill | `AGENTS.d/agent/rules/execution.md`、`.agents/skills/ops-*/SKILL.md` |
 | Git 提交 | `AGENTS.d/workspace/rules/git.md` |
-| 平台契约 | `AGENTS.d/project/platform/spec/` |
+| 平台契约 | `AGENTS.d/project/spec/` |
 | 决策落点 | `AGENTS.d/decisions/decision.md` |
 | 需求清单 | `AGENTS.d/requirements/index.md` |
 | 执行项与进度 | `AGENTS.d/requirements/NNN_*.md` 的 `## 执行项` |
-| 设计真相 | `AGENTS.d/project/platform/design/` |
+| 设计真相 | `AGENTS.d/project/design/` |
 | 历史 | `AGENTS.d/project/archive/`、`AGENTS.d/workspace/archive/`；仅追溯 |
 
 ### 2.2 角色帽子
@@ -49,9 +49,9 @@ confirmed_by: human
 ### 2.3 放置
 
 - `AGENTS.d/requirements/`、`decisions/` 在三维之前；`agent/`、`project/`、`workspace/` 是平级维度。
-- 每维统一 `rules/`；`project/` 另有 `platform/`（项目实例）；需要时增 `design/`、`spec/`、`archive/`。
+- 每维统一 `rules/`；`project/` 就是项目实例；需要时增 `design/`、`spec/`、`archive/`。
 - 不建顶层 `methods/`、`archive/`、`raw/`、`layout` 文件；历史进各维 `archive/`。
-- `project/platform/` 是唯一项目事实；`tree` 是抽象，不建目录。
+- `project/` 是唯一项目事实；`tree` 是抽象，不建目录。
 - 新路径先登记 `AGENTS.d/agent/rules/roles.md` 的写范围。
 
 ## 3. 默认流程
@@ -61,7 +61,7 @@ confirmed_by: human
 - 接单：读本文件 → §2 → 目标文档；确认 Git 根、分支、工作区。
 - 立契：需求按 `AGENTS.d/requirements/method.md`；缺项停止；无验收不 `accepted`。
 - 实现：从 accepted/doing 卡进入执行会话并声明 `hat: dev`；`/ops-build <req>`；manifest-first。
-- 验证：跑 `project/platform/tooling/check/check.ps1`；失败按 `AGENTS.d/project/rules/diagnosis.md`。
+- 验证：跑 `project/tooling/check/check.ps1`；失败按 `AGENTS.d/project/rules/diagnosis.md`。
 - 评审、提交、交付：见 `AGENTS.d/agent/rules/execution.md`、`AGENTS.d/workspace/rules/git.md`、`AGENTS.d/agent/rules/roles.md`。
 - 完整阶段与门禁：`AGENTS.d/project/rules/workflow.md`。
 

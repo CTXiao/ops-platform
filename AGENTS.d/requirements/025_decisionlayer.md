@@ -7,7 +7,7 @@ priority: p1
 updated: 2026-12-19
 targets: workspace, project, agent
 depends: —
-scope: AGENTS.d/decisions/**, AGENTS.d/agent/process/**, AGENTS.md, AGENTS.d/requirements/**, project/platform/tooling/check/**
+scope: AGENTS.d/decisions/**, AGENTS.d/agent/process/**, AGENTS.md, AGENTS.d/requirements/**, project/tooling/check/**
 source: human 2026-12-19：继续 Phase 2；决策也是跨维度记录，需要 target
 design: —
 decisions: D0020

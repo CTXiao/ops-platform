@@ -88,4 +88,4 @@ flow/server/acceptance
 3. 建 `flow/server/acceptance`，引用上述 feature。
 4. 为 secret 引用增加启动校验与审计字段。
 
-以上为设计顺序，不是执行来源；执行项见 `../../../requirements/005_serveracceptance.md`。
+以上为设计顺序，不是执行来源；执行项见 `../../requirements/005_serveracceptance.md`。

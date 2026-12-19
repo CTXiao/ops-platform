@@ -7,7 +7,7 @@ priority: p1
 updated: 2026-12-19
 targets: agent, project, workspace
 depends: —
-scope: AGENTS.md, AGENTS.d/agent/**, AGENTS.d/workspace/**, AGENTS.d/project/rules/**, AGENTS.d/project/archive/**, AGENTS.d/workspace/archive/**, AGENTS.d/requirements/**, AGENTS.d/decisions/**, .agents/skills/**, project/platform/tooling/check/**
+scope: AGENTS.md, AGENTS.d/agent/**, AGENTS.d/workspace/**, AGENTS.d/project/rules/**, AGENTS.d/project/archive/**, AGENTS.d/workspace/archive/**, AGENTS.d/requirements/**, AGENTS.d/decisions/**, .agents/skills/**, project/tooling/check/**
 source: human 2026-12-19：三维统一；methods/archive 下沉到维度；raw 删除；layout 并入 AGENTS.md
 design: —
 decisions: D0023

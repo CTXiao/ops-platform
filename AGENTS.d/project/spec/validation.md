@@ -12,14 +12,14 @@ source: AGENTS.d/project/archive/v4_landing_plan.md
 
 ```bash
 # 一键
-cd project/platform && make check
+cd project && make check
 
 # Windows 一键
-project/platform/tooling/check/check.ps1
+project/tooling/check/check.ps1
 
 # 分步
-python project/platform/tooling/validator/validate.py --root project/platform
-python -m unittest discover -s project/platform/tooling/validator -p "test_*.py"
+python project/tooling/validator/validate.py --root project
+python -m unittest discover -s project/tooling/validator -p "test_*.py"
 ```
 
 ## 检查内容
@@ -48,4 +48,4 @@ python -m unittest discover -s project/platform/tooling/validator -p "test_*.py"
 1. `make check`（validator + validator 单测 + Go test/build + 前端 build + `git diff --check`）。
 2. 有 API/前端改动：追加冒烟 `/healthz`、任务创建/查询、静态页 200。
 3. 有实体/feature/维度改动：确认实体 manifest 齐全、ID 唯一、维度 `path/entry` 可解析。
-4. 发布时只复制 `project/platform/` 到目标目录。
+4. 发布时只复制 `project/` 到目标目录。

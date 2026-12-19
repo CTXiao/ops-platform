@@ -7,7 +7,7 @@ priority: p1
 updated: 2026-12-19
 targets: workspace, agent, project
 depends: —
-scope: AGENTS.d/methods/**, AGENTS.d/agent/process/**, AGENTS.md, AGENTS.d/requirements/**, AGENTS.d/decisions/**, project/platform/tooling/check/**, project/platform/spec/**
+scope: AGENTS.d/methods/**, AGENTS.d/agent/process/**, AGENTS.md, AGENTS.d/requirements/**, AGENTS.d/decisions/**, project/tooling/check/**, project/spec/**
 source: human 2026-12-19：继续 Phase 3；方法独立成层，不再混在 agent/process
 design: —
 decisions: D0021

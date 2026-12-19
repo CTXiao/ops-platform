@@ -36,8 +36,8 @@ source: human 2026-12-18：AGENTS.md 缩减，按条件访问内容独立到 pro
 ## 证据
 
 - `AGENTS.md`：74 行，只留硬边界/路由/默认流程/红线/读写。
-- `python project/platform/tooling/check/consistency.py --write` → 清单已重生成。
-- `powershell -File project/platform/tooling/check/check.ps1` → `[check] ok`。
+- `python project/tooling/check/consistency.py --write` → 清单已重生成。
+- `powershell -File project/tooling/check/check.ps1` → `[check] ok`。
 
 ## 关联
 

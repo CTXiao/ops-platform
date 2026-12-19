@@ -27,7 +27,7 @@ confirmed_by: human
 
 - 变更：`AGENTS.d/project/rules/change.md`。
 - 诊断：`AGENTS.d/project/rules/diagnosis.md`。
-- 新实体/文档骨架：`AGENTS.d/project/platform/spec/scaffold.md`。
+- 新实体/文档骨架：`AGENTS.d/project/spec/scaffold.md`。
 - 归档/替代：`AGENTS.d/workspace/rules/document.md`。
 
 ## 规则

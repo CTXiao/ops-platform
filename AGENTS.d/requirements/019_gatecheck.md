@@ -7,7 +7,7 @@ priority: p1
 targets: project
 updated: 2026-12-18
 depends: 017,018
-scope: project/platform/tooling/check/consistency.py, project/platform/tooling/check/check.ps1, project/platform/tooling/check/status.py, project/platform/tooling/scaffold/template/requirement.md, Makefile, AGENTS.d/agent/rules/execution.md
+scope: project/tooling/check/consistency.py, project/tooling/check/check.ps1, project/tooling/check/status.py, project/tooling/scaffold/template/requirement.md, Makefile, AGENTS.d/agent/rules/execution.md
 source: human 2026-12-18：P1 整理；consistency 不校验阻塞原因/updated、check 无快档（017 分析）
 design: —
 decisions: —
@@ -42,7 +42,7 @@ decisions: —
 ## 验收
 
 1. 删除任一卡的 `updated`，或删掉 blocked 行的 `阻塞=`：`consistency.py` 非 0，报出文件与字段名。
-2. `powershell -File project/platform/tooling/check/check.ps1 -Quick` 全绿且 < 15 秒；`make quick` 同效；全量 `check.ps1` 仍绿。
+2. `powershell -File project/tooling/check/check.ps1 -Quick` 全绿且 < 15 秒；`make quick` 同效；全量 `check.ps1` 仍绿。
 3. `status.py` 在 013 上输出两条阻塞原因（`阻塞=009`/`解除=009`、`阻塞=011`/`解除=011`，取自卡内数据），字段缺失时显示 `—` 且不报错。
 4. `-Quick` 仍执行 `git diff --check`；`execution.md` 命令面注明快档与全量的分工。
 
@@ -53,12 +53,12 @@ decisions: —
 
 ## 必读
 
-- `project/platform/tooling/check/consistency.py`、`project/platform/tooling/check/check.ps1`、`Makefile`。
+- `project/tooling/check/consistency.py`、`project/tooling/check/check.ps1`、`Makefile`。
 - `AGENTS.d/requirements/017_statusagg.md`（`collect_status` 接口）。
 
 ## 按需
 
-- `project/platform/tooling/validator/test_validate.py`（单测风格参考）。
+- `project/tooling/validator/test_validate.py`（单测风格参考）。
 - `AGENTS.d/agent/rules/execution.md`（命令面段落）。
 
 ## 不读

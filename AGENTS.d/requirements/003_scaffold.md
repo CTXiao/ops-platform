@@ -28,4 +28,4 @@ decisions: D0003, D0010
 
 ## 关联
 
-- 文档：`AGENTS.d/project/platform/spec/scaffold.md`、`AGENTS.d/project/platform/spec/validation.md`、`tooling/scaffold`
+- 文档：`AGENTS.d/project/spec/scaffold.md`、`AGENTS.d/project/spec/validation.md`、`tooling/scaffold`

@@ -7,7 +7,7 @@ priority: p1
 updated: 2026-12-19
 targets: workspace, project, agent
 depends: —
-scope: AGENTS.d/requirements/**, AGENTS.d/agent/process/**, AGENTS.md, .agents/skills/ops-*/SKILL.md, project/platform/tooling/**
+scope: AGENTS.d/requirements/**, AGENTS.d/agent/process/**, AGENTS.md, .agents/skills/ops-*/SKILL.md, project/tooling/**
 source: human 2026-12-19：需求是跨维度变更入口；agent/workspace 的变更也是需求，先迁需求层
 design: —
 decisions: D0019

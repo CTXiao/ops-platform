@@ -7,7 +7,7 @@ priority: p1
 updated: 2026-12-19
 targets: agent, workspace
 depends: —
-scope: AGENTS.d/agent/**, AGENTS.d/workspace/**, AGENTS.md, AGENTS.d/requirements/**, AGENTS.d/decisions/**, .agents/skills/**, project/platform/tooling/check/**
+scope: AGENTS.d/agent/**, AGENTS.d/workspace/**, AGENTS.md, AGENTS.d/requirements/**, AGENTS.d/decisions/**, .agents/skills/**, project/tooling/check/**
 source: human 2026-12-19：继续 Phase 4；roles/execution 归 agent，document/git/layout 归 workspace
 design: —
 decisions: D0022

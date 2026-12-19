@@ -8,7 +8,7 @@ confirmed_by: human
 
 > 工具使用指南，不定义平台契约；契约见同目录 `manifest.md`、`naming.md`、`workflow.md`。
 
-来源：`project/platform/tooling/scaffold/scaffold.py`；模板在同目录 `template/`。
+来源：`project/tooling/scaffold/scaffold.py`；模板在同目录 `template/`。
 
 ## 用法
 
@@ -47,7 +47,7 @@ python tooling/scaffold/scaffold.py release v010 --version 0.1.0
 | `workflow` | `00_manifest.json` + `workflow.yaml`；YAML `id` 直接等于实体 ID |
 | `doc` | 带头部的 Markdown；`doc <kind> <path>`，kind 取 `agent|process|spec|design|archive` |
 | `req` | `requirements/<NNN>_<topic>.md`；随后运行 `make index` 重生成清单 |
-| `release` | `project/platform/release_<topic>.md` |
+| `release` | `project/release_<topic>.md` |
 
 ## 约束
 

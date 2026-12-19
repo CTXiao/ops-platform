@@ -11,6 +11,6 @@ user-invocable: true
 ## 执行
 
 1. 校验工作区根和 `AGENTS.md`；不满足即停。
-2. 运行 `project/platform/tooling/check/check.ps1`。
+2. 运行 `project/tooling/check/check.ps1`。
 3. 只报告结果；不改代码、不改卡、不修失败。
 4. 失败时列出命令、错误摘要和下一步建议；修复走 `/ops-build`。

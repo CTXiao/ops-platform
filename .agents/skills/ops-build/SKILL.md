@@ -25,7 +25,7 @@ user-invocable: true
 
 - 按 `execution.md` 的 `## 步骤` 执行。
 - 只改卡声明范围；manifest-first；契约变更按 `change.md`。
-- 跑 `project/platform/tooling/check/check.ps1`；失败按 `diagnosis.md`。
+- 跑 `project/tooling/check/check.ps1`；失败按 `diagnosis.md`。
 - 勾执行项；不改需求范围，不自行把卡改成 `accepted`。
 
 ## 输出

@@ -7,7 +7,7 @@ priority: p1
 targets: agent, workspace
 updated: 2026-12-19
 depends: —
-scope: AGENTS.md, AGENTS.d/agent/process/**, .agents/skills/ops-*/SKILL.md, project/platform/tooling/check/status.py
+scope: AGENTS.md, AGENTS.d/agent/process/**, .agents/skills/ops-*/SKILL.md, project/tooling/check/status.py
 source: human 2026-12-19：角色应作为执行帽/规则约定，由 agent 按任务自动切换；四个角色目录各一个文件太繁琐
 design: —
 decisions: D0018
