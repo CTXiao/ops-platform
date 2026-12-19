@@ -41,20 +41,19 @@ confirmed_by: human
 
 ### 2.2 角色帽子
 
-- 角色 = 执行帽（hat），不是会话身份；只有 `lead`、`dev`、`review`、`release`。
-- 默认帽来自会话预设；执行会话按任务步骤声明/切换，不需要 human 指派。
-- 未声明或未知帽：只读，不得写（fail-closed）。
-- 先声明 `hat: <name>` 再写；任务 → 帽、写范围见 `AGENTS.d/agent/rules/roles.md`。
-- 跨帽任务顺序执行；human 只给目标/边界，可否决帽。
+- 角色 = 执行帽，只有 `lead`、`dev`、`review`、`release`；默认帽来自会话预设，按任务步骤声明/切换。
+- 未声明或未知帽：只读（fail-closed）；先声明 `hat: <name>` 再写。
+- 任务 → 帽、写范围、跨帽顺序：见 `AGENTS.d/agent/rules/roles.md`。
 
 ### 2.3 放置
 
 - `AGENTS.d/requirements/`、`decisions/` 在三维之前；`agent/`、`project/`、`workspace/` 是平级维度。
-- 四类知识按分工放：`rules/` 约束/红线（agent 角色、workspace Git）；`methods/` AI 工作流方法（agent：design/change/diagnosis/workflow/execution；workspace：document）；`design/` project 当前方案；`spec/` project 稳定契约（validator 强制）。
+- 四类知识按分工放：`rules/` 约束/红线（agent 角色、workspace Git）；`methods/` AI 工作流方法（agent：design/change/diagnosis/workflow/execution；workspace：document）；`design/` project 当前方案；`spec/` project 稳定契约与门禁/工具定义（validator 或 check 强制）。
 - `design` 方法属于 agent 工作流，`design/` 目录是 project 方案；两者不同层。`project/` 就是项目实例。
 - 各维按实际需要具备上述目录，不强制每个都存在。
-- 不建顶层 `methods/`、`archive/`、`raw/`、`layout` 文件；历史进各维 `archive/`。
+- 不建顶层 `methods/`、`archive/`、`raw/` 目录，也不建 `layout` 文件；历史进各维 `archive/`。
 - `project/` 是唯一项目事实；`tree` 是抽象，不建目录。
+- `project/` 根固定为 `core/`、`module/`、`flow/`、`tooling/`、`conf/`、`data/`、`bin/`、`00_manifest.json`、`Makefile`；新增目录先登记。
 - 新路径先登记本文件 §2.3（目录模型）与 `AGENTS.d/agent/rules/roles.md` 的写范围，再创建。
 
 ## 3. 默认流程

@@ -31,10 +31,10 @@ confirmed_by: human
 
 ## 团队文档
 
-- 目录名：`AGENTS.d` 是唯一允许带点的目录名；其余目录小写单 token。
+- 目录名：业务目录小写单 token；`AGENTS.d` 是唯一带点的业务目录，`.agents`、`.git` 为工具/版本控制目录。
 - 文件名：小写 topic；允许 `_` 连接多词；`release_<topic>.md`、`_vNN` 为固定后缀。
 - 需求卡：`requirements/<NNN>_<topic>.md`；编号是身份，不是分类。
-- 禁止编号前缀承担分类职责；分类由子目录表达。
+- 编号前缀只作身份，不承担分类；分类用卡头 `labels` 与 `targets` 表达。
 - 禁止 `temp`、`tmp`、`new`、`old`、`final`、`latest` 等临时或模糊词。
 
 ## 反例

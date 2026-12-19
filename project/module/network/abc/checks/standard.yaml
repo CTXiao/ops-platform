@@ -1,9 +1,0 @@
-checks:
-  - id: abc.interface.up
-    title: "At least one interface up"
-    severity: major
-    rule: "count(status == 'up') > 0"
-  - id: abc.interface.parse
-    title: "Interface parse complete"
-    severity: blocker
-    rule: "parse_errors == 0"

@@ -11,18 +11,14 @@ source: AGENTS.d/project/archive/v4_landing_plan.md
 - 根：`project/00_manifest.json`。
 - 类型命名空间：`core/`、`module/`、`flow/`、`extension/`、`tooling/`。
 - context 命名空间：`core/runtime|api|store|registry|ai|shell|config|plugin`；`module/server|network|os|service|cluster|cloud`；`flow/server|k8s|cloud`。
+- 支撑/运行节点：`conf`（support）、`data`、`bin`（runtime），挂在根下，由根 manifest 的 `allowed_child_kinds` 声明。
 - 命名空间不是实体，不放 manifest、不放实现；只有实体、工作流、扩展、支撑节点有 `00_manifest.json`。
 - 维度由父 manifest 的 `dimensions` 声明，不再单独放 manifest。
 - 示例叶子：`core/runtime`、`module/server/bmc`、`module/cluster/k8s/pod`、`flow/k8s/certreplace`。
 
 ## 命名规则
 
-- `/` 是唯一层级分隔符。
-- 实体名、context 名、feature 名只允许 `[a-z][a-z0-9]*`。
-- 名称内禁止 `-`、`_`、`.`；多词用单一 token，例如 `blockstorage`。
-- 类型由命名空间表达，不再使用 `core-`、`mod-`、`flow-`、`ext-` 前缀。
-- 全局 ID = 路径点号形式：`platform.module.server.bmc`。
-- feature ID = `<entity-id>.<feature>`：`platform.module.server.bmc.inventory`。
+命名空间、context、实体/feature 命名、分隔符与全局 ID 规则统一见 `AGENTS.d/project/spec/naming.md`；本文件只规定 manifest 字段、结构与校验。
 
 ## 必填字段
 

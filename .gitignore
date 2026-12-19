@@ -51,9 +51,6 @@ venv/
 # Process outputs are ignored by default; register before retaining.
 /outputs/
 
-# Raw external source files; keep out of the repo.
-/AGENTS.d/raw/
-
 # Platform runtime / local config / build outputs
 /project/data/*
 !/project/data/00_manifest.json

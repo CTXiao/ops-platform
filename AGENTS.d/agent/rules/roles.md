@@ -145,7 +145,7 @@ confirmed_by: human
 - 测试记录、构建记录、过程数据：`outputs/output_project/<topic>.<ext>`。
 - 个人草稿、临时分析：`outputs/output_agent/dev/<topic>.<ext>`。
 - 根目录、`AGENTS.d/` 根、`outputs/` 根、`project/` 根不放散文件。
-- `project/` 根只允许模块目录和构建入口文件；入口文件按语言惯例命名。
+- `project/` 根目录结构以 `AGENTS.md` §2.3 为准；只允许已登记目录与构建入口文件，入口文件按语言惯例命名。
 
 ### 3. 新建模块
 
