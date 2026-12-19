@@ -109,9 +109,9 @@ case "$PREFIX" in
 esac
 [ -d "$BUNDLE" ] || die "bundle not found: $BUNDLE"
 [ -f "$BUNDLE/bin/ops-platform" ] || die "bundle missing bin/ops-platform: $BUNDLE"
-[ -d "$BUNDLE/tree" ] || die "bundle missing tree/: $BUNDLE"
-[ -f "$BUNDLE/tree/00_manifest.json" ] || die "bundle tree missing 00_manifest.json: $BUNDLE"
-[ -f "$BUNDLE/tree/core/store/schema/001_init.sql" ] || die "bundle tree missing schema: $BUNDLE"
+[ -d "$BUNDLE/platform" ] || die "bundle missing platform/: $BUNDLE"
+[ -f "$BUNDLE/platform/00_manifest.json" ] || die "bundle platform missing 00_manifest.json: $BUNDLE"
+[ -f "$BUNDLE/platform/core/store/schema/001_init.sql" ] || die "bundle platform missing schema: $BUNDLE"
 [ -d "$BUNDLE/web" ] || die "bundle missing web/: $BUNDLE"
 
 UNIT_SRC=$BUNDLE/deploy/$SERVICE_FILE
@@ -126,7 +126,7 @@ rollback() {
     return 0
   fi
   log "rolling back from $BACKUP"
-  for dir in bin tree web; do
+  for dir in bin platform web; do
     if [ -d "$BACKUP/$dir" ]; then
       rm -rf "$PREFIX/$dir"
       cp -a "$BACKUP/$dir" "$PREFIX/$dir"
@@ -137,7 +137,7 @@ rollback() {
   fi
 }
 
-mkdir -p "$PREFIX/bin" "$PREFIX/tree" "$PREFIX/web" "$PREFIX/conf" "$PREFIX/data" "$PREFIX/deploy"
+mkdir -p "$PREFIX/bin" "$PREFIX/platform" "$PREFIX/web" "$PREFIX/conf" "$PREFIX/data" "$PREFIX/deploy"
 
 ENV_FILE=$PREFIX/conf/ops-platform.env
 if [ ! -f "$ENV_FILE" ]; then
@@ -159,7 +159,7 @@ fi
 if [ -f "$PREFIX/bin/ops-platform" ]; then
   BACKUP=$PREFIX/.backup/$(date +%Y%m%d%H%M%S)
   mkdir -p "$BACKUP"
-  for dir in bin tree web; do
+  for dir in bin platform web; do
     if [ -d "$PREFIX/$dir" ]; then
       cp -a "$PREFIX/$dir" "$BACKUP/$dir"
     fi
@@ -167,11 +167,11 @@ if [ -f "$PREFIX/bin/ops-platform" ]; then
   log "backup: $BACKUP"
 fi
 
-rm -rf "$PREFIX/bin" "$PREFIX/tree" "$PREFIX/web"
-mkdir -p "$PREFIX/bin" "$PREFIX/tree" "$PREFIX/web"
+rm -rf "$PREFIX/bin" "$PREFIX/platform" "$PREFIX/web"
+mkdir -p "$PREFIX/bin" "$PREFIX/platform" "$PREFIX/web"
 cp -a "$BUNDLE/bin/ops-platform" "$PREFIX/bin/ops-platform"
 chmod 0755 "$PREFIX/bin/ops-platform"
-cp -a "$BUNDLE/tree/." "$PREFIX/tree/"
+cp -a "$BUNDLE/platform/." "$PREFIX/platform/"
 cp -a "$BUNDLE/web/." "$PREFIX/web/"
 cp "$UNIT_SRC" "$PREFIX/deploy/$SERVICE_FILE"
 if [ -f "$BUNDLE/deploy/README.md" ]; then

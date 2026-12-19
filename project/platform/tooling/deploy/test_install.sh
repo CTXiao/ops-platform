@@ -12,14 +12,14 @@ assert_exec() { [ -x "$1" ] || fail "not executable: $1"; }
 assert_contains() { grep -q -- "$2" "$1" || fail "$1 does not contain: $2"; }
 
 BUNDLE=$TMP/bundle
-mkdir -p "$BUNDLE/bin" "$BUNDLE/tree/core/store/schema" "$BUNDLE/web" "$BUNDLE/conf" "$BUNDLE/deploy"
+mkdir -p "$BUNDLE/bin" "$BUNDLE/platform/core/store/schema" "$BUNDLE/web" "$BUNDLE/conf" "$BUNDLE/deploy"
 cat > "$BUNDLE/bin/ops-platform" <<'EOF'
 #!/bin/sh
 echo v1
 EOF
 chmod 0755 "$BUNDLE/bin/ops-platform"
-printf '%s\n' '{"schema_version":"2.0"}' > "$BUNDLE/tree/00_manifest.json"
-: > "$BUNDLE/tree/core/store/schema/001_init.sql"
+printf '%s\n' '{"schema_version":"2.0"}' > "$BUNDLE/platform/00_manifest.json"
+: > "$BUNDLE/platform/core/store/schema/001_init.sql"
 printf '<html>ok</html>\n' > "$BUNDLE/web/index.html"
 printf 'server: {}\n' > "$BUNDLE/conf/config.example.yaml"
 cp "$HERE/install.sh" "$HERE/ops-platform.service" "$HERE/README.md" "$BUNDLE/deploy/"
@@ -44,7 +44,7 @@ run_install() {
 
 run_install --no-start
 assert_exec "$PREFIX/bin/ops-platform"
-assert_file "$PREFIX/tree/00_manifest.json"
+assert_file "$PREFIX/platform/00_manifest.json"
 assert_file "$PREFIX/web/index.html"
 assert_file "$PREFIX/deploy/ops-platform.service"
 assert_contains "$TMP/systemd/ops-platform.service" "$PREFIX"

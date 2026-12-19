@@ -1,4 +1,7 @@
 PYTHON ?= python
+GOOS ?= linux
+GOARCH ?= amd64
+VERSION ?= 0.1.0
 
 .PHONY: check quick validate test status index build backend frontend package
 
@@ -29,5 +32,6 @@ backend:
 frontend:
 	cd core/shell && npm run build
 
-package: build frontend
-	./tooling/deploy/package.sh
+package: frontend
+	cd core && CGO_ENABLED=0 GOOS=$(GOOS) GOARCH=$(GOARCH) go build -o ../bin/ops-platform-linux ./cmd/ops-platform
+	./tooling/deploy/package.sh $(VERSION) --binary bin/ops-platform-linux

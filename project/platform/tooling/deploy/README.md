@@ -7,7 +7,7 @@
 ```text
 ops-platform-<version>/
   bin/ops-platform
-  tree/                 # manifest、workflow、schema 的运行时副本
+  platform/             # 部署时复制的平台目录（概念 tree 的运行时副本，不是新实体）
   web/                  # 前端构建产物
   conf/config.example.yaml
   deploy/install.sh
@@ -16,17 +16,19 @@ ops-platform-<version>/
   VERSION
 ```
 
-安装后默认根：`/opt/ops-platform/{bin,tree,web,conf,data,deploy}`。
+安装后默认根：`/opt/ops-platform/{bin,platform,web,conf,data,deploy}`。
+
+> `platform/` 是 `project/platform` 在目标机上的运行时副本，只用于二进制读取 manifest、workflow 与 schema；它不是第二真相源，也不新增实体。
 
 ## 构建离线包
 
 ```sh
 cd project/platform
-make build
-make frontend
-./tooling/deploy/package.sh 0.1.0
+make package
 # 产物：outputs/output_project/deploy/ops-platform-0.1.0.tar.gz
 ```
+
+`make package` 交叉编译 `linux/amd64` 二进制；只在本机调试时才用 `bin/ops-platform`（宿主平台）。
 
 目标机解包后：
 
@@ -70,15 +72,15 @@ curl -fsS -H 'X-Forwarded-User: alice' -H 'X-Forwarded-Groups: ops-read' \
 
 ## 升级与回滚
 
-- 直接对新包执行 `install.sh`；脚本先备份旧 `bin/tree/web` 到 `<prefix>/.backup/<时间戳>/`，再替换。
+- 直接对新包执行 `install.sh`；脚本先备份旧 `bin/platform/web` 到 `<prefix>/.backup/<时间戳>/`，再替换。
 - `data/` 与 `conf/` 不覆盖；已有 `conf/ops-platform.env` 会保留。
-- unit 启动失败时脚本自动恢复上一份 `bin/tree/web` 并重启服务。
+- unit 启动失败时脚本自动恢复上一份 `bin/platform/web` 并重启服务。
 - 手工回滚：
 
 ```sh
 sudo systemctl stop ops-platform
-sudo rm -rf /opt/ops-platform/{bin,tree,web}
-sudo cp -a /opt/ops-platform/.backup/<时间戳>/{bin,tree,web} /opt/ops-platform/
+sudo rm -rf /opt/ops-platform/{bin,platform,web}
+sudo cp -a /opt/ops-platform/.backup/<时间戳>/{bin,platform,web} /opt/ops-platform/
 sudo systemctl start ops-platform
 ```
 

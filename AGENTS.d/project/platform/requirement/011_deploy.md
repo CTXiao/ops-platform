@@ -4,7 +4,7 @@ owner: dev
 batch: B05
 labels: deploy
 priority: p2
-updated: 2026-12-18
+updated: 2026-12-19
 depends: —
 scope: project/platform/tooling/deploy/**, project/platform/conf/**, project/platform/00_manifest.json, project/platform/Makefile
 source: human 2026-12-15：离线单目录、一键注册服务；2026-12-16 确认落地时再定；2026-12-18 human 确认先做
@@ -25,9 +25,9 @@ decisions: D0014
 
 ## 设计要点
 
-- 安装根：`--prefix` 指定，默认 `/opt/ops-platform/{bin,tree,web,conf,data}`；`tree/` 是 manifest 与 schema 的运行时副本，`web/` 是前端构建产物，`data/` 不在包内。
-- 包内：`bin/ops-platform`、`tree/`、`web/`、`conf/config.example.yaml`、`deploy/{install.sh,ops-platform.service,README.md}`。
-- 服务：`ops-platform.service`，`ExecStart=/opt/ops-platform/bin/ops-platform -tree ... -web ... -db ... -schema ...`，`WorkingDirectory=/opt/ops-platform`。
+- 安装根：`--prefix` 指定，默认 `/opt/ops-platform/{bin,platform,web,conf,data}`；`platform/` 是 `project/platform` 的运行时副本（概念 tree 的落地，不是新实体），`web/` 是前端构建产物，`data/` 不在包内。
+- 包内：`bin/ops-platform`、`platform/`、`web/`、`conf/config.example.yaml`、`deploy/{install.sh,ops-platform.service,README.md}`。
+- 服务：`ops-platform.service`，`ExecStart=/opt/ops-platform/bin/ops-platform -tree /opt/ops-platform/platform ...`；`-tree` 只是二进制参数名，指向部署的平台目录。
 - 升级：先备份 `conf/data`，替换 `bin` 与部署脚本，`data/conf` 原地保留；失败回滚上一版本 `bin`。
 - 离线：安装包自带二进制与前端静态文件，不访问网络。
 
