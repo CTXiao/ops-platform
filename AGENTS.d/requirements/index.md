@@ -33,6 +33,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 make index
 | 022 | [移除 extension 示例](022_removeextension.md) | done | dev | p2 | B07 | project | cleanup,extension | 2/2 |
 | 023 | [角色帽子化与角色细则合并](023_rolehat.md) | done | lead | p1 | B08 | agent, workspace | process, roles | 4/4 |
 | 024 | [跨维度需求入口（Phase 1）](024_requirementslayer.md) | done | lead | p1 | B09 | workspace, project, agent | process, requirements | 4/4 |
+| 025 | [决策层跨维度（Phase 2）](025_decisionlayer.md) | done | lead | p1 | B10 | workspace, project, agent | process, decisions | 4/4 |
 
 ## 维度
 
@@ -42,7 +43,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 make index
 |---|---|
 | agent | 023 |
 | project | 000,001,003,005,006,007,008,009,010,013,017,019,020,022 |
-| workspace | 002,004,011,012,014,015,016,018,021,024 |
+| workspace | 002,004,011,012,014,015,016,018,021,024,025 |
 
 ## 分组
 
@@ -60,6 +61,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 make index
 | B07 | landed | 否 | 022 | — |
 | B08 | landed | 否 | 023 | — |
 | B09 | landed | 否 | 024 | — |
+| B10 | landed | 否 | 025 | — |
 
 ## 口径
 

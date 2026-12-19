@@ -13,7 +13,7 @@ WORKSPACE = Path(__file__).resolve().parents[4]
 REQ_DIR = WORKSPACE / "AGENTS.d/requirements"
 INDEX = REQ_DIR / "index.md"
 PLATFORM_DOCS = WORKSPACE / "AGENTS.d/project/platform"
-DECISION = PLATFORM_DOCS / "decision.md"
+DECISION = WORKSPACE / "AGENTS.d/decisions/decision.md"
 DESIGN_DIR = PLATFORM_DOCS / "design"
 
 STATUS = {"proposed", "accepted", "doing", "done", "dropped"}
@@ -31,7 +31,7 @@ HEADER = re.compile(
     r"^(status|owner|batch|labels|priority|updated|targets|depends|scope|source|decisions|design): (.*)$"
 )
 DECISION_ROW = re.compile(
-    r"^\| (D\d{4}) \| (\d{4}-\d{2}-\d{2}) \| (.*?) \| (.*?) \| (.*?) \| (.*?) "
+    r"^\| (D\d{4}) \| (\d{4}-\d{2}-\d{2}) \| (.*?) \| (.*?) \| (.*?) \| (.*?) \| (.*?) "
     r"\| (landed|pending|superseded|withdrawn) \| (.*?) \| (.*?) \|$"
 )
 DESIGN_HEADER = re.compile(r"^(status|owner|updated|scope|requirements|superseded_by): (.*)$")
@@ -68,7 +68,7 @@ def parse_decisions(errors: list[str]) -> dict[str, dict[str, str]]:
             if line.startswith("| D"):
                 errors.append(f"decision.md: malformed row: {line[:100]}")
             continue
-        did, day, _title, _why, _rejected, landing, status, source, note = m.groups()
+        did, day, target, _title, _why, _rejected, landing, status, source, note = m.groups()
         if did in rows:
             errors.append(f"decision.md: duplicate {did}")
         try:
@@ -77,8 +77,15 @@ def parse_decisions(errors: list[str]) -> dict[str, dict[str, str]]:
             errors.append(f"decision {did}: invalid date {day}")
         if status not in DECISION_STATUS:
             errors.append(f"decision {did}: invalid status {status}")
+        targets = split_list(target)
+        if not targets:
+            errors.append(f"decision {did}: missing target")
+        for item in targets:
+            if item not in TARGETS:
+                errors.append(f"decision {did}: invalid target {item!r}; expected agent|project|workspace")
         rows[did] = {
             "date": day,
+            "target": target.strip(),
             "landing": landing,
             "status": status,
             "source": source.strip(),

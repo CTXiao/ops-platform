@@ -20,7 +20,7 @@ confirmed_by: human
 
 ## 格式
 
-- 唯一来源：`AGENTS.d/project/platform/decision.md`。
+- 唯一来源：`AGENTS.d/decisions/decision.md`。
 - ID 四位补零：`D0001`；只追加、不重排、不复用。
 - 必填：日期、决策、理由、被否方案、落点、状态、来源需求；备注可选。
 - 日期用 `YYYY-MM-DD`，表内按日期与 ID 排序。

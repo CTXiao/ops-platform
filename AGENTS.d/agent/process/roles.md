@@ -28,7 +28,7 @@ confirmed_by: human
 
 | 帽子 | 主要写域 |
 |---|---|
-| lead | `AGENTS.md`、`.agents/`、`AGENTS.d/agent/`、`AGENTS.d/project/platform/{requirement,design,spec}/`、`decision.md`、`archive/`、`outputs/output_agent/lead/` |
+| lead | `AGENTS.md`、`.agents/`、`AGENTS.d/agent/`、`AGENTS.d/requirements/`、`AGENTS.d/decisions/`、`AGENTS.d/project/platform/{design,spec}/`、`archive/`、`outputs/output_agent/lead/` |
 | dev | `project/`、`AGENTS.d/project/platform/design/`、`AGENTS.d/requirements/NNN_*.md` 的 `## 执行项`、`outputs/output_project/`、`outputs/output_agent/dev/` |
 | review | `outputs/output_agent/review/`；其余只读 |
 | release | `AGENTS.d/project/platform/release_<topic>.md`、`outputs/output_agent/release/`；`project/` 只读 |

@@ -71,7 +71,7 @@ decisions: —
 
 - `project/platform/00_manifest.json`（tooling 节点与 kind 取值）。
 - `AGENTS.d/requirements/013_v4compliance.md`（`--next`/`--preflight` 的活样本）。
-- `AGENTS.d/project/platform/decision.md`（D0008 是唯一 pending，用于核对）。
+- `AGENTS.d/decisions/decision.md`（D0008 是唯一 pending，用于核对）。
 - `AGENTS.d/project/platform/design/server_acceptance.md`（唯一 active 设计）。
 
 ## 不读

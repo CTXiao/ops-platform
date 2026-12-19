@@ -160,6 +160,7 @@ def collect_status(root: Path | None = None) -> dict[str, Any]:
                 {
                     "id": did,
                     "date": row["date"],
+                    "target": row["target"],
                     "source": row["source"],
                     "landing": row["landing"],
                     "note": row["note"],
@@ -367,10 +368,11 @@ def render_text(status: dict[str, Any]) -> str:
     for decision in pending:
         did = decision["id"]
         day = decision["date"]
+        target = decision["target"]
         source = decision["source"]
         landing = decision["landing"]
         note = decision["note"] or "—"
-        lines.append(f"- {did} {day} · 来源={source} · 落点={landing} · 备注={note}")
+        lines.append(f"- {did} {day} · target={target} · 来源={source} · 落点={landing} · 备注={note}")
     lines.append("")
 
     designs = status["designs"]

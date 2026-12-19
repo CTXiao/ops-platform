@@ -242,7 +242,7 @@ def _attribute(rel: str) -> tuple[str, str]:
         return "design", meta.get("owner", "") or "—"
     if rel.startswith("AGENTS.d/project/platform/spec/"):
         return "spec", "lead"
-    if rel == "AGENTS.d/project/platform/decision.md":
+    if rel == "AGENTS.d/decisions/decision.md":
         return "platform decision", "lead"
     if rel.startswith("AGENTS.d/project/platform/release_"):
         return "release", "release"

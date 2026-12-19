@@ -29,4 +29,4 @@ decisions: D0002, D0003, D0004, D0005, D0006
 ## 关联
 
 - 决策：D0002–D0006
-- 文档：`AGENTS.d/project/platform/decision.md`
+- 文档：`AGENTS.d/decisions/decision.md`
