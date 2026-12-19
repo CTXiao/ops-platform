@@ -1,58 +1,30 @@
-# 离线部署
+# 部署脚本（备用）
 
-单目录安装、systemd 注册、升级与回滚。部署包不包含 `data/`，升级时保留 `data/` 与 `conf/`。
+> 2026-12-19 起不再产出离线 tar：目标机直接 `git clone` + `make build` / `make frontend` / `make backend`。本目录只保留 `install.sh` 与 systemd unit 作为备用，不排期。
 
-> 2026-12-19 起离线包暂缓：目标机可直接 `git clone` + `make build`/`make frontend`。本目录脚本保留备用，不排期。
+## 安装目录
 
-## 包布局
+`install.sh --prefix` 默认 `/opt/ops-platform`：
+
+- `bin/ops-platform`
+- `platform/`：部署时复制的平台目录（概念 tree 的运行时副本，不是新实体）
+- `web/`：前端构建产物
+- `conf/`、`data/`：安装时创建，升级保留
+- `deploy/`：本目录脚本与 unit
+
+## 使用前提
+
+`--bundle` 指向已准备好的目录，至少包含：
 
 ```text
-ops-platform-<version>/
-  bin/ops-platform
-  platform/             # 部署时复制的平台目录（概念 tree 的运行时副本，不是新实体）
-  web/                  # 前端构建产物
-  conf/config.example.yaml
-  deploy/install.sh
-  deploy/ops-platform.service
-  deploy/README.md
-  VERSION
+bin/ops-platform
+platform/00_manifest.json
+platform/core/store/schema/001_init.sql
+web/index.html
+deploy/ops-platform.service
 ```
 
-安装后默认根：`/opt/ops-platform/{bin,platform,web,conf,data,deploy}`。
-
-> `platform/` 是 `project/platform` 在目标机上的运行时副本，只用于二进制读取 manifest、workflow 与 schema；它不是第二真相源，也不新增实体。
-
-## 构建离线包
-
-```sh
-cd project/platform
-make package
-# 产物：outputs/output_project/deploy/ops-platform-0.1.0.tar.gz
-```
-
-`make package` 交叉编译 `linux/amd64` 二进制；只在本机调试时才用 `bin/ops-platform`（宿主平台）。
-
-目标机解包后：
-
-```sh
-tar -xzf ops-platform-0.1.0.tar.gz
-sudo ./ops-platform-0.1.0/deploy/install.sh --prefix /opt/ops-platform
-```
-
-## 安装参数
-
-| 参数 | 默认 | 说明 |
-|---|---|---|
-| `--prefix DIR` | `/opt/ops-platform` | 安装根，必须是绝对路径 |
-| `--bundle DIR` | `deploy/` 的父目录 | 包根 |
-| `--systemd-dir DIR` | `/etc/systemd/system` | unit 目录 |
-| `--user NAME` | `ops-platform` | 服务用户 |
-| `--group NAME` | `ops-platform` | 服务组 |
-| `--addr ADDR` | `:8080` | 首次安装写入 `conf/ops-platform.env` |
-| `--auth MODE` | `proxy` | `proxy` 或 `off`（仅本地开发） |
-| `--no-systemd` | 关 | 只铺文件，不写/启动 unit |
-| `--no-start` | 关 | 写 unit 并 enable，不启动 |
-| `--skip-user` | 关 | 不创建/不改属主 |
+`install.sh` 不负责构建，只做安装、systemd 注册、升级备份与回滚。
 
 ## 认证
 
@@ -74,7 +46,7 @@ curl -fsS -H 'X-Forwarded-User: alice' -H 'X-Forwarded-Groups: ops-read' \
 
 ## 升级与回滚
 
-- 直接对新包执行 `install.sh`；脚本先备份旧 `bin/platform/web` 到 `<prefix>/.backup/<时间戳>/`，再替换。
+- 直接对新目录执行 `install.sh`；脚本先备份旧 `bin/platform/web` 到 `<prefix>/.backup/<时间戳>/`，再替换。
 - `data/` 与 `conf/` 不覆盖；已有 `conf/ops-platform.env` 会保留。
 - unit 启动失败时脚本自动恢复上一份 `bin/platform/web` 并重启服务。
 - 手工回滚：
@@ -94,12 +66,3 @@ sh tooling/deploy/test_install.sh
 
 测试用临时前缀和伪 `systemctl` 覆盖：安装、升级保留 data/conf、启动失败回滚。
 真实 systemd 的 start/stop/status 仍需在 Linux 目标机验收。
-
-## 卸载
-
-```sh
-sudo systemctl disable --now ops-platform
-sudo rm -f /etc/systemd/system/ops-platform.service
-sudo systemctl daemon-reload
-# 确认已备份 data/ 后再删除安装根
-```
