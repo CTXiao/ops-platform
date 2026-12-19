@@ -29,13 +29,13 @@ confirmed_by: human
 | 帽子 | 主要写域 |
 |---|---|
 | lead | `AGENTS.md`、`.agents/`、`AGENTS.d/agent/`、`AGENTS.d/project/platform/{requirement,design,spec}/`、`decision.md`、`archive/`、`outputs/output_agent/lead/` |
-| dev | `project/`、`AGENTS.d/project/platform/design/`、`AGENTS.d/project/platform/requirement/NNN_*.md` 的 `## 执行项`、`outputs/output_project/`、`outputs/output_agent/dev/` |
+| dev | `project/`、`AGENTS.d/project/platform/design/`、`AGENTS.d/requirements/NNN_*.md` 的 `## 执行项`、`outputs/output_project/`、`outputs/output_agent/dev/` |
 | review | `outputs/output_agent/review/`；其余只读 |
 | release | `AGENTS.d/project/platform/release_<topic>.md`、`outputs/output_agent/release/`；`project/` 只读 |
 
 - 一个路径同一时间只允许一个写 owner。
 - 设计文件的 owner 以文件头 `owner` 为准；同一文件同一时间只有一个写 owner。
-- `requirement/NNN_*.md` 是唯一需求来源；`requirement/index.md` 由脚本生成，禁止手改。
+- `requirements/NNN_*.md` 是唯一需求来源；`requirements/index.md` 由脚本生成，禁止手改。
 - dev 只在自己名下需求的 `## 执行项` 勾选或改状态；需求状态与新增需求仅 lead 写。
 - review 只读，只写评审报告；release 只做冻结/发布，不改代码。
 

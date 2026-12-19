@@ -4,6 +4,7 @@ owner: dev
 batch: B06
 labels: tooling, command
 priority: p2
+targets: project, agent
 updated: 2026-12-18
 depends: 017,019
 scope: project/platform/tooling/check/preflight.py, project/platform/tooling/check/commands.yaml, .agents/skills/ops-publish/SKILL.md, .agents/skills/ops-archive/SKILL.md, .agents/skills/ops-review/SKILL.md, AGENTS.d/agent/process/execution.md
@@ -43,7 +44,7 @@ decisions: —
 1. 工作树有未提交改动时 `preflight.py publish --version 0.1.0` 非 0，并列出脏文件；干净且 quick 绿时为 0。
 2. tag 存在性判定正确：对已存在 tag 返回非 0、不存在返回 0；验证用临时克隆或 `--dry-run`，不在本仓创建/删除 tag。
 3. `preflight.py archive AGENTS.d/archive/<file>.md --dry-run` 列出引用文件行与改写预览，退出后 `git status` 无变化；目标不在 `AGENTS.d/` 或不存在时返回 2。
-4. `preflight.py review` 对当前改动逐文件给归属：`AGENTS.d/.../requirement/017_statusagg.md` 归 requirement/lead 域，`index.md` 同域，`project/` 文件带 manifest owner。
+4. `preflight.py review` 对当前改动逐文件给归属：`AGENTS.d/.../../../requirements/017_statusagg.md` 归 requirement/lead 域，`index.md` 同域，`project/` 文件带 manifest owner。
 5. `commands.yaml` 已登记；`execution.md` 命令面注明 publish/archive/review 的前置命令。
 
 ## 未决

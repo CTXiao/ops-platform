@@ -4,6 +4,7 @@ owner: dev
 batch: B07
 labels: cleanup,extension
 priority: p2
+targets: project
 updated: 2026-12-19
 depends: —
 scope: project/platform/extension/example/**

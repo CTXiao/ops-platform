@@ -4,6 +4,7 @@ owner: dev
 batch: B04
 labels: plugin
 priority: p2
+targets: project
 updated: 2026-12-18
 source: human 2026-12-15：插件与内置统一模型，导入需校验注册；2026-12-16 确认暂无需求；2026-12-18 human 决定暂缓并标 dropped，extension 示例由 022 移除
 -->

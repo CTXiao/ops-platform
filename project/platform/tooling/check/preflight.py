@@ -235,7 +235,7 @@ def _attribute(rel: str) -> tuple[str, str]:
     if rel.startswith("project/"):
         domain, owner = _manifest_owner(WORKSPACE / rel)
         return (domain or "project", owner or "—")
-    if rel.startswith("AGENTS.d/project/platform/requirement/"):
+    if rel.startswith("AGENTS.d/requirements/"):
         return "requirement", "lead"
     if rel.startswith("AGENTS.d/project/platform/design/"):
         meta = status._design_meta(rel[len("AGENTS.d/project/platform/"):])

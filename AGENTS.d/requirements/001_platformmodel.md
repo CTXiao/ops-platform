@@ -4,6 +4,7 @@ owner: lead
 batch: B01
 labels: structure, naming
 priority: p1
+targets: project
 updated: 2026-12-17
 source: human 2026-12-16：目录只放实体、命名不带分隔符、按命名空间分类
 decisions: D0001, D0007

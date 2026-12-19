@@ -4,6 +4,7 @@ owner: lead
 batch: B08
 labels: process, roles
 priority: p1
+targets: agent, workspace
 updated: 2026-12-19
 depends: —
 scope: AGENTS.md, AGENTS.d/agent/process/**, .agents/skills/ops-*/SKILL.md, project/platform/tooling/check/status.py

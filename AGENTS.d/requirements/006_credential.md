@@ -4,6 +4,7 @@ owner: lead
 batch: B03
 labels: security
 priority: p2
+targets: project
 updated: 2026-12-18
 source: human 2026-12-16：凭据在服务器/网络/登录都有，问如何区分
 decisions: D0015

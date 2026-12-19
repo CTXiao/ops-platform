@@ -33,7 +33,7 @@ confirmed_by: human
 
 - 目录名：`AGENTS.d` 是唯一允许带点的目录名；其余目录小写单 token。
 - 文件名：小写 topic；允许 `_` 连接多词；`release_<topic>.md`、`_vNN` 为固定后缀。
-- 需求卡：`requirement/<NNN>_<topic>.md`；编号是身份，不是分类。
+- 需求卡：`requirements/<NNN>_<topic>.md`；编号是身份，不是分类。
 - 禁止编号前缀承担分类职责；分类由子目录表达。
 - 禁止 `temp`、`tmp`、`new`、`old`、`final`、`latest` 等临时或模糊词。
 

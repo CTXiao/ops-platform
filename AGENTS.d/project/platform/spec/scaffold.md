@@ -46,7 +46,7 @@ python tooling/scaffold/scaffold.py release v010 --version 0.1.0
 | `dimension` | 维度占位载荷；回写父 manifest 的 `dimensions.path/entry` |
 | `workflow` | `00_manifest.json` + `workflow.yaml`；YAML `id` 直接等于实体 ID |
 | `doc` | 带头部的 Markdown；`doc <kind> <path>`，kind 取 `agent|process|spec|design|archive` |
-| `req` | `requirement/<NNN>_<topic>.md`；随后运行 `make index` 重生成清单 |
+| `req` | `requirements/<NNN>_<topic>.md`；随后运行 `make index` 重生成清单 |
 | `release` | `project/platform/release_<topic>.md` |
 
 ## 约束

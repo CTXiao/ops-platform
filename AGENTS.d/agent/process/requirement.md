@@ -22,7 +22,7 @@ confirmed_by: human
 
 ```text
 human 请求 / 讨论
--> 需求卡（requirement/NNN_topic.md，卡头 front matter）
+-> 需求卡（requirements/NNN_topic.md，卡头 front matter）
 -> 执行项（卡内 `## 执行项`，带 owner/状态/验收）
 -> 新执行会话 + 命令（/ops-build <req>）
 -> 实现 + 验收
@@ -164,4 +164,4 @@ human 请求 / 讨论
 
 ## 引用
 
-- `AGENTS.md` §3；`AGENTS.d/agent/process/execution.md`、`decision.md`、`design.md`；`AGENTS.d/project/platform/requirement/<NNN>_<topic>.md`；`AGENTS.d/project/platform/spec/manifest.md`。
+- `AGENTS.md` §3；`AGENTS.d/agent/process/execution.md`、`decision.md`、`design.md`；`AGENTS.d/requirements/<NNN>_<topic>.md`；`AGENTS.d/project/platform/spec/manifest.md`。

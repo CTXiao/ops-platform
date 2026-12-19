@@ -4,6 +4,7 @@ owner: lead
 batch: B01
 labels: docs
 priority: p1
+targets: workspace
 updated: 2026-12-16
 source: human 2026-12-16：docs 命名歧义、README 双入口、平台文档平铺无分类
 -->

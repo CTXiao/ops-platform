@@ -4,6 +4,7 @@ owner: dev
 batch: B05
 labels: deploy
 priority: p2
+targets: workspace
 updated: 2026-12-19
 depends: —
 scope: project/platform/tooling/deploy/**
@@ -29,5 +30,5 @@ decisions: D0014, D0016, D0017
 
 ## 关联
 
-- 文档：`requirement/013_v4compliance.md`
+- 文档：`requirements/013_v4compliance.md`
 - 决策：D0014、D0016、D0017

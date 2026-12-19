@@ -4,6 +4,7 @@ owner: {{owner}}
 batch: {{batch}}
 labels: {{labels}}
 priority: {{priority}}
+targets: {{targets}}
 updated: {{updated}}
 depends: {{depends}}
 scope: {{scope}}

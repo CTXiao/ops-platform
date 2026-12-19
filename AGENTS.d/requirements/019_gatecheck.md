@@ -4,6 +4,7 @@ owner: dev
 batch: B06
 labels: tooling, gate
 priority: p1
+targets: project
 updated: 2026-12-18
 depends: 017,018
 scope: project/platform/tooling/check/consistency.py, project/platform/tooling/check/check.ps1, project/platform/tooling/check/status.py, project/platform/tooling/scaffold/template/requirement.md, Makefile, AGENTS.d/agent/process/execution.md
@@ -53,7 +54,7 @@ decisions: —
 ## 必读
 
 - `project/platform/tooling/check/consistency.py`、`project/platform/tooling/check/check.ps1`、`Makefile`。
-- `AGENTS.d/project/platform/requirement/017_statusagg.md`（`collect_status` 接口）。
+- `AGENTS.d/requirements/017_statusagg.md`（`collect_status` 接口）。
 
 ## 按需
 

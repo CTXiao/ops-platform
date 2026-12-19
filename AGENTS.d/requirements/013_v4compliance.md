@@ -4,6 +4,7 @@ owner: lead
 batch: B03
 labels: compliance, v4
 priority: p2
+targets: project
 updated: 2026-12-19
 design: design/association.md
 decisions: D0014, D0015, D0017

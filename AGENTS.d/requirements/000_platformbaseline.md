@@ -4,6 +4,7 @@ owner: lead
 batch: B00
 labels: baseline, platform
 priority: p1
+targets: project
 updated: 2026-12-17
 source: human 2026-12-16：平台基线选型需要单一来源，避免决策来源写成 platform
 decisions: D0002, D0003, D0004, D0005, D0006

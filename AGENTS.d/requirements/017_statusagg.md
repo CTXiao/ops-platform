@@ -4,6 +4,7 @@ owner: dev
 batch: B06
 labels: tooling, status
 priority: p1
+targets: project
 updated: 2026-12-18
 depends: —
 scope: project/platform/tooling/check/status.py, project/platform/tooling/check/commands.yaml, Makefile, .agents/skills/ops-status/SKILL.md
@@ -69,7 +70,7 @@ decisions: —
 ## 按需
 
 - `project/platform/00_manifest.json`（tooling 节点与 kind 取值）。
-- `AGENTS.d/project/platform/requirement/013_v4compliance.md`（`--next`/`--preflight` 的活样本）。
+- `AGENTS.d/requirements/013_v4compliance.md`（`--next`/`--preflight` 的活样本）。
 - `AGENTS.d/project/platform/decision.md`（D0008 是唯一 pending，用于核对）。
 - `AGENTS.d/project/platform/design/server_acceptance.md`（唯一 active 设计）。
 

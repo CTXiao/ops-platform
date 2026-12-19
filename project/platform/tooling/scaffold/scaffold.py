@@ -253,7 +253,7 @@ def cmd_workflow(args) -> None:
 
 
 def cmd_requirement(args) -> None:
-    req_dir = AGENTS_D / "project/platform/requirement"
+    req_dir = AGENTS_D / "requirements"
     req_dir.mkdir(parents=True, exist_ok=True)
     existing = sorted(p.name for p in req_dir.glob("[0-9][0-9][0-9]_*.md"))
     next_id = "001" if not existing else f"{int(existing[-1][:3]) + 1:03d}"
@@ -273,6 +273,7 @@ def cmd_requirement(args) -> None:
                 "batch": args.batch,
                 "labels": args.labels,
                 "priority": args.priority,
+                "targets": args.targets,
                 "updated": datetime.date.today().isoformat(),
                 "depends": args.depends,
                 "scope": args.scope,
@@ -370,6 +371,7 @@ def main(argv: list[str] | None = None) -> int:
     req.add_argument("--depends", default="—")
     req.add_argument("--scope", default="—")
     req.add_argument("--source", default="human 请求")
+    req.add_argument("--targets", default="project", help="agent, project, workspace; comma separated")
     req.add_argument("--design", default="—")
     req.add_argument("--decisions", default="—")
     req.add_argument("--labels", default="—")

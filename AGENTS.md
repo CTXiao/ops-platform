@@ -10,7 +10,7 @@ confirmed_by: human
 
 ## 1. 硬边界
 
-- 优先级：human 明确指令 > 本文件 > `AGENTS.d/agent/process/roles.md` > `AGENTS.d/project/platform/**` > 局部说明。
+- 优先级：human 明确指令 > 本文件 > `AGENTS.d/agent/process/roles.md` > `AGENTS.d/requirements/**` > `AGENTS.d/project/platform/**` > 局部说明。
 - 冲突、缺信息、目标路径未登记：停止写入，报告 lead。
 - 工作区根 = 本文件所在目录；唯一 Git 根 = 工作区根；禁止子仓库。
 - 根目录只允许：`AGENTS.md`、`.gitignore`、`.git/`、`.agents/`、`AGENTS.d/`、`project/`、`outputs/`。
@@ -33,8 +33,8 @@ confirmed_by: human
 | Git 提交 | `AGENTS.d/agent/process/git.md` |
 | 平台契约 | `AGENTS.d/project/platform/spec/` |
 | 决策落点 | `AGENTS.d/project/platform/decision.md` |
-| 需求清单 | `AGENTS.d/project/platform/requirement/index.md` |
-| 执行项与进度 | `AGENTS.d/project/platform/requirement/NNN_*.md` 的 `## 执行项` |
+| 需求清单 | `AGENTS.d/requirements/index.md` |
+| 执行项与进度 | `AGENTS.d/requirements/NNN_*.md` 的 `## 执行项` |
 | 设计真相 | `AGENTS.d/project/platform/design/` |
 | 历史 | `AGENTS.d/archive/`；仅追溯 |
 

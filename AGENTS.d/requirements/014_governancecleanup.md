@@ -4,6 +4,7 @@ owner: lead
 batch: B03
 labels: docs, structure, governance
 priority: p1
+targets: workspace
 updated: 2026-12-17
 source: human 2026-12-17：全量整改目录、决策、生命周期与 manifest
 decisions: D0012
@@ -32,7 +33,7 @@ decisions: D0012
 - [x] 修 scaffold/release 旧路径 | owner=lead | 状态=done | 验收=scaffold 不再生成 status/spec/domain/history
 - [x] decision 表加日期、补零 ID、withdrawn、来源与落点 | owner=lead | 状态=done | 验收=consistency.py 校验通过
 - [x] 新增 process/decision.md 与 process/design.md | owner=lead | 状态=done | 验收=AGENTS.md 路由可解析
-- [x] 需求 000/014 建卡，005 补执行项，013 挂源 | owner=lead | 状态=done | 验收=requirement/index.md 新鲜
+- [x] 需求 000/014 建卡，005 补执行项，013 挂源 | owner=lead | 状态=done | 验收=requirements/index.md 新鲜
 - [x] AGENTS.md 减薄，规则下沉 | owner=lead | 状态=done | 验收=无重复规则，路由完整
 - [x] 维度 manifest 收敛 | owner=lead | 状态=done | 验收=manifest 数 70→28，validator 通过
 - [x] 校验器、模板、文档同步 | owner=lead | 状态=done | 验收=make check 通过

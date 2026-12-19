@@ -4,6 +4,7 @@ owner: lead
 batch: B02
 labels: process
 priority: p0
+targets: workspace
 updated: 2026-12-17
 source: human 2026-12-16：缺需求目录与清单；backlog 被动、疑似残留；讨论结论应转需求；改为卡即 issue
 decisions: D0011
@@ -27,4 +28,4 @@ decisions: D0011
 
 ## 关联
 
-- 文档：`requirement/index.md`、`process/requirement.md`
+- 文档：`requirements/index.md`、`process/requirement.md`

@@ -4,6 +4,7 @@ owner: lead
 batch: B03
 labels: docs, structure
 priority: p1
+targets: workspace
 updated: 2026-12-18
 source: human 2026-12-18：AGENTS.md 缩减，按条件访问内容独立到 process 子目录
 -->

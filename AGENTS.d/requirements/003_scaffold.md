@@ -4,6 +4,7 @@ owner: lead
 batch: B02
 labels: tooling
 priority: p1
+targets: project
 updated: 2026-12-17
 source: human 2026-12-16：模板应复用、JSON 应走 schema、避免手写漂移
 decisions: D0003, D0010

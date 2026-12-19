@@ -4,6 +4,7 @@ owner: lead
 batch: B02
 labels: docs, tooling
 priority: p1
+targets: workspace
 updated: 2026-12-18
 source: human 2026-12-16：文档迁移后需要自动发现悬空引用
 -->

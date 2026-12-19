@@ -12,5 +12,5 @@ user-invocable: true
 
 1. 校验工作区根、`AGENTS.md`、帽子 `lead`。
 2. 运行 `python project/platform/tooling/check/consistency.py --write`。
-3. 只写 `AGENTS.d/project/platform/requirement/index.md`；不改卡、不改代码。
+3. 只写 `AGENTS.d/requirements/index.md`；不改卡、不改代码。
 4. 报告重生成结果和差异摘要。

@@ -19,7 +19,7 @@ updated: 2026-12-16
 -->
 
 - 必填：`status`、`owner`、`updated`。
-- 例外：需求卡 `project/platform/requirement/NNN_*.md` 用 `status` 表示需求生命周期（`proposed|accepted|doing|done|dropped`），并额外带 `batch`、`labels`、`priority`；`index.md` 为生成物，不手工编辑。
+- 例外：需求卡 `requirements/NNN_*.md` 用 `status` 表示需求生命周期（`proposed|accepted|doing|done|dropped`），并额外带 `batch`、`labels`、`priority`；`index.md` 为生成物，不手工编辑。
 - `source`：派生来源。
 - `superseded_by`：被替代文件，同时把本文件改 `archived`。
 - `confirmed_by: human`：规范类变更经 human 确认后写。

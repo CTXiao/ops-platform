@@ -22,10 +22,10 @@ confirmed_by: human
 
 ```text
 AGENTS.d/
+├── requirements/              # 跨维度需求卡 + 生成清单
 ├── agent/                     # 通用：怎么做
 │   └── process/               # 需求、变更、诊断、文档、决策、设计、执行、工作区、角色、工作流、Git
 ├── project/platform/          # 本项目：做过什么、为什么
-│   ├── requirement/           # 需求卡 + 生成清单
 │   ├── design/                # 跨需求设计（当前真相）
 │   ├── spec/                  # 平台规范/契约
 │   ├── decision.md
@@ -34,7 +34,7 @@ AGENTS.d/
 └── raw/                       # L3 证据；忽略，不入库
 ```
 
-- `agent/` 只放工作方式；`project/` 只放平台事实；两者不互相复制。
+- `agent/` 放工作方式；`requirements/` 放跨维度需求；`project/` 放平台事实；三者不互相复制。
 - `archive/` 只读；`raw/` 不默认读、不作为规则来源。
 - 决策、设计、执行、角色、工作流的细节见 `process/` 对应文件。
 
@@ -59,7 +59,7 @@ project/platform/
 
 - 规则、流程、角色方法：`AGENTS.d/agent/`。
 - 平台规范/契约：`AGENTS.d/project/platform/spec/`。
-- 需求、设计、决策、发布：`AGENTS.d/project/platform/`。
+- 需求：`AGENTS.d/requirements/`；设计、决策、发布：`AGENTS.d/project/platform/`。
 - 代码、manifest、测试：`project/platform/<namespace>/`。
 - 项目本地命令：`.agents/skills/ops-*/SKILL.md`。
 - 过程产物：`outputs/output_agent/<hat>/`、`outputs/output_project/`。

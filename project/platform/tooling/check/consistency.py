@@ -10,7 +10,7 @@ from datetime import date
 from pathlib import Path
 
 WORKSPACE = Path(__file__).resolve().parents[4]
-REQ_DIR = WORKSPACE / "AGENTS.d/project/platform/requirement"
+REQ_DIR = WORKSPACE / "AGENTS.d/requirements"
 INDEX = REQ_DIR / "index.md"
 PLATFORM_DOCS = WORKSPACE / "AGENTS.d/project/platform"
 DECISION = PLATFORM_DOCS / "decision.md"
@@ -20,6 +20,7 @@ STATUS = {"proposed", "accepted", "doing", "done", "dropped"}
 PRIORITY = {"p0", "p1", "p2"}
 TASK_STATUS = {"open", "doing", "blocked", "done"}
 ROLES = {"lead", "dev", "review", "release", "human"}
+TARGETS = {"agent", "project", "workspace"}
 DECISION_STATUS = {"landed", "pending", "superseded", "withdrawn"}
 DESIGN_STATUS = {"draft", "active", "superseded", "archived"}
 TASK = re.compile(r"^- \[( |x)\] (.+?)(?:\s*\|\s*(.*))?$")
@@ -27,7 +28,7 @@ CARD = re.compile(r"^(\d{3})_[a-z0-9]+\.md$")
 ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 TASK_REF = re.compile(r"^\d{3}$")
 HEADER = re.compile(
-    r"^(status|owner|batch|labels|priority|updated|depends|scope|source|decisions|design): (.*)$"
+    r"^(status|owner|batch|labels|priority|updated|targets|depends|scope|source|decisions|design): (.*)$"
 )
 DECISION_ROW = re.compile(
     r"^\| (D\d{4}) \| (\d{4}-\d{2}-\d{2}) \| (.*?) \| (.*?) \| (.*?) \| (.*?) "
@@ -198,6 +199,12 @@ def parse_card(path: Path) -> tuple[dict[str, str], list[dict[str, str]], list[s
         errors.append(f"{path.name}: invalid status '{meta['status']}'")
     if meta.get("priority") and meta["priority"] not in PRIORITY:
         errors.append(f"{path.name}: invalid priority '{meta['priority']}'")
+    targets = split_list(meta.get("targets", ""))
+    if not targets:
+        errors.append(f"{path.name}: front matter missing 'targets'")
+    for target in targets:
+        if target not in TARGETS:
+            errors.append(f"{path.name}: invalid target {target!r}; expected agent|project|workspace")
     if meta.get("updated"):
         value = meta["updated"]
         try:
@@ -356,6 +363,27 @@ def group_entries(cards) -> dict[str, list[dict]]:
     return groups
 
 
+def build_target_section(cards) -> list[str]:
+    groups: dict[str, list[str]] = {}
+    for rid, meta, _tasks in cards:
+        targets = split_list(meta.get("targets", ""))
+        primary = targets[0] if targets else "—"
+        groups.setdefault(primary, []).append(rid)
+    lines = [
+        "## 维度",
+        "",
+        "按主 target 分组；多 target 卡见主表。",
+        "",
+        "| 维度 | 卡 |",
+        "|---|---|",
+    ]
+    order = ["agent", "project", "workspace"]
+    for target in order + sorted(set(groups) - set(order)):
+        if target in groups:
+            lines.append(f"| {target} | {','.join(groups[target])} |")
+    return lines
+
+
 def build_group_section(cards) -> list[str]:
     groups = group_entries(cards)
     lines = [
@@ -390,9 +418,10 @@ def build_index(cards: list[tuple[str, dict[str, str], list[dict[str, str]]]]) -
         done = sum(1 for t in tasks if t["done"] == "x")
         progress = f"{done}/{len(tasks)}" if tasks else "—"
         title = meta.get("title", "")
+        targets = ", ".join(split_list(meta.get("targets", "")))
         rows.append(
             f"| {rid} | [{title}]({meta['file']}) | {meta['status']} | {meta['owner']} | "
-            f"{meta['priority']} | {meta['batch']} | {meta['labels']} | {progress} |"
+            f"{meta['priority']} | {meta['batch']} | {targets} | {meta['labels']} | {progress} |"
         )
     head = [
         "<!--",
@@ -403,9 +432,11 @@ def build_index(cards: list[tuple[str, dict[str, str], list[dict[str, str]]]]) -
         "",
         "由需求卡生成，勿手工编辑。状态与执行项以卡为准。",
         "",
-        "| ID | 需求 | 状态 | owner | 优先级 | 批次 | 标签 | 执行项 |",
-        "|---|---|---|---|---|---|---|---|",
+        "| ID | 需求 | 状态 | owner | 优先级 | 批次 | 维度 | 标签 | 执行项 |",
+        "|---|---|---|---|---|---|---|---|---|",
         *rows,
+        "",
+        *build_target_section(cards),
         "",
         *build_group_section(cards),
         "",
@@ -522,9 +553,9 @@ def main() -> int:
     if args.write:
         INDEX.write_text(expected + "\n", encoding="utf-8", newline="\n")
     elif not INDEX.exists():
-        errors.append("requirement/index.md missing; run make index")
+        errors.append("requirements/index.md missing; run make index")
     elif INDEX.read_text(encoding="utf-8").rstrip() != expected.rstrip():
-        errors.append("requirement/index.md is stale; run make index")
+        errors.append("requirements/index.md is stale; run make index")
 
     for message in errors:
         print(f"ERROR {message}")

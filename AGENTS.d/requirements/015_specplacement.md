@@ -4,6 +4,7 @@ owner: lead
 batch: B03
 labels: docs, structure, execution
 priority: p1
+targets: workspace, agent
 updated: 2026-12-17
 source: human 2026-12-17：spec 归位、需求卡规则化、执行命令/skill 边界
 -->

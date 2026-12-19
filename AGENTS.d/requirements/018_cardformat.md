@@ -4,9 +4,10 @@ owner: lead
 batch: B06
 labels: process, format
 priority: p1
+targets: workspace
 updated: 2026-12-18
 depends: —
-scope: AGENTS.d/agent/process/requirement.md, AGENTS.d/project/platform/requirement/00[0-9]_*.md, AGENTS.d/project/platform/requirement/01[0-6]_*.md, project/platform/tooling/scaffold/template/requirement.md
+scope: AGENTS.d/agent/process/requirement.md, AGENTS.d/requirements/00[0-9]_*.md, AGENTS.d/requirements/01[0-6]_*.md, project/platform/tooling/scaffold/template/requirement.md
 source: human 2026-12-18：P1 整理；blocked 原因与 updated 无法机读（017 分析）
 design: —
 decisions: —
@@ -29,7 +30,7 @@ decisions: —
 
 ## 范围
 
-- 包含：`AGENTS.d/agent/process/requirement.md`、`requirement/000–016` 卡头（`updated`）、`requirement/017–021` 卡头（`depends`/`scope`）、013 的两条执行项、`tooling/scaffold/template/requirement.md`。
+- 包含：`AGENTS.d/agent/process/requirement.md`、`requirements/000–016` 卡头（`updated`）、`requirements/017–021` 卡头（`depends`/`scope`）、013 的两条执行项、`tooling/scaffold/template/requirement.md`。
 - 不含：`consistency.py` 校验实现（019）、分组状态机与计划命令（021）、索引生成逻辑、设计文件、决策表、执行项标题与验收内容。
 
 ## 约束
@@ -60,8 +61,8 @@ decisions: —
 
 ## 按需
 
-- `AGENTS.d/project/platform/requirement/013_v4compliance.md`（唯一带 blocked 的卡）。
-- `AGENTS.d/project/platform/requirement/index.md`（确认迁移后清单不变）。
+- `AGENTS.d/requirements/013_v4compliance.md`（唯一带 blocked 的卡）。
+- `AGENTS.d/requirements/index.md`（确认迁移后清单不变）。
 
 ## 不读
 
