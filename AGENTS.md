@@ -10,7 +10,7 @@ confirmed_by: human
 
 ## 1. 硬边界
 
-- 优先级：human 明确指令 > 本文件 > 同维度具体规则（`agent/rules`、`workspace/rules`、`project/methods`、`requirements`、`decisions`） > `AGENTS.d/project/**` > 局部说明；跨维度冲突停下裁决。
+- 优先级：human 明确指令 > 本文件 > 同维度具体规则（`agent/rules`、`agent/methods`、`workspace/rules`、`workspace/methods`、`requirements`、`decisions`） > `AGENTS.d/project/spec`、`AGENTS.d/project/design` > 局部说明；跨维度冲突停下裁决。
 - 冲突、缺信息、目标路径未登记：停止写入，报告 lead。
 - 工作区根 = 本文件所在目录；唯一 Git 根 = 工作区根；禁止子仓库。
 - 根目录只允许：`AGENTS.md`、`.gitignore`、`.git/`、`.agents/`、`AGENTS.d/`、`project/`、`outputs/`。
@@ -23,10 +23,10 @@ confirmed_by: human
 | 任务 | 必读 |
 |---|---|
 | 需求、执行项、分类 | `AGENTS.d/requirements/method.md` |
-| 变更、迁移、兼容、回滚 | `AGENTS.d/project/methods/change.md` |
-| 故障、根因、回归 | `AGENTS.d/project/methods/diagnosis.md` |
+| 变更、迁移、兼容、回滚 | `AGENTS.d/agent/methods/change.md` |
+| 故障、根因、回归 | `AGENTS.d/agent/methods/diagnosis.md` |
 | 文档、写作、归档 | `AGENTS.d/workspace/methods/document.md` |
-| 决策、设计 | `AGENTS.d/decisions/method.md`、`AGENTS.d/project/methods/design.md` |
+| 决策、设计 | `AGENTS.d/decisions/method.md`、`AGENTS.d/agent/methods/design.md` |
 | 目录、放置、命名 | 本文件 §2.3 |
 | 角色、写范围 | `AGENTS.d/agent/rules/roles.md` |
 | 从卡执行、命令、skill | `AGENTS.d/agent/methods/execution.md`、`.agents/skills/ops-*/SKILL.md` |
@@ -49,8 +49,9 @@ confirmed_by: human
 ### 2.3 放置
 
 - `AGENTS.d/requirements/`、`decisions/` 在三维之前；`agent/`、`project/`、`workspace/` 是平级维度。
-- 四类知识按分工放：`rules/` 约束/红线（角色、权限、Git）；`methods/` 怎么做（design/change/diagnosis/workflow/execution/document）；`design/` 当前方案真相；`spec/` 稳定契约（validator 强制）。
-- 各维按实际需要具备上述目录，不强制每个都存在；`project/` 就是项目实例。
+- 四类知识按分工放：`rules/` 约束/红线（agent 角色、workspace Git）；`methods/` AI 工作流方法（agent：design/change/diagnosis/workflow/execution；workspace：document）；`design/` project 当前方案；`spec/` project 稳定契约（validator 强制）。
+- `design` 方法属于 agent 工作流，`design/` 目录是 project 方案；两者不同层。`project/` 就是项目实例。
+- 各维按实际需要具备上述目录，不强制每个都存在。
 - 不建顶层 `methods/`、`archive/`、`raw/`、`layout` 文件；历史进各维 `archive/`。
 - `project/` 是唯一项目事实；`tree` 是抽象，不建目录。
 - 新路径先登记 `AGENTS.d/agent/rules/roles.md` 的写范围。
@@ -62,9 +63,9 @@ confirmed_by: human
 - 接单：读本文件 → §2 → 目标文档；确认 Git 根、分支、工作区。
 - 立契：需求按 `AGENTS.d/requirements/method.md`；缺项停止；无验收不 `accepted`。
 - 实现：从 accepted/doing 卡进入执行会话并声明 `hat: dev`；`/ops-build <req>`；manifest-first。
-- 验证：跑 `project/tooling/check/check.ps1`；失败按 `AGENTS.d/project/methods/diagnosis.md`。
+- 验证：跑 `project/tooling/check/check.ps1`；失败按 `AGENTS.d/agent/methods/diagnosis.md`。
 - 评审、提交、交付：见 `AGENTS.d/agent/methods/execution.md`、`AGENTS.d/workspace/rules/git.md`、`AGENTS.d/agent/rules/roles.md`。
-- 完整阶段与门禁：`AGENTS.d/project/methods/workflow.md`。
+- 完整阶段与门禁：`AGENTS.d/agent/methods/workflow.md`。
 
 ## 4. 红线
 

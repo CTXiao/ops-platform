@@ -35,7 +35,7 @@ decisions: D0025
 
 ## 验收
 
-- `project/rules/` 不存在；四个方法在 `project/methods/`。
+- `project/rules/` 不存在；四个方法在 `agent/methods/`。
 - `agent/rules/` 只留 roles；`agent/methods/execution.md` 存在。
 - `workspace/rules/` 只留 git；`workspace/methods/document.md` 存在。
 - AGENTS.md §2.3 有四类定义；check.ps1 全绿。
@@ -43,7 +43,7 @@ decisions: D0025
 ## 执行项
 
 - [x] 方法下沉到各维 methods/ | owner=lead | 状态=done | 验收=project/agent/workspace methods 齐全
-  - 证据：`AGENTS.d/project/methods/`、`agent/methods/`、`workspace/methods/`。
+  - 证据：`AGENTS.d/agent/methods/`、`agent/methods/`、`workspace/methods/`。
 - [x] 更新 AGENTS.md、卡、决策、skill 引用 | owner=lead | 状态=done | 验收=active 无 project/rules 旧引用
   - 证据：AGENTS.md §2.3 定义四类；引用已替换。
 - [x] 全量门禁 | owner=lead | 状态=done | 验收=check.ps1 ok

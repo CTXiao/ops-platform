@@ -16,7 +16,7 @@ confirmed_by: human
 |---|---|---|---|---|
 | 1 | 接单 | 本文件、`AGENTS.md`、目标文档 | 帽子、写范围、工作区状态 | 帽子已声明；路径已登记 |
 | 2 | 立契 | human 意图、现有卡/manifest/design/decision | `requirements/NNN`；可选 decision | `AGENTS.d/requirements/method.md`；无验收不 accepted |
-| 3 | 设计 | 需求卡、design、spec、decision | design 文档或卡内设计 | `AGENTS.d/project/methods/design.md`；同 scope 单 active |
+| 3 | 设计 | 需求卡、design、spec、decision | design 文档或卡内设计 | `AGENTS.d/agent/methods/design.md`；同 scope 单 active |
 | 4 | 实现 | accepted/doing 卡、design、spec | 代码/manifest、执行项 | `/ops-build <req>`；manifest-first；`check.ps1` |
 | 5 | 验证 | diff、`spec/validation.md` | 命令/结果/证据 | `check.ps1` 通过 |
 | 6 | 评审 | diff、卡、design、spec、证据 | 评审报告 | 无 blocker |
@@ -25,8 +25,8 @@ confirmed_by: human
 
 ## 支线
 
-- 变更：`AGENTS.d/project/methods/change.md`。
-- 诊断：`AGENTS.d/project/methods/diagnosis.md`。
+- 变更：`AGENTS.d/agent/methods/change.md`。
+- 诊断：`AGENTS.d/agent/methods/diagnosis.md`。
 - 新实体/文档骨架：`AGENTS.d/project/spec/scaffold.md`。
 - 归档/替代：`AGENTS.d/workspace/methods/document.md`。
 
@@ -39,4 +39,4 @@ confirmed_by: human
 
 ## 引用
 
-- `AGENTS.md` §2；`AGENTS.d/requirements/method.md`、`AGENTS.d/project/methods/`、`AGENTS.d/agent/rules/`、`AGENTS.d/workspace/rules/`。
+- `AGENTS.md` §2；`AGENTS.d/requirements/method.md`、`AGENTS.d/agent/methods/`、`AGENTS.d/agent/rules/`、`AGENTS.d/workspace/rules/`。

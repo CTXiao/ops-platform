@@ -28,7 +28,7 @@ confirmed_by: human
 
 | 帽子 | 主要写域 |
 |---|---|
-| lead | `AGENTS.md`、`.agents/`、`AGENTS.d/agent/`、`AGENTS.d/workspace/`、`AGENTS.d/project/methods/`、`AGENTS.d/project/archive/`、`AGENTS.d/requirements/`、`AGENTS.d/decisions/`、`AGENTS.d/project/{design,spec}/`、`outputs/output_agent/lead/` |
+| lead | `AGENTS.md`、`.agents/`、`AGENTS.d/agent/`、`AGENTS.d/workspace/`、`AGENTS.d/agent/methods/`、`AGENTS.d/project/archive/`、`AGENTS.d/requirements/`、`AGENTS.d/decisions/`、`AGENTS.d/project/{design,spec}/`、`outputs/output_agent/lead/` |
 | dev | `project/`、`AGENTS.d/project/design/`、`AGENTS.d/requirements/NNN_*.md` 的 `## 执行项`、`outputs/output_project/`、`outputs/output_agent/dev/` |
 | review | `outputs/output_agent/review/`；其余只读 |
 | release | `AGENTS.d/project/release_<topic>.md`、`outputs/output_agent/release/`；`project/` 只读 |
@@ -263,7 +263,7 @@ confirmed_by: human
 - 唯一执行状态冻结和打 tag 的帽。
 - 不执行 `push --force`、`reset --hard`、移动或删除已有 tag。
 - 按 `AGENTS.d/workspace/methods/document.md` 的写作规则复核发布说明：只写事实、命令、结果，不写空话。
-- 发布前按 `AGENTS.d/project/methods/change.md` 复核迁移/回滚；失败按 `diagnosis.md` 留证据。
+- 发布前按 `AGENTS.d/agent/methods/change.md` 复核迁移/回滚；失败按 `diagnosis.md` 留证据。
 
 ### 2. 冻结前
 
