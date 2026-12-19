@@ -1,6 +1,6 @@
 # 部署脚本（备用）
 
-> 2026-12-19 起不再产出离线 tar：目标机直接 `git clone` + `make build` / `make frontend` / `make backend`。本目录只保留 `install.sh` 与 systemd unit 作为备用，不排期。
+> 目标机直接 `git clone` + `make build` / `make frontend` / `make backend` 即可运行；本目录只保留 `install.sh` 与 systemd unit 作为备用，不排期。
 
 ## 安装目录
 
