@@ -46,6 +46,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 consistency.py --write
 | 035 | [命令面与红线收敛](035_commandsurface.md) | done | lead | p2 | B20 | agent, workspace, project | docs, commands, roles | 5/5 | — |
 | 036 | [skill 与规则同步](036_skillsync.md) | done | lead | p1 | B21 | agent, project | skills, docs, tooling | 6/6 | — |
 | 037 | [skill 引用改为全路径](037_skillpaths.md) | done | lead | p2 | B22 | agent | skills, docs | 3/3 | — |
+| 038 | [删除 ops-check 与 ops-refresh](038_skillslim.md) | done | lead | p2 | B23 | agent | skills, commands, cleanup | 3/3 | — |
 
 ## 维度
 
@@ -53,7 +54,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 consistency.py --write
 
 | 维度 | 卡 |
 |---|---|
-| agent | 023,027,028,030,031,032,034,035,036,037 |
+| agent | 023,027,028,030,031,032,034,035,036,037,038 |
 | project | 000,001,003,005,006,007,008,009,010,013,017,019,020,022,029,033 |
 | workspace | 002,004,011,012,014,015,016,018,021,024,025,026 |
 
@@ -86,6 +87,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 consistency.py --write
 | B20 | landed | 否 | 035 | — | — |
 | B21 | landed | 否 | 036 | — | — |
 | B22 | landed | 否 | 037 | — | — |
+| B23 | landed | 否 | 038 | — | — |
 
 ## 口径
 

@@ -41,8 +41,6 @@ confirmed_by: human
 |---|---|---|---|---|---|
 | `/ops-build <req>` | `ops-build` | 是 | dev | 需求号 | 从卡执行；不接受自由文本需求 |
 | `/ops-review <req>` | `ops-review` | 是 | review | 需求号/commit | 只读评审，写报告 |
-| `/ops-check` | `ops-check` | 否 | 任意 | 无 | 跑全量门禁，只报告 |
-| `/ops-refresh` | `ops-refresh` | 否 | lead | 无 | 重生成需求清单 |
 | `/ops-status` | `ops-status` | 否 | 任意 | 无 | 实时输出状态，不落文件 |
 | `/ops-publish <version>` | `ops-publish` | 是 | release | 版本号 | 写发布说明、打 tag |
 | `/ops-archive <path>` | `ops-archive` | 是 | lead | 路径 | 归档/替代，不删除 |
