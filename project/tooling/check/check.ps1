@@ -9,7 +9,7 @@ Assert-Ok "validator"
 Write-Host "[check] validator tests"
 python -m unittest discover -s "$root/tooling/validator" -p "test_*.py"
 Assert-Ok "validator tests"
-Write-Host "[check] requirement consistency (make index to regenerate)"
+Write-Host "[check] requirement consistency (consistency.py --write to regenerate)"
 python "$root/tooling/check/consistency.py"
 Assert-Ok "requirement consistency"
 if (-not $Quick) {

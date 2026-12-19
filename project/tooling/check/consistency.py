@@ -212,14 +212,15 @@ def check_doc_refs(errors: list[str]) -> None:
                     errors.append(f"{rel}:{number}: unknown AGENTS.md section §{match.group(1)}")
             for match in CODE_SPAN.finditer(line):
                 token = match.group(1).strip()
-                if not ROOT_PATH.match(token):
+                path = token.split()[0] if token else ""
+                if not ROOT_PATH.match(path):
                     continue
-                if any(char in token for char in "*<>{}|#") or "..." in token or "://" in token:
+                if any(char in path for char in "*<>{}|#") or "..." in path or "://" in path:
                     continue
-                if token.startswith("outputs/") or "/.git" in token:
+                if path.startswith("outputs/") or "/.git" in path:
                     continue
-                if not (WORKSPACE / token.rstrip("/")).exists():
-                    errors.append(f"{rel}:{number}: missing inline path {token!r}")
+                if not (WORKSPACE / path.rstrip("/")).exists():
+                    errors.append(f"{rel}:{number}: missing inline path {path!r}")
 
 
 def parse_card(path: Path) -> tuple[dict[str, str], list[dict[str, str]], list[str]]:
@@ -620,9 +621,9 @@ def main() -> int:
     if args.write:
         INDEX.write_text(expected + "\n", encoding="utf-8", newline="\n")
     elif not INDEX.exists():
-        errors.append("requirements/index.md missing; run make index")
+        errors.append("requirements/index.md missing; run consistency.py --write")
     elif INDEX.read_text(encoding="utf-8").rstrip() != expected.rstrip():
-        errors.append("requirements/index.md is stale; run make index")
+        errors.append("requirements/index.md is stale; run consistency.py --write")
 
     for message in errors:
         print(f"ERROR {message}")
