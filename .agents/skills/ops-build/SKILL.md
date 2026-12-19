@@ -1,9 +1,3 @@
----
-name: ops-build
-description: 从需求卡执行开发；仅当前工作区。
-disable-model-invocation: true
-user-invocable: true
----
 # ops-build
 
 仅当前工作区。共享契约：`AGENTS.d/agent/methods/execution.md`；需求规则：`AGENTS.d/requirements/method.md`。
@@ -17,21 +11,12 @@ user-invocable: true
 
 ## 启动
 
-- 执行 `AGENTS.d/agent/methods/execution.md` 的启动检查。
-- 本命令额外要求：执行会话声明帽子 `dev`（`hat: dev`）；卡为 `accepted`/`doing`、无 `hold`、且至少一个未完成执行项。
-- 启动前跑 `python project/tooling/check/status.py --preflight <NNN> --hat dev`；非 0 即停并按输出原因处理。
+- 跑 `python project/tooling/check/status.py --preflight <NNN> --hat dev`；非 0 即停并按输出原因处理（卡状态、挂起、未完成项、帽子）。
 - 建议独立会话；当前会话有探索历史则先开新会话。
 
 ## 执行
 
-- 按 `AGENTS.d/agent/methods/execution.md` 的 `## 步骤` 执行。
-- 只改卡声明范围；manifest-first；契约变更按 `AGENTS.d/agent/methods/change.md`。
-- 跑 `project/tooling/check/check.ps1`（Linux：`project/tooling/check/check.sh`）；失败按 `AGENTS.d/agent/methods/diagnosis.md`。
-- 勾执行项；不改需求范围，不自行把卡改成 `accepted`。
-
-## 输出
-
-- 命令、结果、diff、未覆盖项。
+- 启动检查、步骤、范围、门禁、勾选、交付一律按 `AGENTS.d/agent/methods/execution.md`；本命令不另立要求。
 
 ## 停止
 

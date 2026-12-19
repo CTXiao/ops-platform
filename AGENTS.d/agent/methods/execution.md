@@ -28,7 +28,7 @@ confirmed_by: human
 
 1. 校验工作区：`git rev-parse --show-toplevel` 等于工作区根，`AGENTS.md` 存在。
 2. 校验帽子：执行会话声明 `hat: dev`；不要求会话预设为 dev；帽子不对则停。
-3. 校验卡：状态为 `accepted`/`doing`，至少一个未完成执行项；否则停。
+3. 校验卡：状态为 `accepted`/`doing`、无 `hold`、至少一个未完成执行项；否则停。
 4. 读卡与必读链接；列出未决问题；有阻塞项先问。
 5. 只改卡声明的范围；先 manifest/design，再 payload；契约变更按 `AGENTS.d/agent/methods/change.md`。
 6. 跑 `project/tooling/check/check.ps1`；失败按 `AGENTS.d/agent/methods/diagnosis.md` 定位。
