@@ -11,6 +11,7 @@ confirmed_by: human
 - 状态：`pending` 已决定未落地；`landed` 已写入规则/代码；`superseded` 被新决策取代；`withdrawn` 从未落地即放弃。
 - 只追加：推翻旧决策时新增一行并标旧行 `superseded`，不改旧行内容。
 - `来源需求` 必须是已存在的需求号；禁止 `platform` 之类笼统来源。
+- `target` 取 `agent`、`project`、`workspace`，逗号分隔；每行至少一个。
 - ID 四位补零，按创建顺序递增；不重排、不复用。
 
 | ID | 日期 | target | 决策 | 理由 | 被否方案 | 落点 | 状态 | 来源需求 | 备注 |

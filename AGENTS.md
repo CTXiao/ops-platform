@@ -27,7 +27,8 @@ confirmed_by: human
 | 故障、根因、回归 | `AGENTS.d/agent/methods/diagnosis.md` |
 | 文档、写作、归档 | `AGENTS.d/workspace/methods/document.md` |
 | 决策、设计 | `AGENTS.d/decisions/method.md`、`AGENTS.d/agent/methods/design.md` |
-| 目录、放置、命名 | 本文件 §2.3 |
+| 目录、放置 | 本文件 §2.3 |
+| 命名、ID | `AGENTS.d/project/spec/naming.md` |
 | 角色、写范围 | `AGENTS.d/agent/rules/roles.md` |
 | 从卡执行、命令、skill | `AGENTS.d/agent/methods/execution.md`、`.agents/skills/ops-*/SKILL.md` |
 | Git 提交 | `AGENTS.d/workspace/rules/git.md` |
@@ -54,7 +55,7 @@ confirmed_by: human
 - 各维按实际需要具备上述目录，不强制每个都存在。
 - 不建顶层 `methods/`、`archive/`、`raw/`、`layout` 文件；历史进各维 `archive/`。
 - `project/` 是唯一项目事实；`tree` 是抽象，不建目录。
-- 新路径先登记 `AGENTS.d/agent/rules/roles.md` 的写范围。
+- 新路径先登记本文件 §2.3（目录模型）与 `AGENTS.d/agent/rules/roles.md` 的写范围，再创建。
 
 ## 3. 默认流程
 

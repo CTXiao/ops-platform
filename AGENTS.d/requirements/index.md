@@ -40,6 +40,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 make index
 | 029 | [去掉 platform 子目录](029_liftplatform.md) | done | lead | p1 | B14 | project, workspace | project, structure | 4/4 |
 | 030 | [规则/方法/设计/规范分工](030_rulesmethods.md) | done | lead | p1 | B15 | agent, project, workspace | process, structure | 3/3 |
 | 031 | [方法归 agent 工作流](031_methodowner.md) | done | lead | p1 | B16 | agent, project, workspace | process, structure | 3/3 |
+| 032 | [文档一致性修正（第一批）](032_docconsistency.md) | done | lead | p1 | B17 | agent, workspace, project | docs, consistency, cleanup | 9/9 |
 
 ## 维度
 
@@ -47,7 +48,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 make index
 
 | 维度 | 卡 |
 |---|---|
-| agent | 023,027,028,030,031 |
+| agent | 023,027,028,030,031,032 |
 | project | 000,001,003,005,006,007,008,009,010,013,017,019,020,022,029 |
 | workspace | 002,004,011,012,014,015,016,018,021,024,025,026 |
 
@@ -74,6 +75,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 make index
 | B14 | landed | 否 | 029 | — |
 | B15 | landed | 否 | 030 | — |
 | B16 | landed | 否 | 031 | — |
+| B17 | landed | 否 | 032 | — |
 
 ## 口径
 

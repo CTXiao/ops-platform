@@ -10,6 +10,8 @@ confirmed_by: human
 
 来源：`project/tooling/scaffold/scaffold.py`；模板在同目录 `template/`。
 
+以下示例在 `project/` 内执行；在仓库根执行时给脚本路径加 `project/` 前缀。
+
 ## 用法
 
 ```bash
@@ -45,9 +47,9 @@ python tooling/scaffold/scaffold.py release v010 --version 0.1.0
 | `module` | 实体 `00_manifest.json`；每个维度的占位载荷；`status: draft` |
 | `dimension` | 维度占位载荷；回写父 manifest 的 `dimensions.path/entry` |
 | `workflow` | `00_manifest.json` + `workflow.yaml`；YAML `id` 直接等于实体 ID |
-| `doc` | 带头部的 Markdown；`doc <kind> <path>`，kind 取 `agent|process|spec|design|archive` |
-| `req` | `requirements/<NNN>_<topic>.md`；随后运行 `make index` 重生成清单 |
-| `release` | `project/release_<topic>.md` |
+| `doc` | 带头部的 Markdown；`doc <kind> <path>`，kind 取 `agent|spec|design` |
+| `req` | `requirements/<NNN>_<topic>.md`；随后运行 `python project/tooling/check/consistency.py --write` 重生成清单（等价 `make -C project index`） |
+| `release` | `AGENTS.d/project/release_<topic>.md` |
 
 ## 约束
 

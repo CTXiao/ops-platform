@@ -5,7 +5,7 @@ batch: B06
 labels: process, group
 priority: p1
 targets: workspace
-updated: 2026-12-18
+updated: 2026-12-19
 depends: 017,018,019,020
 scope: AGENTS.d/requirements/method.md, AGENTS.d/agent/methods/execution.md, project/tooling/check/consistency.py, project/tooling/check/status.py, project/tooling/check/commands.yaml, Makefile, .agents/skills/ops-deliver/SKILL.md
 source: human 2026-12-18：由立契会话记录组内依赖，分组作为交付与并发单位；落实
@@ -70,7 +70,7 @@ decisions: D0013
 
 ## 不读
 
-- ``、历史聊天。
+- 历史聊天与探索记录（L3 证据）；`outputs/` 中间产物不作输入。
 
 ## 执行项
 

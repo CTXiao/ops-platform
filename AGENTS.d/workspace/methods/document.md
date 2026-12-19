@@ -6,7 +6,7 @@ confirmed_by: human
 -->
 # 文档流程
 
-适用范围：`AGENTS.md` 以外的一切 `AGENTS.d/**/*.md`。
+适用范围：`AGENTS.d/**/*.md`；`AGENTS.md` 的写作规则同样以本文件为准。
 
 ## 文件头
 
@@ -38,6 +38,7 @@ updated: 2026-12-16
 - `active → frozen`：仅 release 在发布时执行。
 - `→ archived`：被替代或规则升级；写原因与替代关系。
 - `frozen`/`archived` 不回 `active`；需要新 `_vNN` 或新 topic，写 `source`。
+- 设计文档额外使用 `superseded`（被新设计取代，写 `superseded_by`），见 `AGENTS.d/agent/methods/design.md`。
 
 ## 对象生命周期
 
@@ -73,7 +74,7 @@ updated: 2026-12-16
 - 表格只做映射；列表只做规则；代码块只放命令与模板。
 - 每条门禁必须有命令或检查项；无检查项的规则删除。
 - 文档首屏给结论或当前状态；细节后置。
-- 多值字段用数组；单值才用 scalar；禁止逗号分隔字符串。
+- manifest/JSON/YAML 的结构字段多值用数组；卡头的 `targets`/`labels`/`depends`/`scope`、决策表的 `target` 沿用逗号分隔约定；禁止在结构数据里用逗号串。
 - 稳定高频检查必须脚本化：默认跑 `make check`，LLM 只解释失败。
 - 证据 = 命令 + 结果摘要 + diff；禁止“应该可以”。
 - 新规则先 `draft`；human 确认后 `active`；旧规则 `archived`。

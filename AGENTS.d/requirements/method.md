@@ -27,7 +27,7 @@ human 请求 / 讨论
 -> 新执行会话 + 命令（/ops-build <req>）
 -> 实现 + 验收
 -> 勾选执行项 + 需求状态 done
--> 生成清单（make index）
+-> 生成清单（consistency.py --write）
 ```
 
 - 讨论结论必须转成需求卡，不能只留在对话。
@@ -74,13 +74,14 @@ human 请求 / 讨论
 
 ## 登记需求
 
-1. `python tooling/scaffold/scaffold.py req <topic>` 生成卡与编号。
-2. 改卡头：`status`、`owner`、`batch`、`labels`、`priority`、`updated`、`depends`、`scope`、`source`。
+1. `python project/tooling/scaffold/scaffold.py req <topic>` 生成卡与编号（工作区根执行）。
+2. 改卡头：`status`、`owner`、`batch`、`labels`、`priority`、`targets`、`updated`、`depends`、`scope`、`source`、`design`、`decisions`。
    - `updated`：当天日期 `YYYY-MM-DD`；任何改卡（含勾执行项）同步更新，不写未来日期。
    - `depends`：同组卡号，逗号分隔（如 `017,018`）；无依赖写 `—`；禁止跨组依赖。
    - `scope`：本卡允许改动的路径 glob，逗号分隔（如 `project/tooling/check/status.py`）；不确定时写目录，不写“全部”。
+   - `targets`：`agent|project|workspace`，逗号分隔；至少一个，第一个为主 target，决定卡在 index 的维度。
 3. 按 `## 需求卡规则` 写正文；不按固定模板填章节。
-4. `make index` 重生成清单；`make check` 校验。
+4. 重生成清单：`python project/tooling/check/consistency.py --write`（工作区根；等价 `make -C project index`）；校验：`project/tooling/check/check.ps1`。
 5. 没有可执行验收的需求不得转 `accepted`。
 
 ## 拆执行项

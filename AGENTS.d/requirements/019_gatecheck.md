@@ -5,7 +5,7 @@ batch: B06
 labels: tooling, gate
 priority: p1
 targets: project
-updated: 2026-12-18
+updated: 2026-12-19
 depends: 017,018
 scope: project/tooling/check/consistency.py, project/tooling/check/check.ps1, project/tooling/check/status.py, project/tooling/scaffold/template/requirement.md, Makefile, AGENTS.d/agent/methods/execution.md
 source: human 2026-12-18：P1 整理；consistency 不校验阻塞原因/updated、check 无快档（017 分析）
@@ -63,7 +63,7 @@ decisions: —
 
 ## 不读
 
-- ``、历史聊天。
+- 历史聊天与探索记录（L3 证据）；`outputs/` 中间产物不作输入。
 
 ## 执行项
 

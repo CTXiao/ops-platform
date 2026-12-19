@@ -32,7 +32,7 @@ confirmed_by: human
 4. 读卡与必读链接；列出未决问题；有阻塞项先问。
 5. 只改卡声明的范围；先 manifest/design，再 payload；契约变更按 `AGENTS.d/agent/methods/change.md`。
 6. 跑 `project/tooling/check/check.ps1`；失败按 `AGENTS.d/agent/methods/diagnosis.md` 定位。
-7. 勾执行项、更新卡状态（仅 owner 范围内）；不自行改需求范围。
+7. 勾执行项（仅本卡 owner 范围）；需求状态由 lead 更新；不自行改需求范围。
 8. 交付：命令、结果、diff、未覆盖项。
 
 ## 命令面

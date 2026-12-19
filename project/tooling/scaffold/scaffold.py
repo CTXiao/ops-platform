@@ -30,10 +30,8 @@ CONTEXTS = {
 }
 DOC_DIRS = {
     "agent": "agent",
-    "process": "agent/process",
     "spec": "project/spec",
     "design": "project/design",
-    "archive": "archive",
 }
 DIMENSION_PAYLOAD = {
     "backend": ("{name}.py", "\"\"\"{title} backend. TODO.\"\"\"\n"),

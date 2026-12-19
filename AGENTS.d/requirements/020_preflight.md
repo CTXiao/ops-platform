@@ -5,7 +5,7 @@ batch: B06
 labels: tooling, command
 priority: p2
 targets: project, agent
-updated: 2026-12-18
+updated: 2026-12-19
 depends: 017,019
 scope: project/tooling/check/preflight.py, project/tooling/check/commands.yaml, .agents/skills/ops-publish/SKILL.md, .agents/skills/ops-archive/SKILL.md, .agents/skills/ops-review/SKILL.md, AGENTS.d/agent/methods/execution.md
 source: human 2026-12-18：P2 整理；review/publish/archive 前置判定靠人工（017 分析）
@@ -65,7 +65,7 @@ decisions: —
 
 ## 不读
 
-- ``、历史聊天。
+- 历史聊天与探索记录（L3 证据）；`outputs/` 中间产物不作输入。
 
 ## 执行项
 

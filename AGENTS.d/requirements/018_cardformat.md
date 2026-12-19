@@ -5,7 +5,7 @@ batch: B06
 labels: process, format
 priority: p1
 targets: workspace
-updated: 2026-12-18
+updated: 2026-12-19
 depends: —
 scope: AGENTS.d/requirements/method.md, AGENTS.d/requirements/00[0-9]_*.md, AGENTS.d/requirements/01[0-6]_*.md, project/tooling/scaffold/template/requirement.md
 source: human 2026-12-18：P1 整理；blocked 原因与 updated 无法机读（017 分析）
@@ -66,7 +66,7 @@ decisions: —
 
 ## 不读
 
-- ``、历史聊天。
+- 历史聊天与探索记录（L3 证据）；`outputs/` 中间产物不作输入。
 
 ## 执行项
 

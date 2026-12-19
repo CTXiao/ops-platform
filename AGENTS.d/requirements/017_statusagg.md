@@ -5,7 +5,7 @@ batch: B06
 labels: tooling, status
 priority: p1
 targets: project
-updated: 2026-12-18
+updated: 2026-12-19
 depends: —
 scope: project/tooling/check/status.py, project/tooling/check/commands.yaml, Makefile, .agents/skills/ops-status/SKILL.md
 source: human 2026-12-18：ops-status 太慢（单次约 12 次工具调用、4 分钟），确认先做状态聚合脚本
@@ -76,7 +76,7 @@ decisions: —
 
 ## 不读
 
-- ``、历史聊天与探索记录（L3 证据，不进执行上下文）。
+- 历史聊天与探索记录（L3 证据，不进执行上下文）；`outputs/` 中间产物不作输入。
 
 ## 执行项
 
