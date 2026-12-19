@@ -6,7 +6,7 @@ confirmed_by: human
 -->
 # 决策
 
-跨需求决策的单一来源，只记录难回滚、会被再次问到的选择。局部取舍写需求卡 `## 决策`；记录规则与状态机见 `AGENTS.d/agent/process/decision.md`。
+跨需求决策的单一来源，只记录难回滚、会被再次问到的选择。局部取舍写需求卡 `## 决策`；记录规则与状态机见 `AGENTS.d/methods/decision.md`。
 
 - 状态：`pending` 已决定未落地；`landed` 已写入规则/代码；`superseded` 被新决策取代；`withdrawn` 从未落地即放弃。
 - 只追加：推翻旧决策时新增一行并标旧行 `superseded`，不改旧行内容。
@@ -25,13 +25,14 @@ confirmed_by: human
 | D0008 | 2026-12-16 | project | 认证默认反向代理鉴权 | 不引入内建账号体系与凭据存储 | 内建 RBAC | `project/platform/core/api` | landed | 010 | 挂 010 执行项 |
 | D0009 | 2026-12-16 | project, workspace | 插件导入与部署形态暂缓，无明确需求时不定方案 | 避免先定方案再找需求 | 先定方案再实现 | `AGENTS.d/requirements/009_plugin.md`、`AGENTS.d/requirements/011_deploy.md` | superseded | 009 | 两卡未确认前不实现 |
 | D0010 | 2026-12-16 | project | manifest `description` 用单句文本成分 | 结构化字段收益低、迁移成本高 | `purpose/scope_in/scope_out` | `project/platform/tooling/validator` | landed | 003 | — |
-| D0011 | 2026-12-16 | workspace | 需求卡即 issue：状态在卡、执行项在卡、清单生成 | 去掉第二套编号与快照 | 清单表格 + backlog 文件 | `AGENTS.d/agent/process/requirement.md`、`project/platform/tooling/check/consistency.py` | landed | 004 | — |
-| D0012 | 2026-12-17 | workspace | 文档治理采用 requirement/decision/design 三时间轴；status 不落盘、history 归档、decision 单文件 | 三种产物生命周期不同，合并会漂移 | 保留 status/history/domain/spec 五目录 | `AGENTS.md`、`AGENTS.d/agent/process/decision.md`、`AGENTS.d/agent/process/design.md` | landed | 014 | 五目录收敛 |
-| D0013 | 2026-12-18 | workspace | batch 即交付分组：B00–B05 为历史批次（闭组），B06 起为会话分组；同时最多一个受约束组 landing | 组内顺序与并发边界必须在立契时可机读，避免多组并行推进 | 先做自动 spawn 编排器、依赖事后从聊天推断 | AGENTS.d/agent/process/requirement.md、project/platform/tooling/check/consistency.py | landed | 021 | legacy 组允许既有 doing 卡收尾 |
+| D0011 | 2026-12-16 | workspace | 需求卡即 issue：状态在卡、执行项在卡、清单生成 | 去掉第二套编号与快照 | 清单表格 + backlog 文件 | `AGENTS.d/methods/requirement.md`、`project/platform/tooling/check/consistency.py` | landed | 004 | — |
+| D0012 | 2026-12-17 | workspace | 文档治理采用 requirement/decision/design 三时间轴；status 不落盘、history 归档、decision 单文件 | 三种产物生命周期不同，合并会漂移 | 保留 status/history/domain/spec 五目录 | `AGENTS.md`、`AGENTS.d/methods/decision.md`、`AGENTS.d/methods/design.md` | landed | 014 | 五目录收敛 |
+| D0013 | 2026-12-18 | workspace | batch 即交付分组：B00–B05 为历史批次（闭组），B06 起为会话分组；同时最多一个受约束组 landing | 组内顺序与并发边界必须在立契时可机读，避免多组并行推进 | 先做自动 spawn 编排器、依赖事后从聊天推断 | AGENTS.d/methods/requirement.md、project/platform/tooling/check/consistency.py | landed | 021 | legacy 组允许既有 doing 卡收尾 |
 | D0014 | 2026-12-18 | project, workspace | 009 插件与 extension 示例暂缓并从当前基线移除；011 离线部署优先落地 | 插件/扩展模型未成熟，先收窄范围；部署是可验证的交付能力 | 继续保留 009/extension 占位并等需求 | `AGENTS.d/requirements/009_plugin.md`、`AGENTS.d/requirements/011_deploy.md`、`AGENTS.d/requirements/013_v4compliance.md` | superseded | 011 | 009 标 dropped；extension 示例已由 022 移除；011 部分由 D0017 取代 |
 | D0015 | 2026-12-18 | project, workspace | 当前只推进 011/022；008 复核未过期、保留待排期；007/005/013 暂缓、006 废弃 | 先收交付与清理，未成熟项不预建；008 有 applicability 数据，保留为有效缺口 | 继续并推 runtime/credential/domain | `AGENTS.d/requirements/005_serveracceptance.md`、`AGENTS.d/requirements/006_credential.md`、`AGENTS.d/requirements/007_execution.md`、`AGENTS.d/requirements/008_rulematch.md`、`AGENTS.d/requirements/013_v4compliance.md` | landed | 011 | 011/022 完成后本轮收口；008 是否接续另定 |
 | D0016 | 2026-12-19 | workspace | 011 离线部署暂缓：目标机直接 git clone + 构建，不产出/使用离线 tar | Linux 目标机已有 Git/Go/Node，离线包维护成本高于收益 | 继续维护 tar 包与离线安装链路 | `AGENTS.d/requirements/011_deploy.md` | superseded | 011 | 由 D0017 取代；部署目录已删除 |
 | D0017 | 2026-12-19 | workspace | 删除 tooling/deploy；部署不属于平台项目本身；011 dropped | 部署脚本是交付环境产物，不应进入源码树；需要时另立交付卡 | 保留 install/systemd 备用 | `AGENTS.d/requirements/011_deploy.md` | landed | 011 | 013 部署项同步移除 |
 | D0018 | 2026-12-19 | agent, workspace | 角色 = 执行帽：由 agent 按步骤声明/切换，不要求 human 指派；四角色细则合并到 process/roles.md | 角色是写范围/门禁/交接物的约定，不是会话身份；减少 human 调度 | 保持会话角色门禁、human 指派切换 | `AGENTS.md`、`AGENTS.d/agent/process/roles.md`、`AGENTS.d/agent/process/execution.md` | landed | 023 | review 独立性仍要求独立 pass |
-| D0019 | 2026-12-19 | workspace, project, agent | 需求是跨维度变更入口：需求迁到 AGENTS.d/requirements，卡头 targets=agent|project|workspace；决策/方法/真相层后续分阶段迁移 | 需求不是 project 子目录；agent/workspace 变更也是需求；单库保持全局 ID 与 index | 三套需求目录或继续放在 project/platform | `AGENTS.d/requirements/`、`AGENTS.d/agent/process/requirement.md`、`project/platform/tooling/check/consistency.py` | landed | 024 | Phase 1 只迁需求层 |
+| D0019 | 2026-12-19 | workspace, project, agent | 需求是跨维度变更入口：需求迁到 AGENTS.d/requirements，卡头 targets=agent|project|workspace；决策/方法/真相层后续分阶段迁移 | 需求不是 project 子目录；agent/workspace 变更也是需求；单库保持全局 ID 与 index | 三套需求目录或继续放在 project/platform | `AGENTS.d/requirements/`、`AGENTS.d/methods/requirement.md`、`project/platform/tooling/check/consistency.py` | landed | 024 | Phase 1 只迁需求层 |
 | D0020 | 2026-12-19 | agent, project, workspace | 决策是跨维度记录：决策表移到 AGENTS.d/decisions，行带 target；保持单表全局 ID | 全局 ID/引用/单表解析不适合按维度拆表 | 三套决策目录 | `AGENTS.d/decisions/decision.md`、`project/platform/tooling/check/consistency.py`、`project/platform/tooling/check/status.py` | landed | 025 | Phase 2 只迁决策层 |
+| D0021 | 2026-12-19 | agent, project, workspace | requirement/decision/design/change/diagnosis/workflow 是跨维度方法，独立到 AGENTS.d/methods/ | 方法被所有维度使用，放 agent/process 会误导归属 | 继续留在 agent/process 或分散到各维度 | `AGENTS.d/methods/`、`AGENTS.d/agent/process/roles.md` | landed | 026 | Phase 3 只迁方法层 |

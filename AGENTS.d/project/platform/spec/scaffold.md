@@ -30,7 +30,7 @@ python tooling/scaffold/scaffold.py workflow k8s certrotate --title 证书轮换
 python tooling/scaffold/scaffold.py doc spec backup --title 备份规范
 python tooling/scaffold/scaffold.py doc design postgres_acceptance --title PostgreSQL 接维 --owner dev
 
-# 新需求（只生成卡头与标题；正文按 process/requirement.md 规则写）
+# 新需求（只生成卡头与标题；正文按 AGENTS.d/methods/requirement.md 规则写）
 python tooling/scaffold/scaffold.py req backup --title 备份规范 --batch B06 \
   --source "human 2026-12-17：备份缺失"
 
@@ -54,7 +54,7 @@ python tooling/scaffold/scaffold.py release v010 --version 0.1.0
 - 目标已存在直接失败；不覆盖。
 - 名称必须是单 token `[a-z][a-z0-9]*`；context 必须属于固定集合。
 - 文档与 manifest 默认 `draft`；需求卡默认 `proposed`；占位 `TODO` 必须替换后才能转 `active`。
-- 生成后必须跑 `make check`；失败按 `process/diagnosis.md` 处理。
+- 生成后必须跑 `make check`；失败按 `AGENTS.d/methods/diagnosis.md` 处理。
 - 模板是唯一骨架来源；禁止手写重复骨架或在别处复制模板。
 - 模板变更属于规则变更：同次更新本文件与 `validation.md`。
 

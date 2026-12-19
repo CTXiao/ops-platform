@@ -396,7 +396,7 @@ def build_group_section(cards) -> list[str]:
     lines = [
         "## 分组",
         "",
-        "批次语义见 AGENTS.d/agent/process/requirement.md 的「分组」；本节由需求卡生成。",
+        "批次语义见 AGENTS.d/methods/requirement.md 的「分组」；本节由需求卡生成。",
         "",
         "| 组 | 状态 | legacy | 卡 | 下一张可执行 |",
         "|---|---|---|---|---|",

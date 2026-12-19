@@ -22,11 +22,11 @@ confirmed_by: human
 
 | 任务 | 必读 |
 |---|---|
-| 需求、执行项、分类 | `AGENTS.d/agent/process/requirement.md` |
-| 变更、迁移、兼容、回滚 | `AGENTS.d/agent/process/change.md` |
-| 故障、根因、回归 | `AGENTS.d/agent/process/diagnosis.md` |
+| 需求、执行项、分类 | `AGENTS.d/methods/requirement.md` |
+| 变更、迁移、兼容、回滚 | `AGENTS.d/methods/change.md` |
+| 故障、根因、回归 | `AGENTS.d/methods/diagnosis.md` |
 | 文档、写作、归档 | `AGENTS.d/agent/process/document.md` |
-| 决策、设计 | `AGENTS.d/agent/process/decision.md`、`design.md` |
+| 决策、设计 | `AGENTS.d/methods/decision.md`、`AGENTS.d/methods/design.md` |
 | 目录、放置、命名 | `AGENTS.d/agent/process/workspace.md` |
 | 角色、写范围 | `AGENTS.d/agent/process/roles.md` |
 | 从卡执行、命令、skill | `AGENTS.d/agent/process/execution.md`、`.agents/skills/ops-*/SKILL.md` |
@@ -51,11 +51,11 @@ confirmed_by: human
 接单 → 立契 → 实现 → 验证 → 评审 → 提交 → 交付。
 
 - 接单：读本文件 → §2 → 目标文档；确认 Git 根、分支、工作区。
-- 立契：需求按 `AGENTS.d/agent/process/requirement.md`；缺项停止；无验收不 `accepted`。
+- 立契：需求按 `AGENTS.d/methods/requirement.md`；缺项停止；无验收不 `accepted`。
 - 实现：从 accepted/doing 卡进入执行会话并声明 `hat: dev`；`/ops-build <req>`；manifest-first。
-- 验证：跑 `project/platform/tooling/check/check.ps1`；失败按 `AGENTS.d/agent/process/diagnosis.md`。
+- 验证：跑 `project/platform/tooling/check/check.ps1`；失败按 `AGENTS.d/methods/diagnosis.md`。
 - 评审、提交、交付：见 `AGENTS.d/agent/process/execution.md`、`AGENTS.d/agent/process/git.md`、`AGENTS.d/agent/process/roles.md`。
-- 完整阶段与门禁：`AGENTS.d/agent/process/workflow.md`。
+- 完整阶段与门禁：`AGENTS.d/methods/workflow.md`。
 
 ## 4. 红线
 

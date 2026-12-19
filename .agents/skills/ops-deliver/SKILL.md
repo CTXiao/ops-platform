@@ -6,7 +6,7 @@ user-invocable: true
 ---
 # ops-deliver
 
-仅当前工作区。分组规则见 `AGENTS.d/agent/process/requirement.md` 的「分组」。
+仅当前工作区。分组规则见 `AGENTS.d/methods/requirement.md` 的「分组」。
 
 ## 输入
 

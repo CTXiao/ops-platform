@@ -7,7 +7,7 @@ priority: p1
 targets: workspace
 updated: 2026-12-18
 depends: 017,018,019,020
-scope: AGENTS.d/agent/process/requirement.md, AGENTS.d/agent/process/execution.md, project/platform/tooling/check/consistency.py, project/platform/tooling/check/status.py, project/platform/tooling/check/commands.yaml, Makefile, .agents/skills/ops-deliver/SKILL.md
+scope: AGENTS.d/methods/requirement.md, AGENTS.d/agent/process/execution.md, project/platform/tooling/check/consistency.py, project/platform/tooling/check/status.py, project/platform/tooling/check/commands.yaml, Makefile, .agents/skills/ops-deliver/SKILL.md
 source: human 2026-12-18：由立契会话记录组内依赖，分组作为交付与并发单位；落实
 design: —
 decisions: D0013
@@ -33,7 +33,7 @@ decisions: D0013
 
 ## 范围
 
-- 包含：`AGENTS.d/agent/process/requirement.md`（分组规则）、`consistency.py`（校验 + 分组视图）、`status.py`（`--group`）、`/ops-deliver` 的 SKILL 与 `execution.md` 命令面、`commands.yaml`、`Makefile`。
+- 包含：`AGENTS.d/methods/requirement.md`（分组规则）、`consistency.py`（校验 + 分组视图）、`status.py`（`--group`）、`/ops-deliver` 的 SKILL 与 `execution.md` 命令面、`commands.yaml`、`Makefile`。
 - 不含：自动 spawn 子会话、自动提交、跨组依赖（视为错误）、legacy 组回填新卡、改需求状态枚举。
 
 ## 约束
@@ -60,7 +60,7 @@ decisions: D0013
 
 ## 必读
 
-- `AGENTS.d/agent/process/requirement.md`（批次与执行项规则）、`AGENTS.d/agent/process/execution.md`（命令面）。
+- `AGENTS.d/methods/requirement.md`（批次与执行项规则）、`AGENTS.d/agent/process/execution.md`（命令面）。
 - `project/platform/tooling/check/consistency.py`、`project/platform/tooling/check/status.py`（017 产物）。
 
 ## 按需

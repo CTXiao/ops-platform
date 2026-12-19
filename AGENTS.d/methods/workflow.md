@@ -15,8 +15,8 @@ confirmed_by: human
 | # | 阶段 | 输入 | 输出/更新 | 门禁 |
 |---|---|---|---|---|
 | 1 | 接单 | 本文件、`AGENTS.md`、目标文档 | 帽子、写范围、工作区状态 | 帽子已声明；路径已登记 |
-| 2 | 立契 | human 意图、现有卡/manifest/design/decision | `requirements/NNN`；可选 decision | `process/requirement.md`；无验收不 accepted |
-| 3 | 设计 | 需求卡、design、spec、decision | design 文档或卡内设计 | `process/design.md`；同 scope 单 active |
+| 2 | 立契 | human 意图、现有卡/manifest/design/decision | `requirements/NNN`；可选 decision | `AGENTS.d/methods/requirement.md`；无验收不 accepted |
+| 3 | 设计 | 需求卡、design、spec、decision | design 文档或卡内设计 | `AGENTS.d/methods/design.md`；同 scope 单 active |
 | 4 | 实现 | accepted/doing 卡、design、spec | 代码/manifest、执行项 | `/ops-build <req>`；manifest-first；`check.ps1` |
 | 5 | 验证 | diff、`spec/validation.md` | 命令/结果/证据 | `check.ps1` 通过 |
 | 6 | 评审 | diff、卡、design、spec、证据 | 评审报告 | 无 blocker |
@@ -25,8 +25,8 @@ confirmed_by: human
 
 ## 支线
 
-- 变更：`process/change.md`。
-- 诊断：`process/diagnosis.md`。
+- 变更：`AGENTS.d/methods/change.md`。
+- 诊断：`AGENTS.d/methods/diagnosis.md`。
 - 新实体/文档骨架：`AGENTS.d/project/platform/spec/scaffold.md`。
 - 归档/替代：`process/document.md`。
 

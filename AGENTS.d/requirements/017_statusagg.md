@@ -63,7 +63,7 @@ decisions: —
 
 ## 必读
 
-- `AGENTS.d/agent/process/requirement.md`、`AGENTS.d/agent/process/execution.md`（命令面与前置校验口径）。
+- `AGENTS.d/methods/requirement.md`、`AGENTS.d/agent/process/execution.md`（命令面与前置校验口径）。
 - `project/platform/tooling/check/consistency.py`、`project/platform/tooling/validator/validate.py`（可复用 parser 与校验入口）。
 - `.agents/skills/ops-status/SKILL.md`。
 

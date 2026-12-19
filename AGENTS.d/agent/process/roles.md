@@ -56,7 +56,7 @@ confirmed_by: human
 ### 1. 职责
 
 - 维护 `AGENTS.md` 的平台模型、路径登记、ID/命名、虚拟视图和 agent 映射；唯一有权修改总则的帽。
-- 接任务后判定实体 ID、feature ID、目标路径、归属 agent、当前状态、写范围、验收条件；按 `AGENTS.d/agent/process/requirement.md` 分类/owner/单一来源，按 `change.md` 判定影响面。
+- 接任务后判定实体 ID、feature ID、目标路径、归属 agent、当前状态、写范围、验收条件；按 `AGENTS.d/methods/requirement.md` 分类/owner/单一来源，按 `change.md` 判定影响面。
 - 拆分开发、评审、发布任务；处理跨目录变更和规则冲突。
 - 不能裁决时升级 human；不替 human 做仓库边界、删除历史、强制推送的决定。
 - 做最终一致性检查；不代替 review 做技术结论。
@@ -129,7 +129,7 @@ confirmed_by: human
 
 ### 1. 开工前
 
-- 读 `AGENTS.md`、本细则、`AGENTS.d/agent/process/requirement.md`、`change.md`、`diagnosis.md` 中与任务相关的部分。
+- 读 `AGENTS.md`、本细则、`AGENTS.d/methods/requirement.md`、`change.md`、`diagnosis.md` 中与任务相关的部分。
 - 执行 `git status --short --branch`；记录分支、HEAD、未提交改动。
 - 先确认 module ID、feature ID、涉及维度和允许写路径；缺项停止。
 - 只改任务路径；发现他人未提交改动，停止并报告 lead。
@@ -210,7 +210,7 @@ confirmed_by: human
 - 不修改 `project/`、`AGENTS.d/`、`AGENTS.md`、`.gitignore`。
 - 不执行 `git add|commit|push|merge|rebase|reset|clean`。
 - 按 `AGENTS.d/agent/process/document.md` 的写作规则检查规则密度、重复和可执行性。
-- 按 `AGENTS.d/agent/process/requirement.md` 检查需求分类/单一来源；按 `change.md` 检查影响面；按 `diagnosis.md` 检查证据/回归。
+- 按 `AGENTS.d/methods/requirement.md` 检查需求分类/单一来源；按 `change.md` 检查影响面；按 `diagnosis.md` 检查证据/回归。
 - 发现问题写报告；不代改、不“顺手修复”。
 
 ### 2. 输入与范围
@@ -263,7 +263,7 @@ confirmed_by: human
 - 唯一执行状态冻结和打 tag 的帽。
 - 不执行 `push --force`、`reset --hard`、移动或删除已有 tag。
 - 按 `AGENTS.d/agent/process/document.md` 的写作规则复核发布说明：只写事实、命令、结果，不写空话。
-- 发布前按 `AGENTS.d/agent/process/change.md` 复核迁移/回滚；失败按 `diagnosis.md` 留证据。
+- 发布前按 `AGENTS.d/methods/change.md` 复核迁移/回滚；失败按 `diagnosis.md` 留证据。
 
 ### 2. 冻结前
 

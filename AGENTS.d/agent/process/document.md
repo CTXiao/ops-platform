@@ -62,7 +62,7 @@ updated: 2026-12-16
 ## 归档与清理
 
 - 规则废弃：`superseded_by` + `archived`，或移入 `AGENTS.d/archive/`。
-- 规则升级：按 `AGENTS.d/agent/process/decision.md` 记判例；历史由 Git 保存，不再维护独立 history 文件。
+- 规则升级：按 `AGENTS.d/methods/decision.md` 记判例；历史由 Git 保存，不再维护独立 history 文件。
 - 同一任务内清理：旧路径引用、空目录、失效链接、临时文件。
 - 改路径必须同次全局替换，并搜索验证无残留。
 

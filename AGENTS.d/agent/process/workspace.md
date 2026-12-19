@@ -24,8 +24,9 @@ confirmed_by: human
 AGENTS.d/
 ├── requirements/              # 跨维度需求卡 + 生成清单
 ├── decisions/                 # 跨维度决策表
+├── methods/                   # 需求/决策/设计/变更/诊断/工作流方法
 ├── agent/                     # 通用：怎么做
-│   └── process/               # 需求、变更、诊断、文档、决策、设计、执行、工作区、角色、工作流、Git
+│   └── process/               # 文档、执行、Git、角色、工作区（Phase 4 再分）
 ├── project/platform/          # 本项目：做过什么、为什么
 │   ├── design/                # 跨需求设计（当前真相）
 │   ├── spec/                  # 平台规范/契约
@@ -36,7 +37,7 @@ AGENTS.d/
 
 - `agent/` 放工作方式；`requirements/` 放跨维度需求；`project/` 放平台事实；三者不互相复制。
 - `archive/` 只读；`raw/` 不默认读、不作为规则来源。
-- 决策、设计、执行、角色、工作流的细节见 `process/` 对应文件。
+- 方法见 `AGENTS.d/methods/`；角色/执行/文档/Git/工作区的细节见 `agent/process/`（Phase 4 再分）。
 
 ## project/platform
 
@@ -57,7 +58,7 @@ project/platform/
 
 ## 放置规则
 
-- 规则、流程、角色方法：`AGENTS.d/agent/`。
+- 方法：`AGENTS.d/methods/`；角色/执行/文档/Git/工作区：`AGENTS.d/agent/process/`（Phase 4 再分）。
 - 平台规范/契约：`AGENTS.d/project/platform/spec/`。
 - 需求：`AGENTS.d/requirements/`；决策：`AGENTS.d/decisions/`；设计、发布：`AGENTS.d/project/platform/`。
 - 代码、manifest、测试：`project/platform/<namespace>/`。

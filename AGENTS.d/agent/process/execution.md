@@ -30,8 +30,8 @@ confirmed_by: human
 2. 校验帽子：执行会话声明 `hat: dev`；不要求会话预设为 dev；帽子不对则停。
 3. 校验卡：状态为 `accepted`/`doing`，至少一个未完成执行项；否则停。
 4. 读卡与必读链接；列出未决问题；有阻塞项先问。
-5. 只改卡声明的范围；先 manifest/design，再 payload；契约变更按 `AGENTS.d/agent/process/change.md`。
-6. 跑 `project/platform/tooling/check/check.ps1`；失败按 `AGENTS.d/agent/process/diagnosis.md` 定位。
+5. 只改卡声明的范围；先 manifest/design，再 payload；契约变更按 `AGENTS.d/methods/change.md`。
+6. 跑 `project/platform/tooling/check/check.ps1`；失败按 `AGENTS.d/methods/diagnosis.md` 定位。
 7. 勾执行项、更新卡状态（仅 owner 范围内）；不自行改需求范围。
 8. 交付：命令、结果、diff、未覆盖项。
 
