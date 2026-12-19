@@ -10,7 +10,7 @@ confirmed_by: human
 
 ## 1. 硬边界
 
-- 优先级：human 明确指令 > 本文件 > `AGENTS.d/agent/roles.md` > `AGENTS.d/requirements/**` > `AGENTS.d/decisions/**` > `AGENTS.d/project/platform/**` > 局部说明。
+- 优先级：human 明确指令 > 本文件 > 同维度具体规则（`agent/workspace/requirements/decisions/methods`） > `AGENTS.d/project/platform/**` > 局部说明；跨维度冲突停下裁决。
 - 冲突、缺信息、目标路径未登记：停止写入，报告 lead。
 - 工作区根 = 本文件所在目录；唯一 Git 根 = 工作区根；禁止子仓库。
 - 根目录只允许：`AGENTS.md`、`.gitignore`、`.git/`、`.agents/`、`AGENTS.d/`、`project/`、`outputs/`。
