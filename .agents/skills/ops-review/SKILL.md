@@ -16,6 +16,6 @@ user-invocable: true
 
 1. 校验工作区根、`AGENTS.md`、帽子 `review`。
 2. 跑 `python project/tooling/check/preflight.py review` 取「文件 → 归属」清单；再读卡、design、spec、diff、验证证据。
-3. 按 `AGENTS.md` §3 和 `process/` 检查路径、契约、文档、测试、Git 范围。
+3. 按 `AGENTS.d/agent/rules/roles.md` 的 review 检查清单，以及 `AGENTS.d/project/spec/validation.md` 的门禁项，检查路径、契约、文档、测试、Git 范围。
 4. 只写 `outputs/output_agent/review/<topic>_review.md`；不改代码、不改卡。
 5. 输出 `blocker|major|minor`，附路径、原因、修复建议。

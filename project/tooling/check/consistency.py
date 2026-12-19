@@ -131,10 +131,12 @@ def parse_designs(errors: list[str]) -> dict[str, set[str]]:
 
 def iter_doc_files() -> list[Path]:
     files = [WORKSPACE / "AGENTS.md"]
-    docs_root = WORKSPACE / "AGENTS.d"
-    if docs_root.exists():
-        for path in sorted(docs_root.rglob("*.md")):
-            if any(part in DOC_SKIP_DIRS for part in path.relative_to(docs_root).parts):
+    for root, pattern in (("AGENTS.d", "*.md"), (".agents", "SKILL.md")):
+        base = WORKSPACE / root
+        if not base.exists():
+            continue
+        for path in sorted(base.rglob(pattern)):
+            if any(part in DOC_SKIP_DIRS for part in path.relative_to(base).parts):
                 continue
             files.append(path)
     return [path for path in files if path.exists()]

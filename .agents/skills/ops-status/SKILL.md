@@ -21,8 +21,9 @@ user-invocable: true
 |---|---|
 | `--json` | 稳定字段与排序，供脚本复用 |
 | `--next <NNN>` | 该需求下一个未完成执行项 |
-| `--preflight <NNN>` | `/ops-build` 前置判定（卡状态、未完成项、帽子） |
+| `--preflight <NNN>` | `/ops-build` 前置判定（卡状态、挂起、未完成项、帽子） |
 | `--hat <hat>` | 配合 `--preflight` 校验当前帽子；`--role` 兼容旧调用 |
+| `--group <BNN>` | 批次分组的波次、串行原因与挂起卡（只读） |
 
 - 计数与 `consistency.py`、`validate.py` 同源；不一致按缺陷处理。
 - `--preflight` 不通过时退出码非 0，按输出原因停下。
