@@ -23,7 +23,6 @@ confirmed_by: human
 ```text
 AGENTS.d/
 ├── agent/                     # 通用：怎么做
-│   ├── lead|dev|review|release/rules.md
 │   └── process/               # 需求、变更、诊断、文档、决策、设计、执行、工作区、角色、工作流、Git
 ├── project/platform/          # 本项目：做过什么、为什么
 │   ├── requirement/           # 需求卡 + 生成清单
@@ -63,7 +62,7 @@ project/platform/
 - 需求、设计、决策、发布：`AGENTS.d/project/platform/`。
 - 代码、manifest、测试：`project/platform/<namespace>/`。
 - 项目本地命令：`.agents/skills/ops-*/SKILL.md`。
-- 过程产物：`outputs/output_agent/<role>/`、`outputs/output_project/`。
+- 过程产物：`outputs/output_agent/<hat>/`、`outputs/output_project/`。
 - 历史：`AGENTS.d/archive/`；L3 证据：`AGENTS.d/raw/`。
 
 - 新路径先登记本文件与 `roles.md` 的写范围，再创建。

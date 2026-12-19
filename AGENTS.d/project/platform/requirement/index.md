@@ -31,6 +31,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 make index
 | 020 | [ops 命令前置检查](020_preflight.md) | done | dev | p2 | B06 | tooling, command | 4/4 |
 | 021 | [需求分组交付（batch 语义与批次计划）](021_groupdelivery.md) | done | dev | p1 | B06 | process, group | 4/4 |
 | 022 | [移除 extension 示例](022_removeextension.md) | done | dev | p2 | B07 | cleanup,extension | 2/2 |
+| 023 | [角色帽子化与角色细则合并](023_rolehat.md) | done | lead | p1 | B08 | process, roles | 4/4 |
 
 ## 分组
 
@@ -46,6 +47,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 make index
 | B05 | landed | 是 | 011 | — |
 | B06 | landed | 否 | 017,018,019,020,021 | — |
 | B07 | landed | 否 | 022 | — |
+| B08 | landed | 否 | 023 | — |
 
 ## 口径
 

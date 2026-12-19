@@ -27,7 +27,7 @@ confirmed_by: human
 ## 步骤
 
 1. 校验工作区：`git rev-parse --show-toplevel` 等于工作区根，`AGENTS.md` 存在。
-2. 校验角色：执行会话角色为 `dev`；不是则停。
+2. 校验帽子：执行会话声明 `hat: dev`；不要求会话预设为 dev；帽子不对则停。
 3. 校验卡：状态为 `accepted`/`doing`，至少一个未完成执行项；否则停。
 4. 读卡与必读链接；列出未决问题；有阻塞项先问。
 5. 只改卡声明的范围；先 manifest/design，再 payload；契约变更按 `AGENTS.d/agent/process/change.md`。
@@ -37,7 +37,7 @@ confirmed_by: human
 
 ## 命令面
 
-| 命令 | skill | 新会话 | 角色 | 允许输入 | 说明 |
+| 命令 | skill | 新会话 | 帽子 | 允许输入 | 说明 |
 |---|---|---|---|---|---|
 | `/ops-build <req>` | `ops-build` | 是 | dev | 需求号 | 从卡执行；不接受自由文本需求 |
 | `/ops-review <req>` | `ops-review` | 是 | review | 需求号/commit | 只读评审，写报告 |
@@ -62,7 +62,8 @@ confirmed_by: human
 - `/ops-publish`、`/ops-archive`、`/ops-review` 执行前先跑 `python project/platform/tooling/check/preflight.py <子命令>`；退出码 0 通过、1 阻断、2 用法错误。
 - 命令统一前缀 `ops-`；不新增同义命令。
 - 命令只带标识，不携带需求正文；正文在卡里。
-- 命令缺卡、卡状态不对、角色不对：fail-closed。
+- 帽子由执行会话按步骤声明/切换，不要求 human 指派；命令只校验当前帽。
+- 命令缺卡、卡状态不对、帽子不对：fail-closed。
 
 ## skill 工作区边界
 

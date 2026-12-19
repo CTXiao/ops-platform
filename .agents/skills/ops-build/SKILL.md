@@ -18,7 +18,7 @@ user-invocable: true
 ## 启动
 
 - 执行 `execution.md` 的启动检查。
-- 本命令额外要求：角色 `dev`；卡为 `accepted`/`doing` 且至少一个未完成执行项。
+- 本命令额外要求：执行会话声明帽子 `dev`（`hat: dev`）；卡为 `accepted`/`doing` 且至少一个未完成执行项。
 - 建议独立会话；当前会话有探索历史则先开新会话。
 
 ## 执行
@@ -34,4 +34,4 @@ user-invocable: true
 
 ## 停止
 
-- 见 `execution.md` 的停止条件；另：缺需求号、角色不是 `dev`。
+- 见 `execution.md` 的停止条件；另：缺需求号、帽子不是 `dev`。

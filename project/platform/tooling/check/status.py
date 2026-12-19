@@ -31,7 +31,7 @@ import consistency  # noqa: E402  (sys.path bootstrapped above)
 import validate  # noqa: E402
 
 BUILD_STATUSES = {"accepted", "doing"}
-BUILD_ROLE = "dev"
+BUILD_HAT = "dev"
 CARD_GLOB = "[0-9][0-9][0-9]_*.md"
 
 
@@ -235,8 +235,8 @@ def next_item(status: dict[str, Any], rid: str) -> dict[str, str] | None:
     return items[0] if items else None
 
 
-def preflight(status: dict[str, Any], rid: str, role: str | None = None) -> dict[str, Any]:
-    """Mirror the /ops-build gate: card exists, card status, open items, role."""
+def preflight(status: dict[str, Any], rid: str, hat: str | None = None) -> dict[str, Any]:
+    """Mirror the /ops-build gate: card exists, card status, open items, hat."""
     checks: list[dict[str, Any]] = []
 
     def add(check: str, ok: bool, detail: str) -> None:
@@ -256,10 +256,10 @@ def preflight(status: dict[str, Any], rid: str, role: str | None = None) -> dict
     add("status", card_status in BUILD_STATUSES, f"状态={card_status}（需 accepted/doing）")
     detail = f"未完成 {len(items)}/{total_items}" if total_items else "无执行项"
     add("open_items", bool(items), detail)
-    if role is None:
-        add("role", True, "未校验（未提供 --role）")
+    if hat is None:
+        add("hat", True, "未校验（未提供 --hat）")
     else:
-        add("role", role == BUILD_ROLE, f"当前角色={role}（/ops-build 要求 {BUILD_ROLE}）")
+        add("hat", hat == BUILD_HAT, f"当前帽子={hat}（/ops-build 要求 {BUILD_HAT}）")
 
     return {
         "requirement": rid,
@@ -478,7 +478,7 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--next", metavar="NNN", help="first unfinished execution item of a requirement")
     mode.add_argument("--preflight", metavar="NNN", help="/ops-build pre-flight gate for a requirement")
     mode.add_argument("--group", metavar="BNN", help="delivery plan for a batch group")
-    parser.add_argument("--role", choices=sorted(consistency.ROLES), help="session role, used by --preflight")
+    parser.add_argument("--hat", "--role", dest="hat", choices=sorted(consistency.ROLES), help="active hat, used by --preflight")
     args = parser.parse_args(argv)
 
     _configure_stdout()
@@ -506,7 +506,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if report is not None else 1
 
     if args.preflight:
-        result = preflight(status, args.preflight, args.role)
+        result = preflight(status, args.preflight, args.hat)
         if args.json:
             _emit_json(result)
         else:

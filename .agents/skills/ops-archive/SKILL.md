@@ -6,7 +6,7 @@ user-invocable: true
 ---
 # ops-archive
 
-仅当前工作区。角色为 `lead`。
+仅当前工作区。使用帽子 `lead`（`hat: lead`）。
 
 ## 输入
 
@@ -14,7 +14,7 @@ user-invocable: true
 
 ## 执行
 
-1. 校验工作区根、`AGENTS.md`、角色 `lead`。
+1. 校验工作区根、`AGENTS.md`、帽子 `lead`。
 2. 跑 `python project/platform/tooling/check/preflight.py archive <路径> --dry-run`（目标在 `AGENTS.d/` 下、列出引用命中与改写预览）；非 0 即停。
 3. 写 `status: archived` 与 `superseded_by`（如适用），移入 `AGENTS.d/archive/`。
 4. 不删除历史；同次清理引用并跑 consistency/validator。
