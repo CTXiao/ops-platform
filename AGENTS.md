@@ -10,7 +10,7 @@ confirmed_by: human
 
 ## 1. 硬边界
 
-- 优先级：human 明确指令 > 本文件 > `AGENTS.d/agent/process/roles.md` > `AGENTS.d/requirements/**` > `AGENTS.d/decisions/**` > `AGENTS.d/project/platform/**` > 局部说明。
+- 优先级：human 明确指令 > 本文件 > `AGENTS.d/agent/roles.md` > `AGENTS.d/requirements/**` > `AGENTS.d/decisions/**` > `AGENTS.d/project/platform/**` > 局部说明。
 - 冲突、缺信息、目标路径未登记：停止写入，报告 lead。
 - 工作区根 = 本文件所在目录；唯一 Git 根 = 工作区根；禁止子仓库。
 - 根目录只允许：`AGENTS.md`、`.gitignore`、`.git/`、`.agents/`、`AGENTS.d/`、`project/`、`outputs/`。
@@ -25,12 +25,12 @@ confirmed_by: human
 | 需求、执行项、分类 | `AGENTS.d/methods/requirement.md` |
 | 变更、迁移、兼容、回滚 | `AGENTS.d/methods/change.md` |
 | 故障、根因、回归 | `AGENTS.d/methods/diagnosis.md` |
-| 文档、写作、归档 | `AGENTS.d/agent/process/document.md` |
+| 文档、写作、归档 | `AGENTS.d/workspace/document.md` |
 | 决策、设计 | `AGENTS.d/methods/decision.md`、`AGENTS.d/methods/design.md` |
-| 目录、放置、命名 | `AGENTS.d/agent/process/workspace.md` |
-| 角色、写范围 | `AGENTS.d/agent/process/roles.md` |
-| 从卡执行、命令、skill | `AGENTS.d/agent/process/execution.md`、`.agents/skills/ops-*/SKILL.md` |
-| Git 提交 | `AGENTS.d/agent/process/git.md` |
+| 目录、放置、命名 | `AGENTS.d/workspace/layout.md` |
+| 角色、写范围 | `AGENTS.d/agent/roles.md` |
+| 从卡执行、命令、skill | `AGENTS.d/agent/execution.md`、`.agents/skills/ops-*/SKILL.md` |
+| Git 提交 | `AGENTS.d/workspace/git.md` |
 | 平台契约 | `AGENTS.d/project/platform/spec/` |
 | 决策落点 | `AGENTS.d/decisions/decision.md` |
 | 需求清单 | `AGENTS.d/requirements/index.md` |
@@ -43,7 +43,7 @@ confirmed_by: human
 - 角色 = 执行帽（hat），不是会话身份；只有 `lead`、`dev`、`review`、`release`。
 - 默认帽来自会话预设；执行会话按任务步骤声明/切换，不需要 human 指派。
 - 未声明或未知帽：只读，不得写（fail-closed）。
-- 先声明 `hat: <name>` 再写；任务 → 帽、写范围见 `AGENTS.d/agent/process/roles.md`。
+- 先声明 `hat: <name>` 再写；任务 → 帽、写范围见 `AGENTS.d/agent/roles.md`。
 - 跨帽任务顺序执行；human 只给目标/边界，可否决帽。
 
 ## 3. 默认流程
@@ -54,7 +54,7 @@ confirmed_by: human
 - 立契：需求按 `AGENTS.d/methods/requirement.md`；缺项停止；无验收不 `accepted`。
 - 实现：从 accepted/doing 卡进入执行会话并声明 `hat: dev`；`/ops-build <req>`；manifest-first。
 - 验证：跑 `project/platform/tooling/check/check.ps1`；失败按 `AGENTS.d/methods/diagnosis.md`。
-- 评审、提交、交付：见 `AGENTS.d/agent/process/execution.md`、`AGENTS.d/agent/process/git.md`、`AGENTS.d/agent/process/roles.md`。
+- 评审、提交、交付：见 `AGENTS.d/agent/execution.md`、`AGENTS.d/workspace/git.md`、`AGENTS.d/agent/roles.md`。
 - 完整阶段与门禁：`AGENTS.d/methods/workflow.md`。
 
 ## 4. 红线
@@ -68,7 +68,7 @@ confirmed_by: human
 ## 5. 读写
 
 - 任务开始只读最小集：本文件 → §2 → 目标文档；禁止全仓扫描。
-- 写文件前必须读 `AGENTS.d/agent/process/workspace.md` 和当前帽细则（`AGENTS.d/agent/process/roles.md`）。
+- 写文件前必须读 `AGENTS.d/workspace/layout.md` 和当前帽细则（`AGENTS.d/agent/roles.md`）。
 - 变更只改必要文件；证据 = 命令 + 结果摘要 + diff；禁止“应该可以”。
 - 聊天是证据，工件是上下文；执行会话不默认读聊天，缺信息就停下问。
-- 规则密度、写作格式、门禁脚本化：见 `AGENTS.d/agent/process/document.md`。
+- 规则密度、写作格式、门禁脚本化：见 `AGENTS.d/workspace/document.md`。

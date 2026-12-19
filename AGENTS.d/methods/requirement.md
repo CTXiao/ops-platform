@@ -103,7 +103,7 @@ human 请求 / 讨论
 - 执行会话只读卡和卡声明的必读链接；不默认读探索聊天。
 - 信息不足：停下，向 human 提具体问题；不回退到聊天猜。
 - 命令或 skill 必须校验工作区根、`AGENTS.md`、卡路径；不满足即停止。
-- 详细步骤见 `AGENTS.d/agent/process/execution.md`。
+- 详细步骤见 `AGENTS.d/agent/execution.md`。
 
 ## 分类
 
@@ -164,4 +164,4 @@ human 请求 / 讨论
 
 ## 引用
 
-- `AGENTS.md` §3；`AGENTS.d/agent/process/execution.md`、`decision.md`、`design.md`；`AGENTS.d/requirements/<NNN>_<topic>.md`；`AGENTS.d/project/platform/spec/manifest.md`。
+- `AGENTS.md` §3；`AGENTS.d/agent/execution.md`、`decision.md`、`design.md`；`AGENTS.d/requirements/<NNN>_<topic>.md`；`AGENTS.d/project/platform/spec/manifest.md`。

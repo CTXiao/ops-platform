@@ -20,7 +20,7 @@ confirmed_by: human
 | 4 | 实现 | accepted/doing 卡、design、spec | 代码/manifest、执行项 | `/ops-build <req>`；manifest-first；`check.ps1` |
 | 5 | 验证 | diff、`spec/validation.md` | 命令/结果/证据 | `check.ps1` 通过 |
 | 6 | 评审 | diff、卡、design、spec、证据 | 评审报告 | 无 blocker |
-| 7 | 提交 | diff、证据、`process/git.md` | commit；执行项勾选；index | 只 add 任务路径；全量门禁 |
+| 7 | 提交 | diff、证据、`AGENTS.d/workspace/git.md` | commit；执行项勾选；index | 只 add 任务路径；全量门禁 |
 | 8 | 交付/发布 | commit、release 规则 | 交付摘要；release note/tag | release 规则 |
 
 ## 支线
@@ -28,7 +28,7 @@ confirmed_by: human
 - 变更：`AGENTS.d/methods/change.md`。
 - 诊断：`AGENTS.d/methods/diagnosis.md`。
 - 新实体/文档骨架：`AGENTS.d/project/platform/spec/scaffold.md`。
-- 归档/替代：`process/document.md`。
+- 归档/替代：`AGENTS.d/workspace/document.md`。
 
 ## 规则
 
@@ -39,4 +39,4 @@ confirmed_by: human
 
 ## 引用
 
-- `AGENTS.md` §2；`AGENTS.d/agent/process/` 下的 requirement、design、execution、change、diagnosis、document、git。
+- `AGENTS.md` §2；`AGENTS.d/methods/`、`AGENTS.d/agent/`、`AGENTS.d/workspace/`。

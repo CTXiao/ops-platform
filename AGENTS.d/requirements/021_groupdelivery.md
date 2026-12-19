@@ -7,7 +7,7 @@ priority: p1
 targets: workspace
 updated: 2026-12-18
 depends: 017,018,019,020
-scope: AGENTS.d/methods/requirement.md, AGENTS.d/agent/process/execution.md, project/platform/tooling/check/consistency.py, project/platform/tooling/check/status.py, project/platform/tooling/check/commands.yaml, Makefile, .agents/skills/ops-deliver/SKILL.md
+scope: AGENTS.d/methods/requirement.md, AGENTS.d/agent/execution.md, project/platform/tooling/check/consistency.py, project/platform/tooling/check/status.py, project/platform/tooling/check/commands.yaml, Makefile, .agents/skills/ops-deliver/SKILL.md
 source: human 2026-12-18：由立契会话记录组内依赖，分组作为交付与并发单位；落实
 design: —
 decisions: D0013
@@ -60,12 +60,12 @@ decisions: D0013
 
 ## 必读
 
-- `AGENTS.d/methods/requirement.md`（批次与执行项规则）、`AGENTS.d/agent/process/execution.md`（命令面）。
+- `AGENTS.d/methods/requirement.md`（批次与执行项规则）、`AGENTS.d/agent/execution.md`（命令面）。
 - `project/platform/tooling/check/consistency.py`、`project/platform/tooling/check/status.py`（017 产物）。
 
 ## 按需
 
-- `.agents/skills/ops-status/SKILL.md`（新命令写法参考）、`AGENTS.d/agent/process/workspace.md`（路径登记）。
+- `.agents/skills/ops-status/SKILL.md`（新命令写法参考）、`AGENTS.d/workspace/layout.md`（路径登记）。
 - `AGENTS.d/requirements/index.md`（生成物，不手改）。
 
 ## 不读

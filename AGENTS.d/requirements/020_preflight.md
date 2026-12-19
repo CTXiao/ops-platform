@@ -7,7 +7,7 @@ priority: p2
 targets: project, agent
 updated: 2026-12-18
 depends: 017,019
-scope: project/platform/tooling/check/preflight.py, project/platform/tooling/check/commands.yaml, .agents/skills/ops-publish/SKILL.md, .agents/skills/ops-archive/SKILL.md, .agents/skills/ops-review/SKILL.md, AGENTS.d/agent/process/execution.md
+scope: project/platform/tooling/check/preflight.py, project/platform/tooling/check/commands.yaml, .agents/skills/ops-publish/SKILL.md, .agents/skills/ops-archive/SKILL.md, .agents/skills/ops-review/SKILL.md, AGENTS.d/agent/execution.md
 source: human 2026-12-18：P2 整理；review/publish/archive 前置判定靠人工（017 分析）
 design: —
 decisions: —
@@ -55,12 +55,12 @@ decisions: —
 
 ## 必读
 
-- `project/platform/tooling/check/status.py`（017 产物）、`AGENTS.d/agent/process/git.md`（提交与 tag 红线）。
+- `project/platform/tooling/check/status.py`（017 产物）、`AGENTS.d/workspace/git.md`（提交与 tag 红线）。
 - `.agents/skills/ops-publish/SKILL.md`、`.agents/skills/ops-archive/SKILL.md`、`.agents/skills/ops-review/SKILL.md`。
 
 ## 按需
 
-- `AGENTS.d/agent/process/workspace.md`（归档目录边界）。
+- `AGENTS.d/workspace/layout.md`（归档目录边界）。
 - `project/platform/tooling/check/commands.yaml`（登记格式）。
 
 ## 不读

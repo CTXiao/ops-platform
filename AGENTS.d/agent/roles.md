@@ -48,8 +48,8 @@ confirmed_by: human
 
 ## 引用
 
-- 任务执行入口：`process/execution.md`。
-- 工作区放置：`process/workspace.md`。
+- 任务执行入口：`AGENTS.d/agent/execution.md`。
+- 工作区放置：`AGENTS.d/workspace/layout.md`。
 
 ## lead 细则
 
@@ -60,20 +60,20 @@ confirmed_by: human
 - 拆分开发、评审、发布任务；处理跨目录变更和规则冲突。
 - 不能裁决时升级 human；不替 human 做仓库边界、删除历史、强制推送的决定。
 - 做最终一致性检查；不代替 review 做技术结论。
-- 遵守 `AGENTS.d/agent/process/document.md` 的写作规则：规则一行一条、有检查项、无重复空话。
+- 遵守 `AGENTS.d/workspace/document.md` 的写作规则：规则一行一条、有检查项、无重复空话。
 
 ### 2. 任务准入
 
 1. 读 `AGENTS.md`，再读目标路径对应帽的细则（本文件）。
 2. 执行 `git rev-parse --show-toplevel`，确认等于工作区根。
 3. 执行 `git status --short --branch`，记录分支、HEAD、未提交改动。
-4. 目标路径必须在 `AGENTS.d/agent/process/workspace.md`/`roles.md` 登记；未登记先登记，未登记不得派发写任务。
+4. 目标路径必须在 `AGENTS.d/workspace/layout.md` 与 `AGENTS.d/agent/roles.md` 登记；未登记先登记，未登记不得派发写任务。
 5. 任务描述必须写明：输入路径、输出路径、owner、期望状态、验收命令。
 6. 工作区有非本任务改动：停止派发；要求先由改动 owner 处理或提交。
 
 ### 3. 路径登记
 
-- 登记表只有一份：`AGENTS.d/agent/process/workspace.md`（目录模型）与 `roles.md`（角色写范围）。
+- 登记表只有一份：`AGENTS.d/workspace/layout.md`（目录模型）与 `AGENTS.d/agent/roles.md`（角色写范围）。
 - 新路径先改 `AGENTS.md`，再创建；禁止先建目录后补登记。
 - 只登记已定义模式或具体目录，不写猜测路径、通配兜底路径。
 - 平台命名空间固定：`core/`、`module/`、`flow/`、`extension/`、`tooling/`；命名空间不是实体。
@@ -117,7 +117,7 @@ confirmed_by: human
 
 ### 7. 文档变更与人审
 
-- 接到文档变更先按 `AGENTS.d/agent/process/document.md` 分级：编辑性、内容性、规范性。
+- 接到文档变更先按 `AGENTS.d/workspace/document.md` 分级：编辑性、内容性、规范性。
 - 编辑性：owner 直接改，lead 抽查；不要求 human 确认。
 - 内容性：`draft` 直接改；`active` 先在任务 diff 或草案中提出，经 review 和 human 确认后原位改并更新 `updated`；未确认不合并。
 - 规范性：lead 起草或汇总，human 确认后再更新 `AGENTS.md`、§2/§3.3 登记、状态与 Git 规则；未确认不改 `active`。
@@ -133,7 +133,7 @@ confirmed_by: human
 - 执行 `git status --short --branch`；记录分支、HEAD、未提交改动。
 - 先确认 module ID、feature ID、涉及维度和允许写路径；缺项停止。
 - 只改任务路径；发现他人未提交改动，停止并报告 lead。
-- 遵守 `AGENTS.d/agent/process/document.md` 的写作规则：只写必要代码/文档，不写无法验证的说明。
+- 遵守 `AGENTS.d/workspace/document.md` 的写作规则：只写必要代码/文档，不写无法验证的说明。
 - 目标目录未登记或模式不匹配：停止，让 lead 先登记。
 
 ### 2. 文件放置
@@ -172,13 +172,13 @@ confirmed_by: human
 
 ### 5. 文档与状态
 
-- 新文档默认 `draft`；完成 `AGENTS.d/agent/process/document.md` 的状态与写作自检后才改 `active`。
+- 新文档默认 `draft`；完成 `AGENTS.d/workspace/document.md` 的状态与写作自检后才改 `active`。
 - 文档头必填 `status`、`owner`、`updated`；内容修改同次更新日期。
 - 派生或替代旧文档：新文件写 `source: <旧路径>`。
 - 被替代的活跃文档：写 `superseded_by: <新路径>`，状态改 `archived`。
 - 已 `frozen` 的文档不可改；需要更新时新建 `_vNN` 文件并写 `source`。
 - 文档只写当前有效结论；不复述 `AGENTS.md`；历史进 `archived`。
-- 文档更新按 `AGENTS.d/agent/process/document.md`：编辑性直接改；内容性 `draft` 直接改、`active` 先出草案并交 review/human 确认后原位改；规范性交 lead/human，不自行改 `AGENTS.md`。
+- 文档更新按 `AGENTS.d/workspace/document.md`：编辑性直接改；内容性 `draft` 直接改、`active` 先出草案并交 review/human 确认后原位改；规范性交 lead/human，不自行改 `AGENTS.md`。
 - 未确认的规则变更不执行，不据此迁移目录或批量改文件。
 - 内容性/规范性变更写明旧行为、新行为、影响路径、迁移/回滚方式。
 - 规则不再适用时标 `archived`，新规则写 `source`；不删除。
@@ -209,7 +209,7 @@ confirmed_by: human
 - 全仓库只读；唯一可写路径：`outputs/output_agent/review/`。
 - 不修改 `project/`、`AGENTS.d/`、`AGENTS.md`、`.gitignore`。
 - 不执行 `git add|commit|push|merge|rebase|reset|clean`。
-- 按 `AGENTS.d/agent/process/document.md` 的写作规则检查规则密度、重复和可执行性。
+- 按 `AGENTS.d/workspace/document.md` 的写作规则检查规则密度、重复和可执行性。
 - 按 `AGENTS.d/methods/requirement.md` 检查需求分类/单一来源；按 `change.md` 检查影响面；按 `diagnosis.md` 检查证据/回归。
 - 发现问题写报告；不代改、不“顺手修复”。
 
@@ -221,7 +221,7 @@ confirmed_by: human
 
 ### 3. 检查清单
 
-- 路径：在 `AGENTS.d/agent/process/workspace.md`/`roles.md` 登记；层级正确；无未登记目录。
+- 路径：在 `AGENTS.d/workspace/layout.md` 与 `AGENTS.d/agent/roles.md` 登记；层级正确；无未登记目录。
 - 平台模型：实体/feature ID 全局唯一；概念不建目录；命名空间只允许 `core/module/flow/extension/tooling`；无 core 污染。
 - 契约：feature 的 backend/frontend/db/commands/queries/rules/checks 在 manifest `dimensions` 中闭环；表、query、command、workflow capability 可解析；workflow `id` 与 manifest `id` 一致。
 - 命名：ASCII 小写；无空格、中文、状态词、阶段词、临时词；跨模块引用用全 ID，禁止裸名。
@@ -262,7 +262,7 @@ confirmed_by: human
 - `project/` 只读；需要改版本号、构建配置、发布脚本时，交 dev 执行。
 - 唯一执行状态冻结和打 tag 的帽。
 - 不执行 `push --force`、`reset --hard`、移动或删除已有 tag。
-- 按 `AGENTS.d/agent/process/document.md` 的写作规则复核发布说明：只写事实、命令、结果，不写空话。
+- 按 `AGENTS.d/workspace/document.md` 的写作规则复核发布说明：只写事实、命令、结果，不写空话。
 - 发布前按 `AGENTS.d/methods/change.md` 复核迁移/回滚；失败按 `diagnosis.md` 留证据。
 
 ### 2. 冻结前

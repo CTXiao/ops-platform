@@ -23,7 +23,7 @@ decisions: D0018
 ## 目标
 
 - 角色 = 执行帽（hat）：写范围 + 必跑门禁 + 交接物；由执行会话按步骤声明/切换，不需要 human 指派。
-- 四个角色细则合并到 `AGENTS.d/agent/process/roles.md`，删除 `AGENTS.d/agent/<role>/` 目录。
+- 四个角色细则合并到 `AGENTS.d/agent/roles.md`，删除 `AGENTS.d/agent/<role>/` 目录。
 - 命令与 preflight 校验 hat，不校验会话预设。
 
 ## 非目标
@@ -40,7 +40,7 @@ decisions: D0018
 ## 验收
 
 - `AGENTS.md`、`roles.md`、`execution.md` 不再要求 human 指派或会话固定角色。
-- `AGENTS.d/agent/<role>/` 不存在；active 引用指向 `process/roles.md`。
+- `AGENTS.d/agent/<role>/` 不存在；active 引用指向 `AGENTS.d/agent/roles.md`。
 - `/ops-build` 要求 `hat=dev`；`/ops-review`/`publish`/`archive`/`refresh` 对应帽；`status.py --preflight` 用 `--hat`（兼容 `--role`）。
 - `check.ps1` 全绿。
 
@@ -57,5 +57,5 @@ decisions: D0018
 
 ## 关联
 
-- 文档：`AGENTS.d/agent/process/roles.md`、`execution.md`、`workflow.md`
+- 文档：`AGENTS.d/agent/roles.md`、`execution.md`、`workflow.md`
 - 决策：D0018

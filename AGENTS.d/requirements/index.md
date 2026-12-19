@@ -35,6 +35,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 make index
 | 024 | [跨维度需求入口（Phase 1）](024_requirementslayer.md) | done | lead | p1 | B09 | workspace, project, agent | process, requirements | 4/4 |
 | 025 | [决策层跨维度（Phase 2）](025_decisionlayer.md) | done | lead | p1 | B10 | workspace, project, agent | process, decisions | 4/4 |
 | 026 | [方法层独立（Phase 3）](026_methodslayer.md) | done | lead | p1 | B11 | workspace, agent, project | process, methods | 3/3 |
+| 027 | [真相层分层（Phase 4）](027_truthlayer.md) | done | lead | p1 | B12 | agent, workspace | process, truth | 3/3 |
 
 ## 维度
 
@@ -42,7 +43,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 make index
 
 | 维度 | 卡 |
 |---|---|
-| agent | 023 |
+| agent | 023,027 |
 | project | 000,001,003,005,006,007,008,009,010,013,017,019,020,022 |
 | workspace | 002,004,011,012,014,015,016,018,021,024,025,026 |
 
@@ -64,6 +65,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 make index
 | B09 | landed | 否 | 024 | — |
 | B10 | landed | 否 | 025 | — |
 | B11 | landed | 否 | 026 | — |
+| B12 | landed | 否 | 027 | — |
 
 ## 口径
 

@@ -51,5 +51,5 @@ decisions: D0020
 
 ## 关联
 
-- 文档：`AGENTS.d/methods/decision.md`、`AGENTS.d/agent/process/workspace.md`
+- 文档：`AGENTS.d/methods/decision.md`、`AGENTS.d/workspace/layout.md`
 - 决策：D0020
