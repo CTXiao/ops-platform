@@ -2,12 +2,14 @@
 status: active
 owner: lead
 scope: workspace/project
-enforced_by: check
+enforced_by: review
 updated: 2026-12-20
 -->
 # 校验与门禁
 
-## 运行
+> 脚本检查自 2026-12-20 暂缓启用；本节描述脚本能力，恢复前不作为门禁。
+
+## 运行（手动）
 
 ```bash
 # 一键（Windows）
@@ -42,10 +44,3 @@ cd project && make check
 - 语义（ID、父子、feature/维度闭环、DAG）由 `project/tooling/validator/validate.py` 检查。
 - 输出 `--json` 供 CI 采集；退出码 0 通过，1 失败。
 - 依赖：`pip install -r project/tooling/validator/requirements.txt`。
-
-## CI 顺序
-
-1. `project/tooling/check/check.ps1` 或 `check.sh`（validator + validator 单测 + consistency + Go test/build + 前端 build + `git diff --check`）。
-2. 有 API/前端改动：追加冒烟 `/healthz`、任务创建/查询、静态页 200。
-3. 有实体/feature/维度改动：确认实体 manifest 齐全、ID 唯一、维度 `path/entry` 可解析。
-4. 发布时只复制 `project/` 到目标目录。

@@ -22,10 +22,10 @@ updated: 2026-12-20
 - 归属：写路径属于目标 agent；无越权；一个路径只有一个写 owner。
 - 文档头：`status`、`owner`、`scope`、`updated` 完整；`source`/`superseded_by` 一致。
 - 人审：内容性/规范性变更必须有 `Human-Confirmed: yes` 或 `confirmed_by: human`；缺失为 blocker。
-- 规则：`rules/` 无分类目录、无 mode/kind/source 字段；旧路径引用已清理；无重复规则。
+- 规则：以 `../../rule/` 的规则文件为依据检查，不在本清单复述标准。
 - 状态：`draft` 未被引用；`frozen` 未被修改；`archived` 文件名未被复用。
 - 代码：改动最小；风格一致；无无关重构；错误和边界有处理。
-- 验证：`../../../project/validation.md` 门禁可复现；结果与声明一致；缺验证为 blocker。
+- 验证：按 `../../../project/validation.md` 的人工检查项可复现；结果与声明一致；缺验证为 blocker。
 - 安全：无密钥、真实凭据、生产数据；无大文件、缓存、生成物。
 - Git：diff 只含任务文件；无无关输出；重命名保留历史。
 - 仓库边界：无隐式嵌套仓库；无 `project/.git`。

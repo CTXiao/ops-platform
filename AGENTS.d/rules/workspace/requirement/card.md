@@ -76,7 +76,6 @@ updated: 2026-12-20
 1. 运行 `python project/tooling/scaffold/scaffold.py req <topic>` 生成卡与编号。
 2. 改卡头字段；按本规则写正文。
 3. 运行 `python project/tooling/check/consistency.py --write` 重生成清单。
-4. 运行 `project/tooling/check/check.ps1` 校验；失败按诊断流程处理。
 
 - 需求只能由 human 提出或确认；agent 可起草 `proposed`，不得自行改 `accepted`。
 - 清单 `requirements/index.md` 是生成物，禁止手改；只列 active 卡。

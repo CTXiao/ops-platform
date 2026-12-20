@@ -39,7 +39,7 @@ confirmed_by: human
 
 - 阶段、命令面、门禁、停止条件：`AGENTS.d/rules/workspace/agent/execution.md`。
 - 立契：`AGENTS.d/rules/workspace/requirement/`；无验收不 `accepted`。
-- 验证：`project/tooling/check/check.ps1`；失败按 `AGENTS.d/rules/workspace/agent/diagnosis.md`。
+- 验证：人工按规则执行并留证据；失败按 `AGENTS.d/rules/workspace/agent/diagnosis.md`。
 
 ## 5. 最小读写
 

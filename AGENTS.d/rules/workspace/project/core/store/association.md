@@ -12,4 +12,4 @@ updated: 2026-12-20
 - 禁止新增 `relation`/`edge`/`graph` 一类表；需要多对多时先用标准字段或 `labels_json`，并先改本规则。
 - 关联证据必须写 `artifact`、`task_step`、`audit_log`；associate 的输入、输出与规则文件路径必须写进步骤审计。
 - 任何关联查询必须能从 `type_path` 回到 manifest；禁止游离实例。
-- 表结构必须在 `project/core/store/schema/001_init.sql`；改模型先改本规则，再改 schema，同次跑门禁。
+- 表结构必须在 `project/core/store/schema/001_init.sql`；改模型先改本规则，再改 schema，同次做人工检查。

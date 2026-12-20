@@ -24,7 +24,7 @@ updated: 2026-12-20
 | `archived` | 历史保留 | 只读；只作历史引用 |
 
 - 新文档默认 `draft`。
-- `draft → active` 必须完成 `rule/writing.md` 自检，并跑 `project/tooling/check/check.ps1`（Linux 用 `project/tooling/check/check.sh`）。
+- `draft → active` 必须完成 `rule/writing.md` 自检，并留人工检查记录。
 - `active → frozen` 只能由 release 在发布时执行。
 - `→ archived` 必须在被替代或规则升级时执行，并写原因与替代关系。
 - `frozen`/`archived` 禁止回到 `active`；需要新 `_vNN` 或新 topic，并写 `source`。

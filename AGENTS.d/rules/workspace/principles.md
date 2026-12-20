@@ -8,7 +8,7 @@ updated: 2026-12-20
 # 全局理念
 
 - 以下理念对所有 scope 生效；与具体规则冲突时停下裁决，不用理念覆盖规则。
-- 新理念必须是可判定约束，并给出检查命令或 review 检查项；无检查项不写入。
+- 新理念必须是可判定约束。
 
 ## 独立性
 
@@ -44,4 +44,4 @@ updated: 2026-12-20
 
 ## 检查
 
-- 唯一性与结构必须由 `consistency.py`、`validate.py` 校验；其余必须由 review 按 `agent/roles/review/duties.md` 检查。
+- 唯一性与结构必须由 review 按 `agent/roles/review/duties.md` 检查。

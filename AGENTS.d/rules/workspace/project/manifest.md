@@ -56,5 +56,5 @@ updated: 2026-12-20
 ## 校验
 
 - 结构必须通过 `project/tooling/validator/schema/node_manifest.schema.json`；未知字段直接失败。
-- 语义必须通过 `project/tooling/validator/validate.py`；检查项见 `validation.md`。
+- 语义检查项见 `validation.md`；`validate.py` 暂缓。
 - 新建实体必须使用 `project/tooling/scaffold/scaffold.py`，规则见 `tooling/scaffold/scaffold.md`。

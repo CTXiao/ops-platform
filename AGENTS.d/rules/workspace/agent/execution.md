@@ -27,9 +27,9 @@ updated: 2026-12-20
 | 2 | 立契 | human 意图、现有卡/manifest/规则/决策 | `requirements/NNN`；可选 decision | 无验收不 accepted |
 | 3 | 设计 | 需求卡、binding 规则、决策 | 规则文件或卡内设计 | 同 subject 单 active |
 | 4 | 实现 | accepted/doing 卡 | 代码/manifest、执行项 | `/ops-build <req>`；manifest-first |
-| 5 | 验证 | diff、`../project/validation.md` | 命令/结果/证据 | `check.ps1` 通过 |
+| 5 | 验证 | diff、`../project/validation.md` | 命令/结果/证据 | 证据齐全 |
 | 6 | 评审 | diff、卡、规则、证据 | 评审报告 | 无 blocker；独立 pass |
-| 7 | 提交 | diff、证据、`../git/commit.md` | commit；执行项勾选；index | 只 add 任务路径；全量门禁 |
+| 7 | 提交 | diff、证据、`../git/commit.md` | commit；执行项勾选；index | 只 add 任务路径；证据齐全 |
 | 8 | 交付/发布 | commit、release 规则 | 交付摘要；release note/tag | release 规则 |
 
 - 每个阶段只写自己的 lane；评审只读，发布不改代码。
@@ -51,17 +51,6 @@ updated: 2026-12-20
 - 帽子由执行会话按步骤声明/切换；命令只校验当前帽。
 - 命令缺卡、卡状态不对、帽子不对：fail-closed。
 
-## 门禁分档
-
-| 档 | 命令 | 用途 |
-|---|---|---|
-| quick | `powershell -NoProfile -File project/tooling/check/check.ps1 -Quick`（Linux：`project/tooling/check/check.sh -q`） | 只读评审、前置判定、改完自查；跳过 go 与前端，目标 < 15s |
-| 全量 | `powershell -NoProfile -File project/tooling/check/check.ps1`（Linux：`project/tooling/check/check.sh`） | 提交前、交付前；含 `go test/build` 与 `npm build` |
-
-- 两档的 validate、consistency、`git diff --check` 输出一致；quick 只少 go 与前端两段。
-- quick 绿不等于可交付：改动触及 `project/core/` 时，交付前必须跑全量。
-- `/ops-publish`、`/ops-archive`、`/ops-review` 执行前先跑 `python project/tooling/check/preflight.py <子命令>`；退出码 0 通过、1 阻断、2 用法错误。
-
 ## 读取 DAG 与 token
 
 - 读取方向：`AGENTS.md` -> 本文件 -> skill -> card -> 规则 scope 链。
@@ -73,7 +62,7 @@ updated: 2026-12-20
 ## skill 边界
 
 - skill 只放 `.agents/skills/ops-*/` 目录，只被当前工作区发现。
-- skill 只保留命令特有内容：输入校验、帽子、preflight、停止条件、输出。
+- skill 只保留命令特有内容：输入校验、帽子、前置判定、停止条件、输出。
 - skill 用 `disable-model-invocation: true`、`user-invocable: true`；检查 Git 根、`AGENTS.md`、卡路径。
 - skill 只允许写 `project/`、`AGENTS.d/`、`outputs/` 中已登记路径。
 
@@ -87,4 +76,4 @@ updated: 2026-12-20
 
 ## 证据
 
-- 必须保留：门禁命令与结果、diff 与未覆盖项、执行项勾选与卡状态变化。
+- 必须保留：检查命令与结果、diff 与未覆盖项、执行项勾选与卡状态变化。

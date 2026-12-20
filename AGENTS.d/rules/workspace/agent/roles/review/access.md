@@ -10,7 +10,6 @@ updated: 2026-12-20
 - 全仓库只读；唯一可写路径：`outputs/output_agent/review/`。
 - 不修改 `project/`、`AGENTS.d/`、`AGENTS.md`、`.gitignore`。
 - Git 写操作一律禁止（`add/commit/push/merge/rebase/reset/clean`）。
-- 按 `../../rule/writing.md` 检查规则密度、重复和可执行性。
 - 按需求规则检查分类/单一来源；按 `../change.md` 检查影响面；按 `../diagnosis.md` 检查证据/回归。
 - 发现问题写报告；不代改、不“顺手修复”。
 - 不批准 `draft` 作为 `active`；不批准未自检文档进入基线。

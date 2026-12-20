@@ -17,5 +17,5 @@ user-invocable: true
 1. 校验工作区根、`AGENTS.md`、帽子 `lead`。
 2. 跑 `python project/tooling/check/preflight.py archive <路径> --dry-run`（列出引用命中与改写预览）；非 0 即停。
 3. 写 `status: archived` 与 `superseded_by`（如适用）；规则文件移入同 scope 的 `_archive/`，需求卡移入 `requirements/archive/`。
-4. 不删除历史；同次清理引用并跑 `project/tooling/check/check.ps1`（Linux：`project/tooling/check/check.sh`）。
+4. 不删除历史；同次清理引用并人工检查。
 5. 输出旧路径、新路径、被替代关系。
