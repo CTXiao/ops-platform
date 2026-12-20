@@ -9,7 +9,7 @@ updated: 2026-12-20
 
 ## 触发
 
-- human 确认需求卡后，用 `/ops-build <需求号>` 启动执行会话；执行会话是新会话，不带探索聊天。
+- human 确认需求卡后启动执行会话；执行会话是新会话，不带探索聊天。
 - 没有 accepted/doing 卡、没有未完成执行项、卡被 `hold`：不启动。
 
 ## 输入
@@ -26,7 +26,7 @@ updated: 2026-12-20
 | 1 | 接单 | `AGENTS.md`、目标 scope 规则 | 帽子、写范围、工作区状态 | 帽子已声明；路径已登记 |
 | 2 | 立契 | human 意图、现有卡/manifest/规则 | `requirements/NNN` | 无验收不 accepted |
 | 3 | 设计 | 需求卡、binding 规则 | 规则文件或卡内设计 | 同 subject 单 active |
-| 4 | 实现 | accepted/doing 卡 | 代码/manifest、执行项 | `/ops-build <req>`；manifest-first |
+| 4 | 实现 | accepted/doing 卡 | 代码/manifest、执行项 | 卡为 accepted/doing；manifest-first |
 | 5 | 验证 | diff | 命令/结果/证据 | 证据齐全 |
 | 6 | 评审 | diff、卡、规则、证据 | 评审报告 | 无 blocker；独立 pass |
 | 7 | 提交 | diff、证据、`../git/commit.md` | commit；执行项勾选；index | 只 add 任务路径；证据齐全 |
@@ -35,36 +35,12 @@ updated: 2026-12-20
 - 每个阶段只写自己的 lane；评审只读，发布不改代码。
 - 讨论结论必须落到卡/规则，不能只留在对话。
 
-## 命令面
-
-| 命令 | skill | 新会话 | 帽子 | 允许输入 | 说明 |
-|---|---|---|---|---|---|
-| `/ops-build <req>` | `ops-build` | 是 | dev | 需求号 | 从卡执行；不接受自由文本需求 |
-| `/ops-review <req>` | `ops-review` | 是 | review | 需求号/commit | 只读评审，写报告 |
-| `/ops-status` | `ops-status` | 否 | 任意 | 无 | 实时输出状态，不落文件 |
-| `/ops-publish <version>` | `ops-publish` | 是 | release | 版本号 | 写发布说明、打 tag |
-| `/ops-archive <path>` | `ops-archive` | 是 | lead | 路径 | 归档/替代，不删除 |
-| `/req`、`/design` | — | 否 | lead/dev | 对话 | 产生意图/规范，不能无输入 |
-
-- 命令统一前缀 `ops-`；不新增同义命令。
-- 命令只带标识，不携带需求正文；正文在卡里。
-- 帽子由执行会话按步骤声明/切换；命令只校验当前帽。
-- 命令缺卡、卡状态不对、帽子不对：fail-closed。
-
 ## 读取 DAG 与 token
 
-- 读取方向：`AGENTS.md` -> 本文件 -> skill -> card -> 规则 scope 链。
+- 读取方向：`AGENTS.md` -> 本文件 -> card -> 规则 scope 链。
 - 读取判定按目标/角色/动作推导，不读兄弟 scope。
-- 本文件命令表是索引，不是“必须读 skill”；skill 可以读本文件，本文件不反向要求读 skill。
-- skill 不读其他 skill；规则不要求读 skill；需求卡只读一次。
-- 本文件是 ops 命令唯一权威源；`project/tooling/check/commands.yaml` 只列项目工具命令。
-
-## skill 边界
-
-- skill 只放 `.agents/skills/ops-*/` 目录，只被当前工作区发现。
-- skill 只保留命令特有内容：输入校验、帽子、前置判定、停止条件、输出。
-- skill 用 `disable-model-invocation: true`、`user-invocable: true`；检查 Git 根、`AGENTS.md`、卡路径。
-- skill 只允许写 `project/`、`AGENTS.d/`、`outputs/` 中已登记路径。
+- 需求卡只读一次。
+- `project/tooling/check/commands.yaml` 只列项目工具命令。
 
 ## 停止条件
 
@@ -72,7 +48,7 @@ updated: 2026-12-20
 - 没有未完成执行项，或执行项不在本会话 owner/hat 下。
 - 卡缺少约束/验收/未决信息，无法判断。
 - 需要改卡外路径、加新需求、改 binding 规则而未走变更流程。
-- 工作区根不符，或 skill/命令不在本工作区。
+- 工作区根不符。
 
 ## 证据
 

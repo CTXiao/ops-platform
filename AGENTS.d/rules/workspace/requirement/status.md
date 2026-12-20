@@ -16,7 +16,7 @@ updated: 2026-12-20
 | `dropped` | 废弃 | human 决定不做；不携带执行项 |
 
 - 状态由 lead 更新；dev 只勾自己卡内的执行项。
-- `accepted`/`doing` 才能启动 `/ops-build`；`proposed` 不启动。
+- `accepted`/`doing` 才能启动执行；`proposed` 不启动。
 - `done` 后只读并归档，见 `archive.md`；`dropped` 同次归档。
 - 暂缓用卡头 `hold: <原因>`，不改状态；挂起卡不启动、不计入“下一张可执行”。
 - 恢复时清 `hold`，重写 scope 与执行项。
