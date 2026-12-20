@@ -5,10 +5,10 @@ batch: B03
 labels: domain, acceptance
 priority: p1
 targets: project
-updated: 2026-12-19
+updated: 2026-12-20
 hold: D0015
 source: human 2026-12-16：服务器接维验收涉及项目/网段/密码、BMC、OS、检查与巡检
-design: design/server_acceptance.md
+design: —
 decisions: D0015
 -->
 
@@ -20,7 +20,7 @@ decisions: D0015
 
 ## 暂缓说明
 
-2026-12-18 human 决定：范围需进一步细化，暂不开展，不排期。恢复前先重写范围、验收与执行项，并确认 BMC/OS lab；`design/server_acceptance.md` 保持 active，恢复时一并复核。
+2026-12-18 human 决定：范围需进一步细化，暂不开展，不排期。恢复前先重写范围、验收与执行项，并确认 BMC/OS lab；`AGENTS.d/requirements/server_acceptance.md`（非绑定计划），恢复时一并复核。
 
 ## 范围
 
@@ -34,7 +34,7 @@ decisions: D0015
 
 ## 关联
 
-- 文档：`design/server_acceptance.md`（跨需求真相）
+- 文档：`AGENTS.d/requirements/server_acceptance.md`（非绑定计划）
 - 决策：D0007、D0015
 
 ## 执行项

@@ -14,7 +14,7 @@ commands:
   preflight:
     description: "Read-only pre-flight checks for publish, archive and review"
     command: "python tooling/check/preflight.py --help"
-  deliver:
+  plan:
     description: "Read-only delivery plan for a batch group"
     command: "python tooling/check/status.py --group B06"
   build:

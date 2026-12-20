@@ -5,16 +5,17 @@ from __future__ import annotations
 
 import argparse
 import re
+import subprocess
 import sys
 from datetime import date
 from pathlib import Path
 
 WORKSPACE = Path(__file__).resolve().parents[3]
 REQ_DIR = WORKSPACE / "AGENTS.d/requirements"
+ARCHIVE_DIR = REQ_DIR / "archive"
 INDEX = REQ_DIR / "index.md"
-PLATFORM_DOCS = WORKSPACE / "AGENTS.d/project"
-DECISION = WORKSPACE / "AGENTS.d/decisions/decision.md"
-DESIGN_DIR = PLATFORM_DOCS / "design"
+SCOPE_ROOT = WORKSPACE / "AGENTS.d/rules/workspace"
+DECISION = REQ_DIR / "decision.md"
 
 STATUS = {"proposed", "accepted", "doing", "done", "dropped"}
 PRIORITY = {"p0", "p1", "p2"}
@@ -28,7 +29,7 @@ CARD = re.compile(r"^(\d{3})_[a-z0-9]+\.md$")
 ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 TASK_REF = re.compile(r"^\d{3}$")
 HEADER = re.compile(
-    r"^(status|owner|batch|labels|priority|updated|targets|hold|depends|scope|source|decisions|design): (.*)$"
+    r"^(status|owner|batch|labels|priority|updated|targets|hats|actions|hold|depends|scope|source|decisions|design): (.*)$"
 )
 DECISION_ROW = re.compile(
     r"^\| (D\d{4}) \| (\d{4}-\d{2}-\d{2}) \| (.*?) \| (.*?) \| (.*?) \| (.*?) \| (.*?) "
@@ -38,11 +39,11 @@ DESIGN_HEADER = re.compile(r"^(status|owner|updated|scope|requirements|supersede
 BATCH = re.compile(r"^B\d{2}$")
 LEGACY_BATCHES = {"B00", "B01", "B02", "B03", "B04", "B05"}
 CONSTRAINED_MIN = 6
-HOT_FILES = {"index.md", "makefile", "execution.md", "requirement.md", "check.ps1"}
+HOT_FILES = {"index.md", "makefile", "execution.md", "check.ps1", "layout.md"}
 DOC_LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 DOC_FENCE = re.compile(r"^\s*(`{3}|~~~)")
 RETIRED_DOC = re.compile(r"(?<![\w/])docs/[A-Za-z0-9_./-]+")
-DOC_SKIP_DIRS = {"raw", "archive"}
+DOC_SKIP_DIRS = {"raw", "archive", "_archive"}
 
 
 def split_list(value: str) -> list[str]:
@@ -94,39 +95,113 @@ def parse_decisions(errors: list[str]) -> dict[str, dict[str, str]]:
     return rows
 
 
-def parse_designs(errors: list[str]) -> dict[str, set[str]]:
-    docs: dict[str, set[str]] = {}
-    scopes: dict[str, str] = {}
-    if not DESIGN_DIR.exists():
-        return docs
-    for path in sorted(DESIGN_DIR.glob("*.md")):
-        rel = path.relative_to(PLATFORM_DOCS).as_posix()
-        meta: dict[str, str] = {}
+RULES_STATUS = {"draft", "active", "frozen", "archived"}
+RULE_HEADER = re.compile(r"^(status|owner|scope|enforced_by|updated): (.*)$")
+
+
+def iter_cards(include_archive: bool = True) -> list[Path]:
+    """Cards under requirements/ plus archived cards, active cards first."""
+    paths = sorted(REQ_DIR.glob("[0-9][0-9][0-9]_*.md"))
+    if include_archive and ARCHIVE_DIR.exists():
+        paths.extend(sorted(ARCHIVE_DIR.glob("[0-9][0-9][0-9]_*.md")))
+    return paths
+
+
+def design_path(rel: str) -> Path:
+    """Card design refs are binding rule paths relative to rules/workspace/."""
+    return SCOPE_ROOT / rel
+
+
+def read_rule_meta(path: Path) -> dict[str, str]:
+    meta: dict[str, str] = {}
+    try:
         lines = path.read_text(encoding="utf-8").splitlines()
-        if not lines or lines[0].strip() != "<!--":
-            errors.append(f"{rel}: missing front matter")
+    except OSError:
+        return meta
+    if not lines or lines[0].strip() != "<!--":
+        return meta
+    for line in lines[1:]:
+        if line.strip() == "-->":
+            break
+        match = RULE_HEADER.match(line.strip())
+        if match:
+            meta[match.group(1)] = match.group(2).strip()
+    return meta
+
+
+def check_rules(errors: list[str]) -> None:
+    """Every rule file carries a header; its scope must match its directory."""
+    if not SCOPE_ROOT.exists():
+        errors.append("AGENTS.d/rules/workspace missing")
+        return
+    for path in sorted(SCOPE_ROOT.rglob("*.md")):
+        rel = path.relative_to(SCOPE_ROOT)
+        if "_archive" in rel.parts:
             continue
-        for line in lines[1:]:
-            if line.strip() == "-->":
-                break
-            m = DESIGN_HEADER.match(line.strip())
-            if m:
-                meta[m.group(1)] = m.group(2).strip()
-        for key in ("status", "owner", "updated", "scope", "requirements"):
+        name = "rules/workspace/" + rel.as_posix()
+        meta = read_rule_meta(path)
+        if not meta:
+            errors.append(f"{name}: missing front matter")
+            continue
+        for key in ("status", "owner", "scope", "updated"):
             if not meta.get(key):
-                errors.append(f"{rel}: front matter missing '{key}'")
-        if meta.get("status") and meta["status"] not in DESIGN_STATUS:
-            errors.append(f"{rel}: invalid status '{meta['status']}'")
-        scope = meta.get("scope", "")
-        if meta.get("status") == "active":
-            if scope in scopes:
-                errors.append(f"{rel}: duplicate active design scope '{scope}' (also {scopes[scope]})")
-            elif scope:
-                scopes[scope] = rel
-        if meta.get("status") == "superseded" and not meta.get("superseded_by"):
-            errors.append(f"{rel}: superseded design requires superseded_by")
-        docs[rel] = set(split_list(meta.get("requirements", "")))
-    return docs
+                errors.append(f"{name}: front matter missing '{key}'")
+        if meta.get("status") and meta["status"] not in RULES_STATUS:
+            errors.append(f"{name}: invalid status '{meta['status']}'")
+        expected = "workspace/" + rel.parent.as_posix() if rel.parent.as_posix() != "." else "workspace"
+        if meta.get("scope") and meta["scope"] != expected:
+            errors.append(f"{name}: scope '{meta['scope']}' must be '{expected}'")
+        if meta.get("updated") and not ISO_DATE.match(meta["updated"]):
+            errors.append(f"{name}: invalid 'updated' {meta['updated']!r}; expected YYYY-MM-DD")
+
+
+def _project_dirs() -> set[str]:
+    """Tracked directories under project/; generated and ignored dirs stay out."""
+    try:
+        proc = subprocess.run(
+            ["git", "ls-files", "project"],
+            cwd=str(WORKSPACE),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=60,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return set()
+    if proc.returncode != 0:
+        return set()
+    dirs: set[str] = set()
+    for line in proc.stdout.splitlines():
+        path = Path(line.strip())
+        if not path.parts or path.parts[0] != "project":
+            continue
+        parent = path.parent
+        while parent.as_posix() != "project" and parent.as_posix().startswith("project/"):
+            dirs.add(parent.as_posix())
+            parent = parent.parent
+    return dirs
+
+
+def check_project_mirror(errors: list[str]) -> None:
+    """project/<dir> and rules/workspace/project/<dir> exist 1:1."""
+    project_dirs = _project_dirs()
+    if not project_dirs:
+        return
+    mirror_root = SCOPE_ROOT / "project"
+    expected = {mirror_root / Path(rel).relative_to("project") for rel in project_dirs}
+    actual: set[Path] = set()
+    if mirror_root.exists():
+        for path in mirror_root.rglob("*"):
+            if not path.is_dir():
+                continue
+            if "_archive" in path.relative_to(mirror_root).parts:
+                continue
+            actual.add(path)
+    for path in sorted(expected - actual):
+        errors.append(f"rule scope missing for {path.relative_to(WORKSPACE).as_posix()}")
+    for path in sorted(actual - expected):
+        errors.append(f"rule scope without project dir: {path.relative_to(WORKSPACE).as_posix()}")
 
 
 def iter_doc_files() -> list[Path]:
@@ -200,7 +275,7 @@ def check_doc_refs(errors: list[str]) -> None:
         rel = path.relative_to(WORKSPACE).as_posix()
         if path.parent == REQ_DIR and re.match(r"^\d{3}_", path.name):
             continue
-        if rel == "AGENTS.d/decisions/decision.md":
+        if rel == "AGENTS.d/requirements/decision.md":
             continue
         in_fence = False
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
@@ -252,6 +327,12 @@ def parse_card(path: Path) -> tuple[dict[str, str], list[dict[str, str]], list[s
     for target in targets:
         if target not in TARGETS:
             errors.append(f"{path.name}: invalid target {target!r}; expected agent|project|workspace")
+    for hat in split_list(meta.get("hats", "")):
+        if hat not in ROLES:
+            errors.append(f"{path.name}: invalid hat {hat!r}; expected lead|dev|review|release|human")
+    for action in split_list(meta.get("actions", "")):
+        if not re.fullmatch(r"[a-z][a-z0-9_-]*", action):
+            errors.append(f"{path.name}: invalid action {action!r}; expected a lowercase token")
     hold = meta.get("hold", "").strip()
     if hold and hold != "—":
         if not re.fullmatch(r"D\d{4}", hold):
@@ -445,7 +526,7 @@ def build_group_section(cards) -> list[str]:
     lines = [
         "## 分组",
         "",
-        "批次语义见 AGENTS.d/requirements/method.md 的「分组」；本节由需求卡生成。",
+        "批次语义见 AGENTS.d/rules/workspace/requirement/batch.md 的「批次与分组」；本节由需求卡生成。",
         "",
         "| 组 | 状态 | legacy | 卡 | 下一张可执行 | 挂起 |",
         "|---|---|---|---|---|---|",
@@ -519,8 +600,11 @@ def main() -> int:
     errors: list[str] = []
     check_doc_links(errors)
     check_doc_refs(errors)
+    check_rules(errors)
+    check_project_mirror(errors)
     cards: list[tuple[str, dict[str, str], list[dict[str, str]]]] = []
-    for path in sorted(REQ_DIR.glob("[0-9][0-9][0-9]_*.md")):
+    active_cards: list[tuple[str, dict[str, str], list[dict[str, str]]]] = []
+    for path in iter_cards():
         m = CARD.match(path.name)
         if not m:
             errors.append(f"{path.name}: file name must be NNN_topic.md")
@@ -533,9 +617,12 @@ def main() -> int:
                 if line.startswith("# "):
                     meta["title"] = line[2:].strip()
                     break
-        cards.append((m.group(1), meta, tasks))
+        entry = (m.group(1), meta, tasks)
+        cards.append(entry)
+        if path.parent == REQ_DIR:
+            active_cards.append(entry)
 
-    if not cards:
+    if not active_cards:
         print("error: no requirement cards found")
         return 1
 
@@ -549,12 +636,7 @@ def main() -> int:
                     errors.append(f"{rid}: task '{task['title']}' {field}={ref} references unknown requirement")
 
     decision_rows = parse_decisions(errors)
-    design_docs = parse_designs(errors)
-    for rel, requirements in design_docs.items():
-        for rid in requirements:
-            if rid not in cards_by_id:
-                errors.append(f"{rel}: references unknown requirement {rid}")
-    groups = group_entries(cards)
+    groups = group_entries(active_cards)
     for batch, members in groups.items():
         if not BATCH.match(batch):
             errors.append(f"batch {batch!r}: invalid batch id; expected BNN")
@@ -590,11 +672,13 @@ def main() -> int:
                 errors.append(f"{rid}: hold decision {hold} is {row['status']}")
         design = meta.get("design", "").strip()
         if design and design != "—":
-            target = PLATFORM_DOCS / design
+            target = design_path(design)
             if not target.exists():
                 errors.append(f"{rid}: design file missing: {design}")
-            elif rid not in design_docs.get(design, set()):
-                errors.append(f"{rid}: design {design} does not list requirement {rid}")
+            else:
+                state = read_rule_meta(target).get("status", "")
+                if state != "active":
+                    errors.append(f"{rid}: design {design} is '{state or 'missing'}' (needs active)")
 
     for did, row in decision_rows.items():
         source_ids = split_list(row["source"])
@@ -619,7 +703,7 @@ def main() -> int:
     if len(set(ids)) != len(ids):
         errors.append("duplicate requirement id")
 
-    expected = build_index(cards)
+    expected = build_index(active_cards)
     if args.write:
         INDEX.write_text(expected + "\n", encoding="utf-8", newline="\n")
     elif not INDEX.exists():
@@ -630,11 +714,19 @@ def main() -> int:
     for message in errors:
         print(f"ERROR {message}")
     open_tasks = sum(len(items) for items in open_by_rid.values())
+    design_refs = {
+        meta.get("design", "").strip()
+        for _rid, meta, _tasks in active_cards
+        if meta.get("design", "").strip() not in {"", "—"}
+    }
     if errors:
-        print(f"FAILED requirements={len(cards)}")
+        print(f"FAILED requirements={len(active_cards)}")
         return 1
 
-    print(f"OK requirements={len(cards)} decisions={len(decision_rows)} designs={len(design_docs)} open_tasks={open_tasks}")
+    print(
+        f"OK requirements={len(active_cards)} archived={len(cards) - len(active_cards)} "
+        f"decisions={len(decision_rows)} designs={len(design_refs)} open_tasks={open_tasks}"
+    )
     return 0
 
 

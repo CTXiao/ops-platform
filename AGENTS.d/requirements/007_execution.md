@@ -40,4 +40,4 @@ decisions: D0015
 
 ## 关联
 
-- 文档：`AGENTS.d/project/spec/task.md`
+- 文档：`AGENTS.d/rules/workspace/project/core/runtime/task.md`

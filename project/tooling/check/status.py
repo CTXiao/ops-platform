@@ -2,8 +2,9 @@
 """Aggregate read-only platform status: requirements, decisions, designs, tree.
 
 Parsing and enums stay single-sourced: requirement cards come from
-consistency.parse_card, decisions and designs from parse_decisions /
-parse_designs, and the manifest tree from validate.validate_tree.
+consistency.parse_card, decisions from parse_decisions, designs from the
+card design refs and rule headers, and the manifest tree from
+validate.validate_tree.
 
 collect_status is a pure function (no printing, no writes) so other commands
 can reuse the same counts.
@@ -46,7 +47,7 @@ def _card_title(path: Path) -> str:
 def _design_meta(rel: str) -> dict[str, str]:
     """Read design front matter with the header pattern owned by consistency.py."""
     meta: dict[str, str] = {}
-    path = consistency.PLATFORM_DOCS / rel
+    path = consistency.design_path(rel)
     try:
         lines = path.read_text(encoding="utf-8").splitlines()
     except OSError:
@@ -122,6 +123,8 @@ def collect_status(root: Path | None = None) -> dict[str, Any]:
                 "priority": meta.get("priority", ""),
                 "batch": meta.get("batch", ""),
                 "labels": meta.get("labels", ""),
+                "hats": consistency.split_list(meta.get("hats", "")),
+                "design": meta.get("design", "").strip(),
                 "depends": consistency.split_list(meta.get("depends", "")),
                 "scope": consistency.split_list(meta.get("scope", "")),
                 "hold": meta.get("hold", "").strip(),
@@ -168,9 +171,13 @@ def collect_status(root: Path | None = None) -> dict[str, Any]:
                 }
             )
 
-    design_docs = consistency.parse_designs(errors)
+    design_requirements: dict[str, set[str]] = {}
+    for card in cards:
+        design = card.get("design") or ""
+        if design and design != "—":
+            design_requirements.setdefault(design, set()).add(card["id"])
     designs: list[dict[str, Any]] = []
-    for rel in sorted(design_docs):
+    for rel in sorted(design_requirements):
         meta = _design_meta(rel)
         designs.append(
             {
@@ -179,7 +186,7 @@ def collect_status(root: Path | None = None) -> dict[str, Any]:
                 "owner": meta.get("owner", ""),
                 "updated": meta.get("updated", ""),
                 "scope": meta.get("scope", ""),
-                "requirements": sorted(design_docs[rel]),
+                "requirements": sorted(design_requirements[rel]),
             }
         )
     design_by_status = Counter(design["status"] for design in designs)
@@ -263,7 +270,9 @@ def preflight(status: dict[str, Any], rid: str, hat: str | None = None) -> dict[
     if hat is None:
         add("hat", True, "未校验（未提供 --hat）")
     else:
-        add("hat", hat == BUILD_HAT, f"当前帽子={hat}（/ops-build 要求 {BUILD_HAT}）")
+        hats = card.get("hats") or [BUILD_HAT]
+        ok = hat in hats
+        add("hat", ok, f"当前帽子={hat}（卡 hats={','.join(hats)}）")
 
     return {
         "requirement": rid,

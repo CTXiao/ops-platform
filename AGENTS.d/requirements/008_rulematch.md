@@ -45,4 +45,4 @@ decisions: D0015
 
 ## 关联
 
-- 文档：`AGENTS.d/project/spec/manifest.md` applicability
+- 文档：`AGENTS.d/rules/workspace/project/manifest.md` applicability

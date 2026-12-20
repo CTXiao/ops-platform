@@ -163,7 +163,7 @@ def _references(rel_target: str, target: Path) -> list[tuple[str, int, str]]:
         if path == target:
             continue
         rel = path.relative_to(WORKSPACE).as_posix()
-        if "/archive/" in rel:
+        if "/archive/" in rel or "/_archive/" in rel:
             continue
         try:
             text = path.read_text(encoding="utf-8")
@@ -186,8 +186,8 @@ def cmd_archive(args: argparse.Namespace) -> int:
         rel = target.relative_to(WORKSPACE.resolve()).as_posix()
     except ValueError:
         return _usage(f"目标不在工作区内：{target}")
-    if not rel.startswith("AGENTS.d/"):
-        return _usage(f"目标必须在 AGENTS.d/ 下：{rel}")
+    if not (rel.startswith("AGENTS.d/rules/") or rel.startswith("AGENTS.d/requirements/")):
+        return _usage(f"目标必须在 AGENTS.d/rules/ 或 AGENTS.d/requirements/ 下：{rel}")
 
     before = _porcelain()
     hits = _references(rel, target)
@@ -196,20 +196,12 @@ def cmd_archive(args: argparse.Namespace) -> int:
         print("[fail] archive 预检期间工作树发生变化，拒绝输出预览")
         return EXIT_BLOCKED
 
-    if "/archive/" in rel:
+    if "/archive/" in rel or "/_archive/" in rel:
         return _usage(f"目标已在归档目录：{rel}")
-    if args.target:
-        dimension = args.target
-    elif rel.startswith("AGENTS.d/agent/"):
-        dimension = "agent"
-    elif rel.startswith("AGENTS.d/project/"):
-        dimension = "project"
-    elif rel.startswith("AGENTS.d/workspace/"):
-        dimension = "workspace"
+    if rel.startswith("AGENTS.d/requirements/"):
+        move_target = "AGENTS.d/requirements/archive/" + target.name
     else:
-        return _usage("requirements/decisions 归档请显式传 --target agent|project|workspace")
-
-    move_target = f"AGENTS.d/{dimension}/archive/" + target.name
+        move_target = target.parent.relative_to(WORKSPACE).as_posix() + "/_archive/" + target.name
     passed = not hits
     print(("[ok] " if passed else "[fail] ") + f"archive {rel} (--dry-run, 零写入)")
     print(f"  引用命中：{len(hits)} 处" + ("" if hits else "（无，可归档）"))
@@ -244,29 +236,29 @@ def _manifest_owner(path: Path) -> tuple[str, str]:
         directory = directory.parent
 
 
+def _rule_owner(rel: str) -> str:
+    meta = consistency.read_rule_meta(WORKSPACE / rel)
+    return meta.get("owner", "") or "—"
+
+
 def _attribute(rel: str) -> tuple[str, str]:
     if rel.startswith("project/"):
         domain, owner = _manifest_owner(WORKSPACE / rel)
         return (domain or "project", owner or "—")
-    if rel.startswith("AGENTS.d/requirements/"):
-        return "requirement", "lead"
-    if rel.startswith("AGENTS.d/project/design/"):
-        meta = status._design_meta(rel[len("AGENTS.d/project/"):])
-        return "design", meta.get("owner", "") or "—"
-    if rel.startswith("AGENTS.d/project/spec/"):
-        return "spec", "lead"
-    if rel == "AGENTS.d/decisions/decision.md":
-        return "platform decision", "lead"
-    if rel.startswith("AGENTS.d/project/release_"):
-        return "release", "release"
-    if rel.startswith("AGENTS.d/agent/"):
-        return "agent", "lead"
-    if "/archive/" in rel:
+    if rel.startswith("AGENTS.d/requirements/archive/") or "/_archive/" in rel:
         return "archive (read-only)", "—"
+    if rel.startswith("AGENTS.d/requirements/"):
+        if Path(rel).name.startswith("release_"):
+            return "release", "release"
+        return "requirement", "lead"
+    if rel.startswith("AGENTS.d/rules/"):
+        return "rule", _rule_owner(rel)
     if rel == "AGENTS.md":
         return "root entry", "lead"
     if rel.startswith(".agents/skills/"):
         return "command skill", "—"
+    if rel.startswith("AGENTS.d/") and not (WORKSPACE / rel).exists():
+        return "removed (legacy path)", "—"
     return "unregistered", "—"
 
 
@@ -311,8 +303,6 @@ def main(argv: list[str] | None = None) -> int:
     archive = sub.add_parser("archive", help="dry-run gate for /ops-archive")
     archive.add_argument("path", help="target path under AGENTS.d/")
     archive.add_argument("--dry-run", action="store_true", help="required; writes stay with /ops-archive")
-    archive.add_argument("--target", choices=["agent", "project", "workspace"], help="dimension archive when path is not under a dimension")
-
     sub.add_parser("review", help="changed files and their owners")
 
     _configure_stdio()

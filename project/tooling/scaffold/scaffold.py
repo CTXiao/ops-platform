@@ -29,9 +29,11 @@ CONTEXTS = {
     "flow": {"server", "k8s", "cloud"},
 }
 DOC_DIRS = {
-    "agent": "agent",
-    "spec": "project/spec",
-    "design": "project/design",
+    "workspace": "rules/workspace",
+    "agent": "rules/workspace/agent",
+    "project": "rules/workspace/project",
+    "requirement": "rules/workspace/requirement",
+    "document": "rules/workspace/document",
 }
 DIMENSION_PAYLOAD = {
     "backend": ("{name}.py", "\"\"\"{title} backend. TODO.\"\"\"\n"),
@@ -253,8 +255,11 @@ def cmd_workflow(args) -> None:
 def cmd_requirement(args) -> None:
     req_dir = AGENTS_D / "requirements"
     req_dir.mkdir(parents=True, exist_ok=True)
-    existing = sorted(p.name for p in req_dir.glob("[0-9][0-9][0-9]_*.md"))
-    next_id = "001" if not existing else f"{int(existing[-1][:3]) + 1:03d}"
+    existing = []
+    for base in (req_dir, req_dir / "archive"):
+        if base.exists():
+            existing.extend(p.name for p in base.glob("[0-9][0-9][0-9]_*.md"))
+    next_id = "001" if not existing else f"{max(int(name[:3]) for name in existing) + 1:03d}"
     topic = check_name(args.topic, "topic")
     target = req_dir / f"{next_id}_{topic}.md"
     if target.exists():
@@ -272,6 +277,8 @@ def cmd_requirement(args) -> None:
                 "labels": args.labels,
                 "priority": args.priority,
                 "targets": args.targets,
+                "hats": args.hats,
+                "actions": args.actions,
                 "updated": datetime.date.today().isoformat(),
                 "depends": args.depends,
                 "scope": args.scope,
@@ -292,6 +299,9 @@ def cmd_doc(args) -> None:
     if not rel.endswith(".md"):
         rel += ".md"
     target = AGENTS_D / DOC_DIRS[kind] / rel
+    scope = (Path(DOC_DIRS[kind]) / rel).parent.as_posix()
+    if scope.startswith("rules/"):
+        scope = scope[len("rules/"):]
     write_text(
         target,
         render(
@@ -299,6 +309,7 @@ def cmd_doc(args) -> None:
             {
                 "status": args.status,
                 "owner": args.owner,
+                "scope": scope,
                 "updated": datetime.date.today().isoformat(),
                 "title": args.title,
                 "summary": args.summary,
@@ -310,7 +321,7 @@ def cmd_doc(args) -> None:
 def cmd_release(args) -> None:
     topic = check_name(args.topic, "topic")
     version = args.version
-    target = AGENTS_D / "project" / f"release_{topic}.md"
+    target = AGENTS_D / "requirements" / f"release_{topic}.md"
     write_text(
         target,
         render(
@@ -370,6 +381,8 @@ def main(argv: list[str] | None = None) -> int:
     req.add_argument("--scope", default="—")
     req.add_argument("--source", default="human 请求")
     req.add_argument("--targets", default="project", help="agent, project, workspace; comma separated")
+    req.add_argument("--hats", default="lead", help="lead, dev, review, release; comma separated")
+    req.add_argument("--actions", default="design", help="design, migrate, implement, verify; comma separated")
     req.add_argument("--design", default="—")
     req.add_argument("--decisions", default="—")
     req.add_argument("--labels", default="—")
