@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import subprocess
 import sys
@@ -16,7 +17,7 @@ ARCHIVE_DIR = REQ_DIR / "archive"
 INDEX = REQ_DIR / "index.md"
 SCOPE_ROOT = WORKSPACE / "AGENTS.d/rules/workspace"
 
-STATUS = {"proposed", "accepted", "doing", "done", "dropped"}
+STATUS = {"accepted", "doing", "done", "dropped"}
 PRIORITY = {"p0", "p1", "p2"}
 TASK_STATUS = {"open", "doing", "blocked", "done"}
 ROLES = {"lead", "dev", "review", "release", "human"}
@@ -255,6 +256,185 @@ def check_doc_refs(errors: list[str]) -> None:
                     errors.append(f"{rel}:{number}: missing inline path {path!r}")
 
 
+STANDARD_SECTION = "## 标准需求卡"
+TIMELINE_SECTION = "## 时间线"
+REQUIRED_CARD_KEYS = (
+    "background",
+    "purpose",
+    "goals",
+    "non_goals",
+    "hard_constraints",
+    "acceptance",
+    "execution_items",
+    "rounds",
+)
+OPTIONAL_CARD_KEYS = ("rejected_options", "rule_impact", "read_decision", "plan", "open_questions")
+ROUND_HEADING = re.compile(r"^### R\d+ · .+ · (?:human|ai|agent)$")
+ROUND_PARTS = ("**原始表达（逐字）**", "**归纳**", "**AI 分析**")
+
+
+def section_lines(lines: list[str]) -> list[str]:
+    return [line.strip() for line in lines if line.startswith("## ")]
+
+
+def round_spans(lines: list[str]) -> list[tuple[int, int]]:
+    heads = [index for index, line in enumerate(lines) if ROUND_HEADING.match(line)]
+    spans: list[tuple[int, int]] = []
+    for position, start in enumerate(heads):
+        if position + 1 < len(heads):
+            end = heads[position + 1]
+        else:
+            end = next(
+                (index for index in range(start + 1, len(lines)) if lines[index].strip() == STANDARD_SECTION),
+                len(lines),
+            )
+        spans.append((start, end))
+    return spans
+
+
+def check_timeline(path: Path, lines: list[str], errors: list[str]) -> None:
+    """Rounds are append-only and verbatim; only two level-2 sections are allowed."""
+    sections = section_lines(lines)
+    for section in sections:
+        if section not in {TIMELINE_SECTION, STANDARD_SECTION}:
+            errors.append(f"{path.name}: section {section!r} is not allowed")
+    if TIMELINE_SECTION not in sections:
+        errors.append(f"{path.name}: missing '{TIMELINE_SECTION}'")
+    spans = round_spans(lines)
+    if not spans:
+        errors.append(f"{path.name}: '{TIMELINE_SECTION}' needs at least one round heading")
+    for start, end in spans:
+        body = lines[start:end]
+        for part in ROUND_PARTS:
+            if part not in body:
+                errors.append(f"{path.name}: round at line {start + 1} missing {part}")
+
+
+def parse_standard_card(path: Path, lines: list[str], errors: list[str]) -> list[dict[str, str]]:
+    """The single JSON block under the standard section is the only structured source."""
+    if STANDARD_SECTION not in section_lines(lines):
+        errors.append(f"{path.name}: missing '{STANDARD_SECTION}'")
+        return []
+    start = next(index for index, line in enumerate(lines) if line.strip() == STANDARD_SECTION)
+    blocks: list[str] = []
+    cursor = start + 1
+    while cursor < len(lines) and not lines[cursor].startswith("## "):
+        if lines[cursor].strip().startswith("```"):
+            cursor += 1
+            buffer: list[str] = []
+            while cursor < len(lines) and not lines[cursor].strip().startswith("```"):
+                buffer.append(lines[cursor])
+                cursor += 1
+            blocks.append("\n".join(buffer))
+            cursor += 1
+            continue
+        cursor += 1
+    blocks = [block for block in blocks if block.strip()]
+    if len(blocks) != 1:
+        errors.append(f"{path.name}: '{STANDARD_SECTION}' must hold exactly one JSON block, found {len(blocks)}")
+        return []
+    try:
+        data = json.loads(blocks[0])
+    except json.JSONDecodeError as exc:
+        errors.append(f"{path.name}: standard card JSON invalid ({exc})")
+        return []
+    if not isinstance(data, dict):
+        errors.append(f"{path.name}: standard card JSON must be an object")
+        return []
+    for key in REQUIRED_CARD_KEYS:
+        if key not in data:
+            errors.append(f"{path.name}: standard card missing required key '{key}'")
+    for key in sorted(set(data) - set(REQUIRED_CARD_KEYS) - set(OPTIONAL_CARD_KEYS)):
+        errors.append(f"{path.name}: standard card has unknown key '{key}'")
+    for key in ("background", "purpose", "goals", "non_goals", "hard_constraints"):
+        value = data.get(key)
+        if not isinstance(value, list) or not value or not all(isinstance(entry, str) and entry.strip() for entry in value):
+            errors.append(f"{path.name}: standard card '{key}' must be a list of non-empty strings")
+    acceptance = data.get("acceptance")
+    if not isinstance(acceptance, list) or not acceptance:
+        errors.append(f"{path.name}: standard card 'acceptance' needs at least one check")
+    rounds = data.get("rounds")
+    if not isinstance(rounds, list) or not rounds:
+        errors.append(f"{path.name}: standard card 'rounds' needs at least one round")
+    items = data.get("execution_items")
+    if not isinstance(items, list):
+        errors.append(f"{path.name}: standard card 'execution_items' must be a list")
+        return []
+    tasks: list[dict[str, str]] = []
+    for item in items:
+        if not isinstance(item, dict):
+            errors.append(f"{path.name}: execution item must be an object")
+            continue
+        title = str(item.get("title", "")).strip()
+        owner = str(item.get("owner", "")).strip()
+        state = str(item.get("status", "")).strip()
+        check = str(item.get("acceptance", "")).strip()
+        blocked_by = str(item.get("blocked_by", "")).strip()
+        unblock = str(item.get("unblock", "")).strip()
+        if not title:
+            errors.append(f"{path.name}: execution item missing 'title'")
+        if owner not in ROLES:
+            errors.append(f"{path.name}: execution item {title!r} invalid owner {owner!r}")
+        if state not in TASK_STATUS:
+            errors.append(f"{path.name}: execution item {title!r} invalid status {state!r}")
+        if not check:
+            errors.append(f"{path.name}: execution item {title!r} missing 'acceptance'")
+        if state == "blocked" and not TASK_REF.match(blocked_by):
+            errors.append(f"{path.name}: execution item {title!r} blocked requires 3-digit 'blocked_by'")
+        if unblock and unblock != "—" and not TASK_REF.match(unblock):
+            errors.append(f"{path.name}: execution item {title!r} invalid 'unblock' {unblock!r}")
+        tasks.append(
+            {
+                "done": "x" if state == "done" else " ",
+                "title": title,
+                "owner": owner,
+                "状态": state,
+                "验收": check,
+                "阻塞": blocked_by,
+                "解除": unblock,
+            }
+        )
+    return tasks
+
+
+def parse_legacy_tasks(path: Path, lines: list[str], errors: list[str]) -> list[dict[str, str]]:
+    """Batch < B06 cards keep the markdown execution-item lines."""
+    tasks: list[dict[str, str]] = []
+    for line in lines:
+        m = TASK.match(line)
+        if not m:
+            continue
+        fields = {}
+        for part in (m.group(3) or "").split("|"):
+            if "=" in part:
+                k, v = part.split("=", 1)
+                fields[k.strip()] = v.strip()
+        task = {"done": "x" if m.group(1) == "x" else " ", "title": m.group(2).strip()}
+        task.update(fields)
+        tasks.append(task)
+        for key in ("owner", "状态", "验收"):
+            if not task.get(key):
+                errors.append(f"{path.name}: task '{task['title']}' missing '{key}='")
+        if task.get("owner") and task["owner"] not in ROLES:
+            errors.append(f"{path.name}: task '{task['title']}' invalid owner '{task['owner']}'")
+        state = task.get("状态")
+        if state and state not in TASK_STATUS:
+            errors.append(f"{path.name}: task '{task['title']}' invalid status '{state}'")
+        if task["done"] == "x" and state != "done":
+            errors.append(f"{path.name}: task '{task['title']}' checked but status is '{state}'")
+        if task["done"] == " " and state == "done":
+            errors.append(f"{path.name}: task '{task['title']}' unchecked but status is 'done'")
+        blocked_by = task.get("阻塞")
+        unblock = task.get("解除")
+        if state == "blocked":
+            if not blocked_by:
+                errors.append(f"{path.name}: task '{task['title']}' status blocked requires '阻塞='")
+            elif not TASK_REF.match(blocked_by):
+                errors.append(f"{path.name}: task '{task['title']}' invalid '阻塞=' {blocked_by!r}")
+        if unblock and unblock != "—" and not TASK_REF.match(unblock):
+            errors.append(f"{path.name}: task '{task['title']}' invalid '解除=' {unblock!r}")
+    return tasks
+
 def parse_card(path: Path) -> tuple[dict[str, str], list[dict[str, str]], list[str]]:
     errors: list[str] = []
     meta: dict[str, str] = {}
@@ -319,45 +499,23 @@ def parse_card(path: Path) -> tuple[dict[str, str], list[dict[str, str]], list[s
         for token in scope_tokens:
             if token in {"全部", "all", "*", "**"}:
                 errors.append(f"{path.name}: 'scope' must not use wildcard {token!r}")
-    for line in lines:
-        m = TASK.match(line)
-        if not m:
-            continue
-        fields = {}
-        for part in (m.group(3) or "").split("|"):
-            if "=" in part:
-                k, v = part.split("=", 1)
-                fields[k.strip()] = v.strip()
-        task = {"done": "x" if m.group(1) == "x" else " ", "title": m.group(2).strip()}
-        task.update(fields)
-        tasks.append(task)
-        for key in ("owner", "状态", "验收"):
-            if not task.get(key):
-                errors.append(f"{path.name}: task '{task['title']}' missing '{key}='")
-        if task.get("owner") and task["owner"] not in ROLES:
-            errors.append(f"{path.name}: task '{task['title']}' invalid owner '{task['owner']}'")
-        state = task.get("状态")
-        if state and state not in TASK_STATUS:
-            errors.append(f"{path.name}: task '{task['title']}' invalid status '{state}'")
-        if task["done"] == "x" and state != "done":
-            errors.append(f"{path.name}: task '{task['title']}' checked but status is '{state}'")
-        if task["done"] == " " and state == "done":
-            errors.append(f"{path.name}: task '{task['title']}' unchecked but status is 'done'")
-        blocked_by = task.get("阻塞")
-        unblock = task.get("解除")
-        if state == "blocked":
-            if not blocked_by:
-                errors.append(f"{path.name}: task '{task['title']}' status blocked requires '阻塞='")
-            elif not TASK_REF.match(blocked_by):
-                errors.append(f"{path.name}: task '{task['title']}' invalid '阻塞=' {blocked_by!r}; expected a 3-digit requirement id")
-        if unblock and unblock != "—" and not TASK_REF.match(unblock):
-            errors.append(f"{path.name}: task '{task['title']}' invalid '解除=' {unblock!r}; expected a 3-digit requirement id or —")
-    if meta.get("status") in {"proposed", "dropped"} and tasks:
-        errors.append(f"{path.name}: status '{meta['status']}' cannot carry execution items")
-    if meta.get("status") == "done" and any(t["done"] == " " for t in tasks):
+    standard = STANDARD_SECTION in section_lines(lines) or (
+        batch_is_constrained(batch) and path.parent == REQ_DIR
+    )
+    if standard:
+        check_timeline(path, lines, errors)
+        tasks = parse_standard_card(path, lines, errors)
+    else:
+        tasks = parse_legacy_tasks(path, lines, errors)
+    status = meta.get("status")
+    if status in {"accepted", "doing"} and not tasks:
+        errors.append(f"{path.name}: status '{status}' requires at least one execution item")
+    if status == "doing" and not any(task.get("状态") == "doing" for task in tasks):
+        errors.append(f"{path.name}: status doing requires an execution item with status=doing")
+    if status == "dropped" and tasks:
+        errors.append(f"{path.name}: status 'dropped' cannot carry execution items")
+    if status == "done" and any(task["done"] == " " for task in tasks):
         errors.append(f"{path.name}: status done but has open execution items")
-    if meta.get("status") == "doing" and not any(t["done"] == " " for t in tasks):
-        errors.append(f"{path.name}: status doing but no open execution items")
     return meta, tasks, errors
 
 
@@ -369,15 +527,13 @@ def batch_is_constrained(batch: str) -> bool:
 
 
 def group_state(statuses: list[str]) -> str:
-    """planning / ready / landing / landed, derived from member card statuses."""
+    """ready / landing / landed, derived from member card statuses."""
     unique = {status for status in statuses if status}
     if "doing" in unique:
         return "landing"
     if unique and unique <= {"done", "dropped"}:
         return "landed"
-    if "accepted" in unique:
-        return "ready"
-    return "planning"
+    return "ready"
 
 
 def scopes_conflict(left: list[str], right: list[str]) -> list[str]:
@@ -536,9 +692,9 @@ def build_index(cards: list[tuple[str, dict[str, str], list[dict[str, str]]]]) -
         "",
         "## 口径",
         "",
-        "- 状态：`proposed` 待确认，`accepted` 已确认，`doing` 实施中，`done` 完成，`dropped` 废弃。",
+        "- 状态：`accepted` 建卡即确认，`doing` 实施中，`done` 完成，`dropped` 废弃。",
         "- `hold` 标记暂缓卡；挂起卡不计入「下一张可执行」，恢复时清 `hold`。",
-        "- 执行项写在卡内 `## 执行项`，格式 `- [ ] 标题 | owner=… | 状态=open|doing|blocked | 验收=…`。",
+        "- 执行项写在 `## 标准需求卡` 的 `execution_items`；`batch<B06` 旧卡按卡内 `- [ ]` 行解析。",
         "- 需求 `done` 要求全部执行项勾选。",
     ]
     return "\n".join(head)

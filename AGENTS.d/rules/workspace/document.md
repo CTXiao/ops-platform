@@ -33,7 +33,7 @@ updated: 2026-12-20
 
 | 对象 | 创建 | 更新 | 归档/终止 | 删除 |
 |---|---|---|---|---|
-| 需求卡 | human 意图，`proposed` | `accepted`、`doing`、执行项 | `done`/`dropped` 后只读并归档 | 不删除；Git 保留 |
+| 需求卡 | human 意图，建卡即 `accepted` | `doing`、执行项 | `done`/`dropped` 后只读并归档 | 不删除；Git 保留 |
 | 规则 | 新约束，`draft` | `active`；原地修订并更新 `updated` | 被替代写 `superseded_by` 并 `archived` | 不删除；Git 保留 |
 | manifest | 新实体/工作流/支撑节点声明，`draft` | `active`；与 payload 同次改 | `frozen`/`archived` | 引用清零后才删目录；ID 不复用 |
 | 生成清单 | `consistency.py --write` | 重生成 | 随源变化 | 不手工编辑 |

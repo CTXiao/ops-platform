@@ -375,7 +375,7 @@ def main(argv: list[str] | None = None) -> int:
     req.add_argument("--title")
     req.add_argument("--owner", default="lead")
     req.add_argument("--batch", default="B01")
-    req.add_argument("--status", default="proposed", choices=["proposed", "accepted", "doing", "done", "dropped"])
+    req.add_argument("--status", default="accepted", choices=["accepted", "doing", "done", "dropped"])
     req.add_argument("--depends", default="—")
     req.add_argument("--scope", default="—")
     req.add_argument("--source", default="human 请求")

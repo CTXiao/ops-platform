@@ -32,7 +32,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 consistency.py --write
 
 ## 口径
 
-- 状态：`proposed` 待确认，`accepted` 已确认，`doing` 实施中，`done` 完成，`dropped` 废弃。
+- 状态：`accepted` 建卡即确认，`doing` 实施中，`done` 完成，`dropped` 废弃。
 - `hold` 标记暂缓卡；挂起卡不计入「下一张可执行」，恢复时清 `hold`。
-- 执行项写在卡内 `## 执行项`，格式 `- [ ] 标题 | owner=… | 状态=open|doing|blocked | 验收=…`。
+- 执行项写在 `## 标准需求卡` 的 `execution_items`；`batch<B06` 旧卡按卡内 `- [ ]` 行解析。
 - 需求 `done` 要求全部执行项勾选。
