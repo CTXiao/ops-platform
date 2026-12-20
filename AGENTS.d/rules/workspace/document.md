@@ -34,7 +34,6 @@ updated: 2026-12-20
 | 对象 | 创建 | 更新 | 归档/终止 | 删除 |
 |---|---|---|---|---|
 | 需求卡 | human 意图，`proposed` | `accepted`、`doing`、执行项 | `done`/`dropped` 后只读并归档 | 不删除；Git 保留 |
-| 决策 | 真实取舍，`pending` | `landed`、`superseded`、`withdrawn` | `superseded`/`withdrawn` 后只读 | 不删除行 |
 | 规则 | 新约束，`draft` | `active`；原地修订并更新 `updated` | 被替代写 `superseded_by` 并 `archived` | 不删除；Git 保留 |
 | manifest | 新实体/工作流/支撑节点声明，`draft` | `active`；与 payload 同次改 | `frozen`/`archived` | 引用清零后才删目录；ID 不复用 |
 | 生成清单 | `consistency.py --write` | 重生成 | 随源变化 | 不手工编辑 |
@@ -45,7 +44,7 @@ updated: 2026-12-20
 | 级别 | 范围 | 处理 |
 |---|---|---|
 | 编辑性 | 错别字、格式、失效链接、无含义变化 | owner 直接改，更新 `updated` |
-| 内容性 | 计划、方案、范围、验收、设计决策 | `draft` 直接改；`active` 先出草案，经 review + human 确认 |
+| 内容性 | 计划、方案、范围、验收、方案取舍 | `draft` 直接改；`active` 先出草案，经 review + human 确认 |
 | 规范性 | 路径、归属、状态、Git、目录结构、`AGENTS.md` | lead 起草；human 确认后改；写 `confirmed_by: human` |
 
 - 确认后 commit message 必须加 `Human-Confirmed: yes`。

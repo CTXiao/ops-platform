@@ -6,9 +6,8 @@ labels: runtime
 priority: p0
 targets: project
 updated: 2026-12-19
-hold: D0015
+hold: 暂缓，等交付清理完成
 source: human 2026-12-16：合规缺口中的 workflow 执行器
-decisions: D0015
 -->
 
 # 执行引擎（任务 + workflow DAG）

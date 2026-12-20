@@ -12,7 +12,6 @@ depends: {{depends}}
 scope: {{scope}}
 source: {{source}}
 design: {{design}}
-decisions: {{decisions}}
 -->
 
 # {{title}}

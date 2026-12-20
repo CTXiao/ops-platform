@@ -37,9 +37,9 @@ cd project && make check
 | 契约 | feature 的 `inputs/outputs/config/secrets/permissions/audit` 必须是数组；`secrets` 只允许安全引用 |
 | applicability | `strength` 合法；strong 必须至少一个维度 |
 | 文档引用 | 行内代码路径（`AGENTS.d/`、`project/`、`.agents/`、`AGENTS.md`）存在；`§` 章节号在 `AGENTS.md` 中存在 |
-| 需求治理 | 卡头字段、批次依赖、决策与 designs 引用、归档卡引用 |
+| 需求治理 | 卡头字段、批次依赖、designs 引用、归档卡引用 |
 
-- 行内路径与 `§` 检查覆盖 `AGENTS.md`、`AGENTS.d/rules/**`、`AGENTS.d/requirements/decision.md` 与 `.agents/skills/` 下的命令 skill；需求卡、归档与决策表历史行不检查。
+- 行内路径与 `§` 检查覆盖 `AGENTS.md`、`AGENTS.d/rules/**` 与 `.agents/skills/` 下的命令 skill；需求卡与归档不检查。
 - 结构必须符合 `project/tooling/validator/schema/node_manifest.schema.json`、`schema/workflow.schema.json`；`additionalProperties: false`。
 - 语义（ID、父子、feature/维度闭环、DAG）由 `project/tooling/validator/validate.py` 检查。
 - 输出 `--json` 供 CI 采集；退出码 0 通过，1 失败。

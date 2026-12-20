@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Aggregate read-only platform status: requirements, decisions, designs, tree.
+"""Aggregate read-only platform status: requirements, designs, tree.
 
 Parsing and enums stay single-sourced: requirement cards come from
-consistency.parse_card, decisions from parse_decisions, designs from the
-card design refs and rule headers, and the manifest tree from
-validate.validate_tree.
+consistency.parse_card, designs from the card design refs and rule headers,
+and the manifest tree from validate.validate_tree.
 
 collect_status is a pure function (no printing, no writes) so other commands
 can reuse the same counts.
@@ -153,24 +152,6 @@ def collect_status(root: Path | None = None) -> dict[str, Any]:
         if card["status"] in requirement_by_status:
             requirement_by_status[card["status"]] += 1
 
-    decision_rows = consistency.parse_decisions(errors)
-    decision_by_status = {name: 0 for name in sorted(consistency.DECISION_STATUS)}
-    pending_decisions: list[dict[str, str]] = []
-    for did, row in sorted(decision_rows.items()):
-        if row["status"] in decision_by_status:
-            decision_by_status[row["status"]] += 1
-        if row["status"] == "pending":
-            pending_decisions.append(
-                {
-                    "id": did,
-                    "date": row["date"],
-                    "target": row["target"],
-                    "source": row["source"],
-                    "landing": row["landing"],
-                    "note": row["note"],
-                }
-            )
-
     design_requirements: dict[str, set[str]] = {}
     for card in cards:
         design = card.get("design") or ""
@@ -205,11 +186,6 @@ def collect_status(root: Path | None = None) -> dict[str, Any]:
             "cards": cards,
         },
         "open_items": open_items,
-        "decisions": {
-            "total": len(decision_rows),
-            "by_status": decision_by_status,
-            "pending": pending_decisions,
-        },
         "designs": {
             "total": len(designs),
             "by_status": dict(sorted(design_by_status.items())),
@@ -373,26 +349,10 @@ def render_text(status: dict[str, Any]) -> str:
         lines.append(f"  验收={acceptance}")
     lines.append("")
 
-    decisions = status["decisions"]
-    pending = decisions["pending"]
-    decision_total = decisions["total"]
-    lines.append(f"## 3 Pending 决策 · 共 {len(pending)} 条（全部 {decision_total} 条）")
-    if not pending:
-        lines.append("（无 pending 决策）")
-    for decision in pending:
-        did = decision["id"]
-        day = decision["date"]
-        target = decision["target"]
-        source = decision["source"]
-        landing = decision["landing"]
-        note = decision["note"] or "—"
-        lines.append(f"- {did} {day} · target={target} · 来源={source} · 落点={landing} · 备注={note}")
-    lines.append("")
-
     designs = status["designs"]
     active = designs["active"]
     design_total = designs["total"]
-    lines.append(f"## 4 Active 设计 · 共 {len(active)} 份（全部 {design_total} 份）")
+    lines.append(f"## 3 Active 设计 · 共 {len(active)} 份（全部 {design_total} 份）")
     if not active:
         lines.append("（无 active 设计）")
     for design in active:
@@ -406,7 +366,7 @@ def render_text(status: dict[str, Any]) -> str:
     manifests = tree["manifests"]
     features = tree["features"]
     workflows = tree["workflows"]
-    lines.append("## 5 Manifest / Feature / Workflow")
+    lines.append("## 4 Manifest / Feature / Workflow")
     lines.append(f"- manifests={manifests} features={features} workflows={workflows}")
     lines.append("- by kind: " + _counts(tree["by_kind"]))
     lines.append("- by status: " + _counts(tree["by_status"]))

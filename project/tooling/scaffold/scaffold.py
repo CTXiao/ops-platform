@@ -285,7 +285,6 @@ def cmd_requirement(args) -> None:
                 "source": args.source,
                 "title": args.title,
                 "design": args.design,
-                "decisions": args.decisions,
             },
         ),
     )
@@ -384,7 +383,6 @@ def main(argv: list[str] | None = None) -> int:
     req.add_argument("--hats", default="lead", help="lead, dev, review, release; comma separated")
     req.add_argument("--actions", default="design", help="design, migrate, implement, verify; comma separated")
     req.add_argument("--design", default="—")
-    req.add_argument("--decisions", default="—")
     req.add_argument("--labels", default="—")
     req.add_argument("--priority", default="p2", choices=["p0", "p1", "p2"])
 

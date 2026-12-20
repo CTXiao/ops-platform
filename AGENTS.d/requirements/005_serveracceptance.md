@@ -6,10 +6,9 @@ labels: domain, acceptance
 priority: p1
 targets: project
 updated: 2026-12-20
-hold: D0015
+hold: 待范围重写与 lab 确认
 source: human 2026-12-16：服务器接维验收涉及项目/网段/密码、BMC、OS、检查与巡检
 design: —
-decisions: D0015
 -->
 
 # 服务器接维验收
@@ -35,7 +34,6 @@ decisions: D0015
 ## 关联
 
 - 文档：`AGENTS.d/requirements/server_acceptance.md`（非绑定计划）
-- 决策：D0007、D0015
 
 ## 执行项
 

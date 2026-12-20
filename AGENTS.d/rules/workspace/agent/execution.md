@@ -15,7 +15,7 @@ updated: 2026-12-20
 ## 输入
 
 - 必须读取需求卡：目标、非目标、约束、验收、未决、执行项。
-- 必须读取卡声明的 `design`（binding 规则）与 `decisions`。
+- 必须读取卡声明的 `design`（binding 规则）。
 - 按需读取当前 diff、测试结果、manifest、日志。
 - 禁止默认读历史聊天；卡信息不足必须停下问，禁止回退到聊天猜。
 
@@ -24,8 +24,8 @@ updated: 2026-12-20
 | # | 阶段 | 输入 | 输出/更新 | 门禁 |
 |---|---|---|---|---|
 | 1 | 接单 | `AGENTS.md`、目标 scope 规则 | 帽子、写范围、工作区状态 | 帽子已声明；路径已登记 |
-| 2 | 立契 | human 意图、现有卡/manifest/规则/决策 | `requirements/NNN`；可选 decision | 无验收不 accepted |
-| 3 | 设计 | 需求卡、binding 规则、决策 | 规则文件或卡内设计 | 同 subject 单 active |
+| 2 | 立契 | human 意图、现有卡/manifest/规则 | `requirements/NNN` | 无验收不 accepted |
+| 3 | 设计 | 需求卡、binding 规则 | 规则文件或卡内设计 | 同 subject 单 active |
 | 4 | 实现 | accepted/doing 卡 | 代码/manifest、执行项 | `/ops-build <req>`；manifest-first |
 | 5 | 验证 | diff、`../project/validation.md` | 命令/结果/证据 | 证据齐全 |
 | 6 | 评审 | diff、卡、规则、证据 | 评审报告 | 无 blocker；独立 pass |
@@ -33,7 +33,7 @@ updated: 2026-12-20
 | 8 | 交付/发布 | commit、release 规则 | 交付摘要；release note/tag | release 规则 |
 
 - 每个阶段只写自己的 lane；评审只读，发布不改代码。
-- 讨论结论必须落到卡/decision/规则，不能只留在对话。
+- 讨论结论必须落到卡/规则，不能只留在对话。
 
 ## 命令面
 
@@ -44,7 +44,7 @@ updated: 2026-12-20
 | `/ops-status` | `ops-status` | 否 | 任意 | 无 | 实时输出状态，不落文件 |
 | `/ops-publish <version>` | `ops-publish` | 是 | release | 版本号 | 写发布说明、打 tag |
 | `/ops-archive <path>` | `ops-archive` | 是 | lead | 路径 | 归档/替代，不删除 |
-| `/req`、`/decision`、`/design` | — | 否 | lead/dev | 对话 | 产生意图/规范，不能无输入 |
+| `/req`、`/design` | — | 否 | lead/dev | 对话 | 产生意图/规范，不能无输入 |
 
 - 命令统一前缀 `ops-`；不新增同义命令。
 - 命令只带标识，不携带需求正文；正文在卡里。

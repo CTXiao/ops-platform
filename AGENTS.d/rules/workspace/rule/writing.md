@@ -11,7 +11,7 @@ updated: 2026-12-20
 - 背景、定义、示例、反例、动机、后果、输出物不属于规则；需要保留必须放 `requirements/`，否则删除。
 - 优先用目录位置表达适用面；`applies_to`/访问字段只作最后手段，且必须定义过期与校验。
 - 表格只做映射；列表只做规则；代码块只放命令。
-- manifest/JSON/YAML 的结构字段多值必须用数组；卡头 `targets`/`labels`/`depends`/`scope`、决策表 `target` 沿用逗号分隔；禁止在结构数据里用逗号串。
+- manifest/JSON/YAML 的结构字段多值必须用数组；卡头 `targets`/`labels`/`depends`/`scope` 沿用逗号分隔；禁止在结构数据里用逗号串。
 - 规则冲突必须停下裁决，禁止自行取舍。
 
 ## 预算

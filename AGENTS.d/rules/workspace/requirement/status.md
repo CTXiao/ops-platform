@@ -18,6 +18,6 @@ updated: 2026-12-20
 - 状态由 lead 更新；dev 只勾自己卡内的执行项。
 - `accepted`/`doing` 才能启动 `/ops-build`；`proposed` 不启动。
 - `done` 后只读并归档，见 `archive.md`；`dropped` 同次归档。
-- 暂缓用卡头 `hold: DNNNN`，不改状态；挂起卡不启动、不计入“下一张可执行”。
+- 暂缓用卡头 `hold: <原因>`，不改状态；挂起卡不启动、不计入“下一张可执行”。
 - 恢复时清 `hold`，重写 scope 与执行项。
 - `consistency.py` 校验：`proposed`/`dropped` 不得有执行项；`done` 不得有未勾选项；`doing` 至少要有一项未完成。

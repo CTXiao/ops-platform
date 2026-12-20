@@ -15,25 +15,19 @@ REQ_DIR = WORKSPACE / "AGENTS.d/requirements"
 ARCHIVE_DIR = REQ_DIR / "archive"
 INDEX = REQ_DIR / "index.md"
 SCOPE_ROOT = WORKSPACE / "AGENTS.d/rules/workspace"
-DECISION = REQ_DIR / "decision.md"
 
 STATUS = {"proposed", "accepted", "doing", "done", "dropped"}
 PRIORITY = {"p0", "p1", "p2"}
 TASK_STATUS = {"open", "doing", "blocked", "done"}
 ROLES = {"lead", "dev", "review", "release", "human"}
 TARGETS = {"agent", "project", "workspace"}
-DECISION_STATUS = {"landed", "pending", "superseded", "withdrawn"}
 DESIGN_STATUS = {"draft", "active", "superseded", "archived"}
 TASK = re.compile(r"^- \[( |x)\] (.+?)(?:\s*\|\s*(.*))?$")
 CARD = re.compile(r"^(\d{3})_[a-z0-9]+\.md$")
 ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 TASK_REF = re.compile(r"^\d{3}$")
 HEADER = re.compile(
-    r"^(status|owner|batch|labels|priority|updated|targets|hats|actions|hold|depends|scope|source|decisions|design): (.*)$"
-)
-DECISION_ROW = re.compile(
-    r"^\| (D\d{4}) \| (\d{4}-\d{2}-\d{2}) \| (.*?) \| (.*?) \| (.*?) \| (.*?) \| (.*?) "
-    r"\| (landed|pending|superseded|withdrawn) \| (.*?) \| (.*?) \|$"
+    r"^(status|owner|batch|labels|priority|updated|targets|hats|actions|hold|depends|scope|source|design): (.*)$"
 )
 DESIGN_HEADER = re.compile(r"^(status|owner|updated|scope|requirements|superseded_by): (.*)$")
 BATCH = re.compile(r"^B\d{2}$")
@@ -56,43 +50,6 @@ def split_list(value: str) -> list[str]:
             continue
         result.append(token)
     return result
-
-
-def parse_decisions(errors: list[str]) -> dict[str, dict[str, str]]:
-    rows: dict[str, dict[str, str]] = {}
-    if not DECISION.exists():
-        errors.append("decision.md missing")
-        return rows
-    for line in DECISION.read_text(encoding="utf-8").splitlines():
-        m = DECISION_ROW.match(line)
-        if not m:
-            if line.startswith("| D"):
-                errors.append(f"decision.md: malformed row: {line[:100]}")
-            continue
-        did, day, target, _title, _why, _rejected, landing, status, source, note = m.groups()
-        if did in rows:
-            errors.append(f"decision.md: duplicate {did}")
-        try:
-            date.fromisoformat(day)
-        except ValueError:
-            errors.append(f"decision {did}: invalid date {day}")
-        if status not in DECISION_STATUS:
-            errors.append(f"decision {did}: invalid status {status}")
-        targets = split_list(target)
-        if not targets:
-            errors.append(f"decision {did}: missing target")
-        for item in targets:
-            if item not in TARGETS:
-                errors.append(f"decision {did}: invalid target {item!r}; expected agent|project|workspace")
-        rows[did] = {
-            "date": day,
-            "target": target.strip(),
-            "landing": landing,
-            "status": status,
-            "source": source.strip(),
-            "note": note.strip(),
-        }
-    return rows
 
 
 RULES_STATUS = {"draft", "active", "frozen", "archived"}
@@ -275,8 +232,6 @@ def check_doc_refs(errors: list[str]) -> None:
         rel = path.relative_to(WORKSPACE).as_posix()
         if path.parent == REQ_DIR and re.match(r"^\d{3}_", path.name):
             continue
-        if rel == "AGENTS.d/requirements/decision.md":
-            continue
         in_fence = False
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
             if DOC_FENCE.match(line):
@@ -334,13 +289,10 @@ def parse_card(path: Path) -> tuple[dict[str, str], list[dict[str, str]], list[s
         if not re.fullmatch(r"[a-z][a-z0-9_-]*", action):
             errors.append(f"{path.name}: invalid action {action!r}; expected a lowercase token")
     hold = meta.get("hold", "").strip()
-    if hold and hold != "—":
-        if not re.fullmatch(r"D\d{4}", hold):
-            errors.append(f"{path.name}: invalid 'hold' {hold!r}; expected DNNNN or —")
-        elif meta.get("status") not in {"accepted", "doing"}:
-            errors.append(
-                f"{path.name}: 'hold' only allowed on accepted/doing cards, not '{meta.get('status')}'"
-            )
+    if hold and hold != "—" and meta.get("status") not in {"accepted", "doing"}:
+        errors.append(
+            f"{path.name}: 'hold' only allowed on accepted/doing cards, not '{meta.get('status')}'"
+        )
     if meta.get("updated"):
         value = meta["updated"]
         try:
@@ -635,7 +587,6 @@ def main() -> int:
                 if ref and ref != "—" and TASK_REF.match(ref) and ref not in cards_by_id:
                     errors.append(f"{rid}: task '{task['title']}' {field}={ref} references unknown requirement")
 
-    decision_rows = parse_decisions(errors)
     groups = group_entries(active_cards)
     for batch, members in groups.items():
         if not BATCH.match(batch):
@@ -660,16 +611,6 @@ def main() -> int:
         errors.append("multiple constrained groups in landing: " + ", ".join(landing))
 
     for rid, meta, _tasks in cards:
-        for did in split_list(meta.get("decisions", "")):
-            if did not in decision_rows:
-                errors.append(f"{rid}: references unknown decision {did}")
-        hold = meta.get("hold", "").strip()
-        if hold and hold != "—":
-            row = decision_rows.get(hold)
-            if row is None:
-                errors.append(f"{rid}: hold references unknown decision {hold}")
-            elif row["status"] in {"superseded", "withdrawn"}:
-                errors.append(f"{rid}: hold decision {hold} is {row['status']}")
         design = meta.get("design", "").strip()
         if design and design != "—":
             target = design_path(design)
@@ -679,25 +620,6 @@ def main() -> int:
                 state = read_rule_meta(target).get("status", "")
                 if state != "active":
                     errors.append(f"{rid}: design {design} is '{state or 'missing'}' (needs active)")
-
-    for did, row in decision_rows.items():
-        source_ids = split_list(row["source"])
-        if not source_ids:
-            errors.append(f"decision {did}: source requirement required")
-        for sid in source_ids:
-            if not re.fullmatch(r"\d{3}", sid):
-                errors.append(f"decision {did}: source '{sid}' must be a 3-digit requirement id")
-            elif sid not in cards_by_id:
-                errors.append(f"decision {did}: source requirement {sid} not found")
-        if row["status"] == "landed":
-            for loc in split_list(row["landing"]):
-                if not any((base / loc).exists() for base in (WORKSPACE, WORKSPACE / "project")):
-                    errors.append(f"decision {did}: landing path missing: {loc}")
-        if row["status"] == "pending":
-            if not any(open_by_rid.get(sid) for sid in source_ids if sid in open_by_rid):
-                errors.append(f"decision {did}: pending but source requirement has no open execution item")
-        if row["status"] == "withdrawn" and not row["note"].strip():
-            errors.append(f"decision {did}: withdrawn requires a note/reason")
 
     ids = [rid for rid, _, _ in cards]
     if len(set(ids)) != len(ids):
@@ -725,7 +647,7 @@ def main() -> int:
 
     print(
         f"OK requirements={len(active_cards)} archived={len(cards) - len(active_cards)} "
-        f"decisions={len(decision_rows)} designs={len(design_refs)} open_tasks={open_tasks}"
+        f"designs={len(design_refs)} open_tasks={open_tasks}"
     )
     return 0
 

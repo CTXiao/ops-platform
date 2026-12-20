@@ -12,6 +12,6 @@ updated: 2026-12-20
 - 单需求内联设计写卡内 `## 设计`；跨需求设计落 `rules/workspace/project/`。
 - 同一 subject 只一份 active；换方案时新建文件并写 `superseded_by`，旧文件 `archived`；局部修订原地改 `active` 并更新 `updated`。
 - 设计只写现在是什么，不写下一步做什么；执行项在需求卡。
-- 设计不复制决策表、需求目标/范围/验收；只引用 ID 或路径。
+- 设计不复述需求目标/范围/验收；只引用 ID 或路径。
 - 改 binding 设计属于内容性/规范性变更，按 `../document.md` 分级处理。
 - 禁止保留两份同 subject 的 active 设计；禁止删除旧设计。
