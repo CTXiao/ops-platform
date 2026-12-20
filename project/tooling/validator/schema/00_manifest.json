@@ -1,0 +1,23 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.tooling.validator.schema",
+  "path": "tooling/validator/schema",
+  "kind": "support",
+  "title": "校验 schema",
+  "description": "manifest 与 workflow 的 JSON Schema；只定义结构，不做语义校验。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "tooling/validator",
+  "entity": {
+    "domain": "platform",
+    "type": "schema",
+    "tags": [
+      "asset"
+    ]
+  },
+  "allowed_child_kinds": [],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "entry": "node_manifest.schema.json"
+}

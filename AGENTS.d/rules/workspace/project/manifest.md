@@ -55,4 +55,5 @@ updated: 2026-12-20
 
 ## 校验
 
+- 结构以 `project/tooling/validator/schema/node_manifest.schema.json` 为准；未知字段直接失败。
 - 新建实体必须使用 `project/tooling/scaffold/scaffold.py`，规则见 `tooling/scaffold/scaffold.md`。

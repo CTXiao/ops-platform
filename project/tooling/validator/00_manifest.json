@@ -1,0 +1,25 @@
+{
+  "schema_version": "2.0",
+  "id": "platform.tooling.validator",
+  "path": "tooling/validator",
+  "kind": "component",
+  "title": "校验器",
+  "description": "以 JSON Schema 定义平台结构；不提供执行脚本。",
+  "owner": "dev",
+  "status": "active",
+  "parent": "tooling",
+  "entity": {
+    "domain": "platform",
+    "type": "validator",
+    "tags": [
+      "python"
+    ]
+  },
+  "allowed_child_kinds": [
+    "support"
+  ],
+  "dimensions": {},
+  "features": [],
+  "checks": [],
+  "entry": "schema/node_manifest.schema.json"
+}
