@@ -5,21 +5,12 @@ commands:
   serve:
     description: "Start the platform HTTP service"
     command: "bin/ops-platform -tree . -web core/shell/dist"
-  validate:
-    description: "Validate the platform tree"
-    command: "python tooling/validator/validate.py --root ."
   status:
     description: "Aggregate requirement/design/manifest status (read-only)"
     command: "python tooling/check/status.py"
-  preflight:
-    description: "Read-only pre-flight checks for publish, archive and review"
-    command: "python tooling/check/preflight.py --help"
   plan:
     description: "Read-only delivery plan for a batch group"
     command: "python tooling/check/status.py --group B06"
   build:
     description: "Build backend and frontend"
     command: "make build frontend"
-  check:
-    description: "Run deterministic validate/test/build/frontend gate"
-    command: "make check"

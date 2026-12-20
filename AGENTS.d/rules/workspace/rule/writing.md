@@ -14,12 +14,5 @@ updated: 2026-12-20
 - manifest/JSON/YAML 的结构字段多值必须用数组；卡头 `targets`/`labels`/`depends`/`scope` 沿用逗号分隔；禁止在结构数据里用逗号串。
 - 规则冲突必须停下裁决，禁止自行取舍。
 
-## 预算
-
-| 文件 | 上限 |
-|---|---|
-| 单个 skill | 30 行 |
-| 单个规则文件 | 150 行 |
-
 - 任何入口禁止复制其他入口正文；摘要只做导航。
 - `../agent/execution.md` 的命令表是 ops 命令唯一权威源；`project/tooling/check/commands.yaml` 只列项目工具命令；两者禁止互相复制。

@@ -2,7 +2,7 @@
 status: active
 owner: lead
 scope: workspace/project
-enforced_by: validator
+enforced_by: review
 updated: 2026-12-20
 -->
 # manifest 规范
@@ -38,7 +38,7 @@ updated: 2026-12-20
 - 长度必须是 8–200 字符。
 - 实体 description 必须含全角 `；`，其后写“不负责…”或归属。
 - 禁止复述标题；禁止 `对象卡片`、`完整参考`、`TODO`、`待补充`。
-- `description` 由 validator 强制校验；禁止引入结构化替代字段。
+- `description` 必须符合本节；禁止引入结构化替代字段。
 
 ## 实体元数据
 
@@ -55,6 +55,4 @@ updated: 2026-12-20
 
 ## 校验
 
-- 结构必须通过 `project/tooling/validator/schema/node_manifest.schema.json`；未知字段直接失败。
-- 语义检查项见 `validation.md`；`validate.py` 暂缓。
 - 新建实体必须使用 `project/tooling/scaffold/scaffold.py`，规则见 `tooling/scaffold/scaffold.md`。

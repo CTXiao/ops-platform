@@ -52,4 +52,4 @@ python project/tooling/scaffold/scaffold.py release v010 --version 0.1.0
 - 文档与 manifest 默认 `draft`；需求卡默认 `proposed`；占位 `TODO` 必须替换后才能转 `active`。
 - 生成后必须人工检查；失败按 `../../../agent/diagnosis.md` 处理。
 - 模板是唯一骨架来源；禁止手写重复骨架或在别处复制模板。
-- 模板变更属于规则变更：同次更新本文件与 `../../validation.md`。
+- 模板变更属于规则变更：同次更新本文件。

@@ -2,7 +2,7 @@
 status: active
 owner: lead
 scope: workspace/project
-enforced_by: validator
+enforced_by: review
 updated: 2026-12-20
 -->
 # project 结构

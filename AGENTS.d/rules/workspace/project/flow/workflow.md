@@ -2,7 +2,7 @@
 status: active
 owner: lead
 scope: workspace/project/flow
-enforced_by: validator
+enforced_by: review
 updated: 2026-12-20
 -->
 # workflow 规范

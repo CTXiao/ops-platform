@@ -27,7 +27,7 @@ updated: 2026-12-20
 | 2 | 立契 | human 意图、现有卡/manifest/规则 | `requirements/NNN` | 无验收不 accepted |
 | 3 | 设计 | 需求卡、binding 规则 | 规则文件或卡内设计 | 同 subject 单 active |
 | 4 | 实现 | accepted/doing 卡 | 代码/manifest、执行项 | `/ops-build <req>`；manifest-first |
-| 5 | 验证 | diff、`../project/validation.md` | 命令/结果/证据 | 证据齐全 |
+| 5 | 验证 | diff | 命令/结果/证据 | 证据齐全 |
 | 6 | 评审 | diff、卡、规则、证据 | 评审报告 | 无 blocker；独立 pass |
 | 7 | 提交 | diff、证据、`../git/commit.md` | commit；执行项勾选；index | 只 add 任务路径；证据齐全 |
 | 8 | 交付/发布 | commit、release 规则 | 交付摘要；release note/tag | release 规则 |

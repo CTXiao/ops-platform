@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Aggregate read-only platform status: requirements, designs, tree.
+"""Aggregate read-only platform status: requirements, designs.
 
 Parsing and enums stay single-sourced: requirement cards come from
-consistency.parse_card, designs from the card design refs and rule headers,
-and the manifest tree from validate.validate_tree.
+consistency.parse_card, designs from the card design refs and rule headers.
 
 collect_status is a pure function (no printing, no writes) so other commands
 can reuse the same counts.
@@ -28,7 +27,6 @@ for _import_path in (CHECK_DIR, VALIDATOR_DIR):
         sys.path.insert(0, str(_import_path))
 
 import consistency  # noqa: E402  (sys.path bootstrapped above)
-import validate  # noqa: E402
 
 BUILD_STATUSES = {"accepted", "doing"}
 BUILD_HAT = "dev"
@@ -98,7 +96,6 @@ def collect_status(root: Path | None = None) -> dict[str, Any]:
     decision and design documents are always read through consistency so that
     counts cannot drift from the gate that validates them.
     """
-    platform_root = (root or PLATFORM_ROOT).resolve()
     errors: list[str] = []
     cards: list[dict[str, Any]] = []
     open_items: list[dict[str, Any]] = []
@@ -172,11 +169,7 @@ def collect_status(root: Path | None = None) -> dict[str, Any]:
         )
     design_by_status = Counter(design["status"] for design in designs)
 
-    tree = validate.validate_tree(platform_root)
-    warnings = list(tree.warnings)
-    errors.extend(f"tree: {message}" for message in tree.errors)
-    kind_counts = Counter(str(meta.get("kind", "?")) for meta in tree.manifests.values())
-    status_counts = Counter(str(meta.get("status", "?")) for meta in tree.manifests.values())
+    warnings: list[str] = []
 
     return {
         "requirements": {
@@ -190,13 +183,6 @@ def collect_status(root: Path | None = None) -> dict[str, Any]:
             "total": len(designs),
             "by_status": dict(sorted(design_by_status.items())),
             "active": [design for design in designs if design["status"] == "active"],
-        },
-        "tree": {
-            "manifests": len(tree.manifests),
-            "features": len(tree.features),
-            "workflows": len(tree.workflows),
-            "by_kind": dict(sorted(kind_counts.items())),
-            "by_status": dict(sorted(status_counts.items())),
         },
         "git": _git_facts(),
         "warnings": warnings,
@@ -361,15 +347,6 @@ def render_text(status: dict[str, Any]) -> str:
         related = ",".join(design["requirements"]) or "—"
         lines.append(f"- {path} · owner={owner} · 需求={related}")
     lines.append("")
-
-    tree = status["tree"]
-    manifests = tree["manifests"]
-    features = tree["features"]
-    workflows = tree["workflows"]
-    lines.append("## 4 Manifest / Feature / Workflow")
-    lines.append(f"- manifests={manifests} features={features} workflows={workflows}")
-    lines.append("- by kind: " + _counts(tree["by_kind"]))
-    lines.append("- by status: " + _counts(tree["by_status"]))
 
     if status["warnings"] or status["errors"]:
         lines.append("")

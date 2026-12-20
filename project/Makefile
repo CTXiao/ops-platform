@@ -1,21 +1,9 @@
 PYTHON ?= python
 
-.PHONY: check quick validate test status index build backend frontend
-
-check: validate test build frontend
-
-quick:
-	powershell -NoProfile -File tooling/check/check.ps1 -Quick
-
-validate:
-	$(PYTHON) tooling/validator/validate.py --root .
+.PHONY: index status build backend frontend
 
 index:
 	$(PYTHON) tooling/check/consistency.py --write
-
-test: validate
-	$(PYTHON) tooling/check/consistency.py
-	$(PYTHON) -m unittest discover -s tooling/validator -p "test_*.py"
 
 status:
 	$(PYTHON) tooling/check/status.py

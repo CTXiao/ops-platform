@@ -4,7 +4,7 @@
   "path": "tooling/check",
   "kind": "component",
   "title": "一键检查",
-  "description": "运行校验器、一致性检查、测试与构建；不实现业务逻辑。",
+  "description": "生成需求清单并聚合只读状态；不做校验与构建。",
   "owner": "dev",
   "status": "active",
   "parent": "tooling",
@@ -19,5 +19,5 @@
   "dimensions": {},
   "features": [],
   "checks": [],
-  "entry": "check.ps1"
+  "entry": "status.py"
 }

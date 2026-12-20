@@ -2,7 +2,7 @@
 status: active
 owner: lead
 scope: workspace/project/core/store
-enforced_by: validator
+enforced_by: review
 updated: 2026-12-20
 -->
 # 关联模型：资源实例

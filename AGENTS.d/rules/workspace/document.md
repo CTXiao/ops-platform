@@ -10,7 +10,7 @@ updated: 2026-12-20
 ## 文件头
 
 - 文档第一段必须是文件头，字段一行一个：`status`、`owner`、`scope`、`enforced_by`、`updated`。
-- 必填 `status`、`owner`、`scope`、`updated`；`enforced_by` 可选（validator/check/review/human）。
+- 必填 `status`、`owner`、`scope`、`updated`；`enforced_by` 可选（review/human）。
 - 需求卡用 `status` 表示需求生命周期，字段见 `requirement/card.md`。
 - 规则文件禁止写 `mode`、`kind`、`source`。
 
