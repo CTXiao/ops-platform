@@ -9,7 +9,7 @@ updated: 2026-12-20
 
 ## 位置
 
-- 根：`project/00_manifest.json`。
+- 根 manifest 必须是 `project/00_manifest.json`。
 - 命名空间、context、实体/feature 命名统一见 `naming.md` 与 `layout.md`；本文件只规定 manifest 字段、结构与校验。
 
 ## 必填字段
@@ -34,35 +34,27 @@ updated: 2026-12-20
 
 ## 描述规则
 
-`description` 是单句文本：`做什么 + 对象/产出；不做什么 或 归谁`。
-
-| 项 | 要求 |
-|---|---|
-| 长度 | 8–200 字符 |
-| 边界 | 实体必须含全角 `；`，其后写“不负责…”或归属 |
-| 禁止 | 复述标题；`对象卡片`、`完整参考`、`TODO`、`待补充` |
-
-由 validator 强制执行；不引入结构化字段。
+- `description` 必须是单句文本：`做什么 + 对象/产出；不做什么 或 归谁`。
+- 长度必须是 8–200 字符。
+- 实体 description 必须含全角 `；`，其后写“不负责…”或归属。
+- 禁止复述标题；禁止 `对象卡片`、`完整参考`、`TODO`、`待补充`。
+- `description` 由 validator 强制校验；禁止引入结构化替代字段。
 
 ## 实体元数据
 
-```json
-{ "domain": "infra", "type": "bmc", "tags": ["server", "hardware"] }
-```
-
-- `domain/type/tags` 表达概念；概念不建资源实例目录。
-- 强/弱相关、厂商、版本等适配条件写 `applicability`。
-- 资源实例与关联只按 `core/store/association.md` 的模型落地；不新增关系表、实例目录或模块私有存储。
+- `entity` 必须包含 `domain/type/tags`；概念只放这里，不建资源实例目录。
+- 强/弱相关、厂商、版本等适配条件必须写 `applicability`。
+- 资源实例与关联必须只按 `core/store/association.md` 的模型落地；禁止新增关系表、实例目录或模块私有存储。
 
 ## 维度与 feature
 
-- 维度只声明 `path` 与 `entry`；目录必须存在，`entry` 必须指向目录内文件。
-- `features[].dimensions` 引用本节点已声明的维度名。
-- feature 必填 `id/title/mode/progress/dimensions`；可选 `inputs/outputs/config/secrets/permissions/audit/requires_confirmation/workflow`。
-- `secrets` 只允许 `vault://`、`env://`、`secret://`、`ref://`；操作类 `requires_confirmation` 必须 true。
+- 维度必须声明 `path` 与 `entry`；目录必须存在，`entry` 必须指向目录内文件。
+- `features[].dimensions` 必须引用本节点已声明的维度名。
+- feature 必须包含 `id`、`title`、`mode`、`progress`、`dimensions`；可选 `inputs`、`outputs`、`config`、`secrets`、`permissions`、`audit`、`requires_confirmation`、`workflow`。
+- `secrets` 只允许 `vault://`、`env://`、`secret://`、`ref://`；操作类 `requires_confirmation` 必须为 true。
 
 ## 校验
 
-- 结构：`project/tooling/validator/schema/node_manifest.schema.json`；未知字段直接失败。
-- 语义：`project/tooling/validator/validate.py`；检查项见 `validation.md`。
-- 新建实体用 `project/tooling/scaffold/scaffold.py`，见 `tooling/scaffold/scaffold.md`。
+- 结构必须通过 `project/tooling/validator/schema/node_manifest.schema.json`；未知字段直接失败。
+- 语义必须通过 `project/tooling/validator/validate.py`；检查项见 `validation.md`。
+- 新建实体必须使用 `project/tooling/scaffold/scaffold.py`，规则见 `tooling/scaffold/scaffold.md`。

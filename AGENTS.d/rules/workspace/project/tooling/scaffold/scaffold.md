@@ -7,7 +7,7 @@ updated: 2026-12-20
 -->
 # 骨架生成
 
-来源：`project/tooling/scaffold/scaffold.py`；模板在 `project/tooling/scaffold/template/`。以下示例在仓库根执行。
+- 骨架生成必须使用 `project/tooling/scaffold/scaffold.py`；模板必须在 `project/tooling/scaffold/template/`；以下命令必须在仓库根执行。
 
 ## 用法
 

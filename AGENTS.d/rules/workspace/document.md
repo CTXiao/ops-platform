@@ -1,29 +1,18 @@
 <!--
 status: active
 owner: lead
-scope: workspace/document
+scope: workspace
 enforced_by: review
 updated: 2026-12-20
 -->
-# 文档生命周期
+# 文档规则
 
 ## 文件头
 
-规则文件第一段必须是：
-
-```text
-<!--
-status: active
-owner: lead
-scope: requirement
-enforced_by: consistency
-updated: 2026-12-20
--->
-```
-
-- 必填：`status`、`owner`、`scope`、`updated`；`enforced_by` 可选（validator/check/review/human）。
-- 需求卡用 `status` 表示需求生命周期，字段见 `../requirement/card.md`。
-- 规则文件不写 `mode`、`kind`、`source`；规则自包含。
+- 文档第一段必须是文件头，字段一行一个：`status`、`owner`、`scope`、`enforced_by`、`updated`。
+- 必填 `status`、`owner`、`scope`、`updated`；`enforced_by` 可选（validator/check/review/human）。
+- 需求卡用 `status` 表示需求生命周期，字段见 `requirement/card.md`。
+- 规则文件禁止写 `mode`、`kind`、`source`。
 
 ## 状态
 
@@ -35,10 +24,10 @@ updated: 2026-12-20
 | `archived` | 历史保留 | 只读；只作历史引用 |
 
 - 新文档默认 `draft`。
-- `draft → active`：完成本文件与 `writing.md` 自检，并跑 `project/tooling/check/check.ps1`（Linux 用 `project/tooling/check/check.sh`）。
-- `active → frozen`：仅 release 在发布时执行。
-- `→ archived`：被替代或规则升级；写原因与替代关系。
-- `frozen`/`archived` 不回 `active`；需要新 `_vNN` 或新 topic，写 `source`。
+- `draft → active` 必须完成 `rule/writing.md` 自检，并跑 `project/tooling/check/check.ps1`（Linux 用 `project/tooling/check/check.sh`）。
+- `active → frozen` 只能由 release 在发布时执行。
+- `→ archived` 必须在被替代或规则升级时执行，并写原因与替代关系。
+- `frozen`/`archived` 禁止回到 `active`；需要新 `_vNN` 或新 topic，并写 `source`。
 
 ## 对象生命周期
 
@@ -59,5 +48,14 @@ updated: 2026-12-20
 | 内容性 | 计划、方案、范围、验收、设计决策 | `draft` 直接改；`active` 先出草案，经 review + human 确认 |
 | 规范性 | 路径、归属、状态、Git、目录结构、`AGENTS.md` | lead 起草；human 确认后改；写 `confirmed_by: human` |
 
-- 确认后 commit message 加 `Human-Confirmed: yes`。
-- 变更说明写清：旧行为、新行为、影响路径、迁移/回滚方式；无法分级按高一级处理。
+- 确认后 commit message 必须加 `Human-Confirmed: yes`。
+- 变更说明必须写清：旧行为、新行为、影响路径、迁移/回滚方式；无法分级按高一级处理。
+
+## 归档与替代
+
+- 文档废弃必须标 `archived` 并写 `superseded_by`，或移入该 scope 的 `_archive/`；禁止删除。
+- 被替代的活跃文档必须写 `superseded_by: <新路径>` 并标 `status: archived`。
+- 归档前必须清理引用；同次搜索验证无残留。
+- 归档文件必须保留原名；禁止复用已归档文件名。
+- 历史由 Git 保存；禁止维护独立 history 文件。
+- 需求卡归档见 `requirement/archive.md`；规则 scope 的 `_archive/` 按需创建。

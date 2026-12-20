@@ -7,7 +7,7 @@ updated: 2026-12-20
 -->
 # workflow 规范
 
-- 顶层跨域编排：`project/flow/<context>/<entity>/workflow.yaml`。
+- 顶层跨域编排必须放在 `project/flow/<context>/<entity>/workflow.yaml`。
 - 每个 `flow/<context>/<entity>` 目录必须有 `00_manifest.json`，`kind: workflow`，`workflow` 指向本目录 YAML。
 - 不使用独立 `workflows/` 容器；workflow 本身就是一个实体目录。
 

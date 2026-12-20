@@ -14,7 +14,7 @@ confirmed_by: human
 - `AGENTS.d/requirements/**` 是非绑定输入与变更依据，不参与优先级；manifest 是事实，必须满足规则。
 - 冲突、缺信息、目标路径未登记：停止写入，报告 lead。
 - 工作区根 = 本文件所在目录；唯一 Git 根 = 工作区根；禁止子仓库与嵌套 `.git`。
-- 根目录只允许 `AGENTS.md`、`.gitignore`、`.git/`、`.agents/`、`AGENTS.d/`、`project/`、`outputs/`；细节见 `AGENTS.d/rules/workspace/layout.md`。
+- 根目录只允许 `AGENTS.md`、`.gitignore`、`.git/`、`.agents/`、`AGENTS.d/`、`project/`、`outputs/`。
 - 本文件是唯一入口；禁止 README、索引、第二入口；密钥与真实凭据禁止入库。
 
 ## 2. 帽子与写前声明
@@ -24,11 +24,11 @@ confirmed_by: human
 
 ## 3. 读取判定
 
-基线：`AGENTS.d/rules/workspace/*.md` + `AGENTS.d/rules/workspace/agent/*.md`。
+基线：`AGENTS.d/rules/workspace/*.md` + `AGENTS.d/rules/workspace/rule/*.md` + `AGENTS.d/rules/workspace/agent/*.md`。
 
 - 目标：任务改 `project/` 哪个路径，就读 `AGENTS.d/rules/workspace/project/<path>` 的祖先链。
 - 角色：当前 hat 读 `AGENTS.d/rules/workspace/agent/<role>/`。
-- 动作：commit/push 读 `AGENTS.d/rules/workspace/git/`；archive 读 `AGENTS.d/rules/workspace/document/archive.md`。
+- 动作：commit/push 读 `AGENTS.d/rules/workspace/git/`；archive 读 `AGENTS.d/rules/workspace/document.md`。
 - 需求卡：用卡头 `scope`/`owner`/`hats`/`actions` + 实际命令判定。
 - 无目标命令（如 `/ops-status`）：只读基线 + 命令 skill，不加载 project scope。
 - 目标、hat、动作任一缺失：停。

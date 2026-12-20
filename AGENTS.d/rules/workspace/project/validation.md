@@ -38,7 +38,7 @@ cd project && make check
 | 需求治理 | 卡头字段、批次依赖、决策与 designs 引用、归档卡引用 |
 
 - 行内路径与 `§` 检查覆盖 `AGENTS.md`、`AGENTS.d/rules/**`、`AGENTS.d/requirements/decision.md` 与 `.agents/skills/` 下的命令 skill；需求卡、归档与决策表历史行不检查。
-- 结构由 `project/tooling/validator/schema/node_manifest.schema.json`、`schema/workflow.schema.json` 定义；`additionalProperties: false`。
+- 结构必须符合 `project/tooling/validator/schema/node_manifest.schema.json`、`schema/workflow.schema.json`；`additionalProperties: false`。
 - 语义（ID、父子、feature/维度闭环、DAG）由 `project/tooling/validator/validate.py` 检查。
 - 输出 `--json` 供 CI 采集；退出码 0 通过，1 失败。
 - 依赖：`pip install -r project/tooling/validator/requirements.txt`。
