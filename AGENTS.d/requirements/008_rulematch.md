@@ -30,7 +30,7 @@ source: human 2026-12-15：版本强弱相关必须规则化，无匹配要明�
 
 2026-12-18 复核：未过期，仍是有效缺口。
 
-- 依据仍在：`spec/manifest.md` 要求强/弱相关写 `applicability`；`validate.py` 校验 `strength=weak|strong` 与维度。
+- 依据仍在：`project/manifest.md` 要求强/弱相关写 `applicability`。
 - 数据仍在：9 个 manifest 已声明 `applicability`（8 个 strong、1 个 weak），覆盖 BMC、MySQL、K8s、网络设备、块存储。
 - 缺口仍在：`core/registry` 只有 loader，未解析 `applicability`，也没有 match 入口；强弱匹配与无适配报错尚未实现。
 - 结论：不删除，也不按“过期”处理；是否现在做由排期决定，建议排在 011/022 之后。
