@@ -8,9 +8,6 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 consistency.py --write
 
 | ID | 需求 | 状态 | owner | 优先级 | 批次 | 维度 | 标签 | 执行项 | 挂起 |
 |---|---|---|---|---|---|---|---|---|---|
-| 005 | [服务器接维验收](005_serveracceptance.md) | accepted | dev | p1 | B03 | project | domain, acceptance | 0/5 | 待范围重写与 lab 确认 |
-| 007 | [执行引擎（任务 + workflow DAG）](007_execution.md) | accepted | dev | p0 | B04 | project | runtime | 0/1 | 暂缓，等交付清理完成 |
-| 008 | [规则匹配器与无适配报错](008_rulematch.md) | accepted | dev | p1 | B04 | project | runtime, registry | 0/1 | 待排期 |
 | 013 | [V4 硬规矩落地](013_v4compliance.md) | accepted | lead | p2 | B03 | project | compliance, v4 | 4/10 | 暂缓，等交付清理完成 |
 
 ## 维度
@@ -19,7 +16,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 consistency.py --write
 
 | 维度 | 卡 |
 |---|---|
-| project | 005,007,008,013 |
+| project | 013 |
 
 ## 分组
 
@@ -27,8 +24,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 consistency.py --write
 
 | 组 | 状态 | legacy | 卡 | 下一张可执行 | 挂起 |
 |---|---|---|---|---|---|
-| B03 | ready | 是 | 005,013 | — | 005,013 |
-| B04 | ready | 是 | 007,008 | — | 007,008 |
+| B03 | ready | 是 | 013 | — | 013 |
 
 ## 口径
 

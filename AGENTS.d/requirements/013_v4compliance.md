@@ -5,7 +5,7 @@ batch: B03
 labels: compliance, v4
 priority: p2
 targets: project
-updated: 2026-12-20
+updated: 2026-12-21
 hold: 暂缓，等交付清理完成
 design: project/core/store/association.md
 source: human 2026-12-16：V4 硬规矩是否落地需要可勾选的清单，而不是覆盖度快照；2026-12-18 human 决定暂不开展
@@ -23,6 +23,8 @@ source: human 2026-12-16：V4 硬规矩是否落地需要可勾选的清单，�
 
 2026-12-18 human 决定：V4 清单尚不成熟，暂不开展，不排期、不新建孤儿卡。保留已勾选的 4 条与现有 10 条基线；恢复时重新评估清单范围与剩余项，不按当前勾选状态直接收口。
 
+2026-12-21 human 决定：保留本卡作为已执行记录；零执行的 005/007/008 直接删除；本卡原引用 007/008 的括注一并清理，仍保持暂缓。
+
 ## 范围
 
 - 包含：V4 硬规矩的落地判断与证据位置。
@@ -38,11 +40,11 @@ source: human 2026-12-16：V4 硬规矩是否落地需要可勾选的清单，�
 - [x] 唯一树状真相源 | owner=lead | 状态=done | 验收=manifest 树 + validator 通过
   - 证据：`project/00_manifest.json`、`tooling/validator`。
 - [ ] 一切执行任务化 | owner=dev | 状态=open | 验收=任务按 node/step 推进并可查状态
-  - 证据：`core/runtime`；执行器未实现（需求 007）。
+  - 证据：`core/runtime`；执行器未实现。
 - [ ] 前端展示总进度与失败原因 | owner=dev | 状态=open | 验收=页面可见模块/步骤/失败原因
   - 证据：`core/shell` 现有 `TaskProgress`；缺模块级视图。
 - [ ] 版本强弱相关规则化 | owner=dev | 状态=open | 验收=按 applicability 匹配，无匹配报错
-  - 证据：`applicability` 字段已有；匹配器未实现（需求 008）。
+  - 证据：`applicability` 字段已有；匹配器未实现。
 - [ ] 采集流水线 raw→filter→refine→match→associate | owner=dev | 状态=open | 验收=每步产物可追踪
   - 证据：`AGENTS.d/rules/workspace/project/core/runtime/task.md` 定义。
 - [x] 跨对象编排只引用能力 | owner=lead | 状态=done | 验收=workflow capability 必须解析到 feature
