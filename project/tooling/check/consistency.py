@@ -8,7 +8,7 @@ import json
 import re
 import subprocess
 import sys
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 WORKSPACE = Path(__file__).resolve().parents[3]
@@ -269,56 +269,22 @@ REQUIRED_CARD_KEYS = (
     "rounds",
 )
 OPTIONAL_CARD_KEYS = ("rejected_options", "rule_impact", "read_decision", "plan", "open_questions")
-ROUND_HEADING = re.compile(r"^### R\d+ · .+ · (?:human|ai|agent)$")
+ROUND_HEADING = re.compile(r"^### (R\d+) · (\d{4}-\d{2}-\d{2} \d{2}:\d{2}) · human$")
 ROUND_PARTS = ("**原始表达（逐字）**", "**归纳**", "**AI 分析**")
+SUMMARY_CATEGORIES = ("背景", "目的", "要求", "约束")
+AI_KEYS = ("basis", "judgement", "impact", "open")
+TODO_PLACEHOLDER = re.compile(r"(?:^|[\s（(])TODO(?:[：:]|\s*$)")
 
 
 def section_lines(lines: list[str]) -> list[str]:
     return [line.strip() for line in lines if line.startswith("## ")]
 
 
-def round_spans(lines: list[str]) -> list[tuple[int, int]]:
-    heads = [index for index, line in enumerate(lines) if ROUND_HEADING.match(line)]
-    spans: list[tuple[int, int]] = []
-    for position, start in enumerate(heads):
-        if position + 1 < len(heads):
-            end = heads[position + 1]
-        else:
-            end = next(
-                (index for index in range(start + 1, len(lines)) if lines[index].strip() == STANDARD_SECTION),
-                len(lines),
-            )
-        spans.append((start, end))
-    return spans
-
-
-def check_timeline(path: Path, lines: list[str], errors: list[str]) -> None:
-    """Rounds are append-only and verbatim; only two level-2 sections are allowed."""
-    sections = section_lines(lines)
-    for section in sections:
-        if section not in {TIMELINE_SECTION, STANDARD_SECTION}:
-            errors.append(f"{path.name}: section {section!r} is not allowed")
-    if TIMELINE_SECTION not in sections:
-        errors.append(f"{path.name}: missing '{TIMELINE_SECTION}'")
-    spans = round_spans(lines)
-    if not spans:
-        errors.append(f"{path.name}: '{TIMELINE_SECTION}' needs at least one round heading")
-    for start, end in spans:
-        body = lines[start:end]
-        for part in ROUND_PARTS:
-            if part not in body:
-                errors.append(f"{path.name}: round at line {start + 1} missing {part}")
-
-
-def parse_standard_card(path: Path, lines: list[str], errors: list[str]) -> list[dict[str, str]]:
-    """The single JSON block under the standard section is the only structured source."""
-    if STANDARD_SECTION not in section_lines(lines):
-        errors.append(f"{path.name}: missing '{STANDARD_SECTION}'")
-        return []
-    start = next(index for index, line in enumerate(lines) if line.strip() == STANDARD_SECTION)
+def fenced_blocks(lines: list[str]) -> list[str]:
+    """Return fenced code-block bodies, excluding the fence lines."""
     blocks: list[str] = []
-    cursor = start + 1
-    while cursor < len(lines) and not lines[cursor].startswith("## "):
+    cursor = 0
+    while cursor < len(lines):
         if lines[cursor].strip().startswith("```"):
             cursor += 1
             buffer: list[str] = []
@@ -329,13 +295,217 @@ def parse_standard_card(path: Path, lines: list[str], errors: list[str]) -> list
             cursor += 1
             continue
         cursor += 1
-    blocks = [block for block in blocks if block.strip()]
+    return blocks
+
+
+def no_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate key {key!r}")
+        result[key] = value
+    return result
+
+
+def has_todo(value: object) -> bool:
+    """Detect placeholder TODO, not prose that merely mentions TODO."""
+    if isinstance(value, str):
+        return bool(TODO_PLACEHOLDER.search(value))
+    if isinstance(value, list):
+        return any(has_todo(entry) for entry in value)
+    if isinstance(value, dict):
+        return any(has_todo(key) or has_todo(entry) for key, entry in value.items())
+    return False
+
+
+def string_list(value: object, *, allow_empty: bool = False) -> bool:
+    if not isinstance(value, list):
+        return False
+    if not allow_empty and not value:
+        return False
+    return all(isinstance(entry, str) and entry.strip() and not has_todo(entry) for entry in value)
+
+
+def round_spans(lines: list[str]) -> list[dict[str, object]]:
+    heads: list[tuple[int, str, str]] = []
+    for index, line in enumerate(lines):
+        match = ROUND_HEADING.match(line)
+        if match:
+            heads.append((index, match.group(1), match.group(2)))
+    spans: list[dict[str, object]] = []
+    for position, (start, rid, at) in enumerate(heads):
+        if position + 1 < len(heads):
+            end = heads[position + 1][0]
+        else:
+            end = next(
+                (index for index in range(start + 1, len(lines)) if lines[index].strip() == STANDARD_SECTION),
+                len(lines),
+            )
+        spans.append({"start": start, "end": end, "id": rid, "at": at})
+    return spans
+
+
+def check_original(path: Path, rid: str, lines: list[str], errors: list[str]) -> None:
+    nonblank = [line for line in lines if line.strip()]
+    if not nonblank:
+        errors.append(f"{path.name}: round {rid} has empty original expression")
+        return
+    if any(not line.strip().startswith(">") for line in nonblank):
+        errors.append(f"{path.name}: round {rid} original expression must use blockquote lines")
+        return
+    text = "\n".join(line.strip()[1:].strip() for line in nonblank)
+    if not text.strip():
+        errors.append(f"{path.name}: round {rid} original expression is empty")
+    if has_todo(text):
+        errors.append(f"{path.name}: round {rid} original expression still contains TODO")
+
+
+def check_summary(path: Path, rid: str, lines: list[str], errors: list[str]) -> None:
+    seen: set[str] = set()
+    for line in lines:
+        stripped = line.strip()
+        if not stripped:
+            continue
+        match = re.match(r"^- (背景|目的|要求|约束)[：:]\s*(.*)$", stripped)
+        if not match:
+            errors.append(
+                f"{path.name}: round {rid} summary line must start with 背景/目的/要求/约束: {stripped!r}"
+            )
+            continue
+        category, content = match.group(1), match.group(2).strip()
+        seen.add(category)
+        if not content:
+            errors.append(f"{path.name}: round {rid} summary '{category}' is empty")
+        elif has_todo(content):
+            errors.append(f"{path.name}: round {rid} summary '{category}' still contains TODO")
+    for category in SUMMARY_CATEGORIES:
+        if category not in seen:
+            errors.append(f"{path.name}: round {rid} summary missing '{category}'")
+
+
+def check_ai(path: Path, rid: str, lines: list[str], errors: list[str]) -> None:
+    blocks = fenced_blocks(lines)
+    if len(blocks) != 1:
+        errors.append(
+            f"{path.name}: round {rid} AI analysis must hold exactly one JSON block, found {len(blocks)}"
+        )
+        return
+    try:
+        data = json.loads(blocks[0], object_pairs_hook=no_duplicate_keys)
+    except (json.JSONDecodeError, ValueError) as exc:
+        errors.append(f"{path.name}: round {rid} AI analysis JSON invalid ({exc})")
+        return
+    if not isinstance(data, dict):
+        errors.append(f"{path.name}: round {rid} AI analysis JSON must be an object")
+        return
+    if set(data) != set(AI_KEYS):
+        errors.append(
+            f"{path.name}: round {rid} AI analysis keys must be {', '.join(AI_KEYS)}"
+        )
+    for key in AI_KEYS:
+        value = data.get(key)
+        if not isinstance(value, list):
+            errors.append(f"{path.name}: round {rid} AI analysis '{key}' must be a list")
+            continue
+        if key != "open" and not value:
+            errors.append(f"{path.name}: round {rid} AI analysis '{key}' must not be empty")
+        for entry in value:
+            if not isinstance(entry, str) or not entry.strip():
+                errors.append(f"{path.name}: round {rid} AI analysis '{key}' entries must be non-empty strings")
+            elif has_todo(entry):
+                errors.append(f"{path.name}: round {rid} AI analysis '{key}' still contains TODO")
+
+
+def check_timeline(path: Path, lines: list[str], errors: list[str]) -> list[dict[str, str]]:
+    """Rounds are append-only, verbatim, and carry exactly three ordered parts."""
+    sections = section_lines(lines)
+    for section in sections:
+        if section not in {TIMELINE_SECTION, STANDARD_SECTION}:
+            errors.append(f"{path.name}: section {section!r} is not allowed")
+    if TIMELINE_SECTION not in sections:
+        errors.append(f"{path.name}: missing '{TIMELINE_SECTION}'")
+    spans = round_spans(lines)
+    if not spans:
+        errors.append(f"{path.name}: '{TIMELINE_SECTION}' needs at least one round heading")
+        return []
+    timeline: list[dict[str, str]] = []
+    for expected, span in enumerate(spans, start=1):
+        start = int(span["start"])
+        end = int(span["end"])
+        rid = str(span["id"])
+        at = str(span["at"])
+        if rid != f"R{expected}":
+            errors.append(f"{path.name}: round {rid!r} must be R{expected}")
+        try:
+            datetime.strptime(at, "%Y-%m-%d %H:%M")
+        except ValueError:
+            errors.append(f"{path.name}: round {rid} invalid timestamp {at!r}; expected YYYY-MM-DD HH:MM")
+        body = lines[start + 1:end]
+        positions: list[int] = []
+        for part in ROUND_PARTS:
+            if part not in body:
+                errors.append(f"{path.name}: round {rid} missing {part}")
+                positions.append(-1)
+            else:
+                positions.append(body.index(part))
+        if -1 in positions:
+            continue
+        if positions != sorted(positions) or len(set(positions)) != len(positions):
+            errors.append(f"{path.name}: round {rid} parts must be 原始表达、归纳、AI 分析 in order")
+            continue
+        check_original(path, rid, body[positions[0] + 1:positions[1]], errors)
+        check_summary(path, rid, body[positions[1] + 1:positions[2]], errors)
+        check_ai(path, rid, body[positions[2] + 1:], errors)
+        timeline.append({"id": rid, "at": at})
+    return timeline
+
+
+def check_rounds(path: Path, data: dict, timeline: list[dict[str, str]], errors: list[str]) -> None:
+    rounds = data.get("rounds")
+    if not isinstance(rounds, list) or not rounds:
+        errors.append(f"{path.name}: standard card 'rounds' needs at least one round")
+        return
+    if len(rounds) != len(timeline):
+        errors.append(
+            f"{path.name}: standard card 'rounds' has {len(rounds)} entries but timeline has {len(timeline)}"
+        )
+    for index, item in enumerate(rounds):
+        if not isinstance(item, dict):
+            errors.append(f"{path.name}: standard card 'rounds' entries must be objects")
+            continue
+        for key in sorted(set(item) - {"id", "at", "actor", "summary"}):
+            errors.append(f"{path.name}: standard card 'rounds' has unknown key '{key}'")
+        for key in ("id", "at", "actor", "summary"):
+            value = item.get(key)
+            if not isinstance(value, str) or not value.strip():
+                errors.append(f"{path.name}: standard card 'rounds' entry missing '{key}'")
+            elif has_todo(value):
+                errors.append(f"{path.name}: standard card 'rounds' entry '{key}' still contains TODO")
+        if index < len(timeline):
+            if item.get("id") != timeline[index]["id"]:
+                errors.append(f"{path.name}: standard card round {index + 1} id does not match timeline")
+            if item.get("at") != timeline[index]["at"]:
+                errors.append(f"{path.name}: standard card round {index + 1} at does not match timeline")
+        if item.get("actor") != "human":
+            errors.append(f"{path.name}: standard card 'rounds' actor must be 'human'")
+
+
+def parse_standard_card(
+    path: Path, lines: list[str], errors: list[str], timeline: list[dict[str, str]]
+) -> list[dict[str, str]]:
+    """The single JSON block under the standard section is the only structured source."""
+    if STANDARD_SECTION not in section_lines(lines):
+        errors.append(f"{path.name}: missing '{STANDARD_SECTION}'")
+        return []
+    start = next(index for index, line in enumerate(lines) if line.strip() == STANDARD_SECTION)
+    end = next((index for index in range(start + 1, len(lines)) if lines[index].startswith("## ")), len(lines))
+    blocks = [block for block in fenced_blocks(lines[start + 1:end]) if block.strip()]
     if len(blocks) != 1:
         errors.append(f"{path.name}: '{STANDARD_SECTION}' must hold exactly one JSON block, found {len(blocks)}")
         return []
     try:
-        data = json.loads(blocks[0])
-    except json.JSONDecodeError as exc:
+        data = json.loads(blocks[0], object_pairs_hook=no_duplicate_keys)
+    except (json.JSONDecodeError, ValueError) as exc:
         errors.append(f"{path.name}: standard card JSON invalid ({exc})")
         return []
     if not isinstance(data, dict):
@@ -346,16 +516,18 @@ def parse_standard_card(path: Path, lines: list[str], errors: list[str]) -> list
             errors.append(f"{path.name}: standard card missing required key '{key}'")
     for key in sorted(set(data) - set(REQUIRED_CARD_KEYS) - set(OPTIONAL_CARD_KEYS)):
         errors.append(f"{path.name}: standard card has unknown key '{key}'")
+    if has_todo(data):
+        errors.append(f"{path.name}: standard card still contains TODO placeholders")
     for key in ("background", "purpose", "goals", "non_goals", "hard_constraints"):
         value = data.get(key)
-        if not isinstance(value, list) or not value or not all(isinstance(entry, str) and entry.strip() for entry in value):
+        if not string_list(value):
             errors.append(f"{path.name}: standard card '{key}' must be a list of non-empty strings")
     acceptance = data.get("acceptance")
-    if not isinstance(acceptance, list) or not acceptance:
+    if not string_list(acceptance):
         errors.append(f"{path.name}: standard card 'acceptance' needs at least one check")
-    rounds = data.get("rounds")
-    if not isinstance(rounds, list) or not rounds:
-        errors.append(f"{path.name}: standard card 'rounds' needs at least one round")
+    elif any("应该可以" in entry for entry in acceptance):
+        errors.append(f"{path.name}: standard card 'acceptance' must not say 应该可以")
+    check_rounds(path, data, timeline, errors)
     items = data.get("execution_items")
     if not isinstance(items, list):
         errors.append(f"{path.name}: standard card 'execution_items' must be a list")
@@ -365,6 +537,9 @@ def parse_standard_card(path: Path, lines: list[str], errors: list[str]) -> list
         if not isinstance(item, dict):
             errors.append(f"{path.name}: execution item must be an object")
             continue
+        allowed = {"title", "owner", "status", "acceptance", "blocked_by", "unblock", "target", "hat", "action"}
+        for key in sorted(set(item) - allowed):
+            errors.append(f"{path.name}: execution item has unknown key '{key}'")
         title = str(item.get("title", "")).strip()
         owner = str(item.get("owner", "")).strip()
         state = str(item.get("status", "")).strip()
@@ -383,6 +558,17 @@ def parse_standard_card(path: Path, lines: list[str], errors: list[str]) -> list
             errors.append(f"{path.name}: execution item {title!r} blocked requires 3-digit 'blocked_by'")
         if unblock and unblock != "—" and not TASK_REF.match(unblock):
             errors.append(f"{path.name}: execution item {title!r} invalid 'unblock' {unblock!r}")
+        target = str(item.get("target", "")).strip()
+        if target and target not in TARGETS:
+            errors.append(f"{path.name}: execution item {title!r} invalid 'target' {target!r}")
+        hat = str(item.get("hat", "")).strip()
+        if hat and hat not in ROLES:
+            errors.append(f"{path.name}: execution item {title!r} invalid 'hat' {hat!r}")
+        action = str(item.get("action", "")).strip()
+        if action and not re.fullmatch(r"[a-z][a-z0-9_-]*", action):
+            errors.append(f"{path.name}: execution item {title!r} invalid 'action' {action!r}")
+        if has_todo(title) or has_todo(check):
+            errors.append(f"{path.name}: execution item {title!r} still contains TODO")
         tasks.append(
             {
                 "done": "x" if state == "done" else " ",
@@ -394,6 +580,47 @@ def parse_standard_card(path: Path, lines: list[str], errors: list[str]) -> list
                 "解除": unblock,
             }
         )
+    rejected = data.get("rejected_options")
+    if rejected is not None:
+        if not isinstance(rejected, list):
+            errors.append(f"{path.name}: standard card 'rejected_options' must be a list")
+        else:
+            for option in rejected:
+                if not isinstance(option, dict):
+                    errors.append(f"{path.name}: standard card 'rejected_options' entries must be objects")
+                    continue
+                for key in sorted(set(option) - {"option", "why_rejected"}):
+                    errors.append(f"{path.name}: 'rejected_options' has unknown key '{key}'")
+                for key in ("option", "why_rejected"):
+                    value = option.get(key)
+                    if not isinstance(value, str) or not value.strip():
+                        errors.append(f"{path.name}: 'rejected_options' entry missing '{key}'")
+                    elif has_todo(value):
+                        errors.append(f"{path.name}: 'rejected_options' entry '{key}' still contains TODO")
+    for key in ("rule_impact", "plan"):
+        if key in data and not string_list(data.get(key)):
+            errors.append(f"{path.name}: standard card '{key}' must be a non-empty list of strings")
+    if "open_questions" in data and not string_list(data.get("open_questions"), allow_empty=True):
+        errors.append(f"{path.name}: standard card 'open_questions' must be a list of strings")
+    if "read_decision" in data:
+        decision = data.get("read_decision")
+        if not isinstance(decision, dict):
+            errors.append(f"{path.name}: standard card 'read_decision' must be an object")
+        else:
+            for key in sorted(set(decision) - {"targets", "hats", "actions"}):
+                errors.append(f"{path.name}: 'read_decision' has unknown key '{key}'")
+            for key in ("targets", "hats", "actions"):
+                if not string_list(decision.get(key)):
+                    errors.append(f"{path.name}: 'read_decision.{key}' must be a non-empty list of strings")
+            for target in decision.get("targets", []):
+                if target not in TARGETS:
+                    errors.append(f"{path.name}: 'read_decision.targets' invalid {target!r}")
+            for hat in decision.get("hats", []):
+                if hat not in ROLES:
+                    errors.append(f"{path.name}: 'read_decision.hats' invalid {hat!r}")
+            for action in decision.get("actions", []):
+                if not re.fullmatch(r"[a-z][a-z0-9_-]*", action):
+                    errors.append(f"{path.name}: 'read_decision.actions' invalid {action!r}")
     return tasks
 
 
@@ -503,8 +730,8 @@ def parse_card(path: Path) -> tuple[dict[str, str], list[dict[str, str]], list[s
         batch_is_constrained(batch) and path.parent == REQ_DIR
     )
     if standard:
-        check_timeline(path, lines, errors)
-        tasks = parse_standard_card(path, lines, errors)
+        timeline = check_timeline(path, lines, errors)
+        tasks = parse_standard_card(path, lines, errors, timeline)
     else:
         tasks = parse_legacy_tasks(path, lines, errors)
     status = meta.get("status")

@@ -7,6 +7,7 @@ Usage:
   scaffold.py workflow <context> <name> [--title T] [--capability ID]
   scaffold.py doc <kind> <path> [--title T] [--owner O] [--status S]
   scaffold.py release <topic> [--version V]
+  scaffold.py req <topic> --batch BNN [--title T]
 """
 
 from __future__ import annotations
@@ -285,10 +286,11 @@ def cmd_requirement(args) -> None:
                 "source": args.source,
                 "title": args.title,
                 "design": args.design,
+                "timestamp": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"),
             },
         ),
     )
-    print("next: make index")
+    print("next: 补齐时间线与标准需求卡，然后 make index")
 
 def cmd_doc(args) -> None:
     kind = args.kind
@@ -374,7 +376,7 @@ def main(argv: list[str] | None = None) -> int:
     req.add_argument("topic")
     req.add_argument("--title")
     req.add_argument("--owner", default="lead")
-    req.add_argument("--batch", default="B01")
+    req.add_argument("--batch", default="B06")
     req.add_argument("--status", default="accepted", choices=["accepted", "doing", "done", "dropped"])
     req.add_argument("--depends", default="—")
     req.add_argument("--scope", default="—")
