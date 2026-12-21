@@ -8,7 +8,6 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 consistency.py --write
 
 | ID | 需求 | 状态 | owner | 优先级 | 批次 | 维度 | 标签 | 执行项 | 挂起 |
 |---|---|---|---|---|---|---|---|---|---|
-| 013 | [V4 硬规矩落地](013_v4compliance.md) | accepted | lead | p2 | B03 | project | compliance, v4 | 4/10 | 暂缓，等交付清理完成 |
 
 ## 维度
 
@@ -16,7 +15,6 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 consistency.py --write
 
 | 维度 | 卡 |
 |---|---|
-| project | 013 |
 
 ## 分组
 
@@ -24,7 +22,6 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 consistency.py --write
 
 | 组 | 状态 | legacy | 卡 | 下一张可执行 | 挂起 |
 |---|---|---|---|---|---|
-| B03 | ready | 是 | 013 | — | 013 |
 
 ## 口径
 

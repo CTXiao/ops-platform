@@ -957,10 +957,6 @@ def main() -> int:
         if path.parent == REQ_DIR:
             active_cards.append(entry)
 
-    if not active_cards:
-        print("error: no requirement cards found")
-        return 1
-
     cards_by_id = {rid: (meta, tasks) for rid, meta, tasks in cards}
     open_by_rid = {rid: [t for t in tasks if t["done"] == " "] for rid, _meta, tasks in cards}
     for rid, _meta, tasks in cards:
