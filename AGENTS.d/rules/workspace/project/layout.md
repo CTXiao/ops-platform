@@ -17,8 +17,10 @@ updated: 2026-12-22
 - `data/`、`dist/`、`conf/` 是运行目录，不是包；`conf/` 放启用清单与本地配置，`dist/` 放单目录产物，`data/` 只放运行时数据。
 - `project/docs/` 是项目总手册与生成索引；模块 `docs/` 是模块手册；两者不复制 rules 正文。
 - 平台版本以 `platform.json` 为准；旧 `00_manifest.json` 已清零（B27），新节点只写 `module.json`。
-- 编排 context `cloudflow` 是为避免与 `modules/cloud` 的模块 ID 冲突而取的独立名；新增编排 context 必须先做全局 ID 冲突检查。
-- 规则 scope 与 `project/` 目录 1:1：每个含 `module.json` 的节点目录必须有同名规则目录，并在其中放至少一个 `.md`。
+- 新增编排 context 必须先做全局 ID 冲突检查，避免与模块命名空间重名。
+- 规则 scope 与 `project/` 目录 1:1：`project/` 下每个工程目录都必须有同名规则目录，并在其中放至少一个 `.md`。
+- 目录暂时没有规则时，也必须放占位规则文件（仅卡头 + 一句“暂无增量规则”），不得留空目录。
+- 占位规则必须在目录出现规则时同次替换，不得长期空置。
 - `project/` 根禁止散文件；除 `platform.json`、`Makefile`、`go.mod`、`go.sum` 外不得新增根文件。
 - 新增根目录需 lead 批准，并同次更新本文件与读取判定。
 - 旧根、旧规则与旧工具已删除；禁止以“迁移”为由重新引入。

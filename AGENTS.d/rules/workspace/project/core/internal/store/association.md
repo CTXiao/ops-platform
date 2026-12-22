@@ -5,12 +5,14 @@ scope: workspace/project/core/internal/store
 enforced_by: review
 updated: 2026-12-22
 -->
-# 对象模型：类型、实例、关联
+# 对象与关系注册表
 
-- 对象模型只保留三个概念：`object_type` 类型注册表、`asset` 实例、`association` 关联。
-- 对象类型由 `module.json` 的 `compatibility.object_types` 注册；B25 由调用方 `UpsertObjectType` 注册，B26 起由 builder 同步；类型名全局唯一；新增类型先注册再用。
-- 实例必须是 `asset` 行，`asset.object_type` 外键指向 `object_type`；标准字段为 `ip`、`cluster_id`、`namespace`、`pod_name`、`service_name`、`order_id`、`vendor`、`os`、`version`；扩展只放 `labels_json`。
-- 关联只允许 `association` 一张表：`source_id`、`target_id` 指向 `asset`，`kind` 表达关系，`evidence_json` 放证据；禁止新增 `relation`/`edge`/`graph` 等并行表。
-- 关联证据必须写 `artifact`、`execution_node`、`audit_log`；`association` 必须记录 `execution_id` 或 `audit_id`（至少一个），`action_id` 可选。
-- 查询必须能从 `asset.object_type` 回到已注册类型；禁止游离实例与无类型关联。
-- 表结构在 `project/core/internal/store/schema/001_init.sql`；改模型先改本规则，再改 schema，同次做人工检查。
+- 对象类型与关系类型都由注册表声明，不写死在代码；类型清单与边清单可演进，但每次变更都要版本化并评审。
+- 类型注册表登记：类型名、所属家族、拥有模块、可采集字段来源；组织与位置是独立资产，不做字符串属性。
+- 关系注册表登记：`source_type`、`target_type`、语义、家族、基数、归属约束、发现顺序；缺一不登记。
+- 基数与归属约束必须写入校验：声明“仅属一个”的边，出现第二个 owner 即拒绝。
+- 禁止冗余边：两端已存在 ≤2 跳路径时拒绝登记；禁止跨家族抄近路，只能经登记锚点相连。
+- 关系只有一种形态：有向边 `source → target`；语义由类型对与注册表决定，禁止自由 `kind` 字符串。
+- 表结构只允许 `asset` 与 `association` 两张对象相关表；禁止新增关系表、实例表或图存储。
+- 关联证据必须写 `artifact`、`execution_node`、`audit_log`；`association` 必须带 `execution_id` 或 `audit_id`。
+- 对象类型变更先改注册表与规则，再改 schema 与实现；旧数据按注册表版本兼容读取。
