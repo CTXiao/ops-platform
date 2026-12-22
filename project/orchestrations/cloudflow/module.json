@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "id": "cloudflow",
+  "type": "group",
+  "version": "1.0.0",
+  "display_name": "云编排",
+  "parent": null,
+  "depends_on": {
+    "modules": [],
+    "contracts": [],
+    "platform": ">=1.0.0"
+  },
+  "provides": {
+    "capabilities": []
+  },
+  "compatibility": {
+    "object_types": [],
+    "vendors": [],
+    "models": [],
+    "os_versions": []
+  },
+  "entries": {
+    "docs": "docs/index.md"
+  },
+  "children": [
+    "cloudflow.blockstorageorder"
+  ]
+}

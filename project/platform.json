@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "id": "platform",
+  "version": "1.0.0",
+  "runtime": {
+    "go": ">=1.26",
+    "os": ["linux"],
+    "arch": ["amd64", "arm64"]
+  }
+}

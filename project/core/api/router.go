@@ -1,44 +1,77 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
+	"net"
 	"net/http"
+	"strings"
 	"time"
 
-	"ops-platform/platform/core/registry"
-	"ops-platform/platform/core/runtime"
+	"ops-platform/platform/core/internal/logging"
+	"ops-platform/platform/core/internal/registry"
+	"ops-platform/platform/core/internal/runtime"
+	"ops-platform/platform/core/internal/store"
 )
 
 type Server struct {
 	Engine   *runtime.Engine
 	Registry *registry.Registry
 	WebDir   string
+	Logger   *logging.Logger
+	Logs     store.LogSink
 }
 
-func NewRouter(engine *runtime.Engine, registry *registry.Registry, webDir string, auth AuthConfig) http.Handler {
+// Option configures optional server collaborators.
+type Option func(*Server)
+
+// WithLogging enables access logs and the trace endpoint.
+func WithLogging(logger *logging.Logger, logs store.LogSink) Option {
+	return func(s *Server) {
+		s.Logger = logger
+		s.Logs = logs
+	}
+}
+
+func NewRouter(engine *runtime.Engine, registry *registry.Registry, webDir string, auth AuthConfig, options ...Option) http.Handler {
 	server := &Server{Engine: engine, Registry: registry, WebDir: webDir}
+	for _, option := range options {
+		option(server)
+	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", server.health)
 	mux.HandleFunc("GET /api/v1/capabilities", server.capabilities)
-	mux.HandleFunc("POST /api/v1/tasks", server.createTask)
-	mux.HandleFunc("GET /api/v1/tasks/{id}", server.getTask)
-	mux.HandleFunc("GET /api/v1/tasks/{id}/events", server.taskEvents)
+	mux.HandleFunc("POST /api/v1/executions", server.createExecution)
+	mux.HandleFunc("GET /api/v1/executions/{id}", server.getExecution)
+	mux.HandleFunc("GET /api/v1/executions/{id}/events", server.executionEvents)
+	mux.HandleFunc("GET /api/v1/traces/{id}", server.getTrace)
 	mux.Handle("/", http.FileServer(http.Dir(webDir)))
-	return auth.Wrap(mux)
+	return server.accessLog(auth.Wrap(mux))
+}
+
+func (s *Server) enabledCapabilityIDs() []string {
+	ids := make([]string, 0, len(s.Registry.Capabilities))
+	for _, id := range s.Registry.CapabilityIDs() {
+		if s.Engine.RegisteredCapability(id) {
+			ids = append(ids, id)
+		}
+	}
+	return ids
 }
 
 func (s *Server) health(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{
 		"status":       "ok",
-		"capabilities": len(s.Registry.Capabilities),
+		"capabilities": len(s.enabledCapabilityIDs()),
 		"nodes":        len(s.Registry.Nodes),
 	})
 }
 
 func (s *Server) capabilities(w http.ResponseWriter, _ *http.Request) {
-	items := make([]map[string]any, 0, len(s.Registry.Capabilities))
-	for _, id := range s.Registry.CapabilityIDs() {
+	ids := s.enabledCapabilityIDs()
+	items := make([]map[string]any, 0, len(ids))
+	for _, id := range ids {
 		capability := s.Registry.Capabilities[id]
 		items = append(items, map[string]any{
 			"id":       capability.ID,
@@ -50,13 +83,17 @@ func (s *Server) capabilities(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"items": items})
 }
 
-type createTaskRequest struct {
-	Type  string `json:"type"`
-	Title string `json:"title"`
+type createExecutionRequest struct {
+	Type         string          `json:"type"`
+	Title        string          `json:"title"`
+	TargetObject string          `json:"target_object"`
+	CapabilityID string          `json:"capability_id"`
+	Input        json.RawMessage `json:"input"`
+	TimeoutMS    int             `json:"timeout_ms"`
 }
 
-func (s *Server) createTask(w http.ResponseWriter, r *http.Request) {
-	var request createTaskRequest
+func (s *Server) createExecution(w http.ResponseWriter, r *http.Request) {
+	var request createExecutionRequest
 	if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid JSON body")
 		return
@@ -65,26 +102,62 @@ func (s *Server) createTask(w http.ResponseWriter, r *http.Request) {
 		request.Type = "inspection"
 	}
 	if request.Title == "" {
-		request.Title = "新建任务"
+		request.Title = "新建执行"
 	}
-	created, err := s.Engine.Create(r.Context(), request.Type, request.Title)
+	operator, _ := IdentityFromContext(r.Context())
+	capabilityID := strings.TrimSpace(request.CapabilityID)
+	if capabilityID != "" {
+		if !s.Engine.RegisteredCapability(capabilityID) {
+			writeError(w, http.StatusBadRequest, "capability not enabled: "+capabilityID)
+			return
+		}
+	}
+	created, err := s.Engine.CreateExecution(r.Context(), runtime.CreateOptions{
+		Type:         request.Type,
+		Title:        request.Title,
+		Operator:     operator,
+		TargetObject: request.TargetObject,
+	})
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
+	w.Header().Set("X-Execution-Id", created.ID)
+	if capabilityID != "" {
+		action := created.Stages[0].Tasks[0].Actions[0]
+		action.Name = capabilityID
+		traceID := traceIDFromContext(r.Context())
+		timeout := time.Duration(request.TimeoutMS) * time.Millisecond
+		// Run asynchronously: the POST returns the execution id immediately.
+		go func() {
+			_ = s.Engine.RunAction(context.Background(), runtime.ActionRequest{
+				ExecutionID:  created.ID,
+				TraceID:      traceID,
+				ParentSpanID: spanIDFromContext(r.Context()),
+				ActionID:     action.ID,
+				ModuleID:     s.Registry.CapabilityOwner(capabilityID),
+				CapabilityID: capabilityID,
+				Input:        request.Input,
+				Timeout:      timeout,
+				Attempt:      1,
+				MaxAttempts:  1,
+				Actor:        operator,
+			})
+		}()
+	}
 	writeJSON(w, http.StatusCreated, created)
 }
 
-func (s *Server) getTask(w http.ResponseWriter, r *http.Request) {
-	found, ok := s.Engine.Get(r.Context(), r.PathValue("id"))
+func (s *Server) getExecution(w http.ResponseWriter, r *http.Request) {
+	found, ok := s.Engine.GetExecution(r.Context(), r.PathValue("id"))
 	if !ok {
-		writeError(w, http.StatusNotFound, "task not found")
+		writeError(w, http.StatusNotFound, "execution not found")
 		return
 	}
 	writeJSON(w, http.StatusOK, found)
 }
 
-func (s *Server) taskEvents(w http.ResponseWriter, r *http.Request) {
+func (s *Server) executionEvents(w http.ResponseWriter, r *http.Request) {
 	flusher, ok := w.(http.Flusher)
 	if !ok {
 		writeError(w, http.StatusInternalServerError, "streaming unsupported")
@@ -117,7 +190,7 @@ func (s *Server) taskEvents(w http.ResponseWriter, r *http.Request) {
 			if marshalErr != nil {
 				continue
 			}
-			fmt.Fprintf(w, "event: task\ndata: %s\n\n", payload)
+			fmt.Fprintf(w, "event: execution\ndata: %s\n\n", payload)
 			flusher.Flush()
 		case <-heartbeat.C:
 			fmt.Fprint(w, ": ping\n\n")
@@ -134,4 +207,117 @@ func writeJSON(w http.ResponseWriter, status int, value any) {
 
 func writeError(w http.ResponseWriter, status int, message string) {
 	writeJSON(w, status, map[string]string{"error": message})
+}
+
+// accessLog assigns a trace id, records one access entry and exposes the id.
+func (s *Server) accessLog(next http.Handler) http.Handler {
+	if s.Logger == nil {
+		return next
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/healthz" {
+			next.ServeHTTP(w, r)
+			return
+		}
+		traceID := strings.TrimSpace(r.Header.Get("X-Trace-Id"))
+		if traceID == "" {
+			traceID = logging.NewTraceID()
+		}
+		w.Header().Set("X-Trace-Id", traceID)
+		spanID := logging.NewSpanID()
+		ctx := context.WithValue(r.Context(), traceIDKey{}, traceID)
+		r = r.WithContext(context.WithValue(ctx, spanIDKey{}, spanID))
+		recorder := &statusRecorder{ResponseWriter: w, status: http.StatusOK}
+		started := time.Now()
+		next.ServeHTTP(recorder, r)
+		actor, _ := IdentityFromContext(r.Context())
+		executionID := recorder.Header().Get("X-Execution-Id")
+		entry := logging.Envelope{
+			ExecutionID: executionID,
+			SpanID:      spanID,
+			Level:       logging.LevelInfo,
+			Kind:        logging.KindAccess,
+			TraceID:     traceID,
+			Module:      "core.api",
+			Actor:       actor,
+			Message:     r.Method + " " + r.URL.Path,
+			DurationMS:  time.Since(started).Milliseconds(),
+			RemoteIP:    clientIP(r),
+			UserAgent:   r.UserAgent(),
+			Attrs: map[string]any{
+				"method": r.Method,
+				"path":   r.URL.Path,
+				"status": recorder.status,
+			},
+		}
+		if recorder.status >= http.StatusInternalServerError {
+			entry.Level = logging.LevelError
+		}
+		s.Logger.Log(r.Context(), entry)
+	})
+}
+
+type traceIDKey struct{}
+
+type spanIDKey struct{}
+
+// traceIDFromContext returns the middleware-assigned trace id.
+func traceIDFromContext(ctx context.Context) string {
+	if value, ok := ctx.Value(traceIDKey{}).(string); ok {
+		return value
+	}
+	return ""
+}
+
+// spanIDFromContext returns the entrance span id, which parents downstream work.
+func spanIDFromContext(ctx context.Context) string {
+	if value, ok := ctx.Value(spanIDKey{}).(string); ok {
+		return value
+	}
+	return ""
+}
+
+// clientIP prefers the proxy header so logs stay useful behind a reverse proxy.
+func clientIP(r *http.Request) string {
+	if forwarded := strings.TrimSpace(r.Header.Get("X-Forwarded-For")); forwarded != "" {
+		if index := strings.IndexByte(forwarded, ','); index >= 0 {
+			return strings.TrimSpace(forwarded[:index])
+		}
+		return forwarded
+	}
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		return r.RemoteAddr
+	}
+	return host
+}
+
+type statusRecorder struct {
+	http.ResponseWriter
+	status int
+}
+
+func (r *statusRecorder) WriteHeader(status int) {
+	r.status = status
+	r.ResponseWriter.WriteHeader(status)
+}
+
+func (s *Server) getTrace(w http.ResponseWriter, r *http.Request) {
+	if s.Logs == nil {
+		writeError(w, http.StatusNotFound, "trace log not enabled")
+		return
+	}
+	entries, err := s.Logs.ListLogsByTrace(r.Context(), r.PathValue("id"))
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	if len(entries) == 0 {
+		writeError(w, http.StatusNotFound, "trace not found")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"trace_id": r.PathValue("id"),
+		"tree":     logging.BuildTree(entries),
+	})
 }

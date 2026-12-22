@@ -1,0 +1,16 @@
+commands:
+  serve:
+    description: "Start the platform HTTP service"
+    command: "dist/ops-platform serve -tree . -web core/frontend/dist -db data/ops-platform.db -schema core/internal/store/schema/001_init.sql"
+  status:
+    description: "Aggregate requirement/design/manifest status (read-only)"
+    command: "python core/internal/build/check/status.py"
+  plan:
+    description: "Read-only delivery plan for a batch group"
+    command: "python core/internal/build/check/status.py --group B06"
+  build:
+    description: "Build the single-directory product under dist/"
+    command: "make product"
+  build-plan:
+    description: "Generate dist/start.json from module.json tree"
+    command: "make build-plan"

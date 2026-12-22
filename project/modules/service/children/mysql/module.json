@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "id": "service.mysql",
+  "type": "service",
+  "version": "1.0.0",
+  "display_name": "MySQL 多实例",
+  "parent": "service",
+  "depends_on": {
+    "modules": [
+      "service"
+    ],
+    "contracts": [],
+    "platform": ">=1.0.0"
+  },
+  "provides": {
+    "capabilities": [
+      "service.mysql.inventory"
+    ]
+  },
+  "compatibility": {
+    "object_types": [
+      "mysql"
+    ],
+    "vendors": [],
+    "models": [],
+    "os_versions": []
+  },
+  "entries": {
+    "backend": "backend/register.go",
+    "frontend": "frontend/index.md",
+    "db": "db/schema.sql"
+  },
+  "children": [],
+  "extension": {
+    "service_type": [
+      "mysql"
+    ],
+    "version_range": [
+      ">=5.7"
+    ]
+  }
+}

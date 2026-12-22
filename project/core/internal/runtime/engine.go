@@ -5,21 +5,33 @@ import (
 	"fmt"
 	"sync"
 	"time"
+
+	"ops-platform/platform/core/internal/logging"
 )
 
-// Engine is the in-process task registry and event fan-out.
-// The SQLite adapter will persist the same model; it must not change the API.
+// CreateOptions is the input for a new execution.
+type CreateOptions struct {
+	Type         string
+	Title        string
+	Operator     string
+	TargetObject string
+}
+
+// Engine is the in-process execution registry and event fan-out.
 type Engine struct {
-	mu    sync.RWMutex
-	tasks map[string]*Task
-	subs  map[string]map[chan Event]struct{}
-	repo  Repository
+	mu         sync.RWMutex
+	executions map[string]*Execution
+	subs       map[string]map[chan Event]struct{}
+	repo       Repository
+	handlers   HandlerLookup
+	audit      AuditSink
+	logger     *logging.Logger
 }
 
 func NewEngine(repo ...Repository) *Engine {
 	engine := &Engine{
-		tasks: make(map[string]*Task),
-		subs:  make(map[string]map[chan Event]struct{}),
+		executions: make(map[string]*Execution),
+		subs:       make(map[string]map[chan Event]struct{}),
 	}
 	if len(repo) > 0 {
 		engine.repo = repo[0]
@@ -27,40 +39,103 @@ func NewEngine(repo ...Repository) *Engine {
 	return engine
 }
 
-func (e *Engine) Create(ctx context.Context, taskType, title string) (*Task, error) {
+// SetHandlers wires the capability registry used by RunAction.
+func (e *Engine) SetHandlers(handlers HandlerLookup) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	e.handlers = handlers
+}
+
+// RegisteredCapability reports whether a handler is currently registered, which
+// is how the API hides capabilities of disabled modules.
+func (e *Engine) RegisteredCapability(capabilityID string) bool {
+	if e.handlers == nil {
+		return false
+	}
+	_, ok := e.handlers.Lookup(capabilityID)
+	return ok
+}
+
+// SetLogger wires the unified log sink used by capability execution.
+func (e *Engine) SetLogger(logger *logging.Logger) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	e.logger = logger
+}
+
+// SetAudit wires the audit sink used by capability execution.
+func (e *Engine) SetAudit(sink AuditSink) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	e.audit = sink
+}
+
+// CreateExecution builds the default execution -> stage -> task -> action tree.
+func (e *Engine) CreateExecution(ctx context.Context, opts CreateOptions) (*Execution, error) {
 	now := time.Now().UTC()
-	task := &Task{
-		ID:        fmt.Sprintf("task-%d", now.UnixNano()),
-		Type:      taskType,
-		Title:     title,
-		Status:    StatusPending,
-		CreatedAt: now,
-		Nodes: []*Node{
+	execution := &Execution{
+		ID:           fmt.Sprintf("exec-%d", now.UnixNano()),
+		NodeType:     "execution",
+		Type:         opts.Type,
+		Title:        opts.Title,
+		Status:       StatusPending,
+		CreatedAt:    now,
+		Operator:     opts.Operator,
+		TargetObject: opts.TargetObject,
+		Stages: []*Stage{
 			{
-				ID:     "default",
-				Title:  "任务执行",
-				Status: StatusPending,
-				Steps: []*Step{
-					{ID: "prepare", Title: "准备", Status: StatusPending},
+				ID:       "stage-1",
+				NodeType: "stage",
+				Name:     "执行",
+				Status:   StatusPending,
+				Progress: 0,
+				Tasks: []*Task{
+					{
+						ID:       "task-1",
+						ParentID: "stage-1",
+						NodeType: "task",
+						Name:     "任务",
+						Status:   StatusPending,
+						Progress: 0,
+						Actions: []*Action{
+							{
+								ID:       "action-1",
+								ParentID: "task-1",
+								NodeType: "action",
+								Name:     "准备",
+								Status:   StatusPending,
+								Progress: 0,
+							},
+						},
+					},
 				},
 			},
 		},
 	}
+	execution.Stages[0].ParentID = execution.ID
 	if e.repo != nil {
-		if err := e.repo.SaveTask(ctx, task); err != nil {
-			return nil, fmt.Errorf("persist task: %w", err)
+		if err := e.repo.SaveExecution(ctx, execution); err != nil {
+			return nil, fmt.Errorf("persist execution: %w", err)
 		}
 	}
 	e.mu.Lock()
-	e.tasks[task.ID] = task
+	e.executions[execution.ID] = execution
 	e.mu.Unlock()
-	e.Publish(Event{TaskID: task.ID, Status: StatusPending, Message: "task created", At: now})
-	return task, nil
+	e.Publish(Event{
+		ExecutionID: execution.ID,
+		NodeType:    "execution",
+		Status:      StatusPending,
+		Progress:    0,
+		Message:     "execution created",
+		At:          now,
+	})
+	return execution, nil
 }
 
-func (e *Engine) Get(ctx context.Context, id string) (*Task, bool) {
+// GetExecution returns an execution from memory or the repository.
+func (e *Engine) GetExecution(ctx context.Context, id string) (*Execution, bool) {
 	e.mu.RLock()
-	found, ok := e.tasks[id]
+	found, ok := e.executions[id]
 	e.mu.RUnlock()
 	if ok {
 		return found, true
@@ -68,52 +143,66 @@ func (e *Engine) Get(ctx context.Context, id string) (*Task, bool) {
 	if e.repo == nil {
 		return nil, false
 	}
-	task, err := e.repo.GetTask(ctx, id)
+	execution, err := e.repo.GetExecution(ctx, id)
 	if err != nil {
 		return nil, false
 	}
 	e.mu.Lock()
-	e.tasks[id] = task
+	e.executions[id] = execution
 	e.mu.Unlock()
-	return task, true
+	return execution, true
 }
 
-func (e *Engine) All() []*Task {
+// All returns executions currently cached in memory.
+func (e *Engine) All() []*Execution {
 	e.mu.RLock()
 	defer e.mu.RUnlock()
-	out := make([]*Task, 0, len(e.tasks))
-	for _, task := range e.tasks {
-		out = append(out, task)
+	out := make([]*Execution, 0, len(e.executions))
+	for _, execution := range e.executions {
+		out = append(out, execution)
 	}
 	return out
 }
 
 // Subscribe returns a read-only event channel and a cancel function.
-func (e *Engine) Subscribe(taskID string) (<-chan Event, func(), error) {
+func (e *Engine) Subscribe(executionID string) (<-chan Event, func(), error) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	if _, ok := e.tasks[taskID]; !ok {
-		return nil, nil, fmt.Errorf("task %s not found", taskID)
+	if _, ok := e.executions[executionID]; !ok {
+		if e.repo == nil {
+			return nil, nil, fmt.Errorf("execution %s not found", executionID)
+		}
+		execution, err := e.repo.GetExecution(context.Background(), executionID)
+		if err != nil {
+			return nil, nil, fmt.Errorf("execution %s not found", executionID)
+		}
+		e.executions[executionID] = execution
 	}
 	ch := make(chan Event, 32)
-	if e.subs[taskID] == nil {
-		e.subs[taskID] = make(map[chan Event]struct{})
+	if e.subs[executionID] == nil {
+		e.subs[executionID] = make(map[chan Event]struct{})
 	}
-	e.subs[taskID][ch] = struct{}{}
+	e.subs[executionID][ch] = struct{}{}
 	cancel := func() {
 		e.mu.Lock()
-		delete(e.subs[taskID], ch)
+		delete(e.subs[executionID], ch)
 		close(ch)
 		e.mu.Unlock()
 	}
 	return ch, cancel, nil
 }
 
-// Publish is non-blocking: a slow SSE client loses events and must re-read the runtime.
+// Publish persists the event when possible and fans it out without blocking.
 func (e *Engine) Publish(event Event) {
+	if event.At.IsZero() {
+		event.At = time.Now().UTC()
+	}
+	if e.repo != nil {
+		_ = e.repo.SaveEvent(context.Background(), event)
+	}
 	e.mu.RLock()
 	defer e.mu.RUnlock()
-	for ch := range e.subs[event.TaskID] {
+	for ch := range e.subs[event.ExecutionID] {
 		select {
 		case ch <- event:
 		default:

@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "id": "cloudflow.blockstorageorder",
+  "type": "orchestration",
+  "version": "1.0.0",
+  "display_name": "块存储订单异常排查",
+  "parent": "cloudflow",
+  "depends_on": {
+    "modules": [],
+    "contracts": [],
+    "platform": ">=1.0.0"
+  },
+  "provides": {
+    "capabilities": []
+  },
+  "compatibility": {
+    "object_types": [],
+    "vendors": [],
+    "models": [],
+    "os_versions": []
+  },
+  "entries": {
+    "workflow": "workflow.yaml",
+    "docs": "docs/index.md"
+  },
+  "children": []
+}

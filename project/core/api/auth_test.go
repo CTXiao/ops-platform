@@ -6,7 +6,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"ops-platform/platform/core/store"
+	"ops-platform/platform/core/internal/store"
 )
 
 func newConfig(sink store.AuditSink) AuthConfig {
@@ -53,7 +53,7 @@ func TestAnonymousRejectedAndAudited(t *testing.T) {
 func TestReadAllowedForAuthenticatedUser(t *testing.T) {
 	sink := store.NewMemoryStore()
 	rec := httptest.NewRecorder()
-	newConfig(sink).Wrap(okHandler()).ServeHTTP(rec, newRequest(http.MethodGet, "/api/v1/tasks/task-1", map[string]string{"X-Forwarded-User": "alice"}))
+	newConfig(sink).Wrap(okHandler()).ServeHTTP(rec, newRequest(http.MethodGet, "/api/v1/executions/task-1", map[string]string{"X-Forwarded-User": "alice"}))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("want 200, got %d", rec.Code)
 	}
@@ -66,7 +66,7 @@ func TestWriteForbiddenWithoutGroup(t *testing.T) {
 	sink := store.NewMemoryStore()
 	rec := httptest.NewRecorder()
 	headers := map[string]string{"X-Forwarded-User": "bob", "X-Forwarded-Groups": "ops-read"}
-	newConfig(sink).Wrap(okHandler()).ServeHTTP(rec, newRequest(http.MethodPost, "/api/v1/tasks", headers))
+	newConfig(sink).Wrap(okHandler()).ServeHTTP(rec, newRequest(http.MethodPost, "/api/v1/executions", headers))
 	if rec.Code != http.StatusForbidden {
 		t.Fatalf("want 403, got %d", rec.Code)
 	}
@@ -80,12 +80,43 @@ func TestWriteAllowedWithGroup(t *testing.T) {
 	sink := store.NewMemoryStore()
 	rec := httptest.NewRecorder()
 	headers := map[string]string{"X-Forwarded-User": "carol", "X-Forwarded-Groups": "ops-read, ops-write"}
-	newConfig(sink).Wrap(okHandler()).ServeHTTP(rec, newRequest(http.MethodPost, "/api/v1/tasks", headers))
+	newConfig(sink).Wrap(okHandler()).ServeHTTP(rec, newRequest(http.MethodPost, "/api/v1/executions", headers))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("want 200, got %d", rec.Code)
 	}
 	if len(sink.Audits()) != 0 {
 		t.Fatalf("allowed write must not be audited: %+v", sink.Audits())
+	}
+}
+
+func TestDeniedExecutionRequestAuditsExecutionID(t *testing.T) {
+	sink := store.NewMemoryStore()
+	rec := httptest.NewRecorder()
+	headers := map[string]string{"X-Forwarded-User": "bob", "X-Forwarded-Groups": "ops-read"}
+	newConfig(sink).Wrap(okHandler()).ServeHTTP(rec, newRequest(http.MethodPost, "/api/v1/executions/exec-9", headers))
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("want 403, got %d", rec.Code)
+	}
+	entries := sink.Audits()
+	if len(entries) != 1 || entries[0].ExecutionID != "exec-9" {
+		t.Fatalf("want execution_id exec-9, got %+v", entries)
+	}
+}
+
+func TestWrapInjectsIdentity(t *testing.T) {
+	config := AuthConfig{WriteGroups: []string{"ops-write"}}
+	handler := config.Wrap(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		user, ok := IdentityFromContext(r.Context())
+		if !ok || user != "alice" {
+			t.Errorf("identity = %q, %v", user, ok)
+		}
+		w.WriteHeader(http.StatusOK)
+	}))
+	rec := httptest.NewRecorder()
+	headers := map[string]string{"X-Forwarded-User": "alice", "X-Forwarded-Groups": "ops-write"}
+	handler.ServeHTTP(rec, newRequest(http.MethodPost, "/api/v1/executions", headers))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("want 200, got %d", rec.Code)
 	}
 }
 
@@ -100,7 +131,7 @@ func TestHealthzIsPublic(t *testing.T) {
 
 func TestBypassSkipsAuthorization(t *testing.T) {
 	rec := httptest.NewRecorder()
-	AuthConfig{Bypass: true}.Wrap(okHandler()).ServeHTTP(rec, newRequest(http.MethodPost, "/api/v1/tasks", nil))
+	AuthConfig{Bypass: true}.Wrap(okHandler()).ServeHTTP(rec, newRequest(http.MethodPost, "/api/v1/executions", nil))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("bypass want 200, got %d", rec.Code)
 	}
@@ -109,7 +140,7 @@ func TestBypassSkipsAuthorization(t *testing.T) {
 func TestZeroConfigFailsClosed(t *testing.T) {
 	rec := httptest.NewRecorder()
 	headers := map[string]string{"X-Forwarded-User": "dave", "X-Forwarded-Groups": "ops-admin"}
-	AuthConfig{}.Wrap(okHandler()).ServeHTTP(rec, newRequest(http.MethodPost, "/api/v1/tasks", headers))
+	AuthConfig{}.Wrap(okHandler()).ServeHTTP(rec, newRequest(http.MethodPost, "/api/v1/executions", headers))
 	if rec.Code != http.StatusForbidden {
 		t.Fatalf("zero config must deny writes, got %d", rec.Code)
 	}
@@ -119,7 +150,7 @@ func TestCustomHeaders(t *testing.T) {
 	rec := httptest.NewRecorder()
 	config := AuthConfig{UserHeader: "X-Auth-User", GroupsHeader: "X-Auth-Groups", WriteGroups: []string{"writers"}}
 	headers := map[string]string{"X-Auth-User": "erin", "X-Auth-Groups": "writers"}
-	config.Wrap(okHandler()).ServeHTTP(rec, newRequest(http.MethodPost, "/api/v1/tasks", headers))
+	config.Wrap(okHandler()).ServeHTTP(rec, newRequest(http.MethodPost, "/api/v1/executions", headers))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("custom headers want 200, got %d", rec.Code)
 	}

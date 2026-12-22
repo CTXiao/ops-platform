@@ -8,16 +8,16 @@ import (
 )
 
 // AuditEntry is the single audit record shape (schema: audit_log in
-// core/store/schema/001_init.sql). Authorization code must not invent a second
+// core/internal/store/schema/001_init.sql). Authorization code must not invent a second
 // audit model.
 type AuditEntry struct {
-	Actor      string
-	Action     string
-	ObjectType string
-	ObjectID   string
-	TaskID     string
-	Detail     string
-	At         time.Time
+	Actor       string
+	Action      string
+	ObjectType  string
+	ObjectID    string
+	ExecutionID string
+	Detail      string
+	At          time.Time
 }
 
 // AuditSink records audit entries; implementations must be safe for concurrent use.
@@ -52,9 +52,9 @@ func (s *SQLiteStore) RecordAudit(ctx context.Context, entry AuditEntry) error {
 	}
 	id := fmt.Sprintf("audit-%d-%d", at.UTC().UnixNano(), auditSeq.Add(1))
 	_, err := s.db.ExecContext(ctx, `
-		INSERT INTO audit_log (id, actor, action, object_type, object_id, task_id, detail_json, created_at)
+		INSERT INTO audit_log (id, actor, action, object_type, object_id, execution_id, detail_json, created_at)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-	`, id, entry.Actor, entry.Action, entry.ObjectType, entry.ObjectID, entry.TaskID, entry.Detail,
+	`, id, entry.Actor, entry.Action, entry.ObjectType, entry.ObjectID, nullable(entry.ExecutionID), entry.Detail,
 		at.UTC().Format(time.RFC3339Nano))
 	return err
 }

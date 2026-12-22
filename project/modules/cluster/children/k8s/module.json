@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "id": "cluster.k8s",
+  "type": "group",
+  "version": "1.0.0",
+  "display_name": "Kubernetes",
+  "parent": "cluster",
+  "depends_on": {
+    "modules": [
+      "cluster"
+    ],
+    "contracts": [],
+    "platform": ">=1.0.0"
+  },
+  "provides": {
+    "capabilities": []
+  },
+  "compatibility": {
+    "object_types": [
+      "k8s_cluster"
+    ],
+    "vendors": [],
+    "models": [],
+    "os_versions": []
+  },
+  "entries": {
+    "backend": "backend/kubectl.go",
+    "docs": "docs/index.md"
+  },
+  "children": [
+    "cluster.k8s.cert",
+    "cluster.k8s.container",
+    "cluster.k8s.image",
+    "cluster.k8s.pod"
+  ],
+  "extension": {
+    "k8s_version_range": [
+      ">=1.24"
+    ]
+  }
+}
