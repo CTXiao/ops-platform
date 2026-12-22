@@ -8,6 +8,8 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 consistency.py --write
 
 | ID | 需求 | 状态 | owner | 优先级 | 批次 | 维度 | 标签 | 执行项 | 挂起 |
 |---|---|---|---|---|---|---|---|---|---|
+| 050 | [父子对象继承标准](050_inheritance.md) | accepted | lead | p1 | B29 | workspace, project | rules,inheritance,modules,global | 0/7 | — |
+| 051 | [project 全局标准](051_projectglobal.md) | accepted | lead | p1 | B29 | workspace, project | rules,project,global,contracts | 0/8 | — |
 
 ## 维度
 
@@ -15,6 +17,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 consistency.py --write
 
 | 维度 | 卡 |
 |---|---|
+| workspace | 050,051 |
 
 ## 分组
 
@@ -22,6 +25,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 consistency.py --write
 
 | 组 | 状态 | legacy | 卡 | 下一张可执行 | 挂起 |
 |---|---|---|---|---|---|
+| B29 | ready | 否 | 050,051 | 050 | — |
 
 ## 口径
 

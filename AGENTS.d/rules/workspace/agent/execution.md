@@ -26,13 +26,14 @@ updated: 2026-12-20
 | 1 | 接单 | `AGENTS.md`、目标 scope 规则 | 帽子、写范围、工作区状态 | 帽子已声明；路径已登记 |
 | 2 | 立契 | human 意图、现有卡/manifest/规则 | `requirements/NNN` | 无验收不 accepted |
 | 3 | 设计 | 需求卡、binding 规则 | 规则文件或卡内设计 | 同 subject 单 active |
-| 4 | 实现 | accepted/doing 卡 | 代码/manifest、执行项 | 卡为 accepted/doing；manifest-first |
+| 4 | 实现 | accepted/doing 卡 | 代码/manifest、规则、执行项 | 卡为 accepted/doing；manifest-first；规则同次更新 |
 | 5 | 验证 | diff | 命令/结果/证据 | 证据齐全 |
 | 6 | 评审 | diff、卡、规则、证据 | 评审报告 | 无 blocker；独立 pass |
 | 7 | 提交 | diff、证据、`../git/commit.md` | commit；执行项勾选；index | 只 add 任务路径；证据齐全 |
 | 8 | 交付/发布 | commit、release 规则 | 交付摘要；release note/tag | release 规则 |
 
 - 每个阶段只写自己的 lane；评审只读，发布不改代码。
+- 实现阶段必须同次更新受影响规则；代码改了而规则未改，视为未完成。
 - 讨论结论必须落到卡/规则，不能只留在对话。
 
 ## 读取 DAG 与 token
