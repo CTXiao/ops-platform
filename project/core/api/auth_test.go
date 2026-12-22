@@ -84,8 +84,12 @@ func TestWriteAllowedWithGroup(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("want 200, got %d", rec.Code)
 	}
-	if len(sink.Audits()) != 0 {
-		t.Fatalf("allowed write must not be audited: %+v", sink.Audits())
+	entries := sink.Audits()
+	if len(entries) != 1 {
+		t.Fatalf("allowed write must be audited once, got %+v", entries)
+	}
+	if entries[0].Actor != "carol" || entries[0].Action != "http.post" {
+		t.Fatalf("unexpected audit entry: %+v", entries[0])
 	}
 }
 

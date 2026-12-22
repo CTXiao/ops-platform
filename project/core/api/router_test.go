@@ -14,6 +14,7 @@ import (
 	capapi "ops-platform/platform/core/api/capabilities"
 	"ops-platform/platform/core/internal/registry"
 	"ops-platform/platform/core/internal/runtime"
+	"ops-platform/platform/core/internal/store"
 )
 
 func newExecutionRouter(t *testing.T) http.Handler {
@@ -266,5 +267,26 @@ func TestErrorResponsesCarryStableCodes(t *testing.T) {
 		if body["error"] == "" {
 			t.Fatalf("%s: missing error message", testCase.name)
 		}
+	}
+}
+func TestSuccessfulWriteIsAudited(t *testing.T) {
+	engine := runtime.NewEngine()
+	reg := &registry.Registry{Nodes: map[string]*registry.Node{}, Capabilities: map[string]*registry.Feature{}}
+	memory := store.NewMemoryStore()
+	handler := NewRouter(engine, reg, t.TempDir(), AuthConfig{WriteGroups: []string{"ops-write"}, Audit: memory})
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/executions", bytes.NewBufferString(`{"type":"inspection","title":"demo"}`))
+	req.Header.Set("X-Forwarded-User", "alice")
+	req.Header.Set("X-Forwarded-Groups", "ops-write")
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, req)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+	audits := memory.Audits()
+	if len(audits) != 1 {
+		t.Fatalf("audits = %d, want 1", len(audits))
+	}
+	if audits[0].Actor != "alice" || audits[0].Action != "http.post" || audits[0].ExecutionID == "" {
+		t.Fatalf("audit = %+v", audits[0])
 	}
 }

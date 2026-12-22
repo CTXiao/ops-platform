@@ -135,7 +135,7 @@ design: —
     {
       "title": "成功请求审计",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "acceptance": "成功写请求落 audit_log，测试断言四要素",
