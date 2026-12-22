@@ -1,0 +1,18 @@
+<!--
+status: active
+owner: lead
+scope: workspace/rule
+enforced_by: review
+updated: 2026-12-20
+-->
+# 规则写作
+
+- 一行一条规则；只写判定条件（必须/禁止/只允许/默认）。
+- 背景、定义、示例、反例、动机、后果、输出物不属于规则；需要保留必须放 `requirements/`，否则删除。
+- 优先用目录位置表达适用面；`applies_to`/访问字段只作最后手段，且必须定义过期与校验。
+- 表格只做映射；列表只做规则；代码块只放命令。
+- manifest/JSON/YAML 的结构字段多值必须用数组；卡头 `targets`/`labels`/`depends`/`scope` 沿用逗号分隔；禁止在结构数据里用逗号串。
+- 规则冲突必须停下裁决，禁止自行取舍。
+
+- 任何入口禁止复制其他入口正文；摘要只做导航。
+- `../agent/execution.md` 的命令表是 ops 命令唯一权威源；`project/core/internal/build/check/commands.yaml` 只列项目工具命令；两者禁止互相复制。

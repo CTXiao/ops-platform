@@ -1,0 +1,24 @@
+<!--
+status: active
+owner: lead
+scope: workspace/project
+enforced_by: review
+updated: 2026-12-22
+-->
+# project 结构
+
+- `project/` 是唯一项目事实；目标根固定为 `core/`、`modules/`、`orchestrations/`、`packages/`、`docs/`，运行目录固定为 `conf/`、`data/`、`dist/`（生成物），根文件固定为 `platform.json`、`Makefile`、`go.mod`、`go.sum`。
+- `module/`、`flow/` 已迁入 V5 根，`tooling/` 已删除，禁止再建。
+- 有 `module.json` 的目录是节点；无 `module.json` 的目录是纯分组，只放子目录与 `.gitkeep`；`core/` 是分层目录，不受纯分组限制，允许 `go.mod`、`go.sum`、`main.go`、`api/`、`internal/`、`frontend/`、`docs/`、`tests/`。
+- `modules/` 用 `children/` 递归，层级不限，超过 3 层告警；`orchestrations/` 放 context group 与其 `children/` 编排包；`packages/` 只放外部导入包。
+- 模块内固定目录为 `api/`、`backend/`、`frontend/`、`db/`、`rules/`、`commands/`、`config/`、`tests/`、`docs/`、`children/`；没有的层不建空目录。
+- 禁止新增 `submodules/`、`contracts/`、`parsers/`、`workflows/` 等并行目录；解析逻辑随 `commands/` 或 backend。
+- `core/` 按功能分层，不递归，不写厂商命令、场景 workflow、业务页面。
+- `data/`、`dist/`、`conf/` 是运行目录，不是包；`conf/` 放启用清单与本地配置，`dist/` 放单目录产物，`data/` 只放运行时数据。
+- `project/docs/` 是项目总手册与生成索引；模块 `docs/` 是模块手册；两者不复制 rules 正文。
+- 平台版本以 `platform.json` 为准；旧 `00_manifest.json` 已清零（B27），新节点只写 `module.json`。
+- 编排 context `cloudflow` 是为避免与 `modules/cloud` 的模块 ID 冲突而取的独立名；新增编排 context 必须先做全局 ID 冲突检查。
+- 规则 scope 与 `project/` 目录 1:1：每个含 `module.json` 的节点目录必须有同名规则目录，并在其中放至少一个 `.md`。
+- `project/` 根禁止散文件；除 `platform.json`、`Makefile`、`go.mod`、`go.sum` 外不得新增根文件。
+- 新增根目录需 lead 批准，并同次更新本文件与读取判定。
+- B28 是收口批次，旧根、旧规则与旧工具必须在 B28 前删除。

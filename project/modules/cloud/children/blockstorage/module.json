@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "id": "cloud.blockstorage",
+  "type": "service",
+  "version": "1.0.0",
+  "display_name": "块存储订单",
+  "parent": "cloud",
+  "depends_on": {
+    "modules": [
+      "cloud"
+    ],
+    "contracts": [],
+    "platform": ">=1.0.0"
+  },
+  "provides": {
+    "capabilities": [
+      "cloud.blockstorage.order"
+    ]
+  },
+  "compatibility": {
+    "object_types": [
+      "block_storage"
+    ],
+    "vendors": [],
+    "models": [],
+    "os_versions": []
+  },
+  "entries": {
+    "backend": "backend/register.go",
+    "frontend": "frontend/index.md",
+    "db": "db/schema.sql"
+  },
+  "children": [],
+  "extension": {
+    "strength": "weak"
+  }
+}

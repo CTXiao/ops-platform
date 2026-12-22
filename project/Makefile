@@ -1,30 +1,51 @@
 PYTHON ?= python
+DIST ?= dist
+ARCH ?= amd64
 
-.PHONY: check quick validate test status index build backend frontend
+ifeq ($(OS),Windows_NT)
+BIN := ops-platform.exe
+# cmd.exe needs "set VAR=value&&" chaining; POSIX make uses inline env.
+LINUX_ENV := cmd /C "set CGO_ENABLED=0&& set GOOS=linux&& set GOARCH=$(ARCH)&&
+LINUX_ENV_SUFFIX := "
+else
+BIN := ops-platform
+LINUX_ENV := CGO_ENABLED=0 GOOS=linux GOARCH=$(ARCH)
+LINUX_ENV_SUFFIX :=
+endif
 
-check: validate test build frontend
-
-quick:
-	powershell -NoProfile -File tooling/check/check.ps1 -Quick
-
-validate:
-	$(PYTHON) tooling/validator/validate.py --root .
+.PHONY: index status build build-linux build-plan dist-plan product product-linux backend frontend
 
 index:
-	$(PYTHON) tooling/check/consistency.py --write
-
-test: validate
-	$(PYTHON) tooling/check/consistency.py
-	$(PYTHON) -m unittest discover -s tooling/validator -p "test_*.py"
+	$(PYTHON) core/internal/build/check/consistency.py --write
 
 status:
-	$(PYTHON) tooling/check/status.py
+	$(PYTHON) core/internal/build/check/status.py
 
 build:
-	cd core && go build -o ../bin/ops-platform ./cmd/ops-platform
+	go build -o $(DIST)/$(BIN) ./core
+
+# Static Linux binary: CGO disabled so the target needs no libc and no toolchain.
+build-linux:
+	$(LINUX_ENV) go build -trimpath -ldflags "-s -w" -o $(DIST)/ops-platform ./core$(LINUX_ENV_SUFFIX)
+
+build-plan:
+	go run ./core build -tree . -out $(DIST)/start.json -platform 1.0.0
+
+# Rebuild the start manifest inside an already packaged tree.
+dist-plan:
+	cd $(DIST) && ./$(BIN) build -tree . -out start.json -platform 1.0.0 -packaged
+
+product: frontend
+	$(PYTHON) core/internal/build/check/package.py
+	$(MAKE) build build-plan
+
+# Single-directory product for a Linux target: build it on Windows or CI, then copy.
+product-linux: frontend
+	$(PYTHON) core/internal/build/check/package.py
+	$(MAKE) build-linux build-plan
 
 backend:
-	cd core && go run ./cmd/ops-platform -tree .. -web shell/dist -db ../data/ops-platform.db -schema store/schema/001_init.sql
+	go run ./core serve -tree . -web core/frontend/dist -db data/ops-platform.db -schema core/internal/store/schema/001_init.sql
 
 frontend:
-	cd core/shell && npm run build
+	cd core/frontend && npm run build

@@ -1,0 +1,300 @@
+package registry
+
+import (
+	"encoding/json"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+)
+
+type DimensionRef struct {
+	Path  string `json:"path"`
+	Entry string `json:"entry"`
+}
+
+type Feature struct {
+	ID                   string   `json:"id"`
+	Title                string   `json:"title"`
+	Mode                 string   `json:"mode"`
+	Progress             string   `json:"progress"`
+	Dimensions           []string `json:"dimensions"`
+	RequiresConfirmation bool     `json:"requires_confirmation"`
+	Workflow             string   `json:"workflow"`
+}
+
+type Node struct {
+	SchemaVersion     string                  `json:"schema_version"`
+	ID                string                  `json:"id"`
+	Path              string                  `json:"path"`
+	Kind              string                  `json:"kind"`
+	Title             string                  `json:"title"`
+	Description       string                  `json:"description"`
+	Owner             string                  `json:"owner"`
+	Status            string                  `json:"status"`
+	Parent            *string                 `json:"parent"`
+	Entity            map[string]any          `json:"entity"`
+	AllowedChildKinds []string                `json:"allowed_child_kinds"`
+	Dimensions        map[string]DimensionRef `json:"dimensions"`
+	Features          []Feature               `json:"features"`
+	Checks            []map[string]any        `json:"checks"`
+	Workflow          string                  `json:"workflow"`
+	Version           string                  `json:"version,omitempty"`
+	DependsOn         map[string]any          `json:"depends_on,omitempty"`
+	Entries           map[string]string       `json:"entries,omitempty"`
+	Compatibility     map[string]any          `json:"compatibility,omitempty"`
+	Extension         map[string]any          `json:"extension,omitempty"`
+	Children          []string                `json:"children,omitempty"`
+}
+
+// moduleManifest is the V5 module.json contract. Only fields the loader
+// needs are decoded here; the builder owns full schema validation.
+type moduleManifest struct {
+	SchemaVersion string            `json:"schema_version"`
+	ID            string            `json:"id"`
+	Type          string            `json:"type"`
+	Version       string            `json:"version"`
+	DisplayName   string            `json:"display_name"`
+	Parent        *string           `json:"parent"`
+	DependsOn     map[string]any    `json:"depends_on"`
+	Provides      moduleProvides    `json:"provides"`
+	Compatibility map[string]any    `json:"compatibility"`
+	Entries       map[string]string `json:"entries"`
+	Children      []string          `json:"children"`
+	Extension     map[string]any    `json:"extension"`
+}
+
+type moduleProvides struct {
+	Capabilities []string `json:"capabilities"`
+}
+
+type Registry struct {
+	Root         string
+	Nodes        map[string]*Node
+	Capabilities map[string]*Feature
+
+	// Implementations lists every module path that declares a capability ID,
+	// including adapters that implement a group contract.
+	Implementations map[string][]string
+
+	// capabilityKinds records the declaring module type for each capability so a
+	// group contract can replace an adapter implementation loaded earlier.
+	capabilityKinds map[string]string
+}
+
+// Load scans the tree for module.json files and indexes nodes by path and
+// capabilities by canonical ID. A legacy 00_manifest.json is an error.
+func Load(root string) (*Registry, error) {
+	registry := &Registry{
+		Root:            root,
+		Nodes:           make(map[string]*Node),
+		Capabilities:    make(map[string]*Feature),
+		Implementations: make(map[string][]string),
+		capabilityKinds: make(map[string]string),
+	}
+	absRoot, err := filepath.Abs(root)
+	if err != nil {
+		return nil, err
+	}
+	type loadedNode struct {
+		node     *Node
+		isModule bool
+	}
+	loaded := make([]loadedNode, 0)
+	idToPath := make(map[string]string)
+	err = filepath.WalkDir(absRoot, func(path string, entry fs.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		if entry.IsDir() {
+			if path != absRoot {
+				switch entry.Name() {
+				case "dist", "node_modules", "__pycache__", ".git", "bin":
+					return fs.SkipDir
+				}
+			}
+			// project/docs holds manuals and examples, never runtime modules.
+			if path == filepath.Join(absRoot, "docs") {
+				return fs.SkipDir
+			}
+			return nil
+		}
+		name := entry.Name()
+		if name == "00_manifest.json" {
+			return fmt.Errorf("%s: legacy 00_manifest.json is retired; use module.json", path)
+		}
+		if name != "module.json" {
+			return nil
+		}
+		dir := filepath.Dir(path)
+		raw, readErr := os.ReadFile(path)
+		if readErr != nil {
+			return readErr
+		}
+		var node Node
+		isModule := true
+		if isModule {
+			var manifest moduleManifest
+			if jsonErr := json.Unmarshal(raw, &manifest); jsonErr != nil {
+				return fmt.Errorf("%s: %w", path, jsonErr)
+			}
+			node = Node{
+				SchemaVersion: manifest.SchemaVersion,
+				ID:            manifest.ID,
+				Kind:          manifest.Type,
+				Title:         manifest.DisplayName,
+				Parent:        manifest.Parent,
+				Version:       manifest.Version,
+				DependsOn:     manifest.DependsOn,
+				Entries:       manifest.Entries,
+				Compatibility: manifest.Compatibility,
+				Extension:     manifest.Extension,
+				Children:      manifest.Children,
+			}
+			for _, capability := range manifest.Provides.Capabilities {
+				node.Features = append(node.Features, Feature{
+					ID:       capability,
+					Title:    capability,
+					Mode:     "async",
+					Progress: "step",
+				})
+			}
+			node.Path, err = modulePath(absRoot, dir)
+			if err != nil {
+				return err
+			}
+		} else {
+			if jsonErr := json.Unmarshal(raw, &node); jsonErr != nil {
+				return fmt.Errorf("%s: %w", path, jsonErr)
+			}
+		}
+		if node.ID == "" {
+			return fmt.Errorf("%s: manifest id is empty", path)
+		}
+		if _, exists := registry.Nodes[node.Path]; exists {
+			return fmt.Errorf("%s: duplicate node path %q", path, node.Path)
+		}
+		if existingPath, exists := idToPath[node.ID]; exists && existingPath != node.Path {
+			return fmt.Errorf("%s: duplicate module id %q (already %q)", path, node.ID, existingPath)
+		}
+		idToPath[node.ID] = node.Path
+		copyNode := node
+		registry.Nodes[node.Path] = &copyNode
+		seen := make(map[string]struct{}, len(copyNode.Features))
+		for i := range copyNode.Features {
+			feature := &copyNode.Features[i]
+			if feature.ID == "" {
+				return fmt.Errorf("%s: feature id is empty", path)
+			}
+			if _, duplicate := seen[feature.ID]; duplicate {
+				return fmt.Errorf("%s: duplicate feature id %q", path, feature.ID)
+			}
+			seen[feature.ID] = struct{}{}
+			registry.Implementations[feature.ID] = append(
+				registry.Implementations[feature.ID],
+				copyNode.Path,
+			)
+			previousKind, exists := registry.capabilityKinds[feature.ID]
+			if !exists {
+				registry.Capabilities[feature.ID] = feature
+				registry.capabilityKinds[feature.ID] = copyNode.Kind
+				continue
+			}
+			currentRole := capabilityRole(copyNode.Kind)
+			previousRole := capabilityRole(previousKind)
+			if currentRole == "contract" {
+				// Only one group/service may own a capability ID. An adapter or a
+				// legacy declaration loaded earlier is an implementation and is
+				// replaced by the contract declaration.
+				if previousRole == "contract" {
+					return fmt.Errorf("%s: duplicate capability owner %q", path, feature.ID)
+				}
+				registry.Capabilities[feature.ID] = feature
+				registry.capabilityKinds[feature.ID] = copyNode.Kind
+			}
+		}
+		loaded = append(loaded, loadedNode{node: &copyNode, isModule: isModule})
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	for _, item := range loaded {
+		if !item.isModule || item.node.Parent == nil {
+			continue
+		}
+		if parentPath, ok := idToPath[*item.node.Parent]; ok {
+			parent := parentPath
+			item.node.Parent = &parent
+		}
+	}
+	return registry, nil
+}
+
+// capabilityRole classifies a module type for capability ownership: group and
+// service own contracts, adapter only implements them, everything else is a
+// legacy declaration treated like an implementation.
+func capabilityRole(kind string) string {
+	switch kind {
+	case "group", "service":
+		return "contract"
+	case "adapter":
+		return "adapter"
+	default:
+		return "other"
+	}
+}
+
+func modulePath(root, dir string) (string, error) {
+	rel, err := filepath.Rel(root, dir)
+	if err != nil {
+		return "", err
+	}
+	if rel == "." {
+		return "", nil
+	}
+	return filepath.ToSlash(rel), nil
+}
+
+func (r *Registry) CapabilityIDs() []string {
+	ids := make([]string, 0, len(r.Capabilities))
+	for id := range r.Capabilities {
+		ids = append(ids, id)
+	}
+	sort.Strings(ids)
+	return ids
+}
+
+func (r *Registry) LookupCapability(id string) (*Feature, bool) {
+	capability, ok := r.Capabilities[id]
+	return capability, ok
+}
+
+// CapabilityOwner returns the module ID declaring a capability, or "" when unknown.
+func (r *Registry) CapabilityOwner(id string) string {
+	for _, node := range r.Nodes {
+		for _, feature := range node.Features {
+			if feature.ID == id {
+				return node.ID
+			}
+		}
+	}
+	return ""
+}
+
+func (r *Registry) Children(parent string) []*Node {
+	children := make([]*Node, 0)
+	for _, node := range r.Nodes {
+		if node.Parent != nil && *node.Parent == parent {
+			children = append(children, node)
+		}
+	}
+	sort.Slice(children, func(i, j int) bool { return children[i].Path < children[j].Path })
+	return children
+}
+
+func (r *Registry) TrimRoot(path string) string {
+	return strings.TrimPrefix(strings.TrimPrefix(path, r.Root), string(filepath.Separator))
+}

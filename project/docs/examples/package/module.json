@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "id": "example",
+  "type": "service",
+  "version": "1.0.0",
+  "display_name": "外部包样例",
+  "parent": null,
+  "depends_on": { "modules": [], "contracts": [], "platform": ">=1.0.0" },
+  "provides": { "capabilities": ["example.echo"] },
+  "compatibility": { "object_types": ["example"], "vendors": [], "models": [], "os_versions": [] },
+  "entries": { "backend": "backend/register.go", "docs": "docs/index.md" },
+  "children": []
+}

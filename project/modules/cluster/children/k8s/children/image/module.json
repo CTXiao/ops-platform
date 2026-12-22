@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "id": "cluster.k8s.image",
+  "type": "service",
+  "version": "1.0.0",
+  "display_name": "镜像",
+  "parent": "cluster.k8s",
+  "depends_on": {
+    "modules": [
+      "cluster.k8s"
+    ],
+    "contracts": [],
+    "platform": ">=1.0.0"
+  },
+  "provides": {
+    "capabilities": [
+      "cluster.k8s.image.summary"
+    ]
+  },
+  "compatibility": {
+    "object_types": [
+      "k8s_cluster"
+    ],
+    "vendors": [],
+    "models": [],
+    "os_versions": []
+  },
+  "entries": {
+    "backend": "backend/register.go",
+    "frontend": "frontend/index.md"
+  },
+  "children": [],
+  "extension": {
+    "cluster_type": [
+      "k8s"
+    ]
+  }
+}

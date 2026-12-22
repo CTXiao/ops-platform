@@ -1,0 +1,20 @@
+<!--
+status: active
+owner: lead
+scope: workspace/git
+enforced_by: review
+updated: 2026-12-22
+-->
+# 分支与回滚
+
+- 开工先 `git rev-parse --show-toplevel` 必须等于工作区根；`git status --short --branch` 记录分支、HEAD 与未提交改动。
+- 有非本任务改动：停止，不覆盖、不 stash、不 checkout。
+- 分支模型固定为 `main`（受保护）+ `dev`（集成）+ 功能分支；不新增第三条长期分支。
+- `main` 只接受来自 `dev` 的发布 PR；禁止直接 push、禁止 force push。
+- `dev` 只接受功能分支的 PR；禁止直接 push。
+- 功能分支从 `dev` 切出，命名 `<type>/<topic>`，小写，不写版本号。
+- 紧急修复用 `hotfix/<topic>` 从 `main` 切出，PR 合入 `main` 后必须再 PR 回 `dev`。
+- 已推送的共享分支禁止 rebase；与 `dev` 冲突在功能分支上 merge `dev` 解决。
+- 合并后删除远端功能分支；本地分支随任务结束删除。
+- 保护分支启用前已存在的本地提交，先经功能分支 PR 进入 `dev`，再走发布 PR；禁止借迁移直接推送 `main`。
+- 回滚只 `git revert`；不删除 tag、不改写公共历史。

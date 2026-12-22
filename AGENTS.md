@@ -1,84 +1,49 @@
 <!--
 status: active
 owner: lead
-updated: 2026-12-19
+updated: 2026-12-20
 confirmed_by: human
 -->
 # AGENTS.md
 
-本文件是 workspace 唯一入口：读本文件 → §2 路由 → 目标文档。任何 agent 在创建、修改、移动、删除文件前都必须先走这三步。
+本文件是 workspace 唯一入口：先读本文件，再按 §3 读取判定加载规则；不按任务名查表。
 
-## 1. 硬边界
+## 1. 优先级与硬边界
 
-- 优先级：human 明确指令 > 本文件 > 同维度具体规则（`agent/rules`、`agent/methods`、`workspace/rules`、`workspace/methods`、`requirements`、`decisions`） > `AGENTS.d/project/spec`、`AGENTS.d/project/design` > 局部说明；跨维度冲突停下裁决。
+- 优先级：human 明确指令 > 本文件 > `AGENTS.d/rules/**`（binding） > 局部说明；规则冲突停下裁决。
+- `AGENTS.d/requirements/**` 是非绑定输入与变更依据，不参与优先级；manifest 是事实，必须满足规则。
 - 冲突、缺信息、目标路径未登记：停止写入，报告 lead。
-- 工作区根 = 本文件所在目录；唯一 Git 根 = 工作区根；禁止子仓库。
-- 根目录只允许：`AGENTS.md`、`.gitignore`、`.git/`、`.agents/`、`AGENTS.d/`、`project/`、`outputs/`。
-- 本文件是唯一入口；禁止新建 README、索引、第二入口。
+- 工作区根 = 本文件所在目录；唯一 Git 根 = 工作区根；禁止子仓库与嵌套 `.git`。
+- 根目录只允许 `AGENTS.md`、`.gitignore`、`.git/`、`AGENTS.d/`、`project/`、`outputs/`。
+- 本文件是 workspace 唯一入口；禁止 README、workspace 索引与第二入口；`project/docs/` 与模块 `docs/` 是工程手册，不属于 workspace 入口；密钥与真实凭据禁止入库。
 
-## 2. 路由
+## 2. 帽子与写前声明
 
-### 2.1 任务 → 文档
+- 帽子只有 `lead`、`dev`、`review`、`release`；每步只戴一顶，写前声明 `hat: <name>`；未声明或未知帽只读（fail-closed）。
+- 任务→帽、写范围、独立性：`AGENTS.d/rules/workspace/agent/roles/`。
 
-| 任务 | 必读 |
-|---|---|
-| 需求、执行项、分类 | `AGENTS.d/requirements/method.md` |
-| 变更、迁移、兼容、回滚 | `AGENTS.d/agent/methods/change.md` |
-| 故障、根因、回归 | `AGENTS.d/agent/methods/diagnosis.md` |
-| 文档、写作、归档 | `AGENTS.d/workspace/methods/document.md` |
-| 决策、设计 | `AGENTS.d/decisions/method.md`、`AGENTS.d/agent/methods/design.md` |
-| 目录、放置 | 本文件 §2.3 |
-| 命名、ID | `AGENTS.d/project/spec/naming.md` |
-| 角色、写范围 | `AGENTS.d/agent/rules/roles.md` |
-| 从卡执行、命令、skill | `AGENTS.d/agent/methods/execution.md`、`.agents/skills/ops-*/SKILL.md` |
-| Git 提交 | `AGENTS.d/workspace/rules/git.md` |
-| 平台契约 | `AGENTS.d/project/spec/` |
-| 决策落点 | `AGENTS.d/decisions/decision.md` |
-| 需求清单 | `AGENTS.d/requirements/index.md` |
-| 执行项与进度 | `AGENTS.d/requirements/NNN_*.md` 的 `## 执行项` |
-| 设计真相 | `AGENTS.d/project/design/` |
-| 历史 | `AGENTS.d/project/archive/`、`AGENTS.d/workspace/archive/`；仅追溯 |
+## 3. 读取判定
 
-### 2.2 角色帽子
+基线：`AGENTS.d/rules/workspace/*.md` + `AGENTS.d/rules/workspace/rule/*.md` + `AGENTS.d/rules/workspace/agent/*.md`。
 
-- 角色 = 执行帽，只有 `lead`、`dev`、`review`、`release`；默认帽来自会话预设，按任务步骤声明/切换。
-- 未声明或未知帽：只读（fail-closed）；先声明 `hat: <name>` 再写。
-- 任务 → 帽、写范围、跨帽顺序：见 `AGENTS.d/agent/rules/roles.md`。
+- 目标：任务改 `project/` 哪个路径，就读 `AGENTS.d/rules/workspace/project/<path>` 的祖先链。
+- 角色：当前 hat 读 `AGENTS.d/rules/workspace/agent/<role>/`。
+- 动作：commit/push 读 `AGENTS.d/rules/workspace/git/`；archive 读 `AGENTS.d/rules/workspace/document.md`。
+- 需求卡：用卡头 `scope`/`owner`/`hats`/`actions` + 实际命令判定。
+- 目标、hat、动作任一缺失：停。
 
-### 2.3 放置
-
-- `AGENTS.d/requirements/`、`decisions/` 在三维之前；`agent/`、`project/`、`workspace/` 是平级维度。
-- 四类知识按分工放：`rules/` 约束/红线（agent 角色、workspace Git）；`methods/` AI 工作流方法（agent：design/change/diagnosis/workflow/execution；workspace：document）；`design/` project 当前方案；`spec/` project 稳定契约与门禁/工具定义（validator 或 check 强制）。
-- `design` 方法属于 agent 工作流，`design/` 目录是 project 方案；两者不同层。`project/` 就是项目实例。
-- 各维按实际需要具备上述目录，不强制每个都存在。
-- 不建顶层 `methods/`、`archive/`、`raw/` 目录，也不建 `layout` 文件；历史进各维 `archive/`。
-- `project/` 是唯一项目事实；`tree` 是抽象，不建目录。
-- `project/` 根固定为 `core/`、`module/`、`flow/`、`tooling/`、`conf/`、`data/`、`bin/`、`00_manifest.json`、`Makefile`；新增目录先登记。
-- 新路径先登记本文件 §2.3（目录模型）与 `AGENTS.d/agent/rules/roles.md` 的写范围，再创建。
-
-## 3. 默认流程
+## 4. 流程
 
 接单 → 立契 → 实现 → 验证 → 评审 → 提交 → 交付。
 
-- 接单：读本文件 → §2 → 目标文档；确认 Git 根、分支、工作区。
-- 立契：需求按 `AGENTS.d/requirements/method.md`；缺项停止；无验收不 `accepted`。
-- 实现：从 accepted/doing 卡进入执行会话并声明 `hat: dev`；`/ops-build <req>`；manifest-first。
-- 验证：跑 `project/tooling/check/check.ps1`；失败按 `AGENTS.d/agent/methods/diagnosis.md`。
-- 评审、提交、交付：见 `AGENTS.d/agent/methods/execution.md`、`AGENTS.d/workspace/rules/git.md`、`AGENTS.d/agent/rules/roles.md`。
-- 完整阶段与门禁：`AGENTS.d/agent/methods/workflow.md`。
+- 阶段、门禁、停止条件：`AGENTS.d/rules/workspace/agent/execution.md`。
+- 立契：`AGENTS.d/rules/workspace/requirement/`；无验收不 `accepted`。
+- 验证：人工按规则执行并留证据；失败按 `AGENTS.d/rules/workspace/agent/diagnosis.md`。
 
-## 4. 红线
+## 5. 最小读写
 
-- 越权写入、未登记路径、密钥泄漏、状态违规、历史破坏：停止，保留现场，报告 lead/human。
-- 只 `git add <精确路径>`；禁止 `git add -A`、`git add .`。
-- 未经 human 确认不执行 `push --force`、`reset --hard`、`clean -fd` 或改写公共历史。
-- 废弃规则只归档不删除；改路径必须同次全局替换并搜索验证。
-- 不新建 README、第二入口、子仓库；不把 `outputs/` 当源码或权威来源。
-
-## 5. 读写
-
-- 任务开始只读最小集：本文件 → §2 → 目标文档；禁止全仓扫描。
-- 写文件前必须读本文件 §2.3 和当前帽细则（`AGENTS.d/agent/rules/roles.md`）。
-- 变更只改必要文件；证据 = 命令 + 结果摘要 + diff；禁止“应该可以”。
-- 聊天是证据，工件是上下文；执行会话不默认读聊天，缺信息就停下问。
-- 规则密度、写作格式、门禁脚本化：见 `AGENTS.d/workspace/methods/document.md`。
+- 开始只读最小集：本文件 → §3 判定链 → 目标规则；禁止全仓扫描。
+- 写前读当前帽细则与目标 scope 规则链；只改必要文件。
+- 证据 = 命令 + 结果摘要 + diff；禁止“应该可以”。
+- `requirements/index.md` 是生成物，禁止手改；`consistency.py --write` 重生成。
+- 归档不删除；改路径同次全局替换并搜索验证。

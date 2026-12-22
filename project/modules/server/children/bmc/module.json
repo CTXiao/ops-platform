@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "id": "server.bmc",
+  "type": "service",
+  "version": "1.0.0",
+  "display_name": "服务器 BMC",
+  "parent": "server",
+  "depends_on": {
+    "modules": [
+      "server"
+    ],
+    "contracts": [],
+    "platform": ">=1.0.0"
+  },
+  "provides": {
+    "capabilities": [
+      "server.bmc.inventory",
+      "server.bmc.associate"
+    ]
+  },
+  "compatibility": {
+    "object_types": [
+      "server"
+    ],
+    "vendors": [
+      "huawei",
+      "h3c",
+      "dell",
+      "lenovo"
+    ],
+    "models": [],
+    "os_versions": []
+  },
+  "entries": {
+    "backend": "backend/register.go",
+    "frontend": "frontend/index.md",
+    "db": "db/schema.sql"
+  },
+  "children": []
+}

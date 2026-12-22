@@ -7,12 +7,21 @@ import (
 	"strings"
 	"time"
 
-	"ops-platform/platform/core/store"
+	"ops-platform/platform/core/internal/store"
 )
 
 // Authorization model: the reverse proxy authenticates the caller and injects
 // identity headers; core/api is the only place that decides access. Modules must
 // never implement their own login or permission table (requirement 010, D0008).
+
+type identityKey struct{}
+
+// IdentityFromContext returns the authenticated proxy identity injected by Wrap.
+func IdentityFromContext(ctx context.Context) (string, bool) {
+	user, ok := ctx.Value(identityKey{}).(string)
+	return user, ok && user != ""
+}
+
 const (
 	DefaultUserHeader   = "X-Forwarded-User"
 	DefaultGroupsHeader = "X-Forwarded-Groups"
@@ -127,8 +136,21 @@ func (c AuthConfig) Wrap(next http.Handler) http.Handler {
 			writeError(w, http.StatusForbidden, "forbidden")
 			return
 		}
-		next.ServeHTTP(w, r)
+		ctx := context.WithValue(r.Context(), identityKey{}, user)
+		next.ServeHTTP(w, r.WithContext(ctx))
 	})
+}
+
+func executionIDFromPath(path string) string {
+	const prefix = "/api/v1/executions/"
+	if !strings.HasPrefix(path, prefix) {
+		return ""
+	}
+	rest := strings.TrimPrefix(path, prefix)
+	if index := strings.IndexByte(rest, '/'); index >= 0 {
+		rest = rest[:index]
+	}
+	return rest
 }
 
 func (c AuthConfig) record(r *http.Request, actor string, status int, reason string) {
@@ -147,11 +169,12 @@ func (c AuthConfig) record(r *http.Request, actor string, status int, reason str
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), 2*time.Second)
 	defer cancel()
 	_ = c.Audit.RecordAudit(ctx, store.AuditEntry{
-		Actor:      actor,
-		Action:     "http." + strings.ToLower(r.Method),
-		ObjectType: "route",
-		ObjectID:   r.URL.Path,
-		Detail:     string(detail),
-		At:         time.Now().UTC(),
+		Actor:       actor,
+		Action:      "http." + strings.ToLower(r.Method),
+		ObjectType:  "route",
+		ObjectID:    r.URL.Path,
+		ExecutionID: executionIDFromPath(r.URL.Path),
+		Detail:      string(detail),
+		At:          time.Now().UTC(),
 	})
 }
