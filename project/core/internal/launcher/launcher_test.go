@@ -3,6 +3,7 @@ package launcher
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	capapi "ops-platform/platform/core/api/capabilities"
@@ -258,4 +259,31 @@ func mustScanPackaged(t *testing.T, root string) *build.Plan {
 		t.Fatalf("ScanPackaged: %v", err)
 	}
 	return plan
+}
+func TestLauncherRejectsChildWithoutParentEnabled(t *testing.T) {
+	root := t.TempDir()
+	group := `{
+  "schema_version": "1.0", "id": "grp", "type": "group", "version": "1.0.0", "display_name": "Grp",
+  "parent": null, "depends_on": {"modules": [], "contracts": [], "platform": ">=1.0.0"},
+  "provides": {"capabilities": []},
+  "compatibility": {"object_types": [], "vendors": [], "models": [], "os_versions": []},
+  "entries": {"docs": "docs"}, "children": ["grp.leaf"]
+}`
+	writeModule(t, root, "grp", group, []string{"docs/index.md"})
+	leaf := `{
+  "schema_version": "1.0", "id": "grp.leaf", "type": "service", "version": "1.0.0", "display_name": "Leaf",
+  "parent": "grp", "depends_on": {"modules": [], "contracts": [], "platform": ">=1.0.0"},
+  "provides": {"capabilities": ["grp.leaf.info"]},
+  "compatibility": {"object_types": [], "vendors": [], "models": [], "os_versions": []},
+  "entries": {"docs": "docs"}, "children": []
+}`
+	writeModule(t, root, "grp/children/leaf", leaf, []string{"docs/index.md"})
+	manifest := buildManifest(t, root)
+	manifest.Modules = []string{"grp.leaf"}
+	manifest.RegistrationOrder = []string{"grp.leaf"}
+	manifest.Capabilities = []string{"grp.leaf.info"}
+	path := writeManifest(t, manifest)
+	if _, err := Load(path, root); err == nil || !strings.Contains(err.Error(), "requires parent") {
+		t.Fatalf("err = %v, want parent requirement", err)
+	}
 }

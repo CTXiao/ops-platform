@@ -39,6 +39,7 @@ updated: 2026-12-22
 - `entries` 只列实际存在的层，至少一项，路径相对模块根且必须存在。
 - `packaged: true` 只允许出现在产物树；源码树扫描遇到即失败；产物树用 `ScanPackaged` / `build -packaged` 校验，此时 `backend`、`api` 可缺席。
 - `children` 只列直接子模块；builder 校验目录与 `children` 双向一致。
+- 父子继承面、不可继承面与三个算法见 `modules/inheritance.md`。
 
 ## 生命周期
 

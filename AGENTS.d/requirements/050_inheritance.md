@@ -109,7 +109,7 @@ design: —
     {
       "title": "编写父子继承规则",
       "owner": "lead",
-      "status": "open",
+      "status": "done",
       "hat": "lead",
       "action": "design",
       "acceptance": "inheritance.md 覆盖 15 继承面、4 不继承面、3 算法，consistency 通过",
@@ -118,7 +118,7 @@ design: —
     {
       "title": "builder 校验子 ID 前缀与父类型",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "acceptance": "非法前缀与父类型错误被拒，测试覆盖",
@@ -127,7 +127,7 @@ design: —
     {
       "title": "launcher 校验父模块启用",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "acceptance": "启用子但未启用父的清单被拒，测试覆盖",
@@ -136,7 +136,7 @@ design: —
     {
       "title": "配置合并白名单",
       "owner": "lead",
-      "status": "open",
+      "status": "done",
       "hat": "lead",
       "action": "design",
       "acceptance": "规则列出可覆盖键与不可覆盖键，凭据与权限不可覆盖",
@@ -145,7 +145,7 @@ design: —
     {
       "title": "进度聚合算法",
       "owner": "lead",
-      "status": "open",
+      "status": "done",
       "hat": "lead",
       "action": "design",
       "acceptance": "规则写明 partial/failed 上传规则与权重口径",

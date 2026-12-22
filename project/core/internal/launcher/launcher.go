@@ -73,6 +73,20 @@ func load(startPath, treeRoot string, packaged bool) (*Result, error) {
 		enabled[id] = true
 	}
 
+	for id := range enabled {
+		module := plan.Modules[id]
+		for parent := module.Parent; parent != nil && *parent != ""; {
+			if !enabled[*parent] {
+				return nil, fmt.Errorf("launcher: module %q requires parent %q to be enabled", id, *parent)
+			}
+			next, ok := plan.Modules[*parent]
+			if !ok {
+				break
+			}
+			parent = next.Parent
+		}
+	}
+
 	expectedOrder := make([]string, 0, len(plan.Order))
 	for _, id := range plan.Order {
 		if enabled[id] {

@@ -141,10 +141,11 @@ func validateRelations(plan *Plan) []error {
 		}
 		childrenDir := filepath.Join(module.dir, "children")
 		for _, childID := range module.Children {
-			name := childID
-			if strings.HasPrefix(name, module.ID+".") {
-				name = strings.TrimPrefix(name, module.ID+".")
+			if !strings.HasPrefix(childID, module.ID+".") {
+				errs = append(errs, fmt.Errorf("%s: child %q must be prefixed with %q", module.Path, childID, module.ID+"."))
+				continue
 			}
+			name := strings.TrimPrefix(childID, module.ID+".")
 			if name == "" || strings.Contains(name, ".") {
 				errs = append(errs, fmt.Errorf("%s: child %q is not a direct child of %q", module.Path, childID, module.ID))
 				continue

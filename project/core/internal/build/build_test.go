@@ -408,3 +408,16 @@ func TestScanPackagedAcceptsCompiledEntries(t *testing.T) {
 		t.Fatalf("ScanPackaged: %v", err)
 	}
 }
+func TestScanRejectsChildWithoutParentPrefix(t *testing.T) {
+	root := t.TempDir()
+	group := baseModule("server", TypeGroup, nil, []string{"bmc"}, []string{})
+	writeModule(t, root, "modules/server", group)
+	child := baseModule("bmc", TypeService, ptr("server"), []string{}, []string{"server.bmc.inventory"})
+	writeModule(t, root, "modules/server/children/bmc", child)
+	_, err := Scan(root)
+	if err == nil || !strings.Contains(err.Error(), "must be prefixed") {
+		t.Fatalf("err = %v, want prefix error", err)
+	}
+}
+
+func ptr(value string) *string { return &value }
