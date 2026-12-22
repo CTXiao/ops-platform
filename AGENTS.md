@@ -26,7 +26,7 @@ confirmed_by: human
 
 基线：`AGENTS.d/rules/workspace/*.md` + `AGENTS.d/rules/workspace/rule/*.md` + `AGENTS.d/rules/workspace/agent/*.md`。
 
-- 目标：任务改 `project/` 哪个路径，就读 `AGENTS.d/rules/workspace/project/<path>` 的祖先链。
+- 目标：任务改 `project/` 哪个路径，就读 `AGENTS.d/rules/workspace/project/<path>` 的祖先链；涉及父子模块时另读 `AGENTS.d/rules/workspace/project/modules/inheritance.md`。
 - 角色：当前 hat 读 `AGENTS.d/rules/workspace/agent/<role>/`。
 - 动作：commit/push 读 `AGENTS.d/rules/workspace/git/`；archive 读 `AGENTS.d/rules/workspace/document.md`。
 - 需求卡：用卡头 `scope`/`owner`/`hats`/`actions` + 实际命令判定。

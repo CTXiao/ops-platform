@@ -1,5 +1,5 @@
 <!--
-status: accepted
+status: done
 owner: lead
 batch: B29
 labels: rules,inheritance,modules,global
@@ -154,7 +154,7 @@ design: —
     {
       "title": "同步规则到节点与读取判定",
       "owner": "lead",
-      "status": "open",
+      "status": "done",
       "hat": "lead",
       "action": "design",
       "acceptance": "AGENTS.md 读取判定与节点规则引用 inheritance.md，consistency 通过",
@@ -163,7 +163,7 @@ design: —
     {
       "title": "节点规则引用继承规则",
       "owner": "lead",
-      "status": "open",
+      "status": "done",
       "hat": "lead",
       "action": "design",
       "acceptance": "各节点规则不重复定义继承面，只写增量",

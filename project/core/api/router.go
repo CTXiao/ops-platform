@@ -13,7 +13,6 @@ import (
 	"ops-platform/platform/core/internal/logging"
 	"ops-platform/platform/core/internal/registry"
 	"ops-platform/platform/core/internal/runtime"
-	"ops-platform/platform/core/internal/store"
 )
 
 type Server struct {
@@ -21,7 +20,7 @@ type Server struct {
 	Registry *registry.Registry
 	WebDir   string
 	Logger   *logging.Logger
-	Logs     store.LogSink
+	Logs     LogReader
 	Version  string
 }
 
@@ -33,8 +32,13 @@ func WithVersion(version string) Option {
 // Option configures optional server collaborators.
 type Option func(*Server)
 
+// LogReader is the only storage capability the API needs; implementations live outside.
+type LogReader interface {
+	ListLogsByTrace(ctx context.Context, traceID string) ([]logging.Envelope, error)
+}
+
 // WithLogging enables access logs and the trace endpoint.
-func WithLogging(logger *logging.Logger, logs store.LogSink) Option {
+func WithLogging(logger *logging.Logger, logs LogReader) Option {
 	return func(s *Server) {
 		s.Logger = logger
 		s.Logs = logs

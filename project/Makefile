@@ -13,13 +13,16 @@ LINUX_ENV := CGO_ENABLED=0 GOOS=linux GOARCH=$(ARCH)
 LINUX_ENV_SUFFIX :=
 endif
 
-.PHONY: index status build build-linux build-plan dist-plan product product-linux backend frontend
+.PHONY: index status gate build build-linux build-plan dist-plan product product-linux backend frontend
 
 index:
 	$(PYTHON) core/internal/build/check/consistency.py --write
 
 status:
 	$(PYTHON) core/internal/build/check/status.py
+
+gate:
+	$(PYTHON) core/internal/build/check/gate.py
 
 build:
 	go build -o $(DIST)/$(BIN) ./core

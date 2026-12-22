@@ -1,5 +1,5 @@
 <!--
-status: accepted
+status: done
 owner: lead
 batch: B29
 labels: rules,project,global,contracts
@@ -162,7 +162,7 @@ design: —
     {
       "title": "后端分层与模块注册漂移校验",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "acceptance": "api 不再依赖 internal/store；builder 校验有 backend 入口的模块已注册，测试覆盖",
@@ -171,7 +171,7 @@ design: —
     {
       "title": "同步规则并跑一致性",
       "owner": "lead",
-      "status": "open",
+      "status": "done",
       "hat": "lead",
       "action": "design",
       "acceptance": "受影响的 core 规则同次更新，consistency 通过",
@@ -180,7 +180,7 @@ design: —
     {
       "title": "fixtures 与 PR 门禁",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "acceptance": "builder 校验 fixtures 存在，门禁脚本可阻断失败",

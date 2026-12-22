@@ -1,6 +1,7 @@
 package launcher
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -43,6 +44,27 @@ func writeModule(t *testing.T, root, name, body string, files []string) {
 	}
 	if err := os.WriteFile(filepath.Join(dir, "module.json"), []byte(body), 0o644); err != nil {
 		t.Fatalf("write module %s: %v", name, err)
+	}
+	var document struct {
+		Provides struct {
+			Capabilities []string `json:"capabilities"`
+		} `json:"provides"`
+	}
+	if err := json.Unmarshal([]byte(body), &document); err != nil {
+		t.Fatalf("decode module %s: %v", name, err)
+	}
+	if len(document.Provides.Capabilities) > 0 {
+		fixtures := map[string]any{"capabilities": map[string]any{}}
+		for _, capability := range document.Provides.Capabilities {
+			fixtures["capabilities"].(map[string]any)[capability] = map[string]any{"input": map[string]any{}}
+		}
+		raw, marshalErr := json.MarshalIndent(fixtures, "", "  ")
+		if marshalErr != nil {
+			t.Fatalf("marshal fixtures %s: %v", name, marshalErr)
+		}
+		if writeErr := os.WriteFile(filepath.Join(dir, "fixtures.json"), raw, 0o644); writeErr != nil {
+			t.Fatalf("write fixtures %s: %v", name, writeErr)
+		}
 	}
 	for _, file := range files {
 		path := filepath.Join(dir, filepath.FromSlash(file))

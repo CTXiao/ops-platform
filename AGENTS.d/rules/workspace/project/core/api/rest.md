@@ -19,3 +19,4 @@ updated: 2026-12-22
 - 流式进度用 `GET /<资源>/{id}/events` 的 SSE；断线由客户端重连并回读资源。
 - 时间一律 RFC3339 UTC；ID 不暴露自增序号。
 - 凭据、token、密码禁止出现在路径与查询串。
+- `core/api` 不得导入 `core/internal/**`；需要存储能力时在 api 内定义只读接口。

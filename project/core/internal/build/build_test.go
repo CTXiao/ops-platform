@@ -57,6 +57,22 @@ func writeModuleOpt(t *testing.T, root, rel string, doc map[string]any, material
 	if err := os.WriteFile(filepath.Join(dir, "module.json"), raw, 0o644); err != nil {
 		t.Fatalf("write module.json: %v", err)
 	}
+	// Modules with capabilities always carry fixtures next to module.json.
+	if provides, ok := doc["provides"].(map[string]any); ok {
+		if capabilities, ok := provides["capabilities"].([]string); ok && len(capabilities) > 0 {
+			fixtures := map[string]any{"capabilities": map[string]any{}}
+			for _, capability := range capabilities {
+				fixtures["capabilities"].(map[string]any)[capability] = map[string]any{"input": map[string]any{}}
+			}
+			rawFixtures, marshalErr := json.MarshalIndent(fixtures, "", "  ")
+			if marshalErr != nil {
+				t.Fatalf("marshal fixtures: %v", marshalErr)
+			}
+			if writeErr := os.WriteFile(filepath.Join(dir, "fixtures.json"), rawFixtures, 0o644); writeErr != nil {
+				t.Fatalf("write fixtures: %v", writeErr)
+			}
+		}
+	}
 	if materialize {
 		if entries, ok := doc["entries"].(map[string]string); ok {
 			for _, entry := range entries {

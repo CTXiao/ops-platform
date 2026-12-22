@@ -225,6 +225,9 @@ func decodeModule(root, file string, packaged bool) (*Module, error) {
 	if entriesErr := validateEntries(dir, module.Type, module.Entries, module.Packaged && packaged); entriesErr != nil {
 		return nil, entriesErr
 	}
+	if fixtureErr := validateFixtures(&module); fixtureErr != nil {
+		return nil, fixtureErr
+	}
 	seen := map[string]bool{}
 	for _, child := range module.Children {
 		if strings.TrimSpace(child) == "" {
