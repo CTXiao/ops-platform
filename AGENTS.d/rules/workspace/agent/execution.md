@@ -40,7 +40,7 @@ updated: 2026-12-20
 - 读取方向：`AGENTS.md` -> 本文件 -> card -> 规则 scope 链。
 - 读取判定按目标/角色/动作推导，不读兄弟 scope。
 - 需求卡只读一次。
-- `project/tooling/check/commands.yaml` 只列项目工具命令。
+- `project/core/internal/build/check/commands.yaml` 只列项目工具命令。
 
 ## 停止条件
 

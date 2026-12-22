@@ -26,7 +26,7 @@ confirmed_by: human
 - 建卡必须同时满足：卡头必填字段齐全、`## 时间线` 至少一轮、`## 标准需求卡` 必填键齐全、至少一条执行项、验收可执行可判定、无 `TODO` 占位。
 - 缺任一项的卡不得创建；已存在的由 `consistency.py` 报错；状态机见 `status.md`。
 - `batch` 小于 `B06` 的存量卡（含全部待办旧卡）保持原格式，不迁移、不修复；校验走 legacy 解析。
-- `scaffold.py req` 只分配编号与骨架；骨架不是有效需求卡，补齐并通过 `consistency.py` 后才算建卡。
+- 新建卡按现有最大编号加一；建卡必须补齐并通过 `consistency.py` 后才算有效。
 
 ## 卡头
 
@@ -116,9 +116,9 @@ confirmed_by: human
 
 ## 登记
 
-1. 运行 `python project/tooling/scaffold/scaffold.py req <topic> --batch <BNN>` 生成卡与编号。
+1. 在 `requirements/` 新建 `<NNN>_<topic>.md`，编号取现有最大三位数加一。
 2. 补录收敛前的全部 human 轮次；改卡头；按本规则补时间线与 JSON 标准卡；补齐执行项。
-3. 运行 `python project/tooling/check/consistency.py --write` 重生成清单；含 `TODO` 或校验失败不得提交。
+3. 运行 `python project/core/internal/build/check/consistency.py --write` 重生成清单；含 `TODO` 或校验失败不得提交。
 
 - 需求只能由 human 提出；human 未确认前不得建卡。
 - 建卡即 `accepted`，不得先建后补。

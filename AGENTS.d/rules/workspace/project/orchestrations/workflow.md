@@ -1,0 +1,46 @@
+<!--
+status: active
+owner: lead
+scope: workspace/project/orchestrations
+enforced_by: review
+updated: 2026-12-22
+-->
+# 编排包与 workflow
+
+- 顶层跨域编排落 `orchestrations/<context>/children/<name>/`；`<context>` 是 `type: group` 的模块，位于 `orchestrations/<context>/module.json`，编排包 `parent` 指向它。
+- context ID 全局唯一；与 `modules/` 下 group 冲突时使用独立 context 名（如 `cloudflow`）。
+- 每个编排包必须有 `module.json`，`type: orchestration`，`entries.workflow` 指向本目录 YAML。
+- 迁移窗口内旧 `flow/<context>/<entity>/` 继续有效，不新增；B27 前删除。
+- 不使用独立 `workflows/` 容器；workflow 是编排包内容，不是包类型。
+
+## workflow 必填字段
+
+| 字段 | 说明 |
+|---|---|
+| `schema_version` | 固定 `1.0` |
+| `id` | 必须等于编排包模块 ID |
+| `title` | 名称 |
+| `inputs` | 输入参数数组 |
+| `steps` | DAG 步骤数组 |
+| `outputs` | 输出页面或结果结构 |
+
+## 步骤字段
+
+| 字段 | 必填 | 说明 |
+|---|---|---|
+| `id` | 是 | workflow 内唯一 |
+| `title` | 是 | 步骤名 |
+| `capability` | 是 | 能力 ID，如 `net.device.get_version` |
+| `mode` | 否 | 默认继承能力 |
+| `depends_on` | 否 | 前置步骤 ID 数组 |
+| `confirm` | 否 | 是否人工确认后执行 |
+| `destructive` | 否 | 高危操作必须 `confirm: true` |
+| `outputs` | 否 | 输出变量名数组 |
+
+## 约束
+
+- workflow `id` 必须与编排包 `module.json` 的 `id` 完全一致。
+- 步骤 ID 唯一；依赖必须存在；DAG 不允许环。
+- 引用能力必须已注册；匹配不到适配器时明确失败，不猜命令。
+- `destructive: true` 必须 `confirm: true`。
+- workflow 只编排、传参、聚合、展示；不实现采集与动作。

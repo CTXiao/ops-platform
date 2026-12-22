@@ -3,11 +3,12 @@ status: active
 owner: lead
 scope: workspace/project/core/api
 enforced_by: review
-updated: 2026-12-20
+updated: 2026-12-22
 -->
-# 任务接口
+# 执行接口
 
-- 主通道 SSE `/api/v1/tasks/{id}/events`；降级轮询 `GET /api/v1/tasks/{id}`。
-- 事件字段按 `../runtime/task.md`；不得裁剪 `status`、`message`、`at`。
-- 任务创建/查询接口必须返回 `task_id` 与状态；长任务提交即返回，不阻塞。
-- 接口实现不得绕过 runtime 直接推进 Task 状态。
+- 创建 `POST /api/v1/executions`；查询 `GET /api/v1/executions/{id}`；事件 `GET /api/v1/executions/{id}/events`（SSE）。
+- 事件字段按 `../internal/runtime/task.md`；不得裁剪 `status`、`message`、`at`、`progress`、`audit_id`。
+- 创建接口必须返回执行对象，含 `id` 与状态；长执行提交即返回，不阻塞。
+- SSE 断开时客户端降级为查询接口；查询与事件必须同一服务端状态。
+- 接口实现不得绕过 runtime 直接推进执行状态。

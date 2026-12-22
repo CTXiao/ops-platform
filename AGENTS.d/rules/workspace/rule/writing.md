@@ -15,4 +15,4 @@ updated: 2026-12-20
 - 规则冲突必须停下裁决，禁止自行取舍。
 
 - 任何入口禁止复制其他入口正文；摘要只做导航。
-- `../agent/execution.md` 的命令表是 ops 命令唯一权威源；`project/tooling/check/commands.yaml` 只列项目工具命令；两者禁止互相复制。
+- `../agent/execution.md` 的命令表是 ops 命令唯一权威源；`project/core/internal/build/check/commands.yaml` 只列项目工具命令；两者禁止互相复制。

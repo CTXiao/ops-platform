@@ -3,57 +3,50 @@ status: active
 owner: lead
 scope: workspace/project
 enforced_by: review
-updated: 2026-12-20
+updated: 2026-12-22
 -->
-# manifest 规范
+# module.json 规范
 
-## 位置
+## 位置与角色
 
-- 根 manifest 必须是 `project/00_manifest.json`。
-- 命名空间、context、实体/feature 命名统一见 `naming.md` 与 `layout.md`；本文件只规定 manifest 字段、结构与校验。
+- 每个节点根必须有 `module.json`，文件名固定；`00_manifest.json` 已清零，出现即失败。
+- `core/` 不是模块，不写 `module.json`。
+- `module.json` 是构建与启动唯一输入；builder 只读它，不靠目录名猜。
+- 只做声明与引用；禁止实现代码、长文档、密钥、实例信息、workflow 正文。
+- `project/platform.json` 声明平台版本与运行环境；`depends_on.platform` 不得高于它。
 
 ## 必填字段
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
-| `schema_version` | string | 固定 `2.0` |
-| `id` | string | 根为 `platform`；其余为 `platform.<path 点号>`，全局唯一 |
-| `path` | string | 相对 `project/` 的路径；根为空字符串 |
-| `kind` | string | `platform/component/module/workflow/extension/support/runtime` |
-| `title` | string | 节点标题 |
-| `description` | string | 一句边界描述；不得复述标题 |
-| `owner` | string | `lead/dev/review/release/human` |
-| `status` | string | `draft/active/frozen/archived` |
-| `parent` | string/null | 父路径；可以是实体路径或已登记命名空间；根为 null |
-| `entity` | object | `domain/type/tags`；概念只放这里 |
-| `responsibilities` | array | 模块职责；active module 必填 |
-| `allowed_child_kinds` | array | 允许的直属实体 kind |
-| `dimensions` | object | 维度名 → `{path, entry}` |
-| `features` | array | 可独立称呼的功能 |
-| `checks` | array | 检查项文件/摘要 |
+| `schema_version` | string | 固定 `1.0` |
+| `id` | string | 模块完整点分 ID，与目录路径去掉 `children/` 后一致 |
+| `type` | string | `group/adapter/service/orchestration` |
+| `version` | string | semver |
+| `display_name` | string | 展示名 |
+| `parent` | string/null | 父模块 ID；顶层为 null |
+| `depends_on` | object | `modules`、`contracts`、`platform` 三项必填 |
+| `provides` | object | `capabilities`：契约或实现 ID |
+| `compatibility` | object | `object_types`、`vendors`、`models`、`os_versions` |
+| `entries` | object | `backend`、`frontend`、`api`、`db`、`docs`、`workflow` 中实际存在项，至少一项 |
+| `children` | array | 直接子模块完整 ID |
+| `packaged` | bool | 可选；只由打包步骤写入产物树，源码树出现即非法 |
+| `extension` | object | 可选；平台不解释的扩展，缺省视为空对象 |
 
-## 描述规则
+- `depends_on.contracts` 与 `compatibility` 的版本范围必须可解析。
+- 契约 ID 全局唯一；契约 owner 必须是 group 或 service，同一能力最多一个非 adapter owner；adapter 的 `provides` 允许与契约同名作为实现，实现单独登记；同一模块内能力 ID 不得重复。
+- `orchestration` 的 `provides.capabilities` 必须为空；编排只引用能力，不声明能力。
+- `entries` 只列实际存在的层，至少一项，路径相对模块根且必须存在。
+- `packaged: true` 只允许出现在产物树；源码树扫描遇到即失败；产物树用 `ScanPackaged` / `build -packaged` 校验，此时 `backend`、`api` 可缺席。
+- `children` 只列直接子模块；builder 校验目录与 `children` 双向一致。
 
-- `description` 必须是单句文本：`做什么 + 对象/产出；不做什么 或 归谁`。
-- 长度必须是 8–200 字符。
-- 实体 description 必须含全角 `；`，其后写“不负责…”或归属。
-- 禁止复述标题；禁止 `对象卡片`、`完整参考`、`TODO`、`待补充`。
-- `description` 必须符合本节；禁止引入结构化替代字段。
+## 生命周期
 
-## 实体元数据
-
-- `entity` 必须包含 `domain/type/tags`；概念只放这里，不建资源实例目录。
-- 强/弱相关、厂商、版本等适配条件必须写 `applicability`。
-- 资源实例与关联必须只按 `core/store/association.md` 的模型落地；禁止新增关系表、实例目录或模块私有存储。
-
-## 维度与 feature
-
-- 维度必须声明 `path` 与 `entry`；目录必须存在，`entry` 必须指向目录内文件。
-- `features[].dimensions` 必须引用本节点已声明的维度名。
-- feature 必须包含 `id`、`title`、`mode`、`progress`、`dimensions`；可选 `inputs`、`outputs`、`config`、`secrets`、`permissions`、`audit`、`requires_confirmation`、`workflow`。
-- `secrets` 只允许 `vault://`、`env://`、`secret://`、`ref://`；操作类 `requires_confirmation` 必须为 true。
+- `version` 用 semver；字段只增不删，删字段或改语义升主版本。
+- `type` 由 `module.json` 声明，不靠目录名。
 
 ## 校验
 
-- 结构以 `project/tooling/validator/schema/node_manifest.schema.json` 为准；未知字段直接失败。
-- 新建实体必须使用 `project/tooling/scaffold/scaffold.py`，规则见 `tooling/scaffold/scaffold.md`。
+- builder 按本规则与 `core/build.md` 校验必填、type、版本、依赖、能力唯一、children、entries；不维护第二份 JSON Schema。
+- 声明与实现不一致时构建失败，错误必须列出缺失项。
+- 旧 `00_manifest.json` 不再兼容：扫描到时按未知节点直接失败。

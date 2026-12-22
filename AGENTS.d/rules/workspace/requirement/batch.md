@@ -18,4 +18,4 @@ updated: 2026-12-20
 - 冲突判定：`scope` 相同、互为父子目录、或共享热点文件（`index.md`、`Makefile`、`execution.md`）都算冲突；冲突卡串行。
 - `depends` 只能指向同组卡；跨组依赖由 `consistency.py` 报错。
 - 挂起卡仍计入组与波次，但不作为“下一张可执行”。
-- 视图：`python project/tooling/check/status.py --group <BNN>`；`index.md` 的“## 分组”随卡生成。
+- 视图：`python project/core/internal/build/check/status.py --group <BNN>`；`index.md` 的“## 分组”随卡生成。

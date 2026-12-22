@@ -15,7 +15,7 @@ confirmed_by: human
 - 冲突、缺信息、目标路径未登记：停止写入，报告 lead。
 - 工作区根 = 本文件所在目录；唯一 Git 根 = 工作区根；禁止子仓库与嵌套 `.git`。
 - 根目录只允许 `AGENTS.md`、`.gitignore`、`.git/`、`AGENTS.d/`、`project/`、`outputs/`。
-- 本文件是唯一入口；禁止 README、索引、第二入口；密钥与真实凭据禁止入库。
+- 本文件是 workspace 唯一入口；禁止 README、workspace 索引与第二入口；`project/docs/` 与模块 `docs/` 是工程手册，不属于 workspace 入口；密钥与真实凭据禁止入库。
 
 ## 2. 帽子与写前声明
 
