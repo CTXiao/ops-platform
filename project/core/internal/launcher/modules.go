@@ -5,7 +5,6 @@ import (
 
 	capapi "ops-platform/platform/core/api/capabilities"
 
-	blockstoragebackend "ops-platform/platform/modules/cloud/children/blockstorage/backend"
 	certbackend "ops-platform/platform/modules/cluster/children/k8s/children/cert/backend"
 	containerbackend "ops-platform/platform/modules/cluster/children/k8s/children/container/backend"
 	imagebackend "ops-platform/platform/modules/cluster/children/k8s/children/image/backend"
@@ -33,7 +32,6 @@ var Modules = []Module{
 	{ID: "cluster.k8s.image", Register: imagebackend.Register},
 	{ID: "cluster.k8s.pod", Register: podbackend.Register},
 	{ID: "service.mysql", Register: mysqlbackend.Register},
-	{ID: "cloud.blockstorage", Register: blockstoragebackend.Register},
 }
 
 // RegisterEnabled registers backends for enabled modules only.

@@ -159,6 +159,19 @@ def check_project_mirror(errors: list[str]) -> None:
                 continue
             if not (mirror_root / rel).exists():
                 errors.append(f"rule scope missing for AGENTS.d/rules/workspace/project/{name}")
+    # Every engineering directory must own a rule scope with at least one rule file.
+    dir_skips = {"dist", "node_modules", "__pycache__", ".git", "data", "examples"}
+    for directory in sorted(project_root.rglob("*")):
+        if not directory.is_dir():
+            continue
+        rel = directory.relative_to(project_root)
+        if any(part in dir_skips for part in rel.parts):
+            continue
+        scope_dir = mirror_root / rel
+        if not scope_dir.is_dir():
+            errors.append(f"rule scope missing for project/{rel.as_posix()}")
+        elif not any(scope_dir.glob("*.md")):
+            errors.append(f"rule scope has no rule file: AGENTS.d/rules/workspace/project/{rel.as_posix()}")
     # Every module node must own a rule scope with at least one rule file.
     for manifest in sorted(project_root.rglob("module.json")):
         rel = manifest.parent.relative_to(project_root)
