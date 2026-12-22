@@ -1,5 +1,5 @@
 <!--
-generated: tooling/check/consistency.py --write
+generated: core/internal/build/check/consistency.py --write
 do not edit: 修改需求请改 NNN_*.md 后重跑 consistency.py --write
 -->
 # 需求清单

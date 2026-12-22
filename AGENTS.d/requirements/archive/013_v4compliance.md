@@ -6,7 +6,7 @@ labels: compliance, v4
 priority: p2
 targets: project
 updated: 2026-12-21
-design: project/core/store/association.md
+design: project/core/internal/store/association.md
 source: human 2026-12-16：V4 硬规矩是否落地需要可勾选的清单，而不是覆盖度快照；2026-12-18 human 决定暂不开展；2026-12-21 human 决定保留已完成 4 项、删除未完成 6 项并归档
 -->
 
@@ -41,7 +41,7 @@ source: human 2026-12-16：V4 硬规矩是否落地需要可勾选的清单，�
 - [x] 跨对象编排只引用能力 | owner=lead | 状态=done | 验收=workflow capability 必须解析到 feature
   - 证据：`flow/*/workflow.yaml` + validator。
 - [x] 简化关联：树节点 + 资源实例 | owner=lead | 状态=done | 验收=不引入第二套关系模型
-  - 证据：`AGENTS.d/rules/workspace/project/core/store/association.md`；`core/store/schema/001_init.sql` 只有 `asset`，无关系表。
+  - 证据：`AGENTS.d/rules/workspace/project/core/internal/store/association.md`；`core/store/schema/001_init.sql` 只有 `asset`，无关系表。
 - [x] manifest 即手册，改能力同次改 manifest | owner=lead | 状态=done | 验收=validator + schema 强制
   - 证据：`tooling/validator`。
 
