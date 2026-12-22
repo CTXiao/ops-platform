@@ -191,6 +191,15 @@ func validateRelations(plan *Plan) []error {
 	return errs
 }
 
+func sortedModuleIDs(plan *Plan) []string {
+	ids := make([]string, 0, len(plan.Modules))
+	for id := range plan.Modules {
+		ids = append(ids, id)
+	}
+	sort.Strings(ids)
+	return ids
+}
+
 func registrationOrder(plan *Plan) ([]string, error) {
 	indegree := map[string]int{}
 	edges := map[string][]string{}

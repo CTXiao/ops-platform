@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	apierrors "ops-platform/platform/core/api/errors"
 	"ops-platform/platform/core/internal/store"
 )
 
@@ -128,12 +129,12 @@ func (c AuthConfig) Wrap(next http.Handler) http.Handler {
 		user, groups, ok := c.identity(r)
 		if !ok {
 			c.record(r, "anonymous", http.StatusUnauthorized, "missing identity header")
-			writeError(w, http.StatusUnauthorized, "unauthenticated")
+			writeError(w, apierrors.Unauthenticated, "unauthenticated")
 			return
 		}
 		if !safeMethod(r.Method) && !c.canWrite(groups) {
 			c.record(r, user, http.StatusForbidden, "insufficient group")
-			writeError(w, http.StatusForbidden, "forbidden")
+			writeError(w, apierrors.Forbidden, "forbidden")
 			return
 		}
 		ctx := context.WithValue(r.Context(), identityKey{}, user)

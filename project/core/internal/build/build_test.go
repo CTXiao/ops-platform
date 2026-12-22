@@ -421,3 +421,37 @@ func TestScanRejectsChildWithoutParentPrefix(t *testing.T) {
 }
 
 func ptr(value string) *string { return &value }
+func TestSatisfies(t *testing.T) {
+	cases := []struct {
+		version    string
+		constraint string
+		want       bool
+	}{
+		{"1.2.3", ">=1.0.0", true},
+		{"0.9.0", ">=1.0.0", false},
+		{"1.0.0", ">1.0.0", false},
+		{"1.0.0", "<=1.0.0", true},
+		{"1.0.0", "=1.0.0", true},
+		{"1.0.0", "1.0.0", true},
+		{"1.0.0", "", true},
+		{"bad", ">=1.0.0", false},
+	}
+	for _, testCase := range cases {
+		if got := Satisfies(testCase.version, testCase.constraint); got != testCase.want {
+			t.Fatalf("Satisfies(%q, %q) = %v, want %v", testCase.version, testCase.constraint, got, testCase.want)
+		}
+	}
+}
+
+func TestScanRejectsUnsatisfiedPlatform(t *testing.T) {
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "platform.json"), []byte(`{"version":"0.5.0"}`), 0o644); err != nil {
+		t.Fatalf("write platform: %v", err)
+	}
+	module := baseModule("svc", TypeService, nil, []string{}, []string{"svc.info"})
+	writeModule(t, root, "modules/svc", module)
+	_, err := Scan(root)
+	if err == nil || !strings.Contains(err.Error(), "depends_on.platform") {
+		t.Fatalf("err = %v, want platform mismatch", err)
+	}
+}

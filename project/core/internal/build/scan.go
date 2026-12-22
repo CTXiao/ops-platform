@@ -83,6 +83,15 @@ func scan(root string, packaged bool) (*Plan, error) {
 		}
 	}
 
+	platformVersion, versionErr := PlatformVersion(absRoot)
+	if versionErr == nil {
+		for _, id := range sortedModuleIDs(plan) {
+			module := plan.Modules[id]
+			if !Satisfies(platformVersion, module.DependsOn.Platform) {
+				errs = append(errs, fmt.Errorf("%s: depends_on.platform %q is not satisfied by platform %s", module.Path, module.DependsOn.Platform, platformVersion))
+			}
+		}
+	}
 	errs = append(errs, validateRelations(plan)...)
 
 	for capability, owners := range plan.Capabilities {

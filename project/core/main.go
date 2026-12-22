@@ -174,7 +174,7 @@ func runServe(args []string) {
 
 	server := &http.Server{
 		Addr:              *addr,
-		Handler:           api.NewRouter(engine, tree, *webDir, auth, api.WithLogging(logger, logStoreOf(sink))),
+		Handler:           api.NewRouter(engine, tree, *webDir, auth, api.WithLogging(logger, logStoreOf(sink)), api.WithVersion(platformVersion(*treeRoot))),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
@@ -194,6 +194,15 @@ func runServe(args []string) {
 	if shutdownErr := server.Shutdown(ctx); shutdownErr != nil {
 		log.Printf("shutdown: %v", shutdownErr)
 	}
+}
+
+// platformVersion reads platform.json; a missing file yields an empty version.
+func platformVersion(root string) string {
+	version, err := build.PlatformVersion(root)
+	if err != nil {
+		return ""
+	}
+	return version
 }
 
 // runtimeAudit adapts store.AuditSink to runtime.AuditSink without either

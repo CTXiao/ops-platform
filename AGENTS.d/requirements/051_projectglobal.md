@@ -117,7 +117,7 @@ design: —
     {
       "title": "错误码与 API 错误体",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "acceptance": "错误统一 {error, code}，常用场景有稳定 code，测试覆盖",
@@ -126,7 +126,7 @@ design: —
     {
       "title": "版本注入与平台兼容校验",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "acceptance": "版本来自 platform.json，不满足依赖范围时 build 失败",

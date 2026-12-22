@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	apierrors "ops-platform/platform/core/api/errors"
 	"ops-platform/platform/core/internal/logging"
 	"ops-platform/platform/core/internal/registry"
 	"ops-platform/platform/core/internal/runtime"
@@ -21,6 +22,12 @@ type Server struct {
 	WebDir   string
 	Logger   *logging.Logger
 	Logs     store.LogSink
+	Version  string
+}
+
+// WithVersion exposes the platform version on /healthz.
+func WithVersion(version string) Option {
+	return func(s *Server) { s.Version = version }
 }
 
 // Option configures optional server collaborators.
@@ -63,6 +70,7 @@ func (s *Server) enabledCapabilityIDs() []string {
 func (s *Server) health(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{
 		"status":       "ok",
+		"version":      s.Version,
 		"capabilities": len(s.enabledCapabilityIDs()),
 		"nodes":        len(s.Registry.Nodes),
 	})
@@ -95,7 +103,7 @@ type createExecutionRequest struct {
 func (s *Server) createExecution(w http.ResponseWriter, r *http.Request) {
 	var request createExecutionRequest
 	if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid JSON body")
+		writeError(w, apierrors.InvalidBody, "invalid JSON body")
 		return
 	}
 	if request.Type == "" {
@@ -108,7 +116,7 @@ func (s *Server) createExecution(w http.ResponseWriter, r *http.Request) {
 	capabilityID := strings.TrimSpace(request.CapabilityID)
 	if capabilityID != "" {
 		if !s.Engine.RegisteredCapability(capabilityID) {
-			writeError(w, http.StatusBadRequest, "capability not enabled: "+capabilityID)
+			writeError(w, apierrors.CapabilityDisabled, "capability not enabled: "+capabilityID)
 			return
 		}
 	}
@@ -119,7 +127,7 @@ func (s *Server) createExecution(w http.ResponseWriter, r *http.Request) {
 		TargetObject: request.TargetObject,
 	})
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, err.Error())
+		writeError(w, apierrors.Internal, err.Error())
 		return
 	}
 	w.Header().Set("X-Execution-Id", created.ID)
@@ -151,7 +159,7 @@ func (s *Server) createExecution(w http.ResponseWriter, r *http.Request) {
 func (s *Server) getExecution(w http.ResponseWriter, r *http.Request) {
 	found, ok := s.Engine.GetExecution(r.Context(), r.PathValue("id"))
 	if !ok {
-		writeError(w, http.StatusNotFound, "execution not found")
+		writeError(w, apierrors.ExecutionNotFound, "execution not found")
 		return
 	}
 	writeJSON(w, http.StatusOK, found)
@@ -160,12 +168,12 @@ func (s *Server) getExecution(w http.ResponseWriter, r *http.Request) {
 func (s *Server) executionEvents(w http.ResponseWriter, r *http.Request) {
 	flusher, ok := w.(http.Flusher)
 	if !ok {
-		writeError(w, http.StatusInternalServerError, "streaming unsupported")
+		writeError(w, apierrors.StreamUnsupported, "streaming unsupported")
 		return
 	}
 	events, cancel, err := s.Engine.Subscribe(r.PathValue("id"))
 	if err != nil {
-		writeError(w, http.StatusNotFound, err.Error())
+		writeError(w, apierrors.ExecutionNotFound, err.Error())
 		return
 	}
 	defer cancel()
@@ -205,8 +213,8 @@ func writeJSON(w http.ResponseWriter, status int, value any) {
 	_ = json.NewEncoder(w).Encode(value)
 }
 
-func writeError(w http.ResponseWriter, status int, message string) {
-	writeJSON(w, status, map[string]string{"error": message})
+func writeError(w http.ResponseWriter, code apierrors.Code, message string) {
+	writeJSON(w, apierrors.Status(code), apierrors.Response{Error: message, Code: code})
 }
 
 // accessLog assigns a trace id, records one access entry and exposes the id.
@@ -304,16 +312,16 @@ func (r *statusRecorder) WriteHeader(status int) {
 
 func (s *Server) getTrace(w http.ResponseWriter, r *http.Request) {
 	if s.Logs == nil {
-		writeError(w, http.StatusNotFound, "trace log not enabled")
+		writeError(w, apierrors.TraceDisabled, "trace log not enabled")
 		return
 	}
 	entries, err := s.Logs.ListLogsByTrace(r.Context(), r.PathValue("id"))
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, err.Error())
+		writeError(w, apierrors.Internal, err.Error())
 		return
 	}
 	if len(entries) == 0 {
-		writeError(w, http.StatusNotFound, "trace not found")
+		writeError(w, apierrors.TraceNotFound, "trace not found")
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{

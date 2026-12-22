@@ -240,3 +240,31 @@ func TestCapabilitiesAndCreateRespectEnabledSet(t *testing.T) {
 		t.Fatalf("disabled capability must not create executions: %d", len(engine.All()))
 	}
 }
+func TestErrorResponsesCarryStableCodes(t *testing.T) {
+	handler := newExecutionRouter(t)
+	cases := []struct {
+		name   string
+		method string
+		path   string
+		body   string
+		code   string
+	}{
+		{"invalid body", http.MethodPost, "/api/v1/executions", "{", "api.invalid_body"},
+		{"unknown execution", http.MethodGet, "/api/v1/executions/missing", "", "execution.not_found"},
+	}
+	for _, testCase := range cases {
+		rec := httptest.NewRecorder()
+		request := httptest.NewRequest(testCase.method, testCase.path, bytes.NewBufferString(testCase.body))
+		handler.ServeHTTP(rec, request)
+		var body map[string]any
+		if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+			t.Fatalf("%s: decode: %v", testCase.name, err)
+		}
+		if body["code"] != testCase.code {
+			t.Fatalf("%s: code = %v, want %s", testCase.name, body["code"], testCase.code)
+		}
+		if body["error"] == "" {
+			t.Fatalf("%s: missing error message", testCase.name)
+		}
+	}
+}
