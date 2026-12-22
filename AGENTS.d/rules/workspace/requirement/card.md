@@ -88,6 +88,7 @@ confirmed_by: human
 - `rounds` 每项必须有 `id`、`at`、`actor`、`summary`；`id` 与 `at` 必须与 `## 时间线` 的 `R<N>` 小节一致，`actor` 固定 `human`；AI 侧内容只写入同轮 AI 分析。
 - `read_decision` 只记录由卡头推导的读取集合，必须与 `targets`/`hats`/`actions` 一致。
 - `acceptance` 每条可执行、可判定，不得写“应该可以”。
+- 卡涉及契约、路径、边界或状态机时，`execution_items` 必须包含规则同步项，且验收含 `consistency.py` 通过。
 - 卡头持有 `status/owner/batch/labels/priority/targets/hats/actions/updated/depends/scope/source/design/hold`；JSON 不得重复这些事实。
 - 字符串数组元素必须是非空字符串；对象数组元素不得含 `TODO` 占位；对象键不得重复；`rounds` 只做索引，不复制原文。
 
