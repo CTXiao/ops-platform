@@ -31,7 +31,7 @@ temp/
 # Build / test artifacts
 node_modules/
 dist/
-build/
+/build/
 coverage/
 __pycache__/
 *.py[cod]
@@ -53,8 +53,6 @@ venv/
 
 # Platform runtime / local config / build outputs
 /project/data/*
-!/project/data/00_manifest.json
-/project/bin/*
-!/project/bin/00_manifest.json
+/project/dist/
 /project/conf/config.yaml
 /project/conf/config.local.yaml
