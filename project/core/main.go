@@ -17,6 +17,7 @@ import (
 	"ops-platform/platform/core/api/storage"
 	"ops-platform/platform/core/internal/build"
 	capabilities "ops-platform/platform/core/internal/capabilities"
+	"ops-platform/platform/core/internal/config"
 	"ops-platform/platform/core/internal/launcher"
 	"ops-platform/platform/core/internal/logging"
 	"ops-platform/platform/core/internal/registry"
@@ -80,6 +81,21 @@ func runServe(args []string) {
 	startPath := flags.String("start", "", "optional start manifest to validate before serving")
 	packaged := flags.Bool("packaged", false, "validate the start manifest against a packaged tree")
 	_ = flags.Parse(args)
+
+	flagValues := map[string]string{}
+	flags.Visit(func(current *flag.Flag) { flagValues[current.Name] = current.Value.String() })
+	settings, configErr := config.Load("conf/config.json", flagValues, os.Getenv)
+	if configErr != nil {
+		log.Fatalf("load config: %v", configErr)
+	}
+	*addr = settings.Addr
+	*webDir = settings.WebDir
+	*dbPath = settings.DBPath
+	*schemaPath = settings.SchemaPath
+	*treeRoot = settings.TreeRoot
+	*logDir = settings.LogDir
+	*authMode = settings.AuthMode
+	*writeGroups = settings.WriteGroups
 
 	if *authMode != "proxy" && *authMode != "off" {
 		log.Fatalf("auth mode must be proxy or off, got %q", *authMode)

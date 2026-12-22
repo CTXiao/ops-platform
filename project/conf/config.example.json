@@ -1,0 +1,10 @@
+{
+  "addr": ":8080",
+  "web_dir": "core/frontend/dist",
+  "db": "data/ops-platform.db",
+  "schema": "core/internal/store/schema/001_init.sql",
+  "tree": ".",
+  "log_dir": "data/logs",
+  "auth": "proxy",
+  "write_groups": "ops-write,ops-admin"
+}

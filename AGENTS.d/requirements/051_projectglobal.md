@@ -153,7 +153,7 @@ design: —
     {
       "title": "配置优先级与凭据解析",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "acceptance": "四级优先级与四种引用解析，测试覆盖",

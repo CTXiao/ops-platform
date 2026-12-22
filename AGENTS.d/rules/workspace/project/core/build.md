@@ -16,3 +16,4 @@ updated: 2026-12-22
 - 编排包必须在 context group 的 `children/` 下；context 不是 group 时构建失败。
 - 骨架生成已并入 builder；`tooling/` 已删除，新增节点由 `module.json` 模板与 builder 校验。
 - 目标为 Linux 时必须用 `make build-linux` / `make product-linux` 交叉编译；二进制必须 `CGO_ENABLED=0` 静态链接，目标机不要求 Go、Node 或 C 工具链。
+- 配置优先级固定为命令行 > 环境变量 `OPS_*` > `conf/config.json` > 默认；凭据只允许 `env://`、`vault://`、`secret://`、`ref://`，明文拒绝。
