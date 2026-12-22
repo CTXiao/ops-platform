@@ -122,6 +122,15 @@ func runServe(args []string) {
 		if migrateErr := sqlStore.Migrate(context.Background(), *schemaPath); migrateErr != nil {
 			log.Fatalf("migrate sqlite: %v", migrateErr)
 		}
+		plan, planErr := build.Scan(*treeRoot)
+		if planErr != nil {
+			log.Fatalf("scan migrations: %v", planErr)
+		}
+		if files := plan.MigrationFiles(); len(files) > 0 {
+			if migrateErr := sqlStore.MigrateFiles(context.Background(), files); migrateErr != nil {
+				log.Fatalf("apply module migrations: %v", migrateErr)
+			}
+		}
 		sink = sqlStore
 		objectStore = sqlStore
 		engine = runtime.NewEngine(sqlStore)

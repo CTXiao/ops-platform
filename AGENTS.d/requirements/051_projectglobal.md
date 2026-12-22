@@ -144,7 +144,7 @@ design: —
     {
       "title": "模块迁移执行器",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "acceptance": "按依赖顺序执行并记录版本，失败即停，测试覆盖",
