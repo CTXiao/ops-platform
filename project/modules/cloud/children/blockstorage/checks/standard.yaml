@@ -1,9 +1,0 @@
-checks:
-  - id: order.status
-    title: "Order has a terminal or explainable status"
-    severity: blocker
-    rule: "status in ['success','failed','pending','creating']"
-  - id: order.evidence
-    title: "Evidence chain present"
-    severity: major
-    rule: "len(evidence) > 0"

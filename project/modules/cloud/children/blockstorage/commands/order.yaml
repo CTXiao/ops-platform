@@ -1,7 +1,0 @@
-commands:
-  order_status:
-    command: "query_order --order-id {order_id}"
-    timeout_seconds: 30
-  block_status:
-    command: "query_block_storage --order-id {order_id}"
-    timeout_seconds: 30
