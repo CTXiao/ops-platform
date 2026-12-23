@@ -8,7 +8,6 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 consistency.py --write
 
 | ID | 需求 | 状态 | owner | 优先级 | 批次 | 维度 | 标签 | 执行项 | 挂起 |
 |---|---|---|---|---|---|---|---|---|---|
-| 057 | [对象与关系时间线](057_objecttimeline.md) | accepted | lead | p1 | B37 | project, workspace | timeline,history,object,relation | 0/4 | — |
 
 ## 维度
 
@@ -16,7 +15,6 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 consistency.py --write
 
 | 维度 | 卡 |
 |---|---|
-| project | 057 |
 
 ## 分组
 
@@ -24,7 +22,6 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 consistency.py --write
 
 | 组 | 状态 | legacy | 卡 | 下一张可执行 | 挂起 |
 |---|---|---|---|---|---|
-| B37 | ready | 否 | 057 | 057 | — |
 
 ## 口径
 

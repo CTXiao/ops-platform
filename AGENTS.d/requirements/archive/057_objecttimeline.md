@@ -1,5 +1,5 @@
 <!--
-status: accepted
+status: done
 owner: lead
 batch: B37
 labels: timeline,history,object,relation
@@ -578,7 +578,7 @@ design: —
     {
       "title": "写入事件",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -587,7 +587,7 @@ design: —
     {
       "title": "时间线查询接口",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -596,7 +596,7 @@ design: —
     {
       "title": "同步规则",
       "owner": "lead",
-      "status": "open",
+      "status": "done",
       "hat": "lead",
       "action": "design",
       "target": "workspace",
@@ -605,7 +605,7 @@ design: —
     {
       "title": "验证与门禁",
       "owner": "review",
-      "status": "open",
+      "status": "done",
       "hat": "review",
       "action": "verify",
       "target": "project",

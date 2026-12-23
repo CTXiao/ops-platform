@@ -149,6 +149,8 @@ CREATE TABLE IF NOT EXISTS log_entry (
   module TEXT,
   capability TEXT,
   execution_id TEXT,
+  object_type TEXT,
+  object_id TEXT,
   stage_id TEXT,
   task_id TEXT,
   action_id TEXT,
@@ -164,4 +166,5 @@ CREATE TABLE IF NOT EXISTS log_entry (
 );
 CREATE INDEX IF NOT EXISTS idx_log_trace ON log_entry(trace_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_log_execution ON log_entry(execution_id);
+CREATE INDEX IF NOT EXISTS idx_log_object ON log_entry(object_type, object_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_log_kind ON log_entry(kind, created_at);

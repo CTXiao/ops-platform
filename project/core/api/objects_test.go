@@ -3,12 +3,14 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 	"time"
 
 	"ops-platform/platform/core/api/storage"
+	"ops-platform/platform/core/internal/logging"
 	"ops-platform/platform/core/internal/registry"
 	"ops-platform/platform/core/internal/runtime"
 	"ops-platform/platform/core/internal/store"
@@ -135,5 +137,46 @@ func TestRegistryEndpoints(t *testing.T) {
 	}
 	if len(relationsBody.Items) != 1 || relationsBody.Items[0].Order != 1 {
 		t.Fatalf("unexpected relations: %+v", relationsBody.Items)
+	}
+}
+
+func TestObjectTimelineEndpoint(t *testing.T) {
+	ctx := context.Background()
+	memory := store.NewMemoryStore()
+	timeline := store.NewTimeline(memory, memory)
+	now := time.Now().UTC()
+	if err := timeline.UpsertObjectType(ctx, storage.ObjectType{Name: "server", DisplayName: "服务器", CreatedAt: now}); err != nil {
+		t.Fatalf("UpsertObjectType: %v", err)
+	}
+	if err := timeline.UpsertAsset(ctx, storage.Asset{ObjectType: "server", Name: "r740", IdentityKey: "sn-1", LastExecutionID: "exec-1", CreatedAt: now, UpdatedAt: now}); err != nil {
+		t.Fatalf("UpsertAsset: %v", err)
+	}
+	assets, err := memory.ListAssets(ctx, "server")
+	if err != nil || len(assets) != 1 {
+		t.Fatalf("assets = %d, %v", len(assets), err)
+	}
+	reg := &registry.Registry{Nodes: map[string]*registry.Node{}, Capabilities: map[string]*registry.Feature{}}
+	handler := NewRouter(runtime.NewEngine(), reg, t.TempDir(), AuthConfig{Bypass: true},
+		WithStorage(memory), WithLogging(logging.New(io.Discard, memory), memory))
+
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/objects/"+assets[0].ID+"/timeline", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("timeline status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+	var body struct {
+		Items []logging.Envelope `json:"items"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+		t.Fatalf("decode timeline: %v", err)
+	}
+	if len(body.Items) != 1 || body.Items[0].Attrs["change"] != "created" {
+		t.Fatalf("unexpected timeline: %+v", body.Items)
+	}
+
+	missing := httptest.NewRecorder()
+	handler.ServeHTTP(missing, httptest.NewRequest(http.MethodGet, "/api/v1/objects/missing/timeline", nil))
+	if missing.Code != http.StatusNotFound {
+		t.Fatalf("missing timeline status = %d", missing.Code)
 	}
 }

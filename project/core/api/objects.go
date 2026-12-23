@@ -86,6 +86,30 @@ func (s *Server) getObject(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"asset": asset, "associations": associations})
 }
 
+// objectTimeline returns the lifecycle events recorded for one object.
+func (s *Server) objectTimeline(w http.ResponseWriter, r *http.Request) {
+	if s.Storage == nil || s.Logs == nil {
+		writeError(w, apierrors.Internal, "timeline is not configured")
+		return
+	}
+	id := r.PathValue("id")
+	asset, err := s.Storage.GetAsset(r.Context(), id)
+	if errors.Is(err, storage.ErrNotFound) {
+		writeError(w, apierrors.ObjectNotFound, "object not found")
+		return
+	}
+	if err != nil {
+		writeError(w, apierrors.Internal, err.Error())
+		return
+	}
+	entries, err := s.Logs.ListLogsByObject(r.Context(), asset.ObjectType, id)
+	if err != nil {
+		writeError(w, apierrors.Internal, err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"items": entries})
+}
+
 // objectTypes lists the declarations loaded from module manifests.
 func (s *Server) objectTypes(w http.ResponseWriter, _ *http.Request) {
 	items := []registry.ObjectTypeRef{}

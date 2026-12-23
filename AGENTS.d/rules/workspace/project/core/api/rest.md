@@ -12,6 +12,7 @@ updated: 2026-12-23
 - 子资源只嵌套一层：`/executions/{id}/events`；禁止三层以上嵌套，跨资源关系用查询参数。
 - 对象只读接口：`GET /objects` 支持 `type`、`limit`、`cursor`，返回 `items` 与 `next_cursor`；`GET /objects/{id}` 返回对象与其关联，未知对象返回 `object.not_found`。
 - 注册表只读接口：`GET /object-types` 与 `GET /relations` 返回 manifest 声明，按名称排序，不返回裸数组。
+- 时间线接口：`GET /objects/{id}/timeline` 返回该对象的事件流，按时间升序；未知对象返回 `object.not_found`。
 - 集合 `GET` 必须支持分页参数 `limit`、`cursor`，返回 `items` 与 `next_cursor`；不返回裸数组。
 - 创建成功返回 `201` 与资源体；异步创建返回 `202` 与资源体，资源体必须含 `id` 与 `status`。
 - 更新返回 `200` 与资源体；删除成功返回 `204` 无体。

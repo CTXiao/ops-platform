@@ -42,6 +42,7 @@ type Option func(*Server)
 // LogReader is the only storage capability the API needs; implementations live outside.
 type LogReader interface {
 	ListLogsByTrace(ctx context.Context, traceID string) ([]logging.Envelope, error)
+	ListLogsByObject(ctx context.Context, objectType, objectID string) ([]logging.Envelope, error)
 }
 
 // WithLogging enables access logs and the trace endpoint.
@@ -62,6 +63,7 @@ func NewRouter(engine *runtime.Engine, registry *registry.Registry, webDir strin
 	mux.HandleFunc("GET /api/v1/capabilities", server.capabilities)
 	mux.HandleFunc("GET /api/v1/objects", server.listObjects)
 	mux.HandleFunc("GET /api/v1/objects/{id}", server.getObject)
+	mux.HandleFunc("GET /api/v1/objects/{id}/timeline", server.objectTimeline)
 	mux.HandleFunc("GET /api/v1/object-types", server.objectTypes)
 	mux.HandleFunc("GET /api/v1/relations", server.relations)
 	mux.HandleFunc("POST /api/v1/executions", server.createExecution)

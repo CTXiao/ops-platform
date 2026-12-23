@@ -219,6 +219,9 @@ func runServe(args []string) {
 		log.Fatalf("sync object types: %v", syncErr)
 	}
 	objectStore = store.NewValidated(objectStore, declaredEdges(tree))
+	if logSink, ok := sink.(logging.Sink); ok {
+		objectStore = store.NewTimeline(objectStore, logSink)
+	}
 	if registerErr := launcher.RegisterEnabled(capapi.Deps{Storage: objectStore, Modules: moduleDirs{root: *treeRoot, tree: tree}}, enabledModules, caps); registerErr != nil {
 		log.Fatalf("register capabilities: %v", registerErr)
 	}
