@@ -62,6 +62,23 @@ func syncObjectTypes(objectStore storage.Store, tree *registry.Registry) error {
 	return nil
 }
 
+// declaredEdges flattens manifest relations for association write validation.
+func declaredEdges(tree *registry.Registry) []store.Edge {
+	edges := make([]store.Edge, 0)
+	for _, node := range tree.Nodes {
+		for _, relation := range node.Relations {
+			edges = append(edges, store.Edge{
+				SourceType: relation.SourceType,
+				TargetType: relation.TargetType,
+				Semantics:  relation.Semantics,
+				Scenario:   relation.Scenario,
+				Order:      relation.Order,
+			})
+		}
+	}
+	return edges
+}
+
 func main() {
 	if len(os.Args) > 1 {
 		switch os.Args[1] {
@@ -201,6 +218,7 @@ func runServe(args []string) {
 	if syncErr := syncObjectTypes(objectStore, tree); syncErr != nil {
 		log.Fatalf("sync object types: %v", syncErr)
 	}
+	objectStore = store.NewValidated(objectStore, declaredEdges(tree))
 	if registerErr := launcher.RegisterEnabled(capapi.Deps{Storage: objectStore, Modules: moduleDirs{root: *treeRoot, tree: tree}}, enabledModules, caps); registerErr != nil {
 		log.Fatalf("register capabilities: %v", registerErr)
 	}

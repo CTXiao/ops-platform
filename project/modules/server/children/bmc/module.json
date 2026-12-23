@@ -49,5 +49,8 @@
     "recipe_capabilities": [
       "server.bmc.inventory"
     ]
-  }
+  },
+  "relations": [
+    { "source_type": "server", "target_type": "server", "semantics": "manages", "cardinality": "one_to_one" }
+  ]
 }
