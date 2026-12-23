@@ -16,6 +16,8 @@ const (
 	CapabilityUnknown  Code = "capability.unknown"
 	ExecutionNotFound  Code = "execution.not_found"
 	ObjectNotFound     Code = "object.not_found"
+	DiscoveryUnknown   Code = "discovery.unknown_scenario"
+	DiscoveryInvalid   Code = "discovery.invalid"
 	TraceNotFound      Code = "trace.not_found"
 	TraceDisabled      Code = "trace.disabled"
 	StreamUnsupported  Code = "api.stream_unsupported"
@@ -30,6 +32,8 @@ var status = map[Code]int{
 	CapabilityUnknown:  http.StatusBadRequest,
 	ExecutionNotFound:  http.StatusNotFound,
 	ObjectNotFound:     http.StatusNotFound,
+	DiscoveryUnknown:   http.StatusBadRequest,
+	DiscoveryInvalid:   http.StatusBadRequest,
 	TraceNotFound:      http.StatusNotFound,
 	TraceDisabled:      http.StatusNotFound,
 	StreamUnsupported:  http.StatusInternalServerError,

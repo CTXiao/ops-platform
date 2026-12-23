@@ -17,6 +17,12 @@ type CreateOptions struct {
 	TargetObject string
 }
 
+// PlanStep is one ordered step of a discovery execution.
+type PlanStep struct {
+	Name         string
+	CapabilityID string
+}
+
 // Engine is the in-process execution registry and event fan-out.
 type Engine struct {
 	mu         sync.RWMutex
@@ -129,6 +135,63 @@ func (e *Engine) CreateExecution(ctx context.Context, opts CreateOptions) (*Exec
 		Message:     "execution created",
 		At:          now,
 	})
+	return execution, nil
+}
+
+// CreateExecutionPlan builds one stage per declared discovery step, preserving
+// the order of the manifest.
+func (e *Engine) CreateExecutionPlan(ctx context.Context, opts CreateOptions, steps []PlanStep) (*Execution, error) {
+	if len(steps) == 0 {
+		return nil, fmt.Errorf("execution plan needs at least one step")
+	}
+	now := time.Now().UTC()
+	execution := &Execution{
+		ID:           fmt.Sprintf("exec-%d", now.UnixNano()),
+		NodeType:     "execution",
+		Type:         opts.Type,
+		Title:        opts.Title,
+		Status:       StatusPending,
+		CreatedAt:    now,
+		Operator:     opts.Operator,
+		TargetObject: opts.TargetObject,
+		Stages:       make([]*Stage, 0, len(steps)),
+	}
+	for index, step := range steps {
+		stageID := fmt.Sprintf("stage-%d", index+1)
+		taskID := fmt.Sprintf("task-%d", index+1)
+		actionID := fmt.Sprintf("action-%d", index+1)
+		execution.Stages = append(execution.Stages, &Stage{
+			ID:       stageID,
+			ParentID: execution.ID,
+			NodeType: "stage",
+			Name:     step.Name,
+			Status:   StatusPending,
+			Tasks: []*Task{{
+				ID:           taskID,
+				ParentID:     stageID,
+				NodeType:     "task",
+				Name:         step.Name,
+				CapabilityID: step.CapabilityID,
+				Status:       StatusPending,
+				Actions: []*Action{{
+					ID:       actionID,
+					ParentID: taskID,
+					NodeType: "action",
+					Name:     step.Name,
+					Status:   StatusPending,
+				}},
+			}},
+		})
+	}
+	if e.repo != nil {
+		if err := e.repo.SaveExecution(ctx, execution); err != nil {
+			return nil, fmt.Errorf("persist execution: %w", err)
+		}
+	}
+	e.mu.Lock()
+	e.executions[execution.ID] = execution
+	e.mu.Unlock()
+	e.Publish(Event{ExecutionID: execution.ID, NodeType: "execution", Status: StatusPending, Progress: 0, Message: "execution created", At: now})
 	return execution, nil
 }
 

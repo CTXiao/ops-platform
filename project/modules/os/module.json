@@ -26,7 +26,7 @@
       "target_type": "server",
       "semantics": "runs_on",
       "cardinality": "one_to_one",
-      "discovery": { "scenario": "server-os", "order": 1 }
+      "discovery": { "scenario": "server-os", "order": 1, "capability": "os.inventory" }
     }
   ]
 }

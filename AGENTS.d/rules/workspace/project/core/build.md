@@ -15,6 +15,7 @@ updated: 2026-12-22
 - `entries.commands` 必须是目录；目录内每个 YAML 必须能按 `recipe/v1` 解析，且 `id` 属于本模块能力。
 - `extension.recipe_capabilities` 列出的能力必须有对应配方文件；缺失、孤儿或重复都构建失败。
 - `provides.object_types` 与 `relations` 参与全局校验：类型名唯一、关系两端已声明、三元组唯一、场景发现序号连续。
+- `relations[].discovery.capability` 必填且必须由某个模块提供；缺失或悬空都构建失败。
 - builder 代码与 `manifest.md` 是唯一校验源；不维护第二份 JSON Schema 副本。
 - 编排包必须在 context group 的 `children/` 下；context 不是 group 时构建失败。
 - 骨架生成已并入 builder；`tooling/` 已删除，新增节点由 `module.json` 模板与 builder 校验。

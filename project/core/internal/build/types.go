@@ -60,8 +60,9 @@ type RelationDecl struct {
 
 // DiscoveryDecl places one declared edge in a scenario order.
 type DiscoveryDecl struct {
-	Scenario string `json:"scenario"`
-	Order    int    `json:"order"`
+	Scenario   string `json:"scenario"`
+	Order      int    `json:"order"`
+	Capability string `json:"capability"`
 }
 
 // Compatibility narrows where a module may be used.

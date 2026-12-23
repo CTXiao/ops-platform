@@ -51,6 +51,9 @@ func validateModuleRegistry(module *Module) error {
 			if relation.Discovery.Order < 1 {
 				return fmt.Errorf("%s: relation %q discovery order must be >= 1", module.Path, relation.Semantics)
 			}
+			if strings.TrimSpace(relation.Discovery.Capability) == "" {
+				return fmt.Errorf("%s: relation %q discovery needs a capability", module.Path, relation.Semantics)
+			}
 		}
 	}
 	return nil
@@ -100,6 +103,9 @@ func validateRegistry(plan *Plan) []error {
 					errs = append(errs, fmt.Errorf("%s: scenario %q reuses discovery order %d", module.Path, scene, relation.Discovery.Order))
 				}
 				scenarioOrders[scene][relation.Discovery.Order] = true
+				if _, exists := plan.Capabilities[relation.Discovery.Capability]; !exists {
+					errs = append(errs, fmt.Errorf("%s: discovery capability %q is not provided by any module", module.Path, relation.Discovery.Capability))
+				}
 			}
 		}
 	}

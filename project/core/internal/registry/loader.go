@@ -41,6 +41,7 @@ type RelationRef struct {
 	Cardinality string `json:"cardinality"`
 	Scenario    string `json:"scenario,omitempty"`
 	Order       int    `json:"order,omitempty"`
+	Capability  string `json:"capability,omitempty"`
 	ModuleID    string `json:"module_id"`
 }
 
@@ -105,8 +106,9 @@ type moduleRelation struct {
 	Semantics   string `json:"semantics"`
 	Cardinality string `json:"cardinality"`
 	Discovery   *struct {
-		Scenario string `json:"scenario"`
-		Order    int    `json:"order"`
+		Scenario   string `json:"scenario"`
+		Order      int    `json:"order"`
+		Capability string `json:"capability"`
 	} `json:"discovery"`
 }
 
@@ -220,6 +222,7 @@ func Load(root string) (*Registry, error) {
 				if relation.Discovery != nil {
 					ref.Scenario = relation.Discovery.Scenario
 					ref.Order = relation.Discovery.Order
+					ref.Capability = relation.Discovery.Capability
 				}
 				node.Relations = append(node.Relations, ref)
 			}

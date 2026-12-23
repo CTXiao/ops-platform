@@ -16,7 +16,7 @@ func relationDecl(source, target, semantics, cardinality string, order int) map[
 		"cardinality": cardinality,
 	}
 	if order > 0 {
-		value["discovery"] = map[string]any{"scenario": "server-bmc", "order": order}
+		value["discovery"] = map[string]any{"scenario": "server-bmc", "order": order, "capability": "a.step"}
 	}
 	return value
 }
@@ -25,6 +25,7 @@ func registryModule(id string, types []any, relations []any) map[string]any {
 	doc := baseModule(id, TypeService, nil, nil, nil)
 	provides := doc["provides"].(map[string]any)
 	provides["object_types"] = types
+	provides["capabilities"] = []string{id + ".step"}
 	doc["relations"] = relations
 	return doc
 }

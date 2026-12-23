@@ -1,0 +1,98 @@
+package api
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"sort"
+	"strings"
+
+	apierrors "ops-platform/platform/core/api/errors"
+	"ops-platform/platform/core/internal/registry"
+	"ops-platform/platform/core/internal/runtime"
+)
+
+type createDiscoveryRequest struct {
+	Scenario string          `json:"scenario"`
+	Title    string          `json:"title"`
+	Input    json.RawMessage `json:"input"`
+}
+
+// createDiscovery builds one execution with a stage per declared step and runs
+// them in manifest order.
+func (s *Server) createDiscovery(w http.ResponseWriter, r *http.Request) {
+	var request createDiscoveryRequest
+	if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
+		writeError(w, apierrors.InvalidBody, "invalid JSON body")
+		return
+	}
+	scenario := strings.TrimSpace(request.Scenario)
+	if scenario == "" {
+		writeError(w, apierrors.DiscoveryInvalid, "scenario is required")
+		return
+	}
+	relations := make([]registry.RelationRef, 0)
+	for _, node := range s.Registry.Nodes {
+		for _, relation := range node.Relations {
+			if relation.Scenario == scenario {
+				relations = append(relations, relation)
+			}
+		}
+	}
+	if len(relations) == 0 {
+		writeError(w, apierrors.DiscoveryUnknown, "scenario is not declared: "+scenario)
+		return
+	}
+	sort.SliceStable(relations, func(i, j int) bool { return relations[i].Order < relations[j].Order })
+	steps := make([]runtime.PlanStep, 0, len(relations))
+	for _, relation := range relations {
+		if strings.TrimSpace(relation.Capability) == "" {
+			writeError(w, apierrors.DiscoveryInvalid, "scenario step has no capability: "+relation.Semantics)
+			return
+		}
+		if !s.Engine.RegisteredCapability(relation.Capability) {
+			writeError(w, apierrors.CapabilityDisabled, "capability not enabled: "+relation.Capability)
+			return
+		}
+		steps = append(steps, runtime.PlanStep{
+			Name:         fmt.Sprintf("%d %s -> %s", relation.Order, relation.SourceType, relation.TargetType),
+			CapabilityID: relation.Capability,
+		})
+	}
+	title := strings.TrimSpace(request.Title)
+	if title == "" {
+		title = "发现 " + scenario
+	}
+	operator, _ := IdentityFromContext(r.Context())
+	created, err := s.Engine.CreateExecutionPlan(r.Context(), runtime.CreateOptions{
+		Type:     "discovery",
+		Title:    title,
+		Operator: operator,
+	}, steps)
+	if err != nil {
+		writeError(w, apierrors.Internal, err.Error())
+		return
+	}
+	w.Header().Set("X-Execution-Id", created.ID)
+	writeJSON(w, http.StatusCreated, created)
+	go func() {
+		for index, relation := range relations {
+			if index >= len(created.Stages) {
+				return
+			}
+			action := created.Stages[index].Tasks[0].Actions[0]
+			if err := s.Engine.RunAction(context.Background(), runtime.ActionRequest{
+				ExecutionID:  created.ID,
+				ActionID:     action.ID,
+				CapabilityID: relation.Capability,
+				Input:        request.Input,
+				Attempt:      1,
+				MaxAttempts:  1,
+				Actor:        operator,
+			}); err != nil {
+				return
+			}
+		}
+	}()
+}
