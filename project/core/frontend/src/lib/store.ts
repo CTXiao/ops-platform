@@ -8,10 +8,12 @@ import type {
   ObjectTypeRef,
   RelationRef,
   TimelineEntry,
+  UIFragment,
   WorkflowInfo
 } from "../types";
 import {
   fetchExecutions,
+  fetchFragments,
   fetchModules,
   fetchObject,
   fetchObjectTypes,
@@ -54,6 +56,7 @@ export const state = reactive({
   relations: [] as RelationRef[],
   modules: [] as ModuleInfo[],
   workflows: [] as WorkflowInfo[],
+  fragments: [] as UIFragment[],
   executions: [] as Execution[],
   selectedExecutionId: "",
   selectedId: "",
@@ -149,9 +152,10 @@ export async function loadAll(): Promise<void> {
   state.loading = true;
   state.error = "";
   try {
-    const [modules, workflows, objectTypes, relations, objects, executions] = await Promise.all([
+    const [modules, workflows, fragments, objectTypes, relations, objects, executions] = await Promise.all([
       fetchModules(),
       fetchWorkflows(),
+      fetchFragments(),
       fetchObjectTypes(),
       fetchRelations(),
       fetchObjects(""),
@@ -159,6 +163,7 @@ export async function loadAll(): Promise<void> {
     ]);
     state.modules = modules;
     state.workflows = workflows;
+    state.fragments = fragments;
     state.objectTypes = objectTypes;
     state.relations = relations;
     state.objects = objects;

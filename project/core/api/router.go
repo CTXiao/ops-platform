@@ -27,6 +27,7 @@ type Server struct {
 	Logs           LogReader
 	Version        string
 	EnabledModules map[string]bool
+	UIFragments    []UIFragment
 }
 
 // WithStorage enables the read-only object endpoints.
@@ -72,6 +73,7 @@ func NewRouter(engine *runtime.Engine, registry *registry.Registry, webDir strin
 	mux.HandleFunc("GET /api/v1/capabilities", server.capabilities)
 	mux.HandleFunc("GET /api/v1/modules", server.modules)
 	mux.HandleFunc("GET /api/v1/workflows", server.workflows)
+	mux.HandleFunc("GET /api/v1/ui/fragments", server.uiFragments)
 	mux.HandleFunc("GET /api/v1/objects", server.listObjects)
 	mux.HandleFunc("POST /api/v1/objects", server.createObject)
 	mux.HandleFunc("GET /api/v1/objects/{id}", server.getObject)

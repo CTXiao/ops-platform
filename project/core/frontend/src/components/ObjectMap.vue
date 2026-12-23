@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 import { selectObject, state } from "../lib/store";
-import type { Association } from "../types";
+import { fetchObject } from "../lib/api";
+import type { Association, ObjectDetail } from "../types";
+import UiButton from "../ui/UiButton.vue";
 import UiEmpty from "../ui/UiEmpty.vue";
+import UiPanel from "../ui/UiPanel.vue";
 
 const width = 760;
 const height = 500;
@@ -20,8 +23,11 @@ interface Neighbor {
 }
 
 const detail = computed(() => state.detail);
+const depth = ref(1);
+const extras = ref<Record<string, ObjectDetail>>({});
+const loadingDepth = ref(false);
 
-const neighbors = computed<Neighbor[]>(() => {
+const firstHop = computed<Neighbor[]>(() => {
   const current = detail.value;
   if (!current) {
     return [];
@@ -56,6 +62,65 @@ const neighbors = computed<Neighbor[]>(() => {
   });
 });
 
+const secondHop = computed<{ id: string; name: string; kind: string; type: string }[]>(() => {
+  if (depth.value < 2 || !detail.value) {
+    return [];
+  }
+  const center = detail.value.asset.id;
+  const firstIds = new Set(firstHop.value.map((item) => item.id));
+  const byId = new Map(state.objects.map((item) => [item.id, item]));
+  const seen = new Set<string>();
+  const items: { id: string; name: string; kind: string; type: string }[] = [];
+  for (const neighbor of firstHop.value) {
+    const extra = extras.value[neighbor.id];
+    if (!extra) {
+      continue;
+    }
+    for (const relation of extra.associations) {
+      const otherId = relation.source_id === extra.asset.id ? relation.target_id : relation.source_id;
+      if (!otherId || otherId === center || firstIds.has(otherId) || seen.has(otherId)) {
+        continue;
+      }
+      seen.add(otherId);
+      const other = byId.get(otherId);
+      items.push({
+        id: otherId,
+        name: other?.name ?? otherId,
+        kind: relation.kind,
+        type: other?.object_type ?? "unknown"
+      });
+    }
+  }
+  return items;
+});
+
+async function setDepth(value: number): Promise<void> {
+  depth.value = value;
+  if (value === 1) {
+    extras.value = {};
+    return;
+  }
+  loadingDepth.value = true;
+  const ids = firstHop.value.map((item) => item.id);
+  const results = await Promise.all(ids.map((id) => fetchObject(id).catch(() => null)));
+  const map: Record<string, ObjectDetail> = {};
+  results.forEach((item, index) => {
+    if (item) {
+      map[ids[index]] = item;
+    }
+  });
+  extras.value = map;
+  loadingDepth.value = false;
+}
+
+watch(
+  () => state.selectedId,
+  () => {
+    depth.value = 1;
+    extras.value = {};
+  }
+);
+
 const relationLabel = computed(() => {
   const kinds = new Set((detail.value?.associations ?? []).map((item: Association) => item.kind));
   return Array.from(kinds).join(" · ") || "暂无关系";
@@ -68,11 +133,13 @@ const relationLabel = computed(() => {
       <div>
         <p class="eyebrow">对象地图 · 聚焦 1 跳</p>
         <h2>{{ detail?.asset.name || "选择一个对象" }}</h2>
-        <p class="ui-hint">{{ relationLabel }} · {{ neighbors.length }} 个邻居</p>
+        <p class="ui-hint">{{ relationLabel }} · {{ firstHop.length }} 个一跳邻居</p>
       </div>
       <div class="map-legend">
         <span><i class="dot primary"></i>当前</span>
         <span><i class="dot peer"></i>邻居</span>
+        <UiButton size="sm" :disabled="depth === 1" @click="setDepth(1)">1 跳</UiButton>
+        <UiButton size="sm" :disabled="depth === 2" @click="setDepth(2)">2 跳</UiButton>
       </div>
     </header>
     <UiEmpty
@@ -82,7 +149,7 @@ const relationLabel = computed(() => {
     />
     <svg v-else class="object-map" :viewBox="'0 0 ' + width + ' ' + height" role="img" aria-label="对象关系图">
       <line
-        v-for="item in neighbors"
+        v-for="item in firstHop"
         :key="'line-' + item.id"
         :x1="centerX"
         :y1="centerY"
@@ -96,7 +163,7 @@ const relationLabel = computed(() => {
         <text text-anchor="middle" y="18" class="map-sub">{{ detail.asset.object_type }}</text>
       </g>
       <g
-        v-for="item in neighbors"
+        v-for="item in firstHop"
         :key="item.id"
         class="map-node peer"
         :transform="'translate(' + item.x + ',' + item.y + ')'"
@@ -111,5 +178,15 @@ const relationLabel = computed(() => {
       </g>
     </svg>
     <p class="ui-hint">默认只画当前对象与一跳邻居；完整关系在右侧检查器按语义汇总。</p>
+    <UiPanel v-if="depth === 2" title="二跳关系" :hint="loadingDepth ? '加载中…' : secondHop.length + ' 个二跳对象'">
+      <ul v-if="secondHop.length" class="compact-list">
+        <li v-for="item in secondHop" :key="item.id" @click="selectObject(item.id)">
+          <span>{{ item.name }}</span>
+          <code>{{ item.kind }}</code>
+          <span class="tag">{{ item.type }}</span>
+        </li>
+      </ul>
+      <p v-else class="ui-hint">没有更多可展开的二跳关系。</p>
+    </UiPanel>
   </section>
 </template>

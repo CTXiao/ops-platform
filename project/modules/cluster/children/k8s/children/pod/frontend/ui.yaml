@@ -13,3 +13,7 @@ slots:
       title: 采集 Pod 状态
       capability: cluster.k8s.pod.status
       confirm: false
+components:
+  - id: cluster.k8s.pod.matrix
+    file: K8sPodMatrix.vue
+    slot: object.card

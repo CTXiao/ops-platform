@@ -1,5 +1,5 @@
 <!--
-status: doing
+status: done
 owner: lead
 batch: B49
 labels: frontend,migrate,modules,docs
@@ -355,7 +355,7 @@ design: —
     {
       "title": "自定义 Vue 片段",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -364,7 +364,7 @@ design: —
     {
       "title": "验证与门禁",
       "owner": "review",
-      "status": "doing",
+      "status": "done",
       "hat": "review",
       "action": "verify",
       "target": "project",

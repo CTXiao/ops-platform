@@ -226,3 +226,18 @@ export interface WorkflowInfo {
   inputs: WorkflowInput[];
   steps: WorkflowStep[];
 }
+
+export interface UIComponent {
+  module: string;
+  id: string;
+  file: string;
+  slot: string;
+}
+
+export interface UIFragment {
+  module: string;
+  extends?: string;
+  object_type?: string;
+  slots: Record<string, unknown>;
+  components?: UIComponent[];
+}

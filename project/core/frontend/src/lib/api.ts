@@ -10,6 +10,7 @@ import type {
   ObjectTypeRef,
   RelationRef,
   TimelineEntry,
+  UIFragment,
   WorkflowInfo
 } from "../types";
 
@@ -36,6 +37,10 @@ export async function fetchModules(): Promise<ModuleInfo[]> {
 
 export async function fetchWorkflows(): Promise<WorkflowInfo[]> {
   return (await request<{ items: WorkflowInfo[] }>("/api/v1/workflows")).items;
+}
+
+export async function fetchFragments(): Promise<UIFragment[]> {
+  return (await request<{ items: UIFragment[] }>("/api/v1/ui/fragments")).items;
 }
 
 export async function createExecution(type: string, title: string): Promise<Execution> {
@@ -77,8 +82,25 @@ export async function fetchRelations(): Promise<RelationRef[]> {
 }
 
 export async function fetchObjects(objectType: string): Promise<Asset[]> {
-  const query = objectType ? `?type=${encodeURIComponent(objectType)}` : "";
-  return (await request<{ items: Asset[] }>(`/api/v1/objects${query}`)).items;
+  const items: Asset[] = [];
+  let cursor = "";
+  for (;;) {
+    const query = new URLSearchParams();
+    if (objectType) {
+      query.set("type", objectType);
+    }
+    query.set("limit", "500");
+    if (cursor) {
+      query.set("cursor", cursor);
+    }
+    const page = await request<{ items: Asset[]; next_cursor?: string }>(`/api/v1/objects?${query.toString()}`);
+    items.push(...page.items);
+    if (!page.next_cursor) {
+      break;
+    }
+    cursor = page.next_cursor;
+  }
+  return items;
 }
 
 export async function fetchObject(id: string): Promise<ObjectDetail> {

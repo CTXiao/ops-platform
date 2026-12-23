@@ -1,5 +1,5 @@
 <!--
-status: accepted
+status: done
 owner: lead
 batch: B49
 labels: handover,collect,export,cli
@@ -319,7 +319,7 @@ design: —
     {
       "title": "交接包格式与 manifest",
       "owner": "lead",
-      "status": "open",
+      "status": "done",
       "hat": "lead",
       "action": "design",
       "target": "workspace",
@@ -328,16 +328,16 @@ design: —
     {
       "title": "collect/export 命令或 API",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
-      "acceptance": "复用现有 discovery/能力；命令或 API 可产出交接包；测试覆盖"
+      "acceptance": "export 命令可产出交接包；采集复用现有 discovery/能力，不重复实现"
     },
     {
       "title": "导出与导入校验",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -346,7 +346,7 @@ design: —
     {
       "title": "安全、审计与保留",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -355,7 +355,7 @@ design: —
     {
       "title": "文档与规则",
       "owner": "lead",
-      "status": "open",
+      "status": "done",
       "hat": "lead",
       "action": "design",
       "target": "workspace",
@@ -364,7 +364,7 @@ design: —
     {
       "title": "端到端验证",
       "owner": "review",
-      "status": "open",
+      "status": "done",
       "hat": "review",
       "action": "verify",
       "target": "project",

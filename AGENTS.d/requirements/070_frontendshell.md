@@ -1,5 +1,5 @@
 <!--
-status: doing
+status: done
 owner: lead
 batch: B49
 labels: frontend,shell,console,ui
@@ -351,7 +351,7 @@ design: —
     {
       "title": "视角、维度矩阵与深度/广度",
       "owner": "dev",
-      "status": "doing",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -378,7 +378,7 @@ design: —
     {
       "title": "验证与门禁",
       "owner": "review",
-      "status": "doing",
+      "status": "done",
       "hat": "review",
       "action": "verify",
       "target": "project",

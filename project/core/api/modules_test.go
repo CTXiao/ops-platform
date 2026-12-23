@@ -200,3 +200,39 @@ func TestModulesPagination(t *testing.T) {
 		t.Fatalf("second page = %+v next = %q", body.Items, body.NextCursor)
 	}
 }
+
+func TestUIFragmentsRespectEnabled(t *testing.T) {
+	parent := "modules/net"
+	reg := &registry.Registry{
+		Nodes: map[string]*registry.Node{
+			"modules/net": {ID: "net", Kind: "group", Title: "Network", Children: []string{"net.huawei"}},
+			"modules/net/children/huawei": {
+				ID:     "net.huawei",
+				Kind:   "adapter",
+				Title:  "Huawei",
+				Parent: &parent,
+			},
+		},
+		Capabilities: map[string]*registry.Feature{},
+	}
+	handler := NewRouter(runtime.NewEngine(), reg, t.TempDir(), AuthConfig{Bypass: true},
+		WithEnabledModules(map[string]bool{"net": true}),
+		WithUIFragments([]UIFragment{
+			{Module: "net", ObjectType: "network_device", Slots: map[string]any{"object.card": map[string]any{"fields": []string{"vendor"}}}},
+			{Module: "net.huawei", Extends: "net", ObjectType: "network_device", Slots: map[string]any{}},
+		}))
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/ui/fragments", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+	var body struct {
+		Items []map[string]any `json:"items"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if len(body.Items) != 1 || body.Items[0]["module"] != "net" {
+		t.Fatalf("fragments = %+v", body.Items)
+	}
+}

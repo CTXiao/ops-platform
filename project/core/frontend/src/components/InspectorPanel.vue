@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { relationGroups, selectedObject, setView, state } from "../lib/store";
+import ModuleFragment from "./ModuleFragment.vue";
 import UiButton from "../ui/UiButton.vue";
 import UiEmpty from "../ui/UiEmpty.vue";
 import UiPanel from "../ui/UiPanel.vue";
@@ -19,6 +20,9 @@ const objectState = computed(() => {
   }
   return object.value.last_seen_at ? "discovered" : "declared";
 });
+const fragments = computed(() =>
+  state.fragments.filter((fragment) => fragment.object_type === object.value?.object_type)
+);
 
 function formatTime(value?: string | null): string {
   if (!value) {
@@ -69,6 +73,7 @@ function formatTime(value?: string | null): string {
         </ul>
         <p v-else class="ui-hint">暂无事件。</p>
       </UiPanel>
+      <ModuleFragment v-for="fragment in fragments" :key="fragment.module" :fragment="fragment" :asset="object" />
     </template>
   </aside>
 </template>

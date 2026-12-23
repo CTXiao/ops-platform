@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { filteredObjects, selectObject, setView, state } from "../lib/store";
 import UiButton from "../ui/UiButton.vue";
 import UiEmpty from "../ui/UiEmpty.vue";
 
-const rows = computed(() => filteredObjects.value.slice(0, 200));
+const visibleLimit = ref(200);
+const rows = computed(() => filteredObjects.value.slice(0, visibleLimit.value));
 
 function open(id: string): void {
   void selectObject(id);
@@ -18,12 +19,17 @@ function open(id: string): void {
       <div>
         <p class="eyebrow">对象</p>
         <h2>{{ rows.length }} 个对象</h2>
-        <p class="ui-hint">按类型、名称、身份、IP 或厂商检索；最多展示 200 条。</p>
+        <p class="ui-hint">按类型、名称、身份、IP 或厂商检索；当前展示 {{ rows.length }} / {{ filteredObjects.length }} 条。</p>
       </div>
       <div class="form-row">
         <select v-model="state.typeFilter" aria-label="对象类型">
           <option value="">全部类型</option>
           <option v-for="type in state.objectTypes" :key="type.name" :value="type.name">{{ type.display_name }}</option>
+        </select>
+        <select v-model.number="visibleLimit" aria-label="展示条数">
+          <option :value="100">100 条</option>
+          <option :value="200">200 条</option>
+          <option :value="500">500 条</option>
         </select>
         <UiButton size="sm" @click="setView('map')">地图</UiButton>
       </div>

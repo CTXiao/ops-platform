@@ -153,6 +153,9 @@ func main() {
 		case "maintain":
 			runMaintain(os.Args[2:])
 			return
+		case "handover":
+			runHandover(os.Args[2:])
+			return
 		}
 	}
 	runServe(os.Args[1:])
@@ -276,6 +279,14 @@ func runServe(args []string) {
 	if err != nil {
 		log.Fatalf("load tree: %v", err)
 	}
+	scanTree := build.Scan
+	if *packaged {
+		scanTree = build.ScanPackaged
+	}
+	plan, planErr := scanTree(*treeRoot)
+	if planErr != nil {
+		log.Fatalf("scan tree: %v", planErr)
+	}
 
 	var (
 		engine      *runtime.Engine
@@ -295,10 +306,6 @@ func runServe(args []string) {
 		defer func() { _ = sqlStore.Close() }()
 		if migrateErr := sqlStore.Migrate(context.Background(), *schemaPath); migrateErr != nil {
 			log.Fatalf("migrate sqlite: %v", migrateErr)
-		}
-		plan, planErr := build.Scan(*treeRoot)
-		if planErr != nil {
-			log.Fatalf("scan migrations: %v", planErr)
 		}
 		if files := plan.MigrationFiles(); len(files) > 0 {
 			if migrateErr := sqlStore.MigrateFiles(context.Background(), files); migrateErr != nil {
@@ -374,7 +381,7 @@ func runServe(args []string) {
 
 	server := &http.Server{
 		Addr:              *addr,
-		Handler:           api.NewRouter(engine, tree, *webDir, auth, api.WithStorage(objectStore), api.WithArtifacts(artifactReader), api.WithExecutions(executionReader), api.WithLogging(logger, logStoreOf(sink)), api.WithVersion(platformVersion(*treeRoot)), api.WithEnabledModules(enabledModules)),
+		Handler:           api.NewRouter(engine, tree, *webDir, auth, api.WithStorage(objectStore), api.WithArtifacts(artifactReader), api.WithExecutions(executionReader), api.WithLogging(logger, logStoreOf(sink)), api.WithVersion(platformVersion(*treeRoot)), api.WithEnabledModules(enabledModules), api.WithUIFragments(apiFragments(plan))),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
@@ -442,4 +449,32 @@ func splitList(value string) []string {
 		}
 	}
 	return items
+}
+
+// apiFragments converts the builder's resolved fragments into the public API
+// contract without making core/api depend on core/internal/build.
+func apiFragments(plan *build.Plan) []api.UIFragment {
+	if plan == nil {
+		return nil
+	}
+	out := make([]api.UIFragment, 0, len(plan.UIFragments))
+	for _, fragment := range plan.UIFragments {
+		components := make([]api.UIComponent, 0, len(fragment.Components))
+		for _, component := range fragment.Components {
+			components = append(components, api.UIComponent{
+				Module: component.Module,
+				ID:     component.ID,
+				File:   component.File,
+				Slot:   component.Slot,
+			})
+		}
+		out = append(out, api.UIFragment{
+			Module:     fragment.Module,
+			Extends:    fragment.Extends,
+			ObjectType: fragment.ObjectType,
+			Slots:      fragment.Slots,
+			Components: components,
+		})
+	}
+	return out
 }
