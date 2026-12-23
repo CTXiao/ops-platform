@@ -1,0 +1,9 @@
+schema_version: "1.0"
+object_type: k8s_cluster
+slots:
+  object.card:
+    fields: [version, node_count, status]
+  object.inspector.sections:
+    - id: k8s-overview
+      title: 集群概览
+      fields: [version, node_count, status]

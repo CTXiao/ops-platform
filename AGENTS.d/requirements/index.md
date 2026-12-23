@@ -9,9 +9,9 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 consistency.py --write
 | ID | 需求 | 状态 | owner | 优先级 | 批次 | 维度 | 标签 | 执行项 | 挂起 |
 |---|---|---|---|---|---|---|---|---|---|
 | 069 | [前端契约、规则与内容归位](069_frontendcontract.md) | done | lead | p0 | B49 | project, workspace | frontend,contract,rules,build | 6/6 | — |
-| 070 | [控制台壳与对象地图](070_frontendshell.md) | doing | lead | p0 | B49 | project, workspace | frontend,shell,console,ui | 4/7 | — |
+| 070 | [控制台壳与对象地图](070_frontendshell.md) | doing | lead | p0 | B49 | project, workspace | frontend,shell,console,ui | 5/7 | — |
 | 071 | [交接采集与导出](071_handover.md) | accepted | lead | p1 | B49 | project, workspace | handover,collect,export,cli | 0/6 | — |
-| 072 | [模块前端存量迁移](072_frontendmigrate.md) | accepted | lead | p1 | B49 | project, workspace | frontend,migrate,modules,docs | 0/7 | — |
+| 072 | [模块前端存量迁移](072_frontendmigrate.md) | doing | lead | p1 | B49 | project, workspace | frontend,migrate,modules,docs | 5/7 | — |
 
 ## 维度
 

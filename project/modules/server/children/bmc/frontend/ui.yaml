@@ -1,0 +1,18 @@
+schema_version: "1.0"
+object_type: server
+slots:
+  object.card:
+    visual: bmc-card
+    fields: [vendor, model, serial, power, sensors, firmware]
+  object.inspector.sections:
+    - id: bmc-hardware
+      title: BMC 硬件
+      fields: [vendor, model, serial, power, sensors, firmware]
+    - id: bmc-relations
+      title: 关联
+      fields: [host, os, services, k8s_clusters]
+  object.actions:
+    - id: collect-bmc
+      title: 采集 BMC
+      capability: server.bmc.inventory
+      confirm: false

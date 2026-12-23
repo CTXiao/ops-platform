@@ -41,7 +41,7 @@
   "entries": {
     "backend": "backend/register.go",
     "commands": "commands",
-    "frontend": "frontend/index.md",
+    "frontend": "frontend/ui.yaml",
     "db": "db/schema.sql"
   },
   "children": [],

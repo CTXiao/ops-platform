@@ -1,5 +1,5 @@
 <!--
-status: accepted
+status: doing
 owner: lead
 batch: B49
 labels: frontend,migrate,modules,docs
@@ -319,7 +319,7 @@ design: —
     {
       "title": "BMC 内容归位",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "migrate",
       "target": "project",
@@ -328,7 +328,7 @@ design: —
     {
       "title": "K8s Pod 父子片段",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "migrate",
       "target": "project",
@@ -337,7 +337,7 @@ design: —
     {
       "title": "MySQL 多实例",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "migrate",
       "target": "project",
@@ -346,7 +346,7 @@ design: —
     {
       "title": "BMC fixture 子模块",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -364,7 +364,7 @@ design: —
     {
       "title": "验证与门禁",
       "owner": "review",
-      "status": "open",
+      "status": "doing",
       "hat": "review",
       "action": "verify",
       "target": "project",
@@ -373,7 +373,7 @@ design: —
     {
       "title": "K8s cert/container/image 迁移",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "migrate",
       "target": "project",

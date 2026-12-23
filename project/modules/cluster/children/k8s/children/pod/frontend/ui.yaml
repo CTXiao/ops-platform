@@ -1,0 +1,15 @@
+schema_version: "1.0"
+extends: cluster.k8s
+slots:
+  object.card:
+    visual: k8s-pod-matrix
+    add_fields: [phase, ready, restarts, node, reason, recent_events]
+  object.inspector.sections:
+    - id: pod-state
+      title: Pod 状态
+      fields: [phase, ready, restarts, node, reason, recent_events]
+  object.actions:
+    - id: collect-pod
+      title: 采集 Pod 状态
+      capability: cluster.k8s.pod.status
+      confirm: false

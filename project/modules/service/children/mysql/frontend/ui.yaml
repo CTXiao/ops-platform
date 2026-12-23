@@ -1,0 +1,14 @@
+schema_version: "1.0"
+object_type: mysql
+slots:
+  object.card:
+    fields: [instance_id, version, port, databases, connections, slow_queries]
+  object.inspector.sections:
+    - id: mysql-instance
+      title: 实例
+      fields: [instance_id, version, port, databases, connections, slow_queries]
+  object.actions:
+    - id: collect-mysql
+      title: 采集 MySQL
+      capability: service.mysql.inventory
+      confirm: false

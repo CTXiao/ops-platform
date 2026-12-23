@@ -1,20 +1,31 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, onUnmounted, ref, watch } from "vue";
 import { selectExecution, selectedExecution, state } from "../lib/store";
 import TaskProgress from "./TaskProgress.vue";
 import UiEmpty from "../ui/UiEmpty.vue";
 import UiPanel from "../ui/UiPanel.vue";
 import UiStatus from "../ui/UiStatus.vue";
+import UiButton from "../ui/UiButton.vue";
 import { artifactLink, fetchArtifacts } from "../lib/api";
 import type { ArtifactInfo, ExecutionStatus } from "../types";
 
 const executions = computed(() => state.executions.slice(0, 100));
 const artifacts = ref<ArtifactInfo[]>([]);
 const artifactError = ref("");
+const replayIndex = ref(-1);
+let replayTimer: number | undefined;
+
+const highlightStageId = computed(() => {
+  if (!selectedExecution.value || replayIndex.value < 0) {
+    return null;
+  }
+  return selectedExecution.value.stages[replayIndex.value]?.id ?? null;
+});
 
 watch(
   () => selectedExecution.value?.id,
   async (id) => {
+    stopReplay();
     artifacts.value = [];
     artifactError.value = "";
     if (!id) {
@@ -28,6 +39,33 @@ watch(
   },
   { immediate: true }
 );
+
+function stopReplay(): void {
+  if (replayTimer !== undefined) {
+    window.clearInterval(replayTimer);
+    replayTimer = undefined;
+  }
+  replayIndex.value = -1;
+}
+
+function startReplay(): void {
+  const execution = selectedExecution.value;
+  if (!execution || execution.stages.length === 0) {
+    return;
+  }
+  stopReplay();
+  replayIndex.value = 0;
+  replayTimer = window.setInterval(() => {
+    const current = selectedExecution.value;
+    if (!current || replayIndex.value >= current.stages.length - 1) {
+      stopReplay();
+      return;
+    }
+    replayIndex.value += 1;
+  }, 900);
+}
+
+onUnmounted(stopReplay);
 
 function formatTime(value?: string | null): string {
   if (!value) {
@@ -63,6 +101,7 @@ function statusOf(value?: string): ExecutionStatus {
         <h2>{{ executions.length }} 条执行历史</h2>
         <p class="ui-hint">四层进度与证据；运行中的执行在底部 dock 常驻。</p>
       </div>
+      <UiButton v-if="selectedExecution" size="sm" @click="startReplay">重放</UiButton>
     </header>
     <div class="execution-layout">
       <div class="execution-list">
@@ -82,7 +121,7 @@ function statusOf(value?: string): ExecutionStatus {
         <UiEmpty v-if="executions.length === 0" title="暂无执行" description="创建采集、发现或编排执行后，这里会显示四层进度。" />
       </div>
       <div class="execution-detail">
-        <TaskProgress v-if="selectedExecution" :execution="selectedExecution" />
+        <TaskProgress v-if="selectedExecution" :execution="selectedExecution" :highlight-stage-id="highlightStageId" />
         <UiPanel v-if="selectedExecution" title="执行时间线" hint="按阶段展示耗时与状态">
           <table class="data-table">
             <thead><tr><th>阶段</th><th>状态</th><th>进度</th><th>开始</th><th>耗时</th></tr></thead>

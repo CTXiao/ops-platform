@@ -211,6 +211,7 @@ body { background: var(--bg); color: var(--text); }
 .dock-progress span { display: block; height: 100%; background: var(--accent); }
 .dock-item small { color: var(--muted); font-size: .72rem; }
 .loading-line { color: var(--muted); font-size: .78rem; }
+.stage.replaying { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-sm); }
 @media (max-width: 1200px) {
   .app-body { grid-template-columns: 190px minmax(0, 1fr) 300px; }
   .home-grid { grid-template-columns: 1fr; }

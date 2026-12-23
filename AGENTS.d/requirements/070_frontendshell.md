@@ -369,7 +369,7 @@ design: —
     {
       "title": "执行叠加与发现重放",
       "owner": "dev",
-      "status": "doing",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",

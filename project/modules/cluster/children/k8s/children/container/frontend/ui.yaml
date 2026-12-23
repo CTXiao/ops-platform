@@ -1,0 +1,14 @@
+schema_version: "1.0"
+object_type: k8s_cluster
+slots:
+  object.card:
+    fields: [image, requests, limits, mounts, status, restarts, last_termination]
+  object.inspector.sections:
+    - id: container-runtime
+      title: 运行状态
+      fields: [image, requests, limits, mounts, status, restarts, last_termination]
+  object.actions:
+    - id: container-info
+      title: 采集容器信息
+      capability: cluster.k8s.container.info
+      confirm: false
