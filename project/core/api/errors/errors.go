@@ -15,6 +15,7 @@ const (
 	CapabilityDisabled Code = "capability.not_enabled"
 	CapabilityUnknown  Code = "capability.unknown"
 	ExecutionNotFound  Code = "execution.not_found"
+	ObjectNotFound     Code = "object.not_found"
 	TraceNotFound      Code = "trace.not_found"
 	TraceDisabled      Code = "trace.disabled"
 	StreamUnsupported  Code = "api.stream_unsupported"
@@ -28,6 +29,7 @@ var status = map[Code]int{
 	CapabilityDisabled: http.StatusBadRequest,
 	CapabilityUnknown:  http.StatusBadRequest,
 	ExecutionNotFound:  http.StatusNotFound,
+	ObjectNotFound:     http.StatusNotFound,
 	TraceNotFound:      http.StatusNotFound,
 	TraceDisabled:      http.StatusNotFound,
 	StreamUnsupported:  http.StatusInternalServerError,

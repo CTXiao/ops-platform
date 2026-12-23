@@ -10,6 +10,7 @@ import (
 	"time"
 
 	apierrors "ops-platform/platform/core/api/errors"
+	"ops-platform/platform/core/api/storage"
 	"ops-platform/platform/core/internal/logging"
 	"ops-platform/platform/core/internal/registry"
 	"ops-platform/platform/core/internal/runtime"
@@ -18,10 +19,16 @@ import (
 type Server struct {
 	Engine   *runtime.Engine
 	Registry *registry.Registry
+	Storage  storage.Store
 	WebDir   string
 	Logger   *logging.Logger
 	Logs     LogReader
 	Version  string
+}
+
+// WithStorage enables the read-only object endpoints.
+func WithStorage(objectStore storage.Store) Option {
+	return func(s *Server) { s.Storage = objectStore }
 }
 
 // WithVersion exposes the platform version on /healthz.
@@ -53,6 +60,8 @@ func NewRouter(engine *runtime.Engine, registry *registry.Registry, webDir strin
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", server.health)
 	mux.HandleFunc("GET /api/v1/capabilities", server.capabilities)
+	mux.HandleFunc("GET /api/v1/objects", server.listObjects)
+	mux.HandleFunc("GET /api/v1/objects/{id}", server.getObject)
 	mux.HandleFunc("POST /api/v1/executions", server.createExecution)
 	mux.HandleFunc("GET /api/v1/executions/{id}", server.getExecution)
 	mux.HandleFunc("GET /api/v1/executions/{id}/events", server.executionEvents)

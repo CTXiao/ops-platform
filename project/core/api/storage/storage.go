@@ -22,21 +22,24 @@ type ObjectType struct {
 
 // Asset is one concrete managed object instance.
 type Asset struct {
-	ID          string            `json:"id"`
-	ObjectType  string            `json:"object_type"`
-	Name        string            `json:"name"`
-	IP          string            `json:"ip"`
-	ClusterID   string            `json:"cluster_id"`
-	Namespace   string            `json:"namespace"`
-	PodName     string            `json:"pod_name"`
-	ServiceName string            `json:"service_name"`
-	OrderID     string            `json:"order_id"`
-	Vendor      string            `json:"vendor"`
-	OS          string            `json:"os"`
-	Version     string            `json:"version"`
-	Labels      map[string]string `json:"labels"`
-	CreatedAt   time.Time         `json:"created_at"`
-	UpdatedAt   time.Time         `json:"updated_at"`
+	ID              string            `json:"id"`
+	ObjectType      string            `json:"object_type"`
+	Name            string            `json:"name"`
+	IdentityKey     string            `json:"identity_key"`
+	IP              string            `json:"ip"`
+	ClusterID       string            `json:"cluster_id"`
+	Namespace       string            `json:"namespace"`
+	PodName         string            `json:"pod_name"`
+	ServiceName     string            `json:"service_name"`
+	OrderID         string            `json:"order_id"`
+	Vendor          string            `json:"vendor"`
+	OS              string            `json:"os"`
+	Version         string            `json:"version"`
+	Labels          map[string]string `json:"labels"`
+	LastExecutionID string            `json:"last_execution_id"`
+	LastSeenAt      time.Time         `json:"last_seen_at"`
+	CreatedAt       time.Time         `json:"created_at"`
+	UpdatedAt       time.Time         `json:"updated_at"`
 }
 
 // Association is the single relation model between two assets. Every
@@ -53,7 +56,9 @@ type Association struct {
 	CreatedAt   time.Time      `json:"created_at"`
 }
 
-// Store is the object-model persistence boundary.
+// Store is the object-model persistence boundary. UpsertAsset is idempotent by
+// (object_type, identity_key) when IdentityKey is set; the store keeps the
+// existing id and only refreshes the record.
 type Store interface {
 	UpsertObjectType(ctx context.Context, value ObjectType) error
 	GetObjectType(ctx context.Context, name string) (*ObjectType, error)

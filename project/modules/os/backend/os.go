@@ -6,8 +6,10 @@ import (
 	"fmt"
 	"os/exec"
 	"strings"
+	"time"
 
 	capapi "ops-platform/platform/core/api/capabilities"
+	"ops-platform/platform/core/api/storage"
 )
 
 // CapabilityInventory is the OS inventory capability ID.
@@ -42,11 +44,16 @@ type Inventory struct {
 
 // InventoryHandler collects hostname, os-release, kernel and arch.
 type InventoryHandler struct {
-	Runner Runner
+	Runner  Runner
+	Storage storage.Store
 }
 
-func NewInventoryHandler(runner Runner) *InventoryHandler {
-	return &InventoryHandler{Runner: runner}
+func NewInventoryHandler(runner Runner, objectStore ...storage.Store) *InventoryHandler {
+	handler := &InventoryHandler{Runner: runner}
+	if len(objectStore) > 0 {
+		handler.Storage = objectStore[0]
+	}
+	return handler
 }
 
 func (h *InventoryHandler) Handle(ctx context.Context, request capapi.Request) (capapi.Result, error) {
@@ -78,9 +85,51 @@ func (h *InventoryHandler) Handle(ctx context.Context, request capapi.Request) (
 		return capapi.Result{}, fmt.Errorf("os inventory arch: %w", err)
 	}
 	inventory := ParseInventory(string(hostname), string(release), string(kernel), string(arch))
-	request.Report(100, "os inventory done")
 	summary := fmt.Sprintf("OS %s %s kernel=%s arch=%s", inventory.Distro, inventory.Version, inventory.Kernel, inventory.Arch)
+	persisted, err := h.persist(ctx, request, inventory)
+	if err != nil {
+		return capapi.Result{}, fmt.Errorf("os inventory persist: %w", err)
+	}
+	if !persisted {
+		summary += " (not persisted: missing hostname)"
+	}
+	request.Report(100, "os inventory done")
 	return capapi.Result{Output: inventory, Summary: summary}, nil
+}
+
+// persist writes the OS object keyed by hostname.
+func (h *InventoryHandler) persist(ctx context.Context, request capapi.Request, inventory Inventory) (bool, error) {
+	if h.Storage == nil {
+		return false, nil
+	}
+	hostname := strings.ToLower(strings.TrimSpace(inventory.Hostname))
+	if hostname == "" {
+		return false, nil
+	}
+	now := time.Now().UTC()
+	if err := h.Storage.UpsertObjectType(ctx, storage.ObjectType{
+		Name:        "os",
+		DisplayName: "操作系统",
+		ModuleID:    "os",
+		Source:      "module",
+		CreatedAt:   now,
+	}); err != nil {
+		return false, err
+	}
+	version := strings.TrimSpace(strings.Join([]string{inventory.Distro, inventory.Version}, " "))
+	asset := storage.Asset{
+		ObjectType:      "os",
+		Name:            hostname,
+		IdentityKey:     hostname,
+		OS:              strings.TrimSpace(inventory.Distro),
+		Version:         version,
+		Labels:          map[string]string{"kernel": inventory.Kernel, "arch": inventory.Arch, "source": "os"},
+		LastExecutionID: request.ExecutionID,
+		LastSeenAt:      now,
+		CreatedAt:       now,
+		UpdatedAt:       now,
+	}
+	return true, h.Storage.UpsertAsset(ctx, asset)
 }
 
 // ParseInventory normalizes hostname, /etc/os-release, kernel and arch.

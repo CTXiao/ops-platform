@@ -3,13 +3,14 @@ status: active
 owner: lead
 scope: workspace/project/core/api
 enforced_by: review
-updated: 2026-12-22
+updated: 2026-12-23
 -->
 # RESTful 接口
 
 - 路径必须是 `/api/v1/<资源复数>`；资源用名词，禁止 `getXxx`、`doXxx`、`createXxx` 之类动词段。
 - 动作由 HTTP 方法表达：`GET` 读、`POST` 创建、`PUT`/`PATCH` 整体或部分更新、`DELETE` 删除；禁止用 `GET` 改状态。
 - 子资源只嵌套一层：`/executions/{id}/events`；禁止三层以上嵌套，跨资源关系用查询参数。
+- 对象只读接口：`GET /objects` 支持 `type`、`limit`、`cursor`，返回 `items` 与 `next_cursor`；`GET /objects/{id}` 返回对象与其关联，未知对象返回 `object.not_found`。
 - 集合 `GET` 必须支持分页参数 `limit`、`cursor`，返回 `items` 与 `next_cursor`；不返回裸数组。
 - 创建成功返回 `201` 与资源体；异步创建返回 `202` 与资源体，资源体必须含 `id` 与 `status`。
 - 更新返回 `200` 与资源体；删除成功返回 `204` 无体。

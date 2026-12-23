@@ -15,6 +15,7 @@ import (
 	"time"
 
 	capapi "ops-platform/platform/core/api/capabilities"
+	"ops-platform/platform/core/api/storage"
 )
 
 // CapabilityInventory is the MySQL inventory capability ID.
@@ -116,11 +117,16 @@ type Inventory struct {
 
 // InventoryHandler runs mysql --batch queries and mysqladmin status.
 type InventoryHandler struct {
-	Runner Runner
+	Runner  Runner
+	Storage storage.Store
 }
 
-func NewInventoryHandler(runner Runner) *InventoryHandler {
-	return &InventoryHandler{Runner: runner}
+func NewInventoryHandler(runner Runner, objectStore ...storage.Store) *InventoryHandler {
+	handler := &InventoryHandler{Runner: runner}
+	if len(objectStore) > 0 {
+		handler.Storage = objectStore[0]
+	}
+	return handler
 }
 
 func (h *InventoryHandler) Handle(ctx context.Context, request capapi.Request) (capapi.Result, error) {
@@ -185,7 +191,40 @@ func (h *InventoryHandler) Handle(ctx context.Context, request capapi.Request) (
 	}
 	request.Report(100, "mysql inventory done")
 	summary := fmt.Sprintf("MySQL %s %s:%d connections=%d max=%d", instance.Version, instance.Host, instance.Port, instance.Connections, instance.MaxConnections)
+	if err := h.persist(ctx, request, instance); err != nil {
+		return capapi.Result{}, fmt.Errorf("mysql inventory persist: %w", err)
+	}
 	return capapi.Result{Output: Inventory{Instances: []Instance{instance}}, Summary: summary, Artifacts: []string{}}, nil
+}
+
+// persist writes the instance object keyed by host:port, per the module rule
+// that a host may carry several instances.
+func (h *InventoryHandler) persist(ctx context.Context, request capapi.Request, instance Instance) error {
+	if h.Storage == nil {
+		return nil
+	}
+	now := time.Now().UTC()
+	if err := h.Storage.UpsertObjectType(ctx, storage.ObjectType{
+		Name:        "mysql",
+		DisplayName: "MySQL 实例",
+		ModuleID:    "service.mysql",
+		Source:      "module",
+		CreatedAt:   now,
+	}); err != nil {
+		return err
+	}
+	return h.Storage.UpsertAsset(ctx, storage.Asset{
+		ObjectType:      "mysql",
+		Name:            instance.InstanceID,
+		IdentityKey:     instance.InstanceID,
+		IP:              instance.Host,
+		Version:         instance.Version,
+		Labels:          map[string]string{"port": strconv.Itoa(instance.Port), "source": "mysql"},
+		LastExecutionID: request.ExecutionID,
+		LastSeenAt:      now,
+		CreatedAt:       now,
+		UpdatedAt:       now,
+	})
 }
 
 func hasCredential() bool {

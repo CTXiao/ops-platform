@@ -10,8 +10,10 @@ import (
 	"os"
 	"os/exec"
 	"strings"
+	"time"
 
 	capapi "ops-platform/platform/core/api/capabilities"
+	"ops-platform/platform/core/api/storage"
 )
 
 // CapabilityInventory is the BMC inventory capability ID.
@@ -65,11 +67,16 @@ type Inventory struct {
 
 // InventoryHandler runs ipmitool mc info, fru print and sdr list.
 type InventoryHandler struct {
-	Runner Runner
+	Runner  Runner
+	Storage storage.Store
 }
 
-func NewInventoryHandler(runner Runner) *InventoryHandler {
-	return &InventoryHandler{Runner: runner}
+func NewInventoryHandler(runner Runner, objectStore ...storage.Store) *InventoryHandler {
+	handler := &InventoryHandler{Runner: runner}
+	if len(objectStore) > 0 {
+		handler.Storage = objectStore[0]
+	}
+	return handler
 }
 
 func (h *InventoryHandler) Handle(ctx context.Context, request capapi.Request) (capapi.Result, error) {
@@ -112,8 +119,54 @@ func (h *InventoryHandler) Handle(ctx context.Context, request capapi.Request) (
 	}
 	inventory := ParseInventory(input.Host, string(mcOutput), string(fruOutput), string(sdrOutput))
 	summary := fmt.Sprintf("BMC %s %s serial=%s sensors=%d", inventory.Manufacturer, inventory.Product, inventory.Serial, len(inventory.Sensors))
+	persisted, err := h.persist(ctx, request, input, inventory)
+	if err != nil {
+		return capapi.Result{}, fmt.Errorf("bmc inventory persist: %w", err)
+	}
+	if !persisted {
+		summary += " (not persisted: missing serial)"
+	}
 	request.Report(100, "bmc inventory done")
 	return capapi.Result{Output: inventory, Summary: summary, Artifacts: []string{}}, nil
+}
+
+// persist writes the server object keyed by its serial so re-collection is
+// idempotent. An empty serial is not an identity, so nothing is written.
+func (h *InventoryHandler) persist(ctx context.Context, request capapi.Request, input Input, inventory Inventory) (bool, error) {
+	if h.Storage == nil {
+		return false, nil
+	}
+	serial := strings.ToLower(strings.TrimSpace(inventory.Serial))
+	if serial == "" {
+		return false, nil
+	}
+	now := time.Now().UTC()
+	if err := h.Storage.UpsertObjectType(ctx, storage.ObjectType{
+		Name:        "server",
+		DisplayName: "服务器",
+		ModuleID:    "server.bmc",
+		Source:      "module",
+		CreatedAt:   now,
+	}); err != nil {
+		return false, err
+	}
+	name := strings.TrimSpace(inventory.Product)
+	if name == "" {
+		name = "server"
+	}
+	asset := storage.Asset{
+		ObjectType:      "server",
+		Name:            name,
+		IdentityKey:     serial,
+		Vendor:          strings.ToLower(strings.TrimSpace(inventory.Manufacturer)),
+		Version:         strings.TrimSpace(inventory.Firmware),
+		Labels:          map[string]string{"bmc_ip": input.Host, "source": "bmc"},
+		LastExecutionID: request.ExecutionID,
+		LastSeenAt:      now,
+		CreatedAt:       now,
+		UpdatedAt:       now,
+	}
+	return true, h.Storage.UpsertAsset(ctx, asset)
 }
 
 func ipmiBaseArgs(input Input) []string {

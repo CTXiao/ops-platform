@@ -15,6 +15,7 @@ import (
 type fakeStore struct {
 	assets       map[string]storage.Asset
 	associations map[string]storage.Association
+	upserted     []storage.Asset
 }
 
 func newFakeStore() *fakeStore {
@@ -28,6 +29,10 @@ func (f *fakeStore) GetObjectType(context.Context, string) (*storage.ObjectType,
 func (f *fakeStore) ListObjectTypes(context.Context) ([]storage.ObjectType, error) { return nil, nil }
 func (f *fakeStore) DeleteObjectType(context.Context, string) error                { return nil }
 func (f *fakeStore) UpsertAsset(_ context.Context, value storage.Asset) error {
+	if value.IdentityKey != "" && value.ID == "" {
+		value.ID = "asset-" + value.IdentityKey
+	}
+	f.upserted = append(f.upserted, value)
 	f.assets[value.ID] = value
 	return nil
 }

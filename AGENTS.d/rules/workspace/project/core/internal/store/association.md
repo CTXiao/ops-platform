@@ -3,7 +3,7 @@ status: active
 owner: lead
 scope: workspace/project/core/internal/store
 enforced_by: review
-updated: 2026-12-22
+updated: 2026-12-23
 -->
 # 对象与关系注册表
 
@@ -11,6 +11,7 @@ updated: 2026-12-22
 - 类型注册表登记：类型名、所属家族、拥有模块、可采集字段来源；组织与位置是独立资产，不做字符串属性。
 - 关系注册表登记：`source_type`、`target_type`、语义、家族、基数、归属约束、发现顺序；缺一不登记。
 - 基数与归属约束必须写入校验：声明“仅属一个”的边，出现第二个 owner 即拒绝。
+- 对象身份由所属能力声明；asset 以 (object_type, identity_key) 唯一，关系两端只能是已入库对象。
 - 禁止冗余边：两端已存在 ≤2 跳路径时拒绝登记；禁止跨家族抄近路，只能经登记锚点相连。
 - 关系只有一种形态：有向边 `source → target`；语义由类型对与注册表决定，禁止自由 `kind` 字符串。
 - 表结构只允许 `asset` 与 `association` 两张对象相关表；禁止新增关系表、实例表或图存储。

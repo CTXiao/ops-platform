@@ -86,6 +86,7 @@ CREATE TABLE IF NOT EXISTS asset (
   id TEXT PRIMARY KEY,
   object_type TEXT NOT NULL REFERENCES object_type(name),
   name TEXT NOT NULL,
+  identity_key TEXT,
   ip TEXT,
   cluster_id TEXT,
   namespace TEXT,
@@ -96,10 +97,13 @@ CREATE TABLE IF NOT EXISTS asset (
   os TEXT,
   version TEXT,
   labels_json TEXT,
+  last_execution_id TEXT,
+  last_seen_at TEXT,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_asset_type ON asset(object_type);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_asset_identity ON asset(object_type, identity_key) WHERE identity_key IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_asset_ip ON asset(ip);
 CREATE INDEX IF NOT EXISTS idx_asset_cluster ON asset(cluster_id);
 CREATE INDEX IF NOT EXISTS idx_asset_order ON asset(order_id);

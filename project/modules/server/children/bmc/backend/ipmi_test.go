@@ -99,6 +99,64 @@ func TestInventoryHandleUsesRunnerAndParses(t *testing.T) {
 	}
 }
 
+func TestInventoryPersistsByIdentity(t *testing.T) {
+	t.Setenv("IPMI_PASSWORD", "secret")
+	runner := &fakeRunner{outputs: map[string]string{
+		"mc info":   mcInfo,
+		"fru print": fruPrint,
+		"sdr list":  sdrList,
+	}}
+	objectStore := newFakeStore()
+	handler := NewInventoryHandler(runner, objectStore)
+	input := json.RawMessage(`{"host":"10.0.0.1","username":"admin","interface":"lanplus"}`)
+	for _, executionID := range []string{"exec-1", "exec-2"} {
+		if _, err := handler.Handle(context.Background(), capapi.Request{
+			ExecutionID: executionID,
+			Input:       input,
+			Timeout:     5 * time.Second,
+		}); err != nil {
+			t.Fatalf("Handle %s: %v", executionID, err)
+		}
+	}
+	if len(objectStore.upserted) != 2 {
+		t.Fatalf("upsert calls = %d, want 2", len(objectStore.upserted))
+	}
+	first, second := objectStore.upserted[0], objectStore.upserted[1]
+	if first.ObjectType != "server" || first.IdentityKey != "mc123" {
+		t.Fatalf("unexpected identity: %+v", first)
+	}
+	if first.ID != second.ID || len(objectStore.assets) != 1 {
+		t.Fatalf("repeat collection must update one asset, got %d", len(objectStore.assets))
+	}
+	if second.LastExecutionID != "exec-2" {
+		t.Fatalf("last execution = %q", second.LastExecutionID)
+	}
+}
+
+func TestInventoryWithoutSerialDoesNotPersist(t *testing.T) {
+	t.Setenv("IPMI_PASSWORD", "secret")
+	runner := &fakeRunner{outputs: map[string]string{
+		"mc info":   "Manufacturer Name : Dell Inc.\n",
+		"fru print": "",
+		"sdr list":  "",
+	}}
+	objectStore := newFakeStore()
+	handler := NewInventoryHandler(runner, objectStore)
+	result, err := handler.Handle(context.Background(), capapi.Request{
+		ExecutionID: "exec-1",
+		Input:       json.RawMessage(`{"host":"10.0.0.1"}`),
+	})
+	if err != nil {
+		t.Fatalf("Handle: %v", err)
+	}
+	if len(objectStore.upserted) != 0 {
+		t.Fatalf("empty serial must not persist, got %d", len(objectStore.upserted))
+	}
+	if !strings.Contains(result.Summary, "not persisted") {
+		t.Fatalf("summary must disclose missing identity: %q", result.Summary)
+	}
+}
+
 func TestInventoryRequiresPasswordEnv(t *testing.T) {
 	t.Setenv("IPMI_PASSWORD", "")
 	handler := NewInventoryHandler(&fakeRunner{})

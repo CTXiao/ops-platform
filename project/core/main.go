@@ -199,7 +199,7 @@ func runServe(args []string) {
 
 	server := &http.Server{
 		Addr:              *addr,
-		Handler:           api.NewRouter(engine, tree, *webDir, auth, api.WithLogging(logger, logStoreOf(sink)), api.WithVersion(platformVersion(*treeRoot))),
+		Handler:           api.NewRouter(engine, tree, *webDir, auth, api.WithStorage(objectStore), api.WithLogging(logger, logStoreOf(sink)), api.WithVersion(platformVersion(*treeRoot))),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
