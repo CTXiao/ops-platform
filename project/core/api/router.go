@@ -62,6 +62,7 @@ func NewRouter(engine *runtime.Engine, registry *registry.Registry, webDir strin
 	mux.HandleFunc("GET /healthz", server.health)
 	mux.HandleFunc("GET /api/v1/capabilities", server.capabilities)
 	mux.HandleFunc("GET /api/v1/objects", server.listObjects)
+	mux.HandleFunc("POST /api/v1/objects", server.createObject)
 	mux.HandleFunc("GET /api/v1/objects/{id}", server.getObject)
 	mux.HandleFunc("GET /api/v1/objects/{id}/timeline", server.objectTimeline)
 	mux.HandleFunc("GET /api/v1/object-types", server.objectTypes)

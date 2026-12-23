@@ -1,6 +1,7 @@
 package api
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"io"
@@ -178,5 +179,71 @@ func TestObjectTimelineEndpoint(t *testing.T) {
 	handler.ServeHTTP(missing, httptest.NewRequest(http.MethodGet, "/api/v1/objects/missing/timeline", nil))
 	if missing.Code != http.StatusNotFound {
 		t.Fatalf("missing timeline status = %d", missing.Code)
+	}
+}
+
+func TestCreateObjectIsIdempotent(t *testing.T) {
+	ctx := context.Background()
+	memory := store.NewMemoryStore()
+	if err := memory.UpsertObjectType(ctx, storage.ObjectType{Name: "server", DisplayName: "服务器", CreatedAt: time.Now().UTC()}); err != nil {
+		t.Fatalf("UpsertObjectType: %v", err)
+	}
+	reg := &registry.Registry{
+		Nodes: map[string]*registry.Node{
+			"modules/server": {ID: "server", ObjectTypes: []registry.ObjectTypeRef{{Name: "server"}}},
+		},
+		Capabilities: map[string]*registry.Feature{},
+	}
+	handler := NewRouter(runtime.NewEngine(), reg, t.TempDir(), AuthConfig{Bypass: true}, WithStorage(memory))
+
+	post := func(body string) *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/v1/objects", bytes.NewBufferString(body)))
+		return rec
+	}
+	first := post(`{"object_type":"server","identity_key":"SN-9","name":"r740"}`)
+	if first.Code != http.StatusCreated {
+		t.Fatalf("create status = %d, body = %s", first.Code, first.Body.String())
+	}
+	var firstBody struct {
+		Asset storage.Asset `json:"asset"`
+	}
+	if err := json.Unmarshal(first.Body.Bytes(), &firstBody); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if firstBody.Asset.ID == "" || firstBody.Asset.IdentityKey != "sn-9" {
+		t.Fatalf("unexpected asset: %+v", firstBody.Asset)
+	}
+	second := post(`{"object_type":"server","identity_key":"SN-9","name":"r740-renamed"}`)
+	var secondBody struct {
+		Asset storage.Asset `json:"asset"`
+	}
+	if err := json.Unmarshal(second.Body.Bytes(), &secondBody); err != nil {
+		t.Fatalf("decode second: %v", err)
+	}
+	if secondBody.Asset.ID != firstBody.Asset.ID {
+		t.Fatalf("id changed: %q vs %q", firstBody.Asset.ID, secondBody.Asset.ID)
+	}
+	if secondBody.Asset.Name != "r740-renamed" {
+		t.Fatalf("name not updated: %+v", secondBody.Asset)
+	}
+
+	unknown := post(`{"object_type":"ghost","identity_key":"x"}`)
+	if unknown.Code != http.StatusBadRequest {
+		t.Fatalf("unknown type status = %d", unknown.Code)
+	}
+	var unknownBody struct {
+		Code string `json:"code"`
+	}
+	if err := json.Unmarshal(unknown.Body.Bytes(), &unknownBody); err != nil {
+		t.Fatalf("decode unknown: %v", err)
+	}
+	if unknownBody.Code != "object.type_unknown" {
+		t.Fatalf("unknown code = %q", unknownBody.Code)
+	}
+
+	empty := post(`{"object_type":"server"}`)
+	if empty.Code != http.StatusBadRequest {
+		t.Fatalf("empty identity status = %d", empty.Code)
 	}
 }

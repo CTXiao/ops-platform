@@ -1,11 +1,13 @@
 package api
 
 import (
+	"encoding/json"
 	"errors"
 	"net/http"
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	apierrors "ops-platform/platform/core/api/errors"
 	"ops-platform/platform/core/api/storage"
@@ -60,6 +62,88 @@ func (s *Server) listObjects(w http.ResponseWriter, r *http.Request) {
 		nextCursor = assets[end-1].ID
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"items": assets[start:end], "next_cursor": nextCursor})
+}
+
+type createObjectRequest struct {
+	ObjectType  string            `json:"object_type"`
+	IdentityKey string            `json:"identity_key"`
+	Name        string            `json:"name"`
+	IP          string            `json:"ip"`
+	Vendor      string            `json:"vendor"`
+	OS          string            `json:"os"`
+	Version     string            `json:"version"`
+	Labels      map[string]string `json:"labels"`
+}
+
+// createObject is the single write entry for managed objects. The type must
+// already be declared by a manifest, and identity_key drives idempotency.
+func (s *Server) createObject(w http.ResponseWriter, r *http.Request) {
+	if s.Storage == nil {
+		writeError(w, apierrors.Internal, "storage is not configured")
+		return
+	}
+	var request createObjectRequest
+	if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
+		writeError(w, apierrors.InvalidBody, "invalid JSON body")
+		return
+	}
+	objectType := strings.TrimSpace(request.ObjectType)
+	if objectType == "" {
+		writeError(w, apierrors.InvalidBody, "object_type is required")
+		return
+	}
+	if !s.declaredObjectType(objectType) {
+		writeError(w, apierrors.ObjectTypeUnknown, "object type is not declared: "+objectType)
+		return
+	}
+	identity := strings.TrimSpace(request.IdentityKey)
+	if identity == "" {
+		writeError(w, apierrors.InvalidBody, "identity_key is required")
+		return
+	}
+	now := time.Now().UTC()
+	name := strings.TrimSpace(request.Name)
+	if name == "" {
+		name = identity
+	}
+	asset := storage.Asset{
+		ObjectType:  objectType,
+		IdentityKey: identity,
+		Name:        name,
+		IP:          strings.TrimSpace(request.IP),
+		Vendor:      strings.TrimSpace(request.Vendor),
+		OS:          strings.TrimSpace(request.OS),
+		Version:     strings.TrimSpace(request.Version),
+		Labels:      request.Labels,
+		CreatedAt:   now,
+		UpdatedAt:   now,
+	}
+	if err := s.Storage.UpsertAsset(r.Context(), asset); err != nil {
+		writeError(w, apierrors.Internal, err.Error())
+		return
+	}
+	stored := asset
+	assets, err := s.Storage.ListAssets(r.Context(), objectType)
+	if err == nil {
+		for _, item := range assets {
+			if strings.EqualFold(item.IdentityKey, identity) {
+				stored = item
+				break
+			}
+		}
+	}
+	writeJSON(w, http.StatusCreated, map[string]any{"asset": stored})
+}
+
+func (s *Server) declaredObjectType(name string) bool {
+	for _, node := range s.Registry.Nodes {
+		for _, objectType := range node.ObjectTypes {
+			if objectType.Name == name {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // getObject returns one object with its registered associations.
