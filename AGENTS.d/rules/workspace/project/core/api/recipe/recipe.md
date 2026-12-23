@@ -16,3 +16,4 @@ updated: 2026-12-23
 - 未声明 `entries.commands` 的模块不得加载配方；声明后每个文件必须对应本模块能力。
 - 加载发生在启动时，读模块目录，不 embed；改配方不需重编二进制。
 - 每一步的原始输出必须经 ArtifactSink 落盘并登记 artifact；落盘失败即步骤失败，不允许无证据继续。
+- 解析器固定为 kv、env、text、table、json；table 除 rows/count 外必须暴露首行字段，供 emit 模板直接引用。

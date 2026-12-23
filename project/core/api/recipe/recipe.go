@@ -127,11 +127,11 @@ func (r *Recipe) Validate() error {
 			return fmt.Errorf("step %q: run is empty", step.ID)
 		}
 		switch step.Parse {
-		case "", "kv", "table", "json":
+		case "", "kv", "env", "text", "table", "json":
 		default:
 			return fmt.Errorf("step %q: parse must be kv, table or json", step.ID)
 		}
-		if step.Parse == "table" && (strings.TrimSpace(step.Separator) == "" || len(step.Columns) == 0) {
+		if step.Parse == "table" && (step.Separator == "" || len(step.Columns) == 0) {
 			return fmt.Errorf("step %q: table parse needs separator and columns", step.ID)
 		}
 		for _, drop := range step.Drop {
@@ -386,6 +386,27 @@ func parseStep(step Step, raw string) (map[string]any, error) {
 			values[strings.ReplaceAll(key, " ", "_")] = value
 		}
 		return values, nil
+	case "env":
+		values := map[string]any{}
+		for _, line := range lines {
+			trimmed := strings.TrimSpace(line)
+			if trimmed == "" || strings.HasPrefix(trimmed, "#") {
+				continue
+			}
+			key, value, ok := strings.Cut(trimmed, "=")
+			if !ok {
+				continue
+			}
+			key = strings.ToLower(strings.TrimSpace(key))
+			value = strings.Trim(strings.TrimSpace(value), "\"'")
+			if key == "" {
+				continue
+			}
+			values[key] = value
+		}
+		return values, nil
+	case "text":
+		return map[string]any{"value": strings.TrimSpace(raw)}, nil
 	case "table":
 		rows := make([]map[string]any, 0, len(lines))
 		for _, line := range lines {
@@ -414,7 +435,13 @@ func parseStep(step Step, raw string) (map[string]any, error) {
 			}
 			rows = append(rows, row)
 		}
-		return map[string]any{"rows": rows, "count": len(rows)}, nil
+		result := map[string]any{"rows": rows, "count": len(rows)}
+		if len(rows) > 0 {
+			for key, value := range rows[0] {
+				result[key] = value
+			}
+		}
+		return result, nil
 	case "json":
 		var value map[string]any
 		if err := json.Unmarshal([]byte(raw), &value); err != nil {

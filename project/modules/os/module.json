@@ -18,8 +18,9 @@
     "models": [],
     "os_versions": []
   },
-  "entries": { "backend": "backend/register.go", "docs": "docs" },
+  "entries": { "backend": "backend/register.go", "commands": "commands", "docs": "docs" },
   "children": [],
+  "extension": { "recipe_capabilities": ["os.inventory"] },
   "relations": [
     {
       "source_type": "os",

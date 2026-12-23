@@ -34,11 +34,15 @@
   },
   "entries": {
     "backend": "backend/register.go",
+    "commands": "commands",
     "frontend": "frontend/index.md",
     "db": "db/schema.sql"
   },
   "children": [],
   "extension": {
+    "recipe_capabilities": [
+      "service.mysql.inventory"
+    ],
     "service_type": [
       "mysql"
     ],

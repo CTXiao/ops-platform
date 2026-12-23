@@ -1,0 +1,35 @@
+spec: recipe/v1
+id: os.inventory
+version: 1
+steps:
+  - id: host
+    title: 读取主机名
+    run: hostname
+    parse: text
+  - id: release
+    title: 读取 os-release
+    run: cat /etc/os-release
+    parse: env
+  - id: kernel
+    title: 读取内核
+    run: uname -r
+    parse: text
+  - id: arch
+    title: 读取架构
+    run: uname -m
+    parse: text
+emit:
+  object_type: os
+  display_name: 操作系统
+  module_id: os
+  identity:
+    - "{{ steps.host.value }}"
+  fields:
+    name: "{{ steps.host.value }}"
+    os: "{{ steps.release.name }}"
+    version: "{{ steps.release.version_id }}"
+    labels.kernel: "{{ steps.kernel.value }}"
+    labels.arch: "{{ steps.arch.value }}"
+  summary: "OS {{ steps.release.name }} {{ steps.release.version_id }} kernel={{ steps.kernel.value }}"
+extension:
+  note: os-release 按 KEY=VALUE 解析，键统一小写
