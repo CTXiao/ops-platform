@@ -5,10 +5,12 @@ import type {
   Capability,
   Execution,
   ExecutionEvent,
+  ModuleInfo,
   ObjectDetail,
   ObjectTypeRef,
   RelationRef,
-  TimelineEntry
+  TimelineEntry,
+  WorkflowInfo
 } from "../types";
 
 export interface ExecutionSubscription {
@@ -26,6 +28,14 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export async function fetchCapabilities(): Promise<Capability[]> {
   return (await request<{ items: Capability[] }>("/api/v1/capabilities")).items;
+}
+
+export async function fetchModules(): Promise<ModuleInfo[]> {
+  return (await request<{ items: ModuleInfo[] }>("/api/v1/modules")).items;
+}
+
+export async function fetchWorkflows(): Promise<WorkflowInfo[]> {
+  return (await request<{ items: WorkflowInfo[] }>("/api/v1/workflows")).items;
 }
 
 export async function createExecution(type: string, title: string): Promise<Execution> {

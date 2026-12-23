@@ -192,3 +192,37 @@ export interface ArtifactInfo {
   bytes: number;
   created_at: string;
 }
+
+export interface ModuleInfo {
+  id: string;
+  type: string;
+  title: string;
+  parent: string;
+  children: string[];
+  entries: Record<string, string>;
+}
+
+export interface WorkflowInput {
+  name: string;
+  type?: string;
+  required?: boolean;
+}
+
+export interface WorkflowStep {
+  id: string;
+  title: string;
+  capability: string;
+  mode?: string;
+  depends_on?: string[];
+  confirm?: boolean;
+  destructive?: boolean;
+  outputs?: string[];
+}
+
+export interface WorkflowInfo {
+  id: string;
+  title: string;
+  module: string;
+  inputs: WorkflowInput[];
+  steps: WorkflowStep[];
+}

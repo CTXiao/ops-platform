@@ -1,5 +1,5 @@
 <!--
-status: accepted
+status: doing
 owner: lead
 batch: B49
 labels: frontend,shell,console,ui
@@ -324,7 +324,7 @@ design: —
     {
       "title": "组件库 spike 与 ui 包装层",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -333,7 +333,7 @@ design: —
     {
       "title": "壳、导航、状态与 URL",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -342,7 +342,7 @@ design: —
     {
       "title": "阶段首页 S0-S3",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -351,7 +351,7 @@ design: —
     {
       "title": "视角、维度矩阵与深度/广度",
       "owner": "dev",
-      "status": "open",
+      "status": "doing",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -360,7 +360,7 @@ design: —
     {
       "title": "对象地图与检查器",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -369,7 +369,7 @@ design: —
     {
       "title": "执行叠加与发现重放",
       "owner": "dev",
-      "status": "open",
+      "status": "doing",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -378,7 +378,7 @@ design: —
     {
       "title": "验证与门禁",
       "owner": "review",
-      "status": "open",
+      "status": "doing",
       "hat": "review",
       "action": "verify",
       "target": "project",
