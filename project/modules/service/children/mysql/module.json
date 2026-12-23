@@ -15,6 +15,13 @@
   "provides": {
     "capabilities": [
       "service.mysql.inventory"
+    ],
+    "object_types": [
+      {
+        "name": "mysql",
+        "display_name": "MySQL 实例",
+        "identity": "host_port"
+      }
     ]
   },
   "compatibility": {

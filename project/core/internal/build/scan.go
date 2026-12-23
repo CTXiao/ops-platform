@@ -93,6 +93,7 @@ func scan(root string, packaged bool) (*Plan, error) {
 		}
 	}
 	errs = append(errs, validateRelations(plan)...)
+	errs = append(errs, validateRegistry(plan)...)
 
 	for capability, owners := range plan.Capabilities {
 		sort.Strings(owners)
@@ -230,6 +231,9 @@ func decodeModule(root, file string, packaged bool) (*Module, error) {
 	}
 	if recipeErr := validateRecipes(&module); recipeErr != nil {
 		return nil, recipeErr
+	}
+	if registryErr := validateModuleRegistry(&module); registryErr != nil {
+		return nil, registryErr
 	}
 	seen := map[string]bool{}
 	for _, child := range module.Children {

@@ -25,6 +25,25 @@ type Feature struct {
 	Workflow             string   `json:"workflow"`
 }
 
+// ObjectTypeRef is one declared managed object kind.
+type ObjectTypeRef struct {
+	Name        string `json:"name"`
+	DisplayName string `json:"display_name"`
+	Identity    string `json:"identity"`
+	ModuleID    string `json:"module_id"`
+}
+
+// RelationRef is one declared edge between object types.
+type RelationRef struct {
+	SourceType  string `json:"source_type"`
+	TargetType  string `json:"target_type"`
+	Semantics   string `json:"semantics"`
+	Cardinality string `json:"cardinality"`
+	Scenario    string `json:"scenario,omitempty"`
+	Order       int    `json:"order,omitempty"`
+	ModuleID    string `json:"module_id"`
+}
+
 type Node struct {
 	SchemaVersion     string                  `json:"schema_version"`
 	ID                string                  `json:"id"`
@@ -47,6 +66,8 @@ type Node struct {
 	Compatibility     map[string]any          `json:"compatibility,omitempty"`
 	Extension         map[string]any          `json:"extension,omitempty"`
 	Children          []string                `json:"children,omitempty"`
+	ObjectTypes       []ObjectTypeRef         `json:"object_types,omitempty"`
+	Relations         []RelationRef           `json:"relations,omitempty"`
 }
 
 // moduleManifest is the V5 module.json contract. Only fields the loader
@@ -64,10 +85,29 @@ type moduleManifest struct {
 	Entries       map[string]string `json:"entries"`
 	Children      []string          `json:"children"`
 	Extension     map[string]any    `json:"extension"`
+	Relations     []moduleRelation  `json:"relations"`
 }
 
 type moduleProvides struct {
-	Capabilities []string `json:"capabilities"`
+	Capabilities []string           `json:"capabilities"`
+	ObjectTypes  []moduleObjectType `json:"object_types"`
+}
+
+type moduleObjectType struct {
+	Name        string `json:"name"`
+	DisplayName string `json:"display_name"`
+	Identity    string `json:"identity"`
+}
+
+type moduleRelation struct {
+	SourceType  string `json:"source_type"`
+	TargetType  string `json:"target_type"`
+	Semantics   string `json:"semantics"`
+	Cardinality string `json:"cardinality"`
+	Discovery   *struct {
+		Scenario string `json:"scenario"`
+		Order    int    `json:"order"`
+	} `json:"discovery"`
 }
 
 type Registry struct {
@@ -160,6 +200,28 @@ func Load(root string) (*Registry, error) {
 					Mode:     "async",
 					Progress: "step",
 				})
+			}
+			for _, objectType := range manifest.Provides.ObjectTypes {
+				node.ObjectTypes = append(node.ObjectTypes, ObjectTypeRef{
+					Name:        objectType.Name,
+					DisplayName: objectType.DisplayName,
+					Identity:    objectType.Identity,
+					ModuleID:    manifest.ID,
+				})
+			}
+			for _, relation := range manifest.Relations {
+				ref := RelationRef{
+					SourceType:  relation.SourceType,
+					TargetType:  relation.TargetType,
+					Semantics:   relation.Semantics,
+					Cardinality: relation.Cardinality,
+					ModuleID:    manifest.ID,
+				}
+				if relation.Discovery != nil {
+					ref.Scenario = relation.Discovery.Scenario
+					ref.Order = relation.Discovery.Order
+				}
+				node.Relations = append(node.Relations, ref)
 			}
 			node.Path, err = modulePath(absRoot, dir)
 			if err != nil {

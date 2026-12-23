@@ -89,3 +89,51 @@ func TestObjectEndpoints(t *testing.T) {
 		t.Fatalf("bad limit status = %d", badRec.Code)
 	}
 }
+
+func TestRegistryEndpoints(t *testing.T) {
+	reg := &registry.Registry{
+		Nodes: map[string]*registry.Node{
+			"modules/server": {
+				ID: "server",
+				ObjectTypes: []registry.ObjectTypeRef{
+					{Name: "server", DisplayName: "服务器", Identity: "serial", ModuleID: "server"},
+				},
+				Relations: []registry.RelationRef{
+					{SourceType: "server", TargetType: "os", Semantics: "runs", Cardinality: "one_to_one", Scenario: "server-bmc", Order: 1, ModuleID: "server"},
+				},
+			},
+		},
+		Capabilities: map[string]*registry.Feature{},
+	}
+	handler := NewRouter(runtime.NewEngine(), reg, t.TempDir(), AuthConfig{Bypass: true})
+
+	typesRec := httptest.NewRecorder()
+	handler.ServeHTTP(typesRec, httptest.NewRequest(http.MethodGet, "/api/v1/object-types", nil))
+	if typesRec.Code != http.StatusOK {
+		t.Fatalf("object-types status = %d", typesRec.Code)
+	}
+	var typesBody struct {
+		Items []registry.ObjectTypeRef `json:"items"`
+	}
+	if err := json.Unmarshal(typesRec.Body.Bytes(), &typesBody); err != nil {
+		t.Fatalf("decode object-types: %v", err)
+	}
+	if len(typesBody.Items) != 1 || typesBody.Items[0].Identity != "serial" {
+		t.Fatalf("unexpected object types: %+v", typesBody.Items)
+	}
+
+	relationsRec := httptest.NewRecorder()
+	handler.ServeHTTP(relationsRec, httptest.NewRequest(http.MethodGet, "/api/v1/relations", nil))
+	if relationsRec.Code != http.StatusOK {
+		t.Fatalf("relations status = %d", relationsRec.Code)
+	}
+	var relationsBody struct {
+		Items []registry.RelationRef `json:"items"`
+	}
+	if err := json.Unmarshal(relationsRec.Body.Bytes(), &relationsBody); err != nil {
+		t.Fatalf("decode relations: %v", err)
+	}
+	if len(relationsBody.Items) != 1 || relationsBody.Items[0].Order != 1 {
+		t.Fatalf("unexpected relations: %+v", relationsBody.Items)
+	}
+}

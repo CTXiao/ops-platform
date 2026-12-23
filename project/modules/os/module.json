@@ -6,7 +6,12 @@
   "display_name": "操作系统",
   "parent": null,
   "depends_on": { "modules": [], "contracts": [], "platform": ">=1.0.0" },
-  "provides": { "capabilities": ["os.inventory"] },
+  "provides": {
+    "capabilities": ["os.inventory"],
+    "object_types": [
+      { "name": "os", "display_name": "操作系统", "identity": "hostname" }
+    ]
+  },
   "compatibility": {
     "object_types": ["os"],
     "vendors": ["centos", "ubuntu", "kylin", "openeuler", "debian", "redhat"],
@@ -14,5 +19,14 @@
     "os_versions": []
   },
   "entries": { "backend": "backend/register.go", "docs": "docs" },
-  "children": []
+  "children": [],
+  "relations": [
+    {
+      "source_type": "os",
+      "target_type": "server",
+      "semantics": "runs_on",
+      "cardinality": "one_to_one",
+      "discovery": { "scenario": "server-os", "order": 1 }
+    }
+  ]
 }

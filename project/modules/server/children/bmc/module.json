@@ -16,6 +16,13 @@
     "capabilities": [
       "server.bmc.inventory",
       "server.bmc.associate"
+    ],
+    "object_types": [
+      {
+        "name": "server",
+        "display_name": "服务器",
+        "identity": "serial"
+      }
     ]
   },
   "compatibility": {

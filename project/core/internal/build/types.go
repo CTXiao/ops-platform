@@ -38,7 +38,30 @@ type DependsOn struct {
 // Provides lists capability IDs. A group declares contracts; an adapter
 // lists the implementations it supplies.
 type Provides struct {
-	Capabilities []string `json:"capabilities"`
+	Capabilities []string         `json:"capabilities"`
+	ObjectTypes  []ObjectTypeDecl `json:"object_types,omitempty"`
+}
+
+// ObjectTypeDecl is one managed object kind declared by a module.
+type ObjectTypeDecl struct {
+	Name        string `json:"name"`
+	DisplayName string `json:"display_name"`
+	Identity    string `json:"identity"`
+}
+
+// RelationDecl is one declared edge between two object types.
+type RelationDecl struct {
+	SourceType  string         `json:"source_type"`
+	TargetType  string         `json:"target_type"`
+	Semantics   string         `json:"semantics"`
+	Cardinality string         `json:"cardinality"`
+	Discovery   *DiscoveryDecl `json:"discovery,omitempty"`
+}
+
+// DiscoveryDecl places one declared edge in a scenario order.
+type DiscoveryDecl struct {
+	Scenario string `json:"scenario"`
+	Order    int    `json:"order"`
 }
 
 // Compatibility narrows where a module may be used.
@@ -61,6 +84,7 @@ type Module struct {
 	Provides      Provides          `json:"provides"`
 	Compatibility Compatibility     `json:"compatibility"`
 	Entries       map[string]string `json:"entries"`
+	Relations     []RelationDecl    `json:"relations,omitempty"`
 	// Packaged marks a single-directory product: backend/api source is compiled
 	// into the binary, so only runtime assets must exist on disk.
 	Packaged  bool                       `json:"packaged,omitempty"`

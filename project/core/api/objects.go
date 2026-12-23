@@ -3,11 +3,13 @@ package api
 import (
 	"errors"
 	"net/http"
+	"sort"
 	"strconv"
 	"strings"
 
 	apierrors "ops-platform/platform/core/api/errors"
 	"ops-platform/platform/core/api/storage"
+	"ops-platform/platform/core/internal/registry"
 )
 
 const (
@@ -82,4 +84,32 @@ func (s *Server) getObject(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"asset": asset, "associations": associations})
+}
+
+// objectTypes lists the declarations loaded from module manifests.
+func (s *Server) objectTypes(w http.ResponseWriter, _ *http.Request) {
+	items := []registry.ObjectTypeRef{}
+	for _, node := range s.Registry.Nodes {
+		items = append(items, node.ObjectTypes...)
+	}
+	sort.Slice(items, func(i, j int) bool { return items[i].Name < items[j].Name })
+	writeJSON(w, http.StatusOK, map[string]any{"items": items})
+}
+
+// relations lists the declared edges, including their discovery placement.
+func (s *Server) relations(w http.ResponseWriter, _ *http.Request) {
+	items := []registry.RelationRef{}
+	for _, node := range s.Registry.Nodes {
+		items = append(items, node.Relations...)
+	}
+	sort.Slice(items, func(i, j int) bool {
+		if items[i].SourceType != items[j].SourceType {
+			return items[i].SourceType < items[j].SourceType
+		}
+		if items[i].TargetType != items[j].TargetType {
+			return items[i].TargetType < items[j].TargetType
+		}
+		return items[i].Semantics < items[j].Semantics
+	})
+	writeJSON(w, http.StatusOK, map[string]any{"items": items})
 }

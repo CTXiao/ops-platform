@@ -42,6 +42,26 @@ func (m moduleDirs) Dir(moduleID string) (string, error) {
 	return "", fmt.Errorf("module %s is not in the tree", moduleID)
 }
 
+// syncObjectTypes makes the manifest the only source of object types: every
+// declared type exists in the registry table before any capability runs.
+func syncObjectTypes(objectStore storage.Store, tree *registry.Registry) error {
+	now := time.Now().UTC()
+	for _, node := range tree.Nodes {
+		for _, objectType := range node.ObjectTypes {
+			if err := objectStore.UpsertObjectType(context.Background(), storage.ObjectType{
+				Name:        objectType.Name,
+				DisplayName: objectType.DisplayName,
+				ModuleID:    node.ID,
+				Source:      "manifest",
+				CreatedAt:   now,
+			}); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
 func main() {
 	if len(os.Args) > 1 {
 		switch os.Args[1] {
@@ -177,6 +197,9 @@ func runServe(args []string) {
 		for _, node := range tree.Nodes {
 			enabledModules[node.ID] = true
 		}
+	}
+	if syncErr := syncObjectTypes(objectStore, tree); syncErr != nil {
+		log.Fatalf("sync object types: %v", syncErr)
 	}
 	if registerErr := launcher.RegisterEnabled(capapi.Deps{Storage: objectStore, Modules: moduleDirs{root: *treeRoot, tree: tree}}, enabledModules, caps); registerErr != nil {
 		log.Fatalf("register capabilities: %v", registerErr)
