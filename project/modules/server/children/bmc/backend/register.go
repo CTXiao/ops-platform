@@ -11,7 +11,7 @@ const CapabilityInventory = "server.bmc.inventory"
 // Register registers the BMC capabilities provided by this module. Inventory
 // is a declarative recipe executed by the kernel; associate stays native.
 func Register(deps capapi.Deps, registry capapi.Registry) error {
-	handler, err := recipe.New(deps.Modules, "server.bmc", "commands/inventory.yaml", deps.Storage)
+	handler, err := recipe.New(deps.Modules, "server.bmc", "commands/inventory.yaml", deps.Storage, recipe.WithArtifacts(deps.Artifacts))
 	if err != nil {
 		return err
 	}

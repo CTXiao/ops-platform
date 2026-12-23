@@ -207,11 +207,17 @@ func WithRunner(runner Runner) Option {
 	return func(h *Handler) { h.runner = runner }
 }
 
+// WithArtifacts records raw step output through the platform sink.
+func WithArtifacts(sink capapi.ArtifactSink) Option {
+	return func(h *Handler) { h.artifacts = sink }
+}
+
 // Handler executes one recipe as a capability.
 type Handler struct {
-	recipe *Recipe
-	runner Runner
-	store  storage.Store
+	recipe    *Recipe
+	runner    Runner
+	store     storage.Store
+	artifacts capapi.ArtifactSink
 }
 
 // New loads a recipe from the module directory and returns its handler.
@@ -271,6 +277,18 @@ func (h *Handler) Handle(ctx context.Context, request capapi.Request) (capapi.Re
 				continue
 			}
 			return capapi.Result{}, classify(runErr)
+		}
+		if h.artifacts != nil {
+			if _, err := h.artifacts.WriteArtifact(ctx, capapi.ArtifactRecord{
+				ExecutionID:  request.ExecutionID,
+				ActionID:     request.ActionID,
+				ModuleID:     request.ModuleID,
+				CapabilityID: request.CapabilityID,
+				Name:         step.ID,
+				Content:      raw,
+			}); err != nil {
+				return capapi.Result{}, fmt.Errorf("artifact: step %s: %w", step.ID, err)
+			}
 		}
 		parsed, parseErr := parseStep(step, string(raw))
 		if parseErr != nil {

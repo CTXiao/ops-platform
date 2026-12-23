@@ -127,6 +127,7 @@ func runServe(args []string) {
 	webDir := flags.String("web", "core/frontend/dist", "path to built frontend")
 	dbPath := flags.String("db", "data/ops-platform.db", "SQLite database path; empty = memory store")
 	schemaPath := flags.String("schema", "core/internal/store/schema/001_init.sql", "SQLite schema path")
+	artifactsDir := flags.String("artifacts-dir", "data/artifacts", "directory for raw action output")
 	authMode := flags.String("auth", "proxy", "authorization mode: proxy (reverse-proxy headers) or off (local dev only)")
 	userHeader := flags.String("auth-user-header", api.DefaultUserHeader, "identity header injected by the reverse proxy")
 	groupsHeader := flags.String("auth-groups-header", api.DefaultGroupsHeader, "group header injected by the reverse proxy")
@@ -222,7 +223,13 @@ func runServe(args []string) {
 	if logSink, ok := sink.(logging.Sink); ok {
 		objectStore = store.NewTimeline(objectStore, logSink)
 	}
-	if registerErr := launcher.RegisterEnabled(capapi.Deps{Storage: objectStore, Modules: moduleDirs{root: *treeRoot, tree: tree}}, enabledModules, caps); registerErr != nil {
+	var artifacts capapi.ArtifactSink
+	if saver, ok := sink.(interface {
+		SaveArtifact(ctx context.Context, artifact store.Artifact) error
+	}); ok {
+		artifacts = &store.ArtifactWriter{Root: *artifactsDir, Store: saver}
+	}
+	if registerErr := launcher.RegisterEnabled(capapi.Deps{Storage: objectStore, Modules: moduleDirs{root: *treeRoot, tree: tree}, Artifacts: artifacts}, enabledModules, caps); registerErr != nil {
 		log.Fatalf("register capabilities: %v", registerErr)
 	}
 	var logWriter io.Writer

@@ -55,8 +55,24 @@ type Registry interface {
 
 // Deps are the platform services injected into module registrars.
 type Deps struct {
-	Storage storage.Store
-	Modules ModuleResolver
+	Storage   storage.Store
+	Modules   ModuleResolver
+	Artifacts ArtifactSink
+}
+
+// ArtifactRecord is one raw output file produced by an action.
+type ArtifactRecord struct {
+	ExecutionID  string
+	ActionID     string
+	ModuleID     string
+	CapabilityID string
+	Name         string
+	Content      []byte
+}
+
+// ArtifactSink persists raw action output without exposing store internals.
+type ArtifactSink interface {
+	WriteArtifact(ctx context.Context, record ArtifactRecord) (string, error)
 }
 
 // ModuleResolver locates a module directory so recipes load from the tree

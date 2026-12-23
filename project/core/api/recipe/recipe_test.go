@@ -102,3 +102,38 @@ func TestRunRequiresDeclaredInput(t *testing.T) {
 		t.Fatal("missing required input must fail")
 	}
 }
+
+type fakeSink struct{ records []capapi.ArtifactRecord }
+
+func (f *fakeSink) WriteArtifact(_ context.Context, record capapi.ArtifactRecord) (string, error) {
+	f.records = append(f.records, record)
+	return "artifact-x", nil
+}
+
+func TestRunWritesRawArtifacts(t *testing.T) {
+	dir := writeRecipe(t, base)
+	sink := &fakeSink{}
+	handler, err := New(resolver{dir: dir}, "server.bmc", "commands/inventory.yaml", nil,
+		WithRunner(stubRunner{output: "Serial Number : SN1\nProduct Name : R740\n"}),
+		WithArtifacts(sink))
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+	if _, err := handler.Handle(context.Background(), capapi.Request{
+		ExecutionID: "exec-1",
+		ActionID:    "action-1",
+		Input:       []byte(`{"host":"10.0.0.1"}`),
+	}); err != nil {
+		t.Fatalf("Handle: %v", err)
+	}
+	if len(sink.records) != 1 {
+		t.Fatalf("artifacts = %d", len(sink.records))
+	}
+	record := sink.records[0]
+	if record.Name != "mc" || record.ExecutionID != "exec-1" || record.ActionID != "action-1" {
+		t.Fatalf("unexpected record: %+v", record)
+	}
+	if string(record.Content) != "Serial Number : SN1\nProduct Name : R740\n" {
+		t.Fatalf("content = %q", record.Content)
+	}
+}
