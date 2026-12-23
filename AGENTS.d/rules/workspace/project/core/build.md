@@ -12,6 +12,8 @@ updated: 2026-12-22
 - `build` 子命令：`ops-platform build -tree <root> -out <start.json> -platform <version> [-enable id1,id2]`；`-enable` 为空表示全量；启动清单字段固定为 `schema_version/platform_version/generated_at/modules/registration_order/frontend/migrations/capabilities`。
 - `serve -start <start.json>` 必须校验清单与树一致；B27 模块迁入后按清单裁剪注册，未启用模块不注册、不暴露 API、前端入口隐藏。
 - builder 校验必填字段、type、ID 与目录、parent、entries、children、能力唯一、compatibility 与依赖；声明与实现不一致时构建失败。
+- `entries.commands` 必须是目录；目录内每个 YAML 必须能按 `recipe/v1` 解析，且 `id` 属于本模块能力。
+- `extension.recipe_capabilities` 列出的能力必须有对应配方文件；缺失、孤儿或重复都构建失败。
 - builder 代码与 `manifest.md` 是唯一校验源；不维护第二份 JSON Schema 副本。
 - 编排包必须在 context group 的 `children/` 下；context 不是 group 时构建失败。
 - 骨架生成已并入 builder；`tooling/` 已删除，新增节点由 `module.json` 模板与 builder 校验。

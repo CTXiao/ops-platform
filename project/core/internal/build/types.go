@@ -19,7 +19,7 @@ const (
 var (
 	moduleRoots  = map[string]bool{"modules": true, "orchestrations": true, "packages": true}
 	moduleTypes  = map[string]bool{TypeGroup: true, TypeAdapter: true, TypeService: true, TypeOrchestration: true}
-	entryKeys    = map[string]bool{"backend": true, "frontend": true, "api": true, "db": true, "docs": true, "workflow": true}
+	entryKeys    = map[string]bool{"backend": true, "frontend": true, "api": true, "db": true, "docs": true, "workflow": true, "commands": true}
 	capabilityRE = regexp.MustCompile(`^[a-z][a-z0-9]*([.][a-z][a-z0-9]*)*[.][a-z][a-z0-9_]*$`)
 	contractRE   = regexp.MustCompile(`^[a-z][a-z0-9]*([.][a-z][a-z0-9]*)*@[0-9]+[.]x$`)
 	segmentRE    = regexp.MustCompile(`^[a-z][a-z0-9]*$`)

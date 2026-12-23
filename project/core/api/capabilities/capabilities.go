@@ -56,6 +56,13 @@ type Registry interface {
 // Deps are the platform services injected into module registrars.
 type Deps struct {
 	Storage storage.Store
+	Modules ModuleResolver
+}
+
+// ModuleResolver locates a module directory so recipes load from the tree
+// instead of being compiled into the binary.
+type ModuleResolver interface {
+	Dir(moduleID string) (string, error)
 }
 
 // Registrar registers all capabilities provided by a module.

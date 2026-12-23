@@ -1,10 +1,21 @@
 package backend
 
-import capapi "ops-platform/platform/core/api/capabilities"
+import (
+	capapi "ops-platform/platform/core/api/capabilities"
+	"ops-platform/platform/core/api/recipe"
+)
 
-// Register registers the BMC capabilities provided by this module.
+// CapabilityInventory is the BMC inventory capability ID.
+const CapabilityInventory = "server.bmc.inventory"
+
+// Register registers the BMC capabilities provided by this module. Inventory
+// is a declarative recipe executed by the kernel; associate stays native.
 func Register(deps capapi.Deps, registry capapi.Registry) error {
-	if err := registry.Register(CapabilityInventory, NewInventoryHandler(ExecRunner{}, deps.Storage)); err != nil {
+	handler, err := recipe.New(deps.Modules, "server.bmc", "commands/inventory.yaml", deps.Storage)
+	if err != nil {
+		return err
+	}
+	if err := registry.Register(CapabilityInventory, handler); err != nil {
 		return err
 	}
 	return registry.Register(CapabilityAssociate, NewAssociateHandler(deps.Storage))

@@ -33,8 +33,14 @@
   },
   "entries": {
     "backend": "backend/register.go",
+    "commands": "commands",
     "frontend": "frontend/index.md",
     "db": "db/schema.sql"
   },
-  "children": []
+  "children": [],
+  "extension": {
+    "recipe_capabilities": [
+      "server.bmc.inventory"
+    ]
+  }
 }

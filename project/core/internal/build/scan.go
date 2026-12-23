@@ -228,6 +228,9 @@ func decodeModule(root, file string, packaged bool) (*Module, error) {
 	if fixtureErr := validateFixtures(&module); fixtureErr != nil {
 		return nil, fixtureErr
 	}
+	if recipeErr := validateRecipes(&module); recipeErr != nil {
+		return nil, recipeErr
+	}
 	seen := map[string]bool{}
 	for _, child := range module.Children {
 		if strings.TrimSpace(child) == "" {

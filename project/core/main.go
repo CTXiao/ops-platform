@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"flag"
+	"fmt"
 	"io"
 	"log"
 	"net/http"
@@ -24,6 +25,22 @@ import (
 	"ops-platform/platform/core/internal/runtime"
 	"ops-platform/platform/core/internal/store"
 )
+
+// moduleDirs resolves a module ID to its directory so recipes load from the
+// tree and never from the binary.
+type moduleDirs struct {
+	root string
+	tree *registry.Registry
+}
+
+func (m moduleDirs) Dir(moduleID string) (string, error) {
+	for _, node := range m.tree.Nodes {
+		if node.ID == moduleID {
+			return filepath.Join(m.root, node.Path), nil
+		}
+	}
+	return "", fmt.Errorf("module %s is not in the tree", moduleID)
+}
 
 func main() {
 	if len(os.Args) > 1 {
@@ -161,7 +178,7 @@ func runServe(args []string) {
 			enabledModules[node.ID] = true
 		}
 	}
-	if registerErr := launcher.RegisterEnabled(capapi.Deps{Storage: objectStore}, enabledModules, caps); registerErr != nil {
+	if registerErr := launcher.RegisterEnabled(capapi.Deps{Storage: objectStore, Modules: moduleDirs{root: *treeRoot, tree: tree}}, enabledModules, caps); registerErr != nil {
 		log.Fatalf("register capabilities: %v", registerErr)
 	}
 	var logWriter io.Writer

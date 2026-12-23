@@ -211,6 +211,10 @@ type recordingRegistry struct {
 	handlers map[string]capapi.Handler
 }
 
+type testModules struct{ dir string }
+
+func (m testModules) Dir(string) (string, error) { return m.dir, nil }
+
 func (r *recordingRegistry) Register(id string, handler capapi.Handler) error {
 	if r.handlers == nil {
 		r.handlers = map[string]capapi.Handler{}
@@ -221,7 +225,15 @@ func (r *recordingRegistry) Register(id string, handler capapi.Handler) error {
 }
 
 func TestRegisterEnabledUsesDepsAndSkipsDisabled(t *testing.T) {
-	deps := capapi.Deps{Storage: store.NewMemoryStore()}
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, "commands"), 0o755); err != nil {
+		t.Fatalf("mkdir commands: %v", err)
+	}
+	value := "spec: recipe/v1\nid: server.bmc.inventory\nversion: 1\nsteps:\n  - id: mc\n    run: \"true\"\n    parse: kv\n"
+	if err := os.WriteFile(filepath.Join(dir, "commands", "inventory.yaml"), []byte(value), 0o644); err != nil {
+		t.Fatalf("write recipe: %v", err)
+	}
+	deps := capapi.Deps{Storage: store.NewMemoryStore(), Modules: testModules{dir: dir}}
 	registry := &recordingRegistry{}
 	if err := RegisterEnabled(deps, map[string]bool{"server.bmc": true}, registry); err != nil {
 		t.Fatalf("RegisterEnabled: %v", err)

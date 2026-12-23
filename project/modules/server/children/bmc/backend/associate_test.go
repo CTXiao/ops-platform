@@ -3,6 +3,8 @@ package backend
 import (
 	"context"
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -179,7 +181,15 @@ func TestAssociateSameTripleIsIdempotent(t *testing.T) {
 }
 
 func TestRegisterAddsBothCapabilities(t *testing.T) {
-	deps := capapi.Deps{Storage: seedAssets(t)}
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, "commands"), 0o755); err != nil {
+		t.Fatalf("mkdir commands: %v", err)
+	}
+	value := "spec: recipe/v1\nid: server.bmc.inventory\nversion: 1\nsteps:\n  - id: mc\n    run: \"true\"\n    parse: kv\n"
+	if err := os.WriteFile(filepath.Join(dir, "commands", "inventory.yaml"), []byte(value), 0o644); err != nil {
+		t.Fatalf("write recipe: %v", err)
+	}
+	deps := capapi.Deps{Storage: seedAssets(t), Modules: testModules{dir: dir}}
 	registry := &recordingRegistry{}
 	if err := Register(deps, registry); err != nil {
 		t.Fatalf("Register: %v", err)
@@ -197,3 +207,21 @@ func TestRegisterAddsBothCapabilities(t *testing.T) {
 		t.Fatal("associate handler not registered")
 	}
 }
+
+type recordingRegistry struct {
+	ids      []string
+	handlers map[string]capapi.Handler
+}
+
+func (r *recordingRegistry) Register(id string, handler capapi.Handler) error {
+	if r.handlers == nil {
+		r.handlers = map[string]capapi.Handler{}
+	}
+	r.ids = append(r.ids, id)
+	r.handlers[id] = handler
+	return nil
+}
+
+type testModules struct{ dir string }
+
+func (m testModules) Dir(string) (string, error) { return m.dir, nil }

@@ -1,0 +1,44 @@
+spec: recipe/v1
+id: server.bmc.inventory
+version: 1
+applies_to:
+  protocol: ipmi
+inputs:
+  host:
+    required: true
+  username: {}
+  interface: {}
+steps:
+  - id: mc
+    title: 读取管理控制器信息
+    run: ipmitool ${OPS_INPUT_INTERFACE:+-I "$OPS_INPUT_INTERFACE"} -H "$OPS_INPUT_HOST" ${OPS_INPUT_USERNAME:+-U "$OPS_INPUT_USERNAME"} -E mc info
+    parse: kv
+  - id: fru
+    title: 读取 FRU
+    run: ipmitool ${OPS_INPUT_INTERFACE:+-I "$OPS_INPUT_INTERFACE"} -H "$OPS_INPUT_HOST" ${OPS_INPUT_USERNAME:+-U "$OPS_INPUT_USERNAME"} -E fru print
+    parse: kv
+  - id: sdr
+    title: 读取传感器
+    run: ipmitool ${OPS_INPUT_INTERFACE:+-I "$OPS_INPUT_INTERFACE"} -H "$OPS_INPUT_HOST" ${OPS_INPUT_USERNAME:+-U "$OPS_INPUT_USERNAME"} -E sdr list
+    parse: table
+    separator: "|"
+    columns: [name, reading, status]
+    drop:
+      - field: reading
+        in: ["na", "N/A", "disabled"]
+emit:
+  object_type: server
+  display_name: 服务器
+  module_id: server.bmc
+  identity:
+    - "{{ steps.mc.serial_number }}"
+    - "{{ steps.fru.board_serial }}"
+  fields:
+    name: "{{ steps.mc.product_name }}"
+    vendor: "{{ steps.mc.manufacturer_name }}"
+    version: "{{ steps.mc.firmware_revision }}"
+    labels.bmc_ip: "{{ input.host }}"
+    labels.source: bmc
+  summary: "BMC {{ steps.mc.manufacturer_name }} {{ steps.mc.product_name }} serial={{ steps.mc.serial_number }} sensors={{ steps.sdr.count }}"
+extension:
+  note: 可选参数用 shell 默认展开，引擎只注入 OPS_INPUT_* 环境变量

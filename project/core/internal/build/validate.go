@@ -44,6 +44,11 @@ func validateEntries(dir, moduleType string, entries map[string]string, packaged
 		if _, statErr := os.Stat(target); statErr != nil {
 			return fmt.Errorf("entries.%s does not exist: %q", key, value)
 		}
+		if key == "commands" {
+			if info, statErr := os.Stat(target); statErr != nil || !info.IsDir() {
+				return fmt.Errorf("entries.commands must be a directory: %q", value)
+			}
+		}
 	}
 	if moduleType == TypeOrchestration {
 		workflow, ok := entries["workflow"]
