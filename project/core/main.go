@@ -129,9 +129,50 @@ func main() {
 		case "serve":
 			runServe(os.Args[2:])
 			return
+		case "maintain":
+			runMaintain(os.Args[2:])
+			return
 		}
 	}
 	runServe(os.Args[1:])
+}
+
+// runMaintain prunes old artifacts whose executions finished successfully.
+func runMaintain(args []string) {
+	flags := flag.NewFlagSet("maintain", flag.ExitOnError)
+	dbPath := flags.String("db", "data/ops-platform.db", "SQLite database path")
+	retention := flags.Duration("retention", 720*time.Hour, "artifact retention window")
+	dryRun := flags.Bool("dry-run", false, "report without deleting")
+	if err := flags.Parse(args); err != nil {
+		log.Fatalf("maintain: %v", err)
+	}
+	sqlStore, err := store.NewSQLite(*dbPath)
+	if err != nil {
+		log.Fatalf("open sqlite: %v", err)
+	}
+	defer func() { _ = sqlStore.Close() }()
+	cutoff := time.Now().UTC().Add(-*retention)
+	artifacts, err := sqlStore.ListPrunableArtifacts(context.Background(), cutoff)
+	if err != nil {
+		log.Fatalf("list artifacts: %v", err)
+	}
+	removed := 0
+	for _, artifact := range artifacts {
+		if *dryRun {
+			log.Printf("would remove %s %s", artifact.ID, artifact.Path)
+			continue
+		}
+		if err := os.Remove(artifact.Path); err != nil && !os.IsNotExist(err) {
+			log.Printf("skip %s: %v", artifact.ID, err)
+			continue
+		}
+		if err := sqlStore.DeleteArtifact(context.Background(), artifact.ID); err != nil {
+			log.Printf("skip %s: %v", artifact.ID, err)
+			continue
+		}
+		removed++
+	}
+	log.Printf("artifacts pruned=%d cutoff=%s dry_run=%t", removed, cutoff.Format(time.RFC3339), *dryRun)
 }
 
 func runBuild(args []string) {
