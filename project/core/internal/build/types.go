@@ -100,8 +100,27 @@ type Module struct {
 
 // Plan is the deterministic registration plan returned by Scan.
 type Plan struct {
-	Root         string              `json:"root"`
-	Modules      map[string]*Module  `json:"modules"`
-	Capabilities map[string][]string `json:"capabilities"`
-	Order        []string            `json:"order"`
+	Root         string                 `json:"root"`
+	Modules      map[string]*Module     `json:"modules"`
+	Capabilities map[string][]string    `json:"capabilities"`
+	Order        []string               `json:"order"`
+	UIFragments  map[string]*UIFragment `json:"ui_fragments,omitempty"`
+}
+
+// UIFragment is the resolved frontend declaration for one module. Parent
+// slots and components are already merged into the child at build time.
+type UIFragment struct {
+	Module     string         `json:"module"`
+	Extends    string         `json:"extends,omitempty"`
+	ObjectType string         `json:"object_type,omitempty"`
+	Slots      map[string]any `json:"slots"`
+	Components []UIComponent  `json:"components,omitempty"`
+}
+
+// UIComponent is one controlled Vue fragment declared by a module.
+type UIComponent struct {
+	Module string `json:"module"`
+	ID     string `json:"id"`
+	File   string `json:"file"`
+	Slot   string `json:"slot"`
 }

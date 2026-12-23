@@ -24,3 +24,7 @@ updated: 2026-12-22
 - `project/` 根禁止散文件；除 `platform.json`、`Makefile`、`go.mod`、`go.sum` 外不得新增根文件。
 - 新增根目录需 lead 批准，并同次更新本文件与读取判定。
 - 旧根、旧规则与旧工具已删除；禁止以“迁移”为由重新引入。
+- `frontend/` 只放 `ui.yaml` 与受控 Vue 片段；禁止新增 `frontend/index.md`，存量 6 个按 072 清零，`ui.yaml` 存在时不得保留 `index.md`。
+- `frontend/ui.yaml` 是 UI 声明，不承载领域模型；领域事实仍以 `module.json` 为准。
+- `docs/` 可选；只写不可从 manifest/rules 推导的人读内容；没有内容不建目录。
+- `config/`、`commands/` 与前端独立；前端不直接读取模块文件。

@@ -17,15 +17,16 @@ import (
 )
 
 type Server struct {
-	Engine     *runtime.Engine
-	Registry   *registry.Registry
-	Storage    storage.Store
-	Artifacts  ArtifactReader
-	Executions ExecutionReader
-	WebDir     string
-	Logger     *logging.Logger
-	Logs       LogReader
-	Version    string
+	Engine         *runtime.Engine
+	Registry       *registry.Registry
+	Storage        storage.Store
+	Artifacts      ArtifactReader
+	Executions     ExecutionReader
+	WebDir         string
+	Logger         *logging.Logger
+	Logs           LogReader
+	Version        string
+	EnabledModules map[string]bool
 }
 
 // WithStorage enables the read-only object endpoints.
@@ -36,6 +37,12 @@ func WithStorage(objectStore storage.Store) Option {
 // WithVersion exposes the platform version on /healthz.
 func WithVersion(version string) Option {
 	return func(s *Server) { s.Version = version }
+}
+
+// WithEnabledModules limits registry views to the modules enabled by the start
+// manifest. An empty set means all loaded modules are enabled.
+func WithEnabledModules(enabled map[string]bool) Option {
+	return func(s *Server) { s.EnabledModules = enabled }
 }
 
 // Option configures optional server collaborators.
@@ -63,6 +70,8 @@ func NewRouter(engine *runtime.Engine, registry *registry.Registry, webDir strin
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", server.health)
 	mux.HandleFunc("GET /api/v1/capabilities", server.capabilities)
+	mux.HandleFunc("GET /api/v1/modules", server.modules)
+	mux.HandleFunc("GET /api/v1/workflows", server.workflows)
 	mux.HandleFunc("GET /api/v1/objects", server.listObjects)
 	mux.HandleFunc("POST /api/v1/objects", server.createObject)
 	mux.HandleFunc("GET /api/v1/objects/{id}", server.getObject)
@@ -90,6 +99,13 @@ func (s *Server) enabledCapabilityIDs() []string {
 		}
 	}
 	return ids
+}
+
+func (s *Server) moduleEnabled(id string) bool {
+	if len(s.EnabledModules) == 0 {
+		return true
+	}
+	return s.EnabledModules[id]
 }
 
 func (s *Server) health(w http.ResponseWriter, _ *http.Request) {

@@ -28,3 +28,6 @@ updated: 2026-12-23
 - 时间一律 RFC3339 UTC；ID 不暴露自增序号。
 - 凭据、token、密码禁止出现在路径与查询串。
 - `core/api` 不得导入 `core/internal/**`；需要存储能力时在 api 内定义只读接口。
+- 模块接口：`GET /api/v1/modules` 返回已启用模块的 id、type、parent、children、entries，按 id 排序；未启用不返回。
+- 工作流接口：`GET /api/v1/workflows` 返回已注册编排的 id、title、inputs、steps，按 id 排序；未启用不返回。
+- 两者返回 `items`，不返回裸数组；不得包含凭据或命令明文。

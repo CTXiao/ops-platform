@@ -60,7 +60,7 @@ type Node struct {
 	Dimensions        map[string]DimensionRef `json:"dimensions"`
 	Features          []Feature               `json:"features"`
 	Checks            []map[string]any        `json:"checks"`
-	Workflow          string                  `json:"workflow"`
+	Workflow          *Workflow               `json:"workflow,omitempty"`
 	Version           string                  `json:"version,omitempty"`
 	DependsOn         map[string]any          `json:"depends_on,omitempty"`
 	Entries           map[string]string       `json:"entries,omitempty"`
@@ -226,6 +226,13 @@ func Load(root string) (*Registry, error) {
 				}
 				node.Relations = append(node.Relations, ref)
 			}
+			if entry := strings.TrimSpace(manifest.Entries["workflow"]); entry != "" {
+				workflow, workflowErr := loadWorkflow(dir, entry, manifest.ID)
+				if workflowErr != nil {
+					return fmt.Errorf("%s: %w", path, workflowErr)
+				}
+				node.Workflow = workflow
+			}
 			node.Path, err = modulePath(absRoot, dir)
 			if err != nil {
 				return err
@@ -293,6 +300,20 @@ func Load(root string) (*Registry, error) {
 		if parentPath, ok := idToPath[*item.node.Parent]; ok {
 			parent := parentPath
 			item.node.Parent = &parent
+		}
+	}
+	for _, node := range registry.Nodes {
+		if node.Workflow == nil {
+			continue
+		}
+		for _, step := range node.Workflow.Steps {
+			if _, ok := registry.Capabilities[step.Capability]; ok {
+				continue
+			}
+			if len(registry.Implementations[step.Capability]) > 0 {
+				continue
+			}
+			return nil, fmt.Errorf("%s: workflow step %q capability %q is not registered", node.Path, step.ID, step.Capability)
 		}
 	}
 	return registry, nil
