@@ -45,8 +45,8 @@ func TestLoadProjectTree(t *testing.T) {
 	if _, ok := registry.Capabilities["cluster.k8s.cert.replace"]; !ok {
 		t.Fatal("cert.replace capability not loaded")
 	}
-	if len(registry.Nodes) != 13 {
-		t.Fatalf("nodes = %d, want 13", len(registry.Nodes))
+	if len(registry.Nodes) != 15 {
+		t.Fatalf("nodes = %d, want 15", len(registry.Nodes))
 	}
 	if _, ok := registry.Nodes["modules/server/children/bmc"]; !ok {
 		t.Fatal("modules/server/children/bmc node not loaded")

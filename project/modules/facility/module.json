@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "id": "facility",
+  "type": "group",
+  "version": "1.0.0",
+  "display_name": "位置与机房",
+  "parent": null,
+  "depends_on": {
+    "modules": [
+      "org"
+    ],
+    "contracts": [],
+    "platform": ">=1.0.0"
+  },
+  "provides": {
+    "capabilities": [],
+    "object_types": [
+      { "name": "datacenter", "display_name": "数据中心", "identity": "datacenter_code" },
+      { "name": "room", "display_name": "机房", "identity": "room_code" },
+      { "name": "rack", "display_name": "机架", "identity": "rack_code" },
+      { "name": "position", "display_name": "机位", "identity": "position_code" }
+    ]
+  },
+  "compatibility": {
+    "object_types": [],
+    "vendors": [],
+    "models": [],
+    "os_versions": []
+  },
+  "entries": {
+    "docs": "docs/index.md"
+  },
+  "children": [],
+  "relations": [
+    { "source_type": "datacenter", "target_type": "province", "semantics": "located_in", "cardinality": "many_to_one" },
+    { "source_type": "room", "target_type": "datacenter", "semantics": "located_in", "cardinality": "many_to_one" },
+    { "source_type": "rack", "target_type": "room", "semantics": "located_in", "cardinality": "many_to_one" },
+    { "source_type": "position", "target_type": "rack", "semantics": "located_in", "cardinality": "many_to_one" },
+    { "source_type": "server", "target_type": "rack", "semantics": "located_in", "cardinality": "many_to_one" },
+    { "source_type": "server", "target_type": "project", "semantics": "belongs_to", "cardinality": "many_to_one" }
+  ]
+}
