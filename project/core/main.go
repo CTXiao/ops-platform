@@ -43,6 +43,27 @@ type artifactStore interface {
 
 type artifactAdapter struct{ inner artifactStore }
 
+// executionStore is the durable execution listing surface.
+type executionStore interface {
+	ListExecutions(ctx context.Context, limit int) ([]*runtime.Execution, error)
+}
+
+type executionAdapter struct{ inner executionStore }
+
+func (a executionAdapter) ListExecutions(ctx context.Context, limit int) ([]runtime.Execution, error) {
+	items, err := a.inner.ListExecutions(ctx, limit)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]runtime.Execution, 0, len(items))
+	for _, item := range items {
+		if item != nil {
+			out = append(out, *item)
+		}
+	}
+	return out, nil
+}
+
 func (a artifactAdapter) ListArtifactsByExecution(ctx context.Context, executionID string) ([]api.ArtifactInfo, error) {
 	items, err := a.inner.ListArtifactsByExecution(ctx, executionID)
 	if err != nil {
@@ -307,9 +328,13 @@ func runServe(args []string) {
 	}
 	var artifacts capapi.ArtifactSink
 	var artifactReader api.ArtifactReader
+	var executionReader api.ExecutionReader
 	if saver, ok := sink.(artifactStore); ok {
 		artifacts = &store.ArtifactWriter{Root: *artifactsDir, Store: saver}
 		artifactReader = artifactAdapter{inner: saver}
+	}
+	if lister, ok := sink.(executionStore); ok {
+		executionReader = executionAdapter{inner: lister}
 	}
 	if registerErr := launcher.RegisterEnabled(capapi.Deps{Storage: objectStore, Modules: moduleDirs{root: *treeRoot, tree: tree}, Artifacts: artifacts}, enabledModules, caps); registerErr != nil {
 		log.Fatalf("register capabilities: %v", registerErr)
@@ -349,7 +374,7 @@ func runServe(args []string) {
 
 	server := &http.Server{
 		Addr:              *addr,
-		Handler:           api.NewRouter(engine, tree, *webDir, auth, api.WithStorage(objectStore), api.WithArtifacts(artifactReader), api.WithLogging(logger, logStoreOf(sink)), api.WithVersion(platformVersion(*treeRoot))),
+		Handler:           api.NewRouter(engine, tree, *webDir, auth, api.WithStorage(objectStore), api.WithArtifacts(artifactReader), api.WithExecutions(executionReader), api.WithLogging(logger, logStoreOf(sink)), api.WithVersion(platformVersion(*treeRoot))),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

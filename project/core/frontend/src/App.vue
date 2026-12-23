@@ -3,11 +3,13 @@ import { computed, onMounted, onUnmounted, ref } from "vue";
 import TaskProgress from "./components/TaskProgress.vue";
 import {
   artifactLink,
+  createAssociation,
   createDiscovery,
   createExecution,
   createObject,
   fetchArtifacts,
   fetchCapabilities,
+  fetchExecutions,
   fetchObject,
   fetchObjectTypes,
   fetchObjects,
@@ -34,6 +36,7 @@ const tab = ref<Tab>("executions");
 const error = ref("");
 
 const capabilities = ref<Capability[]>([]);
+const executions = ref<Execution[]>([]);
 const execution = ref<Execution | null>(null);
 const events = ref<ExecutionEvent[]>([]);
 let subscription: ExecutionSubscription | null = null;
@@ -46,6 +49,7 @@ const objects = ref<Asset[]>([]);
 const selectedObject = ref<ObjectDetail | null>(null);
 const timeline = ref<TimelineEntry[]>([]);
 const newObject = ref({ object_type: "", identity_key: "", name: "" });
+const newAssociation = ref({ target_id: "", kind: "" });
 
 const artifactExecutionID = ref("");
 const artifacts = ref<ArtifactInfo[]>([]);
@@ -75,6 +79,7 @@ onMounted(async () => {
     capabilities.value = caps;
     objectTypes.value = types;
     relations.value = rels;
+    await loadExecutions();
     await loadObjects();
   } catch (err) {
     error.value = String(err);
@@ -112,8 +117,34 @@ async function runDemo() {
   }
 }
 
+async function submitAssociation() {
+  if (!selectedObject.value) {
+    return;
+  }
+  error.value = "";
+  try {
+    await createAssociation({
+      source_id: selectedObject.value.asset.id,
+      target_id: newAssociation.value.target_id.trim(),
+      kind: newAssociation.value.kind
+    });
+    newAssociation.value = { target_id: "", kind: "" };
+    await openObject(selectedObject.value.asset.id);
+  } catch (err) {
+    error.value = String(err);
+  }
+}
+
 async function loadObjects() {
   objects.value = await fetchObjects(objectTypeFilter.value);
+}
+
+async function loadExecutions() {
+  try {
+    executions.value = await fetchExecutions();
+  } catch (err) {
+    error.value = String(err);
+  }
 }
 
 async function openObject(id: string) {
@@ -186,6 +217,25 @@ async function runDiscovery() {
     <p v-if="error" class="error">{{ error }}</p>
 
     <template v-if="tab === 'executions'">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>最近执行</h2>
+          <button class="tab" @click="loadExecutions">刷新</button>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>标题</th><th>类型</th><th>状态</th><th>创建时间</th></tr></thead>
+          <tbody>
+            <tr v-for="item in executions" :key="item.id" @click="attachExecution(item)">
+              <td>{{ item.title }}</td>
+              <td>{{ item.type }}</td>
+              <td><span class="status" :data-status="item.status">{{ item.status }}</span></td>
+              <td class="muted">{{ item.created_at }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p v-if="!executions.length" class="muted">暂无执行记录。</p>
+      </section>
+
       <section class="panel">
         <div class="panel-head">
           <h2>能力注册表</h2>
@@ -306,6 +356,22 @@ async function runDiscovery() {
           </li>
         </ul>
         <p v-else class="muted">暂无事件。</p>
+
+        <h3>新增关系</h3>
+        <div class="form-row">
+          <input v-model="newAssociation.target_id" placeholder="目标对象 id" />
+          <select v-model="newAssociation.kind">
+            <option value="">选择语义</option>
+            <option
+              v-for="relation in relations.filter((item) => item.source_type === selectedObject?.asset.object_type)"
+              :key="relation.target_type + relation.semantics"
+              :value="relation.semantics"
+            >
+              {{ relation.semantics }} → {{ relation.target_type }}
+            </option>
+          </select>
+          <button class="primary" @click="submitAssociation">写入</button>
+        </div>
       </section>
     </template>
 

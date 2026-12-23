@@ -1,6 +1,7 @@
 import type {
   ArtifactInfo,
   Asset,
+  Association,
   Capability,
   Execution,
   ExecutionEvent,
@@ -37,6 +38,24 @@ export async function createExecution(type: string, title: string): Promise<Exec
 
 export async function fetchExecution(id: string): Promise<Execution> {
   return request<Execution>(`/api/v1/executions/${encodeURIComponent(id)}`);
+}
+
+export async function fetchExecutions(limit = 50): Promise<Execution[]> {
+  return (await request<{ items: Execution[] }>(`/api/v1/executions?limit=${limit}`)).items;
+}
+
+export async function createAssociation(input: {
+  source_id: string;
+  target_id: string;
+  kind: string;
+}): Promise<Association> {
+  return (
+    await request<{ association: Association }>("/api/v1/associations", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input)
+    })
+  ).association;
 }
 
 export async function fetchObjectTypes(): Promise<ObjectTypeRef[]> {
