@@ -17,13 +17,14 @@ import (
 )
 
 type Server struct {
-	Engine   *runtime.Engine
-	Registry *registry.Registry
-	Storage  storage.Store
-	WebDir   string
-	Logger   *logging.Logger
-	Logs     LogReader
-	Version  string
+	Engine    *runtime.Engine
+	Registry  *registry.Registry
+	Storage   storage.Store
+	Artifacts ArtifactReader
+	WebDir    string
+	Logger    *logging.Logger
+	Logs      LogReader
+	Version   string
 }
 
 // WithStorage enables the read-only object endpoints.
@@ -65,6 +66,8 @@ func NewRouter(engine *runtime.Engine, registry *registry.Registry, webDir strin
 	mux.HandleFunc("POST /api/v1/objects", server.createObject)
 	mux.HandleFunc("GET /api/v1/objects/{id}", server.getObject)
 	mux.HandleFunc("GET /api/v1/objects/{id}/timeline", server.objectTimeline)
+	mux.HandleFunc("GET /api/v1/executions/{id}/artifacts", server.executionArtifacts)
+	mux.HandleFunc("GET /api/v1/artifacts/{id}", server.downloadArtifact)
 	mux.HandleFunc("GET /api/v1/object-types", server.objectTypes)
 	mux.HandleFunc("GET /api/v1/relations", server.relations)
 	mux.HandleFunc("POST /api/v1/executions", server.createExecution)

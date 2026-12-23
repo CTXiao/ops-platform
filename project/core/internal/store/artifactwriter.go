@@ -46,6 +46,7 @@ func (w *ArtifactWriter) WriteArtifact(ctx context.Context, record capapi.Artifa
 		ExecutionID: record.ExecutionID,
 		NodeID:      record.ActionID,
 		Kind:        "raw",
+		Name:        record.Name,
 		Path:        path,
 		SHA256:      hex.EncodeToString(sum[:]),
 		Bytes:       int64(len(record.Content)),

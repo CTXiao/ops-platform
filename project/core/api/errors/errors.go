@@ -17,6 +17,7 @@ const (
 	ExecutionNotFound  Code = "execution.not_found"
 	ObjectNotFound     Code = "object.not_found"
 	ObjectTypeUnknown  Code = "object.type_unknown"
+	ArtifactNotFound   Code = "artifact.not_found"
 	DiscoveryUnknown   Code = "discovery.unknown_scenario"
 	DiscoveryInvalid   Code = "discovery.invalid"
 	TraceNotFound      Code = "trace.not_found"
@@ -34,6 +35,7 @@ var status = map[Code]int{
 	ExecutionNotFound:  http.StatusNotFound,
 	ObjectNotFound:     http.StatusNotFound,
 	ObjectTypeUnknown:  http.StatusBadRequest,
+	ArtifactNotFound:   http.StatusNotFound,
 	DiscoveryUnknown:   http.StatusBadRequest,
 	DiscoveryInvalid:   http.StatusBadRequest,
 	TraceNotFound:      http.StatusNotFound,

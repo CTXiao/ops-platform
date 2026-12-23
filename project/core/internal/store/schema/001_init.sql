@@ -65,6 +65,7 @@ CREATE TABLE IF NOT EXISTS artifact (
   execution_id TEXT NOT NULL REFERENCES execution_node(id) ON DELETE CASCADE,
   node_id TEXT REFERENCES execution_node(id) ON DELETE SET NULL,
   kind TEXT NOT NULL,
+  name TEXT,
   path TEXT NOT NULL,
   sha256 TEXT,
   bytes INTEGER,

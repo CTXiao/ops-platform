@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -31,6 +32,46 @@ import (
 type moduleDirs struct {
 	root string
 	tree *registry.Registry
+}
+
+// artifactStore is the durable artifact surface used by the API adapter.
+type artifactStore interface {
+	SaveArtifact(ctx context.Context, artifact store.Artifact) error
+	ListArtifactsByExecution(ctx context.Context, executionID string) ([]store.Artifact, error)
+	GetArtifact(ctx context.Context, id string) (*store.Artifact, error)
+}
+
+type artifactAdapter struct{ inner artifactStore }
+
+func (a artifactAdapter) ListArtifactsByExecution(ctx context.Context, executionID string) ([]api.ArtifactInfo, error) {
+	items, err := a.inner.ListArtifactsByExecution(ctx, executionID)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]api.ArtifactInfo, 0, len(items))
+	for _, item := range items {
+		out = append(out, api.ArtifactInfo{
+			ID: item.ID, ExecutionID: item.ExecutionID, NodeID: item.NodeID,
+			Kind: item.Kind, Name: item.Name, SHA256: item.SHA256,
+			Bytes: item.Bytes, CreatedAt: item.CreatedAt, Path: item.Path,
+		})
+	}
+	return out, nil
+}
+
+func (a artifactAdapter) GetArtifact(ctx context.Context, id string) (*api.ArtifactInfo, error) {
+	item, err := a.inner.GetArtifact(ctx, id)
+	if errors.Is(err, store.ErrArtifactNotFound) {
+		return nil, api.ErrArtifactNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &api.ArtifactInfo{
+		ID: item.ID, ExecutionID: item.ExecutionID, NodeID: item.NodeID,
+		Kind: item.Kind, Name: item.Name, SHA256: item.SHA256,
+		Bytes: item.Bytes, CreatedAt: item.CreatedAt, Path: item.Path,
+	}, nil
 }
 
 func (m moduleDirs) Dir(moduleID string) (string, error) {
@@ -224,10 +265,10 @@ func runServe(args []string) {
 		objectStore = store.NewTimeline(objectStore, logSink)
 	}
 	var artifacts capapi.ArtifactSink
-	if saver, ok := sink.(interface {
-		SaveArtifact(ctx context.Context, artifact store.Artifact) error
-	}); ok {
+	var artifactReader api.ArtifactReader
+	if saver, ok := sink.(artifactStore); ok {
 		artifacts = &store.ArtifactWriter{Root: *artifactsDir, Store: saver}
+		artifactReader = artifactAdapter{inner: saver}
 	}
 	if registerErr := launcher.RegisterEnabled(capapi.Deps{Storage: objectStore, Modules: moduleDirs{root: *treeRoot, tree: tree}, Artifacts: artifacts}, enabledModules, caps); registerErr != nil {
 		log.Fatalf("register capabilities: %v", registerErr)
@@ -267,7 +308,7 @@ func runServe(args []string) {
 
 	server := &http.Server{
 		Addr:              *addr,
-		Handler:           api.NewRouter(engine, tree, *webDir, auth, api.WithStorage(objectStore), api.WithLogging(logger, logStoreOf(sink)), api.WithVersion(platformVersion(*treeRoot))),
+		Handler:           api.NewRouter(engine, tree, *webDir, auth, api.WithStorage(objectStore), api.WithArtifacts(artifactReader), api.WithLogging(logger, logStoreOf(sink)), api.WithVersion(platformVersion(*treeRoot))),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

@@ -12,6 +12,7 @@ updated: 2026-12-23
 - 子资源只嵌套一层：`/executions/{id}/events`；禁止三层以上嵌套，跨资源关系用查询参数。
 - 对象只读接口：`GET /objects` 支持 `type`、`limit`、`cursor`，返回 `items` 与 `next_cursor`；`GET /objects/{id}` 返回对象与其关联，未知对象返回 `object.not_found`。
 - 对象写入接口：`POST /objects` 以 `object_type` 与 `identity_key` 幂等写入；类型未声明返回 `object.type_unknown`，身份为空返回 400。
+- 证据接口：`GET /executions/{id}/artifacts` 返回该执行的 artifact 列表；`GET /artifacts/{id}` 按 id 下载文件，未知 id 返回 `artifact.not_found`。
 - 注册表只读接口：`GET /object-types` 与 `GET /relations` 返回 manifest 声明，按名称排序，不返回裸数组。
 - 时间线接口：`GET /objects/{id}/timeline` 返回该对象的事件流，按时间升序；未知对象返回 `object.not_found`。
 - 发现入口：`POST /discoveries` 接收 `scenario` 与 `input`，按声明顺序生成 stage 并执行；未知场景返回 `discovery.unknown_scenario`。
