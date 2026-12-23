@@ -1,36 +1,98 @@
-import type { Capability, Execution, ExecutionEvent } from "../types";
+import type {
+  ArtifactInfo,
+  Asset,
+  Capability,
+  Execution,
+  ExecutionEvent,
+  ObjectDetail,
+  ObjectTypeRef,
+  RelationRef,
+  TimelineEntry
+} from "../types";
 
 export interface ExecutionSubscription {
   close: () => void;
 }
 
-export async function fetchCapabilities(): Promise<Capability[]> {
-  const response = await fetch("/api/v1/capabilities");
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(path, init);
   if (!response.ok) {
-    throw new Error(`capabilities: ${response.status}`);
+    const body = await response.text();
+    throw new Error(`${path}: ${response.status} ${body}`);
   }
-  const payload = (await response.json()) as { items: Capability[] };
-  return payload.items;
+  return (await response.json()) as T;
+}
+
+export async function fetchCapabilities(): Promise<Capability[]> {
+  return (await request<{ items: Capability[] }>("/api/v1/capabilities")).items;
 }
 
 export async function createExecution(type: string, title: string): Promise<Execution> {
-  const response = await fetch("/api/v1/executions", {
+  return request<Execution>("/api/v1/executions", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ type, title })
   });
-  if (!response.ok) {
-    throw new Error(`create execution: ${response.status}`);
-  }
-  return (await response.json()) as Execution;
 }
 
 export async function fetchExecution(id: string): Promise<Execution> {
-  const response = await fetch(`/api/v1/executions/${encodeURIComponent(id)}`);
-  if (!response.ok) {
-    throw new Error(`execution: ${response.status}`);
-  }
-  return (await response.json()) as Execution;
+  return request<Execution>(`/api/v1/executions/${encodeURIComponent(id)}`);
+}
+
+export async function fetchObjectTypes(): Promise<ObjectTypeRef[]> {
+  return (await request<{ items: ObjectTypeRef[] }>("/api/v1/object-types")).items;
+}
+
+export async function fetchRelations(): Promise<RelationRef[]> {
+  return (await request<{ items: RelationRef[] }>("/api/v1/relations")).items;
+}
+
+export async function fetchObjects(objectType: string): Promise<Asset[]> {
+  const query = objectType ? `?type=${encodeURIComponent(objectType)}` : "";
+  return (await request<{ items: Asset[] }>(`/api/v1/objects${query}`)).items;
+}
+
+export async function fetchObject(id: string): Promise<ObjectDetail> {
+  return request<ObjectDetail>(`/api/v1/objects/${encodeURIComponent(id)}`);
+}
+
+export async function fetchTimeline(id: string): Promise<TimelineEntry[]> {
+  return (await request<{ items: TimelineEntry[] }>(`/api/v1/objects/${encodeURIComponent(id)}/timeline`)).items;
+}
+
+export async function createObject(input: {
+  object_type: string;
+  identity_key: string;
+  name: string;
+  labels?: Record<string, string>;
+}): Promise<Asset> {
+  return (
+    await request<{ asset: Asset }>("/api/v1/objects", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input)
+    })
+  ).asset;
+}
+
+export async function fetchArtifacts(executionId: string): Promise<ArtifactInfo[]> {
+  return (
+    await request<{ items: ArtifactInfo[] }>(
+      `/api/v1/executions/${encodeURIComponent(executionId)}/artifacts`
+    )
+  ).items;
+}
+
+export function artifactLink(id: string): string {
+  return `/api/v1/artifacts/${encodeURIComponent(id)}`;
+}
+
+export async function createDiscovery(scenario: string, input: unknown): Promise<Execution> {
+  return request<Execution>("/api/v1/discoveries", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ scenario, input })
+  });
 }
 
 export function subscribeExecution(
