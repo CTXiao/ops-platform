@@ -16,7 +16,7 @@ func TestTimelineRecordsAssetAndAssociation(t *testing.T) {
 	if err := timeline.UpsertObjectType(ctx, storage.ObjectType{Name: "server", DisplayName: "服务器", CreatedAt: now}); err != nil {
 		t.Fatalf("UpsertObjectType: %v", err)
 	}
-	asset := storage.Asset{ObjectType: "server", Name: "r740", IdentityKey: "sn-1", LastExecutionID: "exec-1", CreatedAt: now, UpdatedAt: now}
+	asset := storage.Asset{ObjectType: "server", Name: "r740", IdentityKey: "SN-1", LastExecutionID: "exec-1", CreatedAt: now, UpdatedAt: now}
 	if err := timeline.UpsertAsset(ctx, asset); err != nil {
 		t.Fatalf("first UpsertAsset: %v", err)
 	}
@@ -63,14 +63,20 @@ func TestTimelineRecordsAssetAndAssociation(t *testing.T) {
 	}); err != nil {
 		t.Fatalf("UpsertAssociation: %v", err)
 	}
-	entries, err = memory.ListLogsByObject(ctx, "association", targetID)
-	if err != nil || len(entries) != 1 {
-		for _, entry := range entries {
-			t.Logf("entry object=%q id=%q msg=%q", entry.ObjectID, entry.ID, entry.Message)
-		}
-		t.Fatalf("association timeline = %d, %v", len(entries), err)
+	entries, err = memory.ListLogsByObject(ctx, "server", targetID)
+	if err != nil {
+		t.Fatalf("association timeline: %v", err)
 	}
-	if entries[0].Message != "association added" {
-		t.Fatalf("message = %q", entries[0].Message)
+	found := false
+	for _, entry := range entries {
+		if entry.Message == "association added" {
+			found = true
+			if entry.Attrs["role"] != "target" {
+				t.Fatalf("role = %v", entry.Attrs["role"])
+			}
+		}
+	}
+	if !found {
+		t.Fatalf("association event missing: %+v", entries)
 	}
 }

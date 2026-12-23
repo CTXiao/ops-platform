@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"fmt"
+	"strings"
 	"sync/atomic"
 	"time"
 
@@ -49,7 +50,7 @@ func (s *TimelineStore) lookupAsset(ctx context.Context, value storage.Asset) *s
 			return nil
 		}
 		for index := range assets {
-			if assets[index].IdentityKey == value.IdentityKey {
+			if strings.EqualFold(strings.TrimSpace(assets[index].IdentityKey), strings.TrimSpace(value.IdentityKey)) {
 				return &assets[index]
 			}
 		}
@@ -104,22 +105,30 @@ func (s *TimelineStore) UpsertAssociation(ctx context.Context, value storage.Ass
 	if before != nil {
 		change = "updated"
 	}
-	attrs := map[string]any{
-		"change":       change,
-		"source_id":    value.SourceID,
-		"target_id":    value.TargetID,
-		"semantics":    value.Kind,
-		"execution_id": value.ExecutionID,
-	}
-	if value.Evidence != nil {
-		attrs["evidence"] = value.Evidence
-	}
-	for _, endpoint := range []string{value.SourceID, value.TargetID} {
+	for _, endpoint := range []struct {
+		id   string
+		role string
+	}{{value.SourceID, "source"}, {value.TargetID, "target"}} {
+		objectType := "association"
+		if asset, err := s.GetAsset(ctx, endpoint.id); err == nil {
+			objectType = asset.ObjectType
+		}
+		attrs := map[string]any{
+			"change":       change,
+			"role":         endpoint.role,
+			"source_id":    value.SourceID,
+			"target_id":    value.TargetID,
+			"semantics":    value.Kind,
+			"execution_id": value.ExecutionID,
+		}
+		if value.Evidence != nil {
+			attrs["evidence"] = value.Evidence
+		}
 		s.record(ctx, logging.Envelope{
 			Kind:        logging.KindAudit,
 			Level:       logging.LevelInfo,
-			ObjectType:  "association",
-			ObjectID:    endpoint,
+			ObjectType:  objectType,
+			ObjectID:    endpoint.id,
 			ExecutionID: value.ExecutionID,
 			Message:     "association " + change,
 			Attrs:       attrs,
