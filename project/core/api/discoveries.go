@@ -1,6 +1,7 @@
 package api
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -77,22 +78,44 @@ func (s *Server) createDiscovery(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Execution-Id", created.ID)
 	writeJSON(w, http.StatusCreated, created)
 	go func() {
+		var previous any
 		for index, relation := range relations {
 			if index >= len(created.Stages) {
 				return
 			}
 			action := created.Stages[index].Tasks[0].Actions[0]
-			if err := s.Engine.RunAction(context.Background(), runtime.ActionRequest{
+			stepInput := request.Input
+			if index > 0 {
+				stepInput = mergeDiscoveryInput(request.Input, previous)
+			}
+			result, err := s.Engine.RunActionWithResult(context.Background(), runtime.ActionRequest{
 				ExecutionID:  created.ID,
 				ActionID:     action.ID,
 				CapabilityID: relation.Capability,
-				Input:        request.Input,
+				Input:        stepInput,
 				Attempt:      1,
 				MaxAttempts:  1,
 				Actor:        operator,
-			}); err != nil {
+			})
+			if err != nil {
 				return
 			}
+			previous = result.Output
 		}
 	}()
+}
+
+// mergeDiscoveryInput keeps the original scenario input and adds the previous
+// step output under "previous".
+func mergeDiscoveryInput(base json.RawMessage, previous any) json.RawMessage {
+	fields := map[string]any{}
+	if len(bytes.TrimSpace(base)) > 0 {
+		_ = json.Unmarshal(base, &fields)
+	}
+	fields["previous"] = previous
+	merged, err := json.Marshal(fields)
+	if err != nil {
+		return base
+	}
+	return merged
 }

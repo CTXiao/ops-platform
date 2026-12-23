@@ -6,7 +6,9 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"sync"
 	"testing"
+	"time"
 
 	capapi "ops-platform/platform/core/api/capabilities"
 	capregistry "ops-platform/platform/core/internal/capabilities"
@@ -74,5 +76,87 @@ func TestCreateDiscoveryRejectsUnknownScenario(t *testing.T) {
 	}
 	if body.Code != "discovery.unknown_scenario" {
 		t.Fatalf("code = %q", body.Code)
+	}
+}
+
+type recorder struct {
+	mu     sync.Mutex
+	inputs [][]byte
+	output any
+}
+
+func (r *recorder) Handle(_ context.Context, request capapi.Request) (capapi.Result, error) {
+	r.mu.Lock()
+	r.inputs = append(r.inputs, append([]byte(nil), request.Input...))
+	r.mu.Unlock()
+	return capapi.Result{Output: r.output, Summary: "ok"}, nil
+}
+
+func (r *recorder) count() int {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return len(r.inputs)
+}
+
+func (r *recorder) last() []byte {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if len(r.inputs) == 0 {
+		return nil
+	}
+	return r.inputs[len(r.inputs)-1]
+}
+
+func TestDiscoveryPassesPreviousOutput(t *testing.T) {
+	reg := &registry.Registry{
+		Nodes: map[string]*registry.Node{
+			"modules/os": {
+				ID: "os",
+				Relations: []registry.RelationRef{
+					{Scenario: "chain", Order: 1, SourceType: "os", TargetType: "server", Capability: "a.step"},
+					{Scenario: "chain", Order: 2, SourceType: "server", TargetType: "os", Capability: "b.step"},
+				},
+			},
+		},
+		Capabilities: map[string]*registry.Feature{},
+	}
+	engine := runtime.NewEngine()
+	caps := capregistry.New()
+	first := &recorder{output: map[string]any{"from": "a"}}
+	second := &recorder{}
+	if err := caps.Register("a.step", first); err != nil {
+		t.Fatalf("Register first: %v", err)
+	}
+	if err := caps.Register("b.step", second); err != nil {
+		t.Fatalf("Register second: %v", err)
+	}
+	engine.SetHandlers(caps)
+	handler := NewRouter(engine, reg, t.TempDir(), AuthConfig{Bypass: true})
+
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/v1/discoveries", bytes.NewBufferString(`{"scenario":"chain","input":{"host":"10.0.0.1"}}`)))
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+	deadline := time.Now().Add(3 * time.Second)
+	for second.count() == 0 && time.Now().Before(deadline) {
+		time.Sleep(10 * time.Millisecond)
+	}
+	if second.count() == 0 {
+		t.Fatal("second step never ran")
+	}
+	var input map[string]any
+	if err := json.Unmarshal(second.last(), &input); err != nil {
+		t.Fatalf("decode second input: %v", err)
+	}
+	if input["host"] != "10.0.0.1" {
+		t.Fatalf("original input lost: %+v", input)
+	}
+	previous, ok := input["previous"].(map[string]any)
+	if !ok || previous["from"] != "a" {
+		t.Fatalf("previous = %+v", input["previous"])
+	}
+	if first.count() != 1 {
+		t.Fatalf("first ran %d times", first.count())
 	}
 }
