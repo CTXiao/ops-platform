@@ -1,11 +1,58 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 import { selectExecution, selectedExecution, state } from "../lib/store";
 import TaskProgress from "./TaskProgress.vue";
 import UiEmpty from "../ui/UiEmpty.vue";
+import UiPanel from "../ui/UiPanel.vue";
 import UiStatus from "../ui/UiStatus.vue";
+import { artifactLink, fetchArtifacts } from "../lib/api";
+import type { ArtifactInfo, ExecutionStatus } from "../types";
 
 const executions = computed(() => state.executions.slice(0, 100));
+const artifacts = ref<ArtifactInfo[]>([]);
+const artifactError = ref("");
+
+watch(
+  () => selectedExecution.value?.id,
+  async (id) => {
+    artifacts.value = [];
+    artifactError.value = "";
+    if (!id) {
+      return;
+    }
+    try {
+      artifacts.value = await fetchArtifacts(id);
+    } catch (error) {
+      artifactError.value = String(error);
+    }
+  },
+  { immediate: true }
+);
+
+function formatTime(value?: string | null): string {
+  if (!value) {
+    return "-";
+  }
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
+}
+
+function duration(start?: string | null, end?: string | null): string {
+  if (!start) {
+    return "-";
+  }
+  const from = new Date(start).getTime();
+  const to = end ? new Date(end).getTime() : Date.now();
+  if (Number.isNaN(from) || Number.isNaN(to)) {
+    return "-";
+  }
+  const seconds = Math.max(0, Math.round((to - from) / 1000));
+  return seconds < 60 ? seconds + "s" : Math.floor(seconds / 60) + "m " + (seconds % 60) + "s";
+}
+
+function statusOf(value?: string): ExecutionStatus {
+  return (value ?? "pending") as ExecutionStatus;
+}
 </script>
 
 <template>
@@ -36,6 +83,30 @@ const executions = computed(() => state.executions.slice(0, 100));
       </div>
       <div class="execution-detail">
         <TaskProgress v-if="selectedExecution" :execution="selectedExecution" />
+        <UiPanel v-if="selectedExecution" title="执行时间线" hint="按阶段展示耗时与状态">
+          <table class="data-table">
+            <thead><tr><th>阶段</th><th>状态</th><th>进度</th><th>开始</th><th>耗时</th></tr></thead>
+            <tbody>
+              <tr v-for="stage in selectedExecution.stages" :key="stage.id">
+                <td>{{ stage.name }}</td>
+                <td><UiStatus :status="statusOf(stage.status)" /></td>
+                <td>{{ stage.progress }}%</td>
+                <td class="muted">{{ formatTime(stage.started_at) }}</td>
+                <td class="muted">{{ duration(stage.started_at, stage.finished_at) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </UiPanel>
+        <UiPanel v-if="selectedExecution" title="证据" hint="artifact 只按 id 下载">
+          <p v-if="artifactError" class="error-line">{{ artifactError }}</p>
+          <ul v-if="artifacts.length" class="compact-list">
+            <li v-for="artifact in artifacts" :key="artifact.id">
+              <span>{{ artifact.name || artifact.kind }}</span>
+              <a :href="artifactLink(artifact.id)" target="_blank" rel="noreferrer">下载</a>
+            </li>
+          </ul>
+          <p v-else class="ui-hint">暂无证据。</p>
+        </UiPanel>
         <UiEmpty v-else title="选择一条执行" description="查看 stage、task、action、耗时、重试与证据。" />
       </div>
     </div>
