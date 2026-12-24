@@ -241,3 +241,52 @@ export interface UIFragment {
   slots: Record<string, unknown>;
   components?: UIComponent[];
 }
+
+export interface FunctionHandler {
+  type: string;
+  id: string;
+}
+
+export interface FunctionField {
+  name: string;
+  type: string;
+  required?: boolean;
+  description?: string;
+  enum?: string[];
+}
+
+export interface FunctionInfo {
+  id: string;
+  title: string;
+  description?: string;
+  handler: FunctionHandler;
+  category?: string;
+  side_effect: string;
+  mode?: string;
+  inputs?: FunctionField[];
+  outputs?: FunctionField[];
+  module_id?: string;
+}
+
+export interface OrchestrationStep {
+  id: string;
+  title: string;
+  capability?: string;
+  function?: string;
+  group?: string;
+  mode?: string;
+  depends_on?: string[];
+  confirm?: boolean;
+  destructive?: boolean;
+  outputs?: string[];
+  inputs?: Record<string, string>;
+}
+
+export interface OrchestrationInfo {
+  id: string;
+  title: string;
+  module: string;
+  inputs: WorkflowInput[];
+  steps: OrchestrationStep[];
+  outputs?: unknown[];
+}

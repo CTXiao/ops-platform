@@ -1,5 +1,5 @@
 <!--
-status: accepted
+status: done
 owner: lead
 batch: B50
 labels: frontend,theme,gating,perspective
@@ -235,7 +235,6 @@ design: —
 ## 标准需求卡
 
 ```json
-
 {
   "background": [
     "R1：深色、视角无反应、阶段按钮占位、空项目暴露全部区域。",
@@ -272,7 +271,7 @@ design: —
     {
       "title": "浅色黑白五色主题",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -281,7 +280,7 @@ design: —
     {
       "title": "空项目与动态导航",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -290,7 +289,7 @@ design: —
     {
       "title": "视角镜头生效",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -299,7 +298,7 @@ design: —
     {
       "title": "移除阶段覆盖与死按钮",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -308,7 +307,7 @@ design: —
     {
       "title": "验证",
       "owner": "review",
-      "status": "open",
+      "status": "done",
       "hat": "review",
       "action": "verify",
       "target": "project",

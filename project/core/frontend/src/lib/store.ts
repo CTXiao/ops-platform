@@ -3,9 +3,11 @@ import type {
   Asset,
   Execution,
   ExecutionStatus,
+  FunctionInfo,
   ModuleInfo,
   ObjectDetail,
   ObjectTypeRef,
+  OrchestrationInfo,
   RelationRef,
   TimelineEntry,
   UIFragment,
@@ -14,26 +16,19 @@ import type {
 import {
   fetchExecutions,
   fetchFragments,
+  fetchFunctions,
   fetchModules,
   fetchObject,
   fetchObjectTypes,
   fetchObjects,
+  fetchOrchestrations,
   fetchRelations,
   fetchTimeline,
   fetchWorkflows
 } from "./api";
 
-export type Stage = "S0" | "S1" | "S2" | "S3" | "S4";
 export type ViewKey = "home" | "map" | "objects" | "flows" | "executions" | "registry";
 export type PerspectiveKey = "organization" | "location" | "project" | "system" | "flow";
-
-export const stages: { id: Stage; title: string; hint: string }[] = [
-  { id: "S0", title: "首次启动", hint: "环境自检与项目初始化" },
-  { id: "S1", title: "采集/导入", hint: "交付采集与交接包校验" },
-  { id: "S2", title: "基线确认", hint: "缺口审查与关系合并" },
-  { id: "S3", title: "日常运维", hint: "驾驶舱、检索与排障" },
-  { id: "S4", title: "事件/变更", hint: "执行、确认与回滚" }
-];
 
 export const perspectives: { id: PerspectiveKey; title: string; hint: string; types: string[] }[] = [
   { id: "organization", title: "组织", hint: "客户 → 项目 → 人员", types: ["customer", "project", "personnel"] },
@@ -46,8 +41,6 @@ export const perspectives: { id: PerspectiveKey; title: string; hint: string; ty
 const runningStatuses: ExecutionStatus[] = ["pending", "running", "retrying", "waiting_confirmation"];
 
 export const state = reactive({
-  stage: "S0" as Stage,
-  stageOverride: false,
   view: "home" as ViewKey,
   perspective: "project" as PerspectiveKey,
   projects: [] as Asset[],
@@ -56,6 +49,8 @@ export const state = reactive({
   relations: [] as RelationRef[],
   modules: [] as ModuleInfo[],
   workflows: [] as WorkflowInfo[],
+  functions: [] as FunctionInfo[],
+  orchestrations: [] as OrchestrationInfo[],
   fragments: [] as UIFragment[],
   executions: [] as Execution[],
   selectedExecutionId: "",
@@ -65,8 +60,22 @@ export const state = reactive({
   search: "",
   typeFilter: "",
   loading: false,
-  error: "",
-  asOf: ""
+  error: ""
+});
+
+export const project = computed(() => state.projects[0] ?? null);
+export const hasProject = computed(() => state.projects.length > 0);
+export const hasObjects = computed(() => state.objects.length > 0);
+export const hasExecutions = computed(() => state.executions.length > 0);
+
+export const journey = computed(() => {
+  if (!hasProject.value) {
+    return { id: "S1", title: "项目初始化", hint: "创建项目并完成基础配置" };
+  }
+  if (!hasObjects.value) {
+    return { id: "S2", title: "采集与导入", hint: "选择采集入口，生成对象树" };
+  }
+  return { id: "S3", title: "基线确认", hint: "多特征佐证服务身份" };
 });
 
 export const selectedObject = computed<Asset | null>(() => {
@@ -108,6 +117,34 @@ export const perspectiveObjects = computed(() => {
   return filteredObjects.value.filter((item) => allowed.has(item.object_type));
 });
 
+export const availablePerspectives = computed(() => {
+  const present = new Set(state.objects.map((item) => item.object_type));
+  return perspectives.filter((item) => {
+    if (item.id === "flow") {
+      return hasObjects.value && (state.workflows.length > 0 || hasExecutions.value);
+    }
+    return item.types.some((type) => present.has(type));
+  });
+});
+
+export const availableViews = computed<ViewKey[]>(() => {
+  if (!hasProject.value) {
+    return [];
+  }
+  const views: ViewKey[] = ["home"];
+  if (hasObjects.value) {
+    views.push("objects", "map");
+    if (state.workflows.length > 0) {
+      views.push("flows");
+    }
+    views.push("registry");
+  }
+  if (hasExecutions.value) {
+    views.push("executions");
+  }
+  return views;
+});
+
 export const countsByType = computed(() => {
   const counts = new Map<string, number>();
   for (const item of state.objects) {
@@ -130,31 +167,24 @@ export const relationGroups = computed(() => {
   return Array.from(groups.entries()).map(([kind, count]) => ({ kind, count }));
 });
 
-export const project = computed(() => state.projects[0] ?? null);
-
-function stageFromData(): Stage {
-  if (state.objects.length === 0) {
-    return "S0";
+function normalizeView(): void {
+  if (!availableViews.value.includes(state.view)) {
+    state.view = hasProject.value ? "home" : "home";
   }
-  if (state.executions.length === 0) {
-    return "S1";
+  if (!availablePerspectives.value.some((item) => item.id === state.perspective)) {
+    state.perspective = availablePerspectives.value[0]?.id ?? "project";
   }
-  if (project.value) {
-    const key = "ops.baseline." + project.value.id;
-    if (!window.localStorage.getItem(key)) {
-      return "S2";
-    }
-  }
-  return "S3";
 }
 
 export async function loadAll(): Promise<void> {
   state.loading = true;
   state.error = "";
   try {
-    const [modules, workflows, fragments, objectTypes, relations, objects, executions] = await Promise.all([
+    const [modules, workflows, functions, orchestrations, fragments, objectTypes, relations, objects, executions] = await Promise.all([
       fetchModules(),
       fetchWorkflows(),
+      fetchFunctions(),
+      fetchOrchestrations(),
       fetchFragments(),
       fetchObjectTypes(),
       fetchRelations(),
@@ -163,6 +193,8 @@ export async function loadAll(): Promise<void> {
     ]);
     state.modules = modules;
     state.workflows = workflows;
+    state.functions = functions;
+    state.orchestrations = orchestrations;
     state.fragments = fragments;
     state.objectTypes = objectTypes;
     state.relations = relations;
@@ -172,8 +204,13 @@ export async function loadAll(): Promise<void> {
     if (state.selectedExecutionId && !executions.some((item) => item.id === state.selectedExecutionId)) {
       state.selectedExecutionId = "";
     }
-    if (!state.stageOverride) {
-      state.stage = stageFromData();
+    normalizeView();
+    if (!hasProject.value) {
+      state.selectedId = "";
+      state.detail = null;
+      state.timeline = [];
+      state.view = "home";
+      return;
     }
     if (state.selectedId && objects.some((item) => item.id === state.selectedId)) {
       await selectObject(state.selectedId);
@@ -209,6 +246,10 @@ export async function selectObject(id: string): Promise<void> {
 }
 
 export function setView(view: ViewKey): void {
+  if (!availableViews.value.includes(view)) {
+    state.view = "home";
+    return;
+  }
   state.view = view;
 }
 
@@ -217,31 +258,30 @@ export function selectExecution(id: string): void {
   state.view = "executions";
 }
 
-export function setPerspective(perspective: PerspectiveKey): void {
+export function setPerspective(perspective: PerspectiveKey, keepView = false): void {
+  const definition = availablePerspectives.value.find((item) => item.id === perspective);
+  if (!definition) {
+    return;
+  }
   state.perspective = perspective;
   if (perspective === "flow") {
-    state.view = "flows";
+    if (state.workflows.length > 0) {
+      state.view = "flows";
+    } else if (hasExecutions.value) {
+      state.view = "executions";
+    }
+    return;
   }
-}
-
-export function setStage(stage: Stage): void {
-  state.stage = stage;
-  state.stageOverride = true;
-  window.localStorage.setItem("ops.stage.override", stage);
-}
-
-export function confirmBaseline(): void {
-  if (project.value) {
-    window.localStorage.setItem("ops.baseline." + project.value.id, new Date().toISOString());
+  if (!keepView) {
+    state.view = "objects";
   }
-  setStage("S3");
-}
-
-export function restoreStageOverride(): void {
-  const saved = window.localStorage.getItem("ops.stage.override") as Stage | null;
-  if (saved && stages.some((item) => item.id === saved)) {
-    state.stage = saved;
-    state.stageOverride = true;
+  const current = state.objects.find((item) => item.id === state.selectedId);
+  if (current && definition.types.includes(current.object_type)) {
+    return;
+  }
+  const root = state.objects.find((item) => definition.types.includes(item.object_type));
+  if (root) {
+    void selectObject(root.id);
   }
 }
 
@@ -254,11 +294,6 @@ export function restoreFromURL(): void {
   const perspective = params.get("perspective") as PerspectiveKey | null;
   if (perspective && perspectives.some((item) => item.id === perspective)) {
     state.perspective = perspective;
-  }
-  const stage = params.get("stage") as Stage | null;
-  if (stage && stages.some((item) => item.id === stage)) {
-    state.stage = stage;
-    state.stageOverride = true;
   }
   state.selectedId = params.get("object") ?? "";
   state.selectedExecutionId = params.get("exec") ?? "";
@@ -273,9 +308,6 @@ export function syncURL(): void {
   }
   if (state.perspective !== "project") {
     params.set("perspective", state.perspective);
-  }
-  if (state.stageOverride) {
-    params.set("stage", state.stage);
   }
   if (state.selectedId) {
     params.set("object", state.selectedId);

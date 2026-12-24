@@ -5,9 +5,11 @@ import type {
   Capability,
   Execution,
   ExecutionEvent,
+  FunctionInfo,
   ModuleInfo,
   ObjectDetail,
   ObjectTypeRef,
+  OrchestrationInfo,
   RelationRef,
   TimelineEntry,
   UIFragment,
@@ -41,6 +43,14 @@ export async function fetchWorkflows(): Promise<WorkflowInfo[]> {
 
 export async function fetchFragments(): Promise<UIFragment[]> {
   return (await request<{ items: UIFragment[] }>("/api/v1/ui/fragments")).items;
+}
+
+export async function fetchFunctions(): Promise<FunctionInfo[]> {
+  return (await request<{ items: FunctionInfo[] }>("/api/v1/functions")).items;
+}
+
+export async function fetchOrchestrations(): Promise<OrchestrationInfo[]> {
+  return (await request<{ items: OrchestrationInfo[] }>("/api/v1/orchestrations")).items;
 }
 
 export async function createExecution(type: string, title: string): Promise<Execution> {

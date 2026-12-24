@@ -6,6 +6,7 @@ import type { Association, ObjectDetail } from "../types";
 import UiButton from "../ui/UiButton.vue";
 import UiEmpty from "../ui/UiEmpty.vue";
 import UiPanel from "../ui/UiPanel.vue";
+import PerspectiveTabs from "./PerspectiveTabs.vue";
 
 const width = 760;
 const height = 500;
@@ -142,6 +143,7 @@ const relationLabel = computed(() => {
         <UiButton size="sm" :disabled="depth === 2" @click="setDepth(2)">2 跳</UiButton>
       </div>
     </header>
+    <PerspectiveTabs keep-view />
     <UiEmpty
       v-if="!detail"
       title="尚未选择对象"

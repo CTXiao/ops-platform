@@ -13,7 +13,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 consistency.py --write
 | 071 | [交接采集与导出](071_handover.md) | done | lead | p1 | B49 | project, workspace | handover,collect,export,cli | 6/6 | — |
 | 072 | [模块前端存量迁移](072_frontendmigrate.md) | done | lead | p1 | B49 | project, workspace | frontend,migrate,modules,docs | 7/7 | — |
 | 073 | [功能清单与编排契约](073_functionmanifest.md) | done | lead | p0 | B50 | project, workspace | function,manifest,contract,build | 5/5 | — |
-| 074 | [浅色五色与区域解锁](074_consolelight.md) | accepted | lead | p0 | B50 | project, workspace | frontend,theme,gating,perspective | 0/5 | — |
+| 074 | [浅色五色与区域解锁](074_consolelight.md) | done | lead | p0 | B50 | project, workspace | frontend,theme,gating,perspective | 5/5 | — |
 | 075 | [功能目录与编排画布](075_functioncatalog.md) | accepted | lead | p0 | B50 | project, workspace | frontend,catalog,orchestration | 0/5 | — |
 | 076 | [数据落地功能](076_landingfunctions.md) | accepted | lead | p0 | B50 | project, workspace | function,landing,baseline,collection | 0/6 | — |
 
@@ -32,7 +32,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 consistency.py --write
 | 组 | 状态 | legacy | 卡 | 下一张可执行 | 挂起 |
 |---|---|---|---|---|---|
 | B49 | landed | 否 | 069,070,071,072 | — | — |
-| B50 | ready | 否 | 073,074,075,076 | 074 | — |
+| B50 | ready | 否 | 073,074,075,076 | 075 | — |
 
 ## 口径
 

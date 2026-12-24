@@ -1,21 +1,22 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, watch } from "vue";
+import { computed, onMounted, onUnmounted, watch } from "vue";
 import ExecutionDock from "./components/ExecutionDock.vue";
 import ExecutionView from "./components/ExecutionView.vue";
 import InspectorPanel from "./components/InspectorPanel.vue";
 import ObjectList from "./components/ObjectList.vue";
 import ObjectMap from "./components/ObjectMap.vue";
+import Onboarding from "./components/Onboarding.vue";
 import RegistryView from "./components/RegistryView.vue";
 import SideNav from "./components/SideNav.vue";
 import StageHome from "./components/StageHome.vue";
 import TopBar from "./components/TopBar.vue";
 import WorkflowView from "./components/WorkflowView.vue";
-import { loadAll, refreshExecutions, restoreFromURL, restoreStageOverride, state, syncURL } from "./lib/store";
+import { hasProject, loadAll, refreshExecutions, restoreFromURL, runningExecutions, selectedObject, state, syncURL } from "./lib/store";
 
 let timer: number | undefined;
+const showInspector = computed(() => Boolean(selectedObject.value));
 
 onMounted(() => {
-  restoreStageOverride();
   restoreFromURL();
   void loadAll();
   timer = window.setInterval(() => {
@@ -24,16 +25,7 @@ onMounted(() => {
 });
 
 watch(
-  () => [
-    state.view,
-    state.perspective,
-    state.selectedId,
-    state.selectedExecutionId,
-    state.typeFilter,
-    state.search,
-    state.stage,
-    state.stageOverride
-  ],
+  () => [state.view, state.perspective, state.selectedId, state.selectedExecutionId, state.typeFilter, state.search],
   () => syncURL()
 );
 
@@ -45,9 +37,12 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="app-shell">
+  <div v-if="!hasProject" class="app-shell onboarding-shell-wrap">
+    <Onboarding />
+  </div>
+  <div v-else class="app-shell">
     <TopBar />
-    <div class="app-body">
+    <div class="app-body" :class="{ 'no-inspector': !showInspector }">
       <SideNav />
       <main class="app-main">
         <p v-if="state.error" class="error" role="alert">{{ state.error }}</p>
@@ -59,8 +54,8 @@ onUnmounted(() => {
         <ExecutionView v-else-if="state.view === 'executions'" />
         <RegistryView v-else />
       </main>
-      <InspectorPanel />
+      <InspectorPanel v-if="showInspector" />
     </div>
-    <ExecutionDock />
+    <ExecutionDock v-if="runningExecutions.length > 0" />
   </div>
 </template>

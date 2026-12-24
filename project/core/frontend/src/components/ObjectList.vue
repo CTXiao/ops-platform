@@ -1,11 +1,15 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { filteredObjects, selectObject, setView, state } from "../lib/store";
+import { availablePerspectives, perspectiveObjects, selectObject, setView, state } from "../lib/store";
+import PerspectiveTabs from "./PerspectiveTabs.vue";
 import UiButton from "../ui/UiButton.vue";
 import UiEmpty from "../ui/UiEmpty.vue";
 
 const visibleLimit = ref(200);
-const rows = computed(() => filteredObjects.value.slice(0, visibleLimit.value));
+const rows = computed(() => perspectiveObjects.value.slice(0, visibleLimit.value));
+const currentPerspective = computed(
+  () => availablePerspectives.value.find((item) => item.id === state.perspective) ?? availablePerspectives.value[0]
+);
 
 function open(id: string): void {
   void selectObject(id);
@@ -17,9 +21,9 @@ function open(id: string): void {
   <section class="list-panel">
     <header class="list-head">
       <div>
-        <p class="eyebrow">对象</p>
-        <h2>{{ rows.length }} 个对象</h2>
-        <p class="ui-hint">按类型、名称、身份、IP 或厂商检索；当前展示 {{ rows.length }} / {{ filteredObjects.length }} 条。</p>
+        <p class="eyebrow">对象 · {{ currentPerspective?.title || "视角" }}</p>
+        <h2>{{ currentPerspective?.hint || "对象" }}</h2>
+        <p class="ui-hint">当前展示 {{ rows.length }} / {{ perspectiveObjects.length }} 条；按类型、名称、身份、IP 或厂商检索。</p>
       </div>
       <div class="form-row">
         <select v-model="state.typeFilter" aria-label="对象类型">
@@ -34,6 +38,7 @@ function open(id: string): void {
         <UiButton size="sm" @click="setView('map')">地图</UiButton>
       </div>
     </header>
+    <PerspectiveTabs />
     <UiEmpty v-if="rows.length === 0" title="没有匹配对象" description="调整搜索或类型过滤，或先完成采集/导入。" />
     <table v-else class="data-table">
       <thead><tr><th>名称</th><th>类型</th><th>身份</th><th>IP</th><th>厂商</th><th>最近采集</th></tr></thead>
