@@ -1,0 +1,45 @@
+schema_version: "1.0"
+id: landing.bmc
+title: "BMC 数据落地"
+inputs:
+  - { name: project_id, type: project_id, required: true }
+  - { name: host, type: string, required: true }
+  - { name: username, type: string, required: false }
+  - { name: interface, type: string, required: false }
+  - { name: identity_anchor, type: string, required: true }
+  - { name: observed, type: object, required: true }
+  - { name: expected, type: object, required: false }
+steps:
+  - id: collect
+    title: "BMC 数据落地采集"
+    group: "S2 采集"
+    function: server.bmc.collect
+    inputs:
+      project_id: "${inputs.project_id}"
+      host: "${inputs.host}"
+      username: "${inputs.username}"
+      interface: "${inputs.interface}"
+    outputs: [objects, relations, evidence]
+  - id: evaluate
+    title: "基线评估"
+    group: "S3 基线确认"
+    function: system.baseline.evaluate
+    depends_on: [collect]
+    inputs:
+      object_id: "${steps.collect.outputs.objects}"
+      identity_anchor: "${inputs.identity_anchor}"
+      observed: "${inputs.observed}"
+      expected: "${inputs.expected}"
+    outputs: [status, matched, missing, conflicts, assessment]
+  - id: confirm
+    title: "确认基线"
+    group: "S3 基线确认"
+    function: system.baseline.confirm
+    depends_on: [evaluate]
+    confirm: true
+    inputs:
+      object_id: "${steps.collect.outputs.objects}"
+      assessment: "${steps.evaluate.outputs.assessment}"
+    outputs: [baseline_id, status]
+outputs:
+  - { name: baseline_id, source: confirm }

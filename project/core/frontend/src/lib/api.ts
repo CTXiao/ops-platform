@@ -53,6 +53,33 @@ export async function fetchOrchestrations(): Promise<OrchestrationInfo[]> {
   return (await request<{ items: OrchestrationInfo[] }>("/api/v1/orchestrations")).items;
 }
 
+export async function runFunction(functionId: string, input: unknown, targetObject?: string): Promise<Record<string, unknown>> {
+  const body: Record<string, unknown> = { input };
+  if (targetObject) {
+    body.target_object = targetObject;
+  }
+  return request<Record<string, unknown>>(`/api/v1/functions/${encodeURIComponent(functionId)}/runs`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+}
+
+export interface OrchestrationRunResult {
+  id: string;
+  status: string;
+  steps: Array<{ id: string; title: string; status: string; outputs?: Record<string, unknown>; error?: string }>;
+  error?: string;
+}
+
+export async function runOrchestration(id: string, input: Record<string, unknown>, confirm = false): Promise<OrchestrationRunResult> {
+  return request<OrchestrationRunResult>(`/api/v1/orchestrations/${encodeURIComponent(id)}/runs`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ input, confirm })
+  });
+}
+
 export interface CreateExecutionOptions {
   capabilityId?: string;
   input?: unknown;

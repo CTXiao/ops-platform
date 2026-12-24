@@ -15,6 +15,7 @@ const (
 	CapabilityDisabled Code = "capability.not_enabled"
 	CapabilityUnknown  Code = "capability.unknown"
 	ExecutionNotFound  Code = "execution.not_found"
+	FunctionNotFound   Code = "function.not_found"
 	ObjectNotFound     Code = "object.not_found"
 	ObjectTypeUnknown  Code = "object.type_unknown"
 	ArtifactNotFound   Code = "artifact.not_found"
@@ -34,6 +35,7 @@ var status = map[Code]int{
 	CapabilityDisabled: http.StatusBadRequest,
 	CapabilityUnknown:  http.StatusBadRequest,
 	ExecutionNotFound:  http.StatusNotFound,
+	FunctionNotFound:   http.StatusNotFound,
 	ObjectNotFound:     http.StatusNotFound,
 	ObjectTypeUnknown:  http.StatusBadRequest,
 	ArtifactNotFound:   http.StatusNotFound,

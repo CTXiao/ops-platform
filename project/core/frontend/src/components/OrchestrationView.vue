@@ -4,6 +4,7 @@ import { project, state } from "../lib/store";
 import type { OrchestrationInfo } from "../types";
 import FunctionPanel from "./FunctionPanel.vue";
 import OrchestrationCanvas from "./OrchestrationCanvas.vue";
+import WorkflowRunPanel from "./WorkflowRunPanel.vue";
 import UiEmpty from "../ui/UiEmpty.vue";
 
 const selectedId = ref(state.orchestrations[0]?.id ?? "");
@@ -79,6 +80,7 @@ function missingInputs(orchestration: OrchestrationInfo): string[] {
           </div>
         </div>
         <OrchestrationCanvas :orchestration="selected" :selected-step-id="selectedStepId" @select="selectedStepId = $event" />
+        <WorkflowRunPanel :key="selected.id" :orchestration="selected" />
         <p v-if="selectedMappings.length" class="step-mapping">
           输入映射：
           <code v-for="[key, source] in selectedMappings" :key="key">{{ key }} ← {{ source }}</code>

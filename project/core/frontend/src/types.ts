@@ -206,6 +206,7 @@ export interface WorkflowInput {
   name: string;
   type?: string;
   required?: boolean;
+  enum?: string[];
 }
 
 export interface WorkflowStep {

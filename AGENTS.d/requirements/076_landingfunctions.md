@@ -1,5 +1,5 @@
 <!--
-status: accepted
+status: done
 owner: lead
 batch: B50
 labels: function,landing,baseline,collection
@@ -235,7 +235,6 @@ design: —
 ## 标准需求卡
 
 ```json
-
 {
   "background": [
     "R2：S1 是多子步骤（项目、凭据、目标 IP 等）；S2 多采集入口对应对象/子/孙树；S3 基线需多特征佐证；事件/变更/API/规则是独立功能；导入交接包保留入口。",
@@ -274,7 +273,7 @@ design: —
     {
       "title": "S1 初始化功能",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -283,7 +282,7 @@ design: —
     {
       "title": "S2 采集入口功能",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -292,7 +291,7 @@ design: —
     {
       "title": "S3 服务指纹与基线",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -301,7 +300,7 @@ design: —
     {
       "title": "landing 编排",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -310,7 +309,7 @@ design: —
     {
       "title": "system 模块与独立功能",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -319,7 +318,7 @@ design: —
     {
       "title": "端到端验证",
       "owner": "review",
-      "status": "open",
+      "status": "done",
       "hat": "review",
       "action": "verify",
       "target": "project",

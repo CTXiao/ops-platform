@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "id": "landing.bmc",
+  "type": "orchestration",
+  "version": "1.0.0",
+  "display_name": "BMC 数据落地",
+  "parent": "landing",
+  "depends_on": {
+    "modules": [
+      "landing"
+    ],
+    "contracts": [],
+    "platform": ">=1.0.0"
+  },
+  "provides": {
+    "capabilities": []
+  },
+  "compatibility": {
+    "object_types": [],
+    "vendors": [],
+    "models": [],
+    "os_versions": []
+  },
+  "entries": {
+    "workflow": "workflow.yaml"
+  },
+  "children": []
+}

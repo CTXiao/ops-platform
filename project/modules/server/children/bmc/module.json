@@ -22,19 +22,54 @@
         "id": "server.bmc.collect",
         "title": "采集 BMC",
         "description": "从 BMC 入口采集服务器及下层对象",
-        "handler": { "type": "capability", "id": "server.bmc.inventory" },
+        "handler": {
+          "type": "capability",
+          "id": "server.bmc.inventory"
+        },
         "category": "collection",
         "side_effect": "write",
         "mode": "async",
         "inputs": [
-          { "name": "project_id", "type": "project_id", "required": true },
-          { "name": "target", "type": "string", "required": true },
-          { "name": "credential_id", "type": "credential_id", "required": true }
+          {
+            "name": "project_id",
+            "type": "project_id",
+            "required": true
+          },
+          {
+            "name": "host",
+            "type": "string",
+            "required": true,
+            "description": "BMC 管理 IP"
+          },
+          {
+            "name": "username",
+            "type": "string",
+            "description": "IPMI 用户名"
+          },
+          {
+            "name": "interface",
+            "type": "string",
+            "description": "IPMI 接口，如 lanplus"
+          },
+          {
+            "name": "credential_id",
+            "type": "credential_id",
+            "description": "可选凭据引用"
+          }
         ],
         "outputs": [
-          { "name": "objects", "type": "object[]" },
-          { "name": "relations", "type": "relation[]" },
-          { "name": "evidence", "type": "evidence_id[]" }
+          {
+            "name": "objects",
+            "type": "object[]"
+          },
+          {
+            "name": "relations",
+            "type": "relation[]"
+          },
+          {
+            "name": "evidence",
+            "type": "evidence_id[]"
+          }
         ]
       }
     ],
@@ -72,6 +107,11 @@
     ]
   },
   "relations": [
-    { "source_type": "server", "target_type": "server", "semantics": "manages", "cardinality": "one_to_one" }
+    {
+      "source_type": "server",
+      "target_type": "server",
+      "semantics": "manages",
+      "cardinality": "one_to_one"
+    }
   ]
 }

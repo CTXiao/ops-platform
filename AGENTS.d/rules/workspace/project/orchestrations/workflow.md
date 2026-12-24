@@ -49,3 +49,5 @@ updated: 2026-12-22
 - workflow 只编排、传参、聚合、展示；不实现采集与动作。
 - 功能是独立原子；同一功能可被多条编排引用，也可单独调用；工作流只连接输入输出。
 - `inputs` 引用必须存在且来自流程输入或上游步骤输出；悬空引用构建失败。
+- 运行器按 DAG 拓扑顺序执行 function 节点；confirm 节点必须显式 `confirm: true` 才执行。
+- legacy capability 节点可由旧执行链运行，但新编排必须使用 function。

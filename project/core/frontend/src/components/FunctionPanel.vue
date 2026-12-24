@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onUnmounted, reactive, ref } from "vue";
 import type { Execution, FunctionField, FunctionInfo } from "../types";
-import { createExecution, fetchExecution } from "../lib/api";
+import { fetchExecution, runFunction } from "../lib/api";
 import { project } from "../lib/store";
 import UiButton from "../ui/UiButton.vue";
 import UiEmpty from "../ui/UiEmpty.vue";
@@ -19,6 +19,7 @@ for (const field of props.fn.inputs ?? []) {
 const running = ref(false);
 const error = ref("");
 const execution = ref<Execution | null>(null);
+const coreOutput = ref<unknown>(null);
 let timer: number | undefined;
 
 const terminals = ["success", "failed", "timeout", "partial", "cancelled", "skipped"];
@@ -62,17 +63,17 @@ function buildInput(): Record<string, unknown> {
 async function run(): Promise<void> {
   error.value = "";
   execution.value = null;
+  coreOutput.value = null;
   running.value = true;
   stop();
   try {
-    if (props.fn.handler.type !== "capability") {
-      throw new Error("core 功能执行入口将在 076 接入");
+    const response = await runFunction(props.fn.id, buildInput(), props.targetObject);
+    if (!("stages" in response)) {
+      coreOutput.value = response.output ?? response;
+      running.value = false;
+      return;
     }
-    const created = await createExecution("function", props.fn.title, {
-      capabilityId: props.fn.handler.id,
-      input: buildInput(),
-      targetObject: props.targetObject
-    });
+    const created = response as unknown as Execution;
     execution.value = created;
     emit("finished", created);
     if (terminals.includes(created.status)) {
@@ -144,6 +145,10 @@ async function run(): Promise<void> {
       <p><UiStatus :status="execution.status" /> <code>{{ execution.id }}</code></p>
       <p v-if="execution.output_summary" class="output">{{ execution.output_summary }}</p>
       <p v-if="execution.error_message" class="error-line">{{ execution.error_code }} · {{ execution.error_message }}</p>
+    </div>
+    <div v-else-if="coreOutput" class="function-result">
+      <h3>运行结果</h3>
+      <pre class="output">{{ JSON.stringify(coreOutput, null, 2) }}</pre>
     </div>
     <UiEmpty v-else-if="!fn.inputs?.length" title="该功能无需输入" description="点击运行功能即可调用。" />
   </section>
