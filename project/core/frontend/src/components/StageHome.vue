@@ -4,6 +4,7 @@ import { countsByType, hasObjects, journey, runningExecutions, setView, state } 
 import UiEmpty from "../ui/UiEmpty.vue";
 import UiPanel from "../ui/UiPanel.vue";
 import UiStatus from "../ui/UiStatus.vue";
+import UiButton from "../ui/UiButton.vue";
 
 const steps = [
   { id: "S1", title: "初始化" },
@@ -52,6 +53,9 @@ function barWidth(count: number): number {
           </span>
         </div>
         <p v-else class="ui-hint">当前模块还没有声明采集功能。</p>
+        <div class="action-row">
+          <UiButton variant="primary" @click="setView('functions')">打开功能目录</UiButton>
+        </div>
       </template>
     </UiEmpty>
 

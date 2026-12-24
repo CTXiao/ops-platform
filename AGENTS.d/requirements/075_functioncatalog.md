@@ -1,5 +1,5 @@
 <!--
-status: accepted
+status: done
 owner: lead
 batch: B50
 labels: frontend,catalog,orchestration
@@ -235,7 +235,6 @@ design: —
 ## 标准需求卡
 
 ```json
-
 {
   "background": [
     "R3-R4：功能独立、有输入输出；固定多条编排；前端做功能目录+编排画布。"
@@ -269,7 +268,7 @@ design: —
     {
       "title": "功能目录与 schema 表单",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -278,7 +277,7 @@ design: —
     {
       "title": "编排目录与可运行性判断",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -287,7 +286,7 @@ design: —
     {
       "title": "编排画布与节点运行",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -296,7 +295,7 @@ design: —
     {
       "title": "保留入口与死按钮清理",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -305,7 +304,7 @@ design: —
     {
       "title": "验证",
       "owner": "review",
-      "status": "open",
+      "status": "done",
       "hat": "review",
       "action": "verify",
       "target": "project",

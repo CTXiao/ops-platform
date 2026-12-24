@@ -53,11 +53,27 @@ export async function fetchOrchestrations(): Promise<OrchestrationInfo[]> {
   return (await request<{ items: OrchestrationInfo[] }>("/api/v1/orchestrations")).items;
 }
 
-export async function createExecution(type: string, title: string): Promise<Execution> {
+export interface CreateExecutionOptions {
+  capabilityId?: string;
+  input?: unknown;
+  targetObject?: string;
+}
+
+export async function createExecution(type: string, title: string, options: CreateExecutionOptions = {}): Promise<Execution> {
+  const body: Record<string, unknown> = { type, title };
+  if (options.capabilityId) {
+    body.capability_id = options.capabilityId;
+  }
+  if (options.input !== undefined) {
+    body.input = options.input;
+  }
+  if (options.targetObject) {
+    body.target_object = options.targetObject;
+  }
   return request<Execution>("/api/v1/executions", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ type, title })
+    body: JSON.stringify(body)
   });
 }
 

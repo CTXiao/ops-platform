@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, watch } from "vue";
 import ExecutionDock from "./components/ExecutionDock.vue";
 import ExecutionView from "./components/ExecutionView.vue";
+import FunctionCatalog from "./components/FunctionCatalog.vue";
 import InspectorPanel from "./components/InspectorPanel.vue";
 import ObjectList from "./components/ObjectList.vue";
 import ObjectMap from "./components/ObjectMap.vue";
@@ -10,7 +11,7 @@ import RegistryView from "./components/RegistryView.vue";
 import SideNav from "./components/SideNav.vue";
 import StageHome from "./components/StageHome.vue";
 import TopBar from "./components/TopBar.vue";
-import WorkflowView from "./components/WorkflowView.vue";
+import OrchestrationView from "./components/OrchestrationView.vue";
 import { hasProject, loadAll, refreshExecutions, restoreFromURL, runningExecutions, selectedObject, state, syncURL } from "./lib/store";
 
 let timer: number | undefined;
@@ -48,9 +49,10 @@ onUnmounted(() => {
         <p v-if="state.error" class="error" role="alert">{{ state.error }}</p>
         <p v-if="state.loading" class="loading-line">加载中…</p>
         <StageHome v-if="state.view === 'home'" />
+        <FunctionCatalog v-else-if="state.view === 'functions'" />
         <ObjectMap v-else-if="state.view === 'map'" />
         <ObjectList v-else-if="state.view === 'objects'" />
-        <WorkflowView v-else-if="state.view === 'flows'" />
+        <OrchestrationView v-else-if="state.view === 'flows'" />
         <ExecutionView v-else-if="state.view === 'executions'" />
         <RegistryView v-else />
       </main>

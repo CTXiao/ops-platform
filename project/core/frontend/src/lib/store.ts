@@ -27,7 +27,7 @@ import {
   fetchWorkflows
 } from "./api";
 
-export type ViewKey = "home" | "map" | "objects" | "flows" | "executions" | "registry";
+export type ViewKey = "home" | "functions" | "map" | "objects" | "flows" | "executions" | "registry";
 export type PerspectiveKey = "organization" | "location" | "project" | "system" | "flow";
 
 export const perspectives: { id: PerspectiveKey; title: string; hint: string; types: string[] }[] = [
@@ -131,13 +131,13 @@ export const availableViews = computed<ViewKey[]>(() => {
   if (!hasProject.value) {
     return [];
   }
-  const views: ViewKey[] = ["home"];
+  const views: ViewKey[] = ["home", "functions"];
   if (hasObjects.value) {
     views.push("objects", "map");
-    if (state.workflows.length > 0) {
-      views.push("flows");
-    }
     views.push("registry");
+  }
+  if (state.orchestrations.length > 0 || state.workflows.length > 0) {
+    views.push("flows");
   }
   if (hasExecutions.value) {
     views.push("executions");
@@ -265,7 +265,7 @@ export function setPerspective(perspective: PerspectiveKey, keepView = false): v
   }
   state.perspective = perspective;
   if (perspective === "flow") {
-    if (state.workflows.length > 0) {
+    if (state.orchestrations.length > 0 || state.workflows.length > 0) {
       state.view = "flows";
     } else if (hasExecutions.value) {
       state.view = "executions";
@@ -288,7 +288,7 @@ export function setPerspective(perspective: PerspectiveKey, keepView = false): v
 export function restoreFromURL(): void {
   const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
   const view = params.get("view") as ViewKey | null;
-  if (view && ["home", "map", "objects", "flows", "executions", "registry"].includes(view)) {
+  if (view && ["home", "functions", "map", "objects", "flows", "executions", "registry"].includes(view)) {
     state.view = view;
   }
   const perspective = params.get("perspective") as PerspectiveKey | null;
