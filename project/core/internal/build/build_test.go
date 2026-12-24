@@ -2,6 +2,7 @@ package build
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -111,10 +112,24 @@ func writeOrchestration(t *testing.T, root, context, name string, mutate func(ma
 	writeModule(t, root, "orchestrations/"+context, group)
 	child := baseModule(context+"."+name, TypeOrchestration, context, nil, nil)
 	child["entries"] = map[string]string{"workflow": "workflow.yaml"}
+	functionID := context + "." + name + ".health"
+	child["provides"] = map[string]any{
+		"capabilities": []string{},
+		"functions": []map[string]any{{
+			"id": functionID, "title": "Health",
+			"handler":     map[string]any{"type": "core", "id": "system.api.list"},
+			"side_effect": "read",
+			"outputs":     []map[string]any{{"name": "ok", "type": "boolean"}},
+		}},
+	}
 	if mutate != nil {
 		mutate(child)
 	}
-	writeModule(t, root, "orchestrations/"+context+"/children/"+name, child)
+	dir := writeModule(t, root, "orchestrations/"+context+"/children/"+name, child)
+	workflow := fmt.Sprintf("schema_version: \"1.0\"\nid: %s.%s\ntitle: Test\ninputs: []\nsteps:\n  - id: health\n    title: Health\n    function: %s\n    outputs: [ok]\n", context, name, functionID)
+	if err := os.WriteFile(filepath.Join(dir, "workflow.yaml"), []byte(workflow), 0o644); err != nil {
+		t.Fatalf("write workflow: %v", err)
+	}
 }
 
 func TestScanValidTree(t *testing.T) {
@@ -356,7 +371,19 @@ func TestScanOrchestrationContextGroup(t *testing.T) {
 	child := baseModule("k8s.cert", TypeOrchestration, "k8s", nil, nil)
 	child["entries"] = map[string]string{"workflow": "workflow.yaml"}
 	child["depends_on"] = map[string]any{"modules": []string{"k8s"}, "contracts": []string{}, "platform": ">=1.0.0"}
-	writeModule(t, root, "orchestrations/k8s/children/cert", child)
+	child["provides"] = map[string]any{
+		"capabilities": []string{},
+		"functions": []map[string]any{{
+			"id": "k8s.cert.health", "title": "Health",
+			"handler":     map[string]any{"type": "core", "id": "system.api.list"},
+			"side_effect": "read",
+			"outputs":     []map[string]any{{"name": "ok", "type": "boolean"}},
+		}},
+	}
+	dir := writeModule(t, root, "orchestrations/k8s/children/cert", child)
+	if err := os.WriteFile(filepath.Join(dir, "workflow.yaml"), []byte("schema_version: \"1.0\"\nid: k8s.cert\ntitle: Test\ninputs: []\nsteps:\n  - id: health\n    title: Health\n    function: k8s.cert.health\n    outputs: [ok]\n"), 0o644); err != nil {
+		t.Fatalf("write workflow: %v", err)
+	}
 
 	plan, err := Scan(root)
 	if err != nil {

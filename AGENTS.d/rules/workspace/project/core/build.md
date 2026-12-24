@@ -32,3 +32,10 @@ updated: 2026-12-22
 - `object.actions` 的 capability 必须已注册；子模块新增同 capability 的 action 不得把 `confirm` 或 `destructive` 从 true 降为 false。
 - 未启用模块的片段不得进入 `frontend_fragments`。
 - slot 注册表固定为 `object.card`、`object.list.columns`、`object.inspector.header`、`object.inspector.sections`、`object.actions`、`overview.widgets`、`execution.detail`、`project.home.widgets`、`view.toolbar`；新增 slot 先改规则。
+
+## 功能与编排
+
+- builder 校验 `provides.functions`：ID 唯一、handler 可解析、side_effect/mode 合法、输入输出字段类型与重名。
+- workflow 步骤必须声明 `function` 或 legacy `capability`；function 必须已声明；destructive 功能节点必须 `confirm: true`。
+- 步骤 `inputs` 只能引用 `${inputs.<name>}` 或 `${steps.<id>.outputs.<name>}`；引用必须存在，DAG 无环。
+- `group` 只是展示分组，不参与状态机；`start.json` 输出 functions/orchestrations 清单。

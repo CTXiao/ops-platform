@@ -19,6 +19,8 @@ type StartManifest struct {
 	RegistrationOrder []string      `json:"registration_order"`
 	Frontend          []string      `json:"frontend"`
 	FrontendFragments []*UIFragment `json:"frontend_fragments,omitempty"`
+	Functions         []string      `json:"functions,omitempty"`
+	Orchestrations    []string      `json:"orchestrations,omitempty"`
 	Migrations        []string      `json:"migrations"`
 	Capabilities      []string      `json:"capabilities"`
 }
@@ -96,6 +98,20 @@ func NewStartManifestFor(plan *Plan, platformVersion string, enabled []string) (
 		fragments = append(fragments, fragment)
 	}
 	sort.Slice(fragments, func(i, j int) bool { return fragments[i].Module < fragments[j].Module })
+	functionIDs := make([]string, 0)
+	for id, owner := range plan.Functions {
+		if include(owner) {
+			functionIDs = append(functionIDs, id)
+		}
+	}
+	sort.Strings(functionIDs)
+	orchestrationIDs := make([]string, 0)
+	for id, module := range plan.Modules {
+		if include(id) && strings.TrimSpace(module.Entries["workflow"]) != "" {
+			orchestrationIDs = append(orchestrationIDs, id)
+		}
+	}
+	sort.Strings(orchestrationIDs)
 	return StartManifest{
 		SchemaVersion:     "1.0",
 		PlatformVersion:   platformVersion,
@@ -104,6 +120,8 @@ func NewStartManifestFor(plan *Plan, platformVersion string, enabled []string) (
 		RegistrationOrder: order,
 		Frontend:          frontend,
 		FrontendFragments: fragments,
+		Functions:         functionIDs,
+		Orchestrations:    orchestrationIDs,
 		Migrations:        migrations,
 		Capabilities:      capabilities,
 	}, nil

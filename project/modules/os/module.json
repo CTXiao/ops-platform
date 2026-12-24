@@ -8,6 +8,27 @@
   "depends_on": { "modules": [], "contracts": [], "platform": ">=1.0.0" },
   "provides": {
     "capabilities": ["os.inventory"],
+    "functions": [
+      {
+        "id": "os.collect",
+        "title": "采集操作系统",
+        "description": "从 OS 入口采集主机与基础服务",
+        "handler": { "type": "capability", "id": "os.inventory" },
+        "category": "collection",
+        "side_effect": "write",
+        "mode": "async",
+        "inputs": [
+          { "name": "project_id", "type": "project_id", "required": true },
+          { "name": "target", "type": "string", "required": true },
+          { "name": "credential_id", "type": "credential_id", "required": true }
+        ],
+        "outputs": [
+          { "name": "objects", "type": "object[]" },
+          { "name": "relations", "type": "relation[]" },
+          { "name": "evidence", "type": "evidence_id[]" }
+        ]
+      }
+    ],
     "object_types": [
       { "name": "os", "display_name": "操作系统", "identity": "hostname" }
     ]

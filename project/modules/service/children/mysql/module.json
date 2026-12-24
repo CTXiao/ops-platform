@@ -16,6 +16,27 @@
     "capabilities": [
       "service.mysql.inventory"
     ],
+    "functions": [
+      {
+        "id": "service.mysql.collect",
+        "title": "采集 MySQL",
+        "description": "从 MySQL 实例入口采集实例及子对象",
+        "handler": { "type": "capability", "id": "service.mysql.inventory" },
+        "category": "collection",
+        "side_effect": "write",
+        "mode": "async",
+        "inputs": [
+          { "name": "project_id", "type": "project_id", "required": true },
+          { "name": "target", "type": "string", "required": true },
+          { "name": "credential_id", "type": "credential_id", "required": true }
+        ],
+        "outputs": [
+          { "name": "objects", "type": "object[]" },
+          { "name": "relations", "type": "relation[]" },
+          { "name": "evidence", "type": "evidence_id[]" }
+        ]
+      }
+    ],
     "object_types": [
       {
         "name": "mysql",

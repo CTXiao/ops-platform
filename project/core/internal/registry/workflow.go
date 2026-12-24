@@ -30,14 +30,17 @@ type WorkflowInput struct {
 }
 
 type WorkflowStep struct {
-	ID          string   `json:"id" yaml:"id"`
-	Title       string   `json:"title" yaml:"title"`
-	Capability  string   `json:"capability" yaml:"capability"`
-	Mode        string   `json:"mode,omitempty" yaml:"mode"`
-	DependsOn   []string `json:"depends_on,omitempty" yaml:"depends_on"`
-	Confirm     bool     `json:"confirm" yaml:"confirm"`
-	Destructive bool     `json:"destructive" yaml:"destructive"`
-	Outputs     []string `json:"outputs,omitempty" yaml:"outputs"`
+	ID          string            `json:"id" yaml:"id"`
+	Title       string            `json:"title" yaml:"title"`
+	Capability  string            `json:"capability,omitempty" yaml:"capability"`
+	Function    string            `json:"function,omitempty" yaml:"function"`
+	Group       string            `json:"group,omitempty" yaml:"group"`
+	Mode        string            `json:"mode,omitempty" yaml:"mode"`
+	DependsOn   []string          `json:"depends_on,omitempty" yaml:"depends_on"`
+	Confirm     bool              `json:"confirm" yaml:"confirm"`
+	Destructive bool              `json:"destructive" yaml:"destructive"`
+	Outputs     []string          `json:"outputs,omitempty" yaml:"outputs"`
+	Inputs      map[string]string `json:"inputs,omitempty" yaml:"inputs"`
 }
 
 func loadWorkflow(dir, entry, moduleID string) (*Workflow, error) {
@@ -80,8 +83,8 @@ func loadWorkflow(dir, entry, moduleID string) (*Workflow, error) {
 			return nil, fmt.Errorf("workflow %q has duplicate step id %q", entry, step.ID)
 		}
 		seen[step.ID] = true
-		if strings.TrimSpace(step.Capability) == "" {
-			return nil, fmt.Errorf("workflow %q step %q has empty capability", entry, step.ID)
+		if strings.TrimSpace(step.Capability) == "" && strings.TrimSpace(step.Function) == "" {
+			return nil, fmt.Errorf("workflow %q step %q must declare capability or function", entry, step.ID)
 		}
 		if step.Destructive && !step.Confirm {
 			return nil, fmt.Errorf("workflow %q step %q is destructive and must set confirm: true", entry, step.ID)

@@ -15,6 +15,27 @@
   "provides": {
     "capabilities": [
       "cluster.k8s.pod.status"
+    ],
+    "functions": [
+      {
+        "id": "cluster.k8s.pod.collect",
+        "title": "采集 Pod 状态",
+        "description": "从 K8s 入口采集 Pod 状态与标签",
+        "handler": { "type": "capability", "id": "cluster.k8s.pod.status" },
+        "category": "collection",
+        "side_effect": "write",
+        "mode": "async",
+        "inputs": [
+          { "name": "project_id", "type": "project_id", "required": true },
+          { "name": "target", "type": "string", "required": true },
+          { "name": "credential_id", "type": "credential_id", "required": true }
+        ],
+        "outputs": [
+          { "name": "objects", "type": "object[]" },
+          { "name": "relations", "type": "relation[]" },
+          { "name": "evidence", "type": "evidence_id[]" }
+        ]
+      }
     ]
   },
   "compatibility": {

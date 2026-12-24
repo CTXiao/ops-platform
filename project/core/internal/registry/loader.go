@@ -69,6 +69,34 @@ type Node struct {
 	Children          []string                `json:"children,omitempty"`
 	ObjectTypes       []ObjectTypeRef         `json:"object_types,omitempty"`
 	Relations         []RelationRef           `json:"relations,omitempty"`
+	Functions         []FunctionRef           `json:"functions,omitempty"`
+}
+
+// FunctionRef is one independent function declared by a module manifest.
+type FunctionRef struct {
+	ID          string          `json:"id"`
+	Title       string          `json:"title"`
+	Description string          `json:"description,omitempty"`
+	Handler     FunctionHandler `json:"handler"`
+	Category    string          `json:"category,omitempty"`
+	SideEffect  string          `json:"side_effect"`
+	Mode        string          `json:"mode,omitempty"`
+	Inputs      []FunctionField `json:"inputs,omitempty"`
+	Outputs     []FunctionField `json:"outputs,omitempty"`
+	ModuleID    string          `json:"module_id,omitempty"`
+}
+
+type FunctionHandler struct {
+	Type string `json:"type"`
+	ID   string `json:"id"`
+}
+
+type FunctionField struct {
+	Name        string   `json:"name"`
+	Type        string   `json:"type"`
+	Required    bool     `json:"required,omitempty"`
+	Description string   `json:"description,omitempty"`
+	Enum        []string `json:"enum,omitempty"`
 }
 
 // moduleManifest is the V5 module.json contract. Only fields the loader
@@ -92,6 +120,7 @@ type moduleManifest struct {
 type moduleProvides struct {
 	Capabilities []string           `json:"capabilities"`
 	ObjectTypes  []moduleObjectType `json:"object_types"`
+	Functions    []FunctionRef      `json:"functions"`
 }
 
 type moduleObjectType struct {
@@ -120,6 +149,7 @@ type Registry struct {
 	// Implementations lists every module path that declares a capability ID,
 	// including adapters that implement a group contract.
 	Implementations map[string][]string
+	Functions       map[string]*FunctionRef
 
 	// capabilityKinds records the declaring module type for each capability so a
 	// group contract can replace an adapter implementation loaded earlier.
@@ -134,6 +164,7 @@ func Load(root string) (*Registry, error) {
 		Nodes:           make(map[string]*Node),
 		Capabilities:    make(map[string]*Feature),
 		Implementations: make(map[string][]string),
+		Functions:       make(map[string]*FunctionRef),
 		capabilityKinds: make(map[string]string),
 	}
 	absRoot, err := filepath.Abs(root)
@@ -226,6 +257,15 @@ func Load(root string) (*Registry, error) {
 				}
 				node.Relations = append(node.Relations, ref)
 			}
+			for index := range manifest.Provides.Functions {
+				function := manifest.Provides.Functions[index]
+				function.ModuleID = manifest.ID
+				node.Functions = append(node.Functions, function)
+				if _, exists := registry.Functions[function.ID]; !exists {
+					copyFunction := function
+					registry.Functions[function.ID] = &copyFunction
+				}
+			}
 			if entry := strings.TrimSpace(manifest.Entries["workflow"]); entry != "" {
 				workflow, workflowErr := loadWorkflow(dir, entry, manifest.ID)
 				if workflowErr != nil {
@@ -307,6 +347,12 @@ func Load(root string) (*Registry, error) {
 			continue
 		}
 		for _, step := range node.Workflow.Steps {
+			if step.Function != "" {
+				if _, ok := registry.Functions[step.Function]; ok {
+					continue
+				}
+				return nil, fmt.Errorf("%s: workflow step %q function %q is not registered", node.Path, step.ID, step.Function)
+			}
 			if _, ok := registry.Capabilities[step.Capability]; ok {
 				continue
 			}

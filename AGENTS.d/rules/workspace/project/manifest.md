@@ -40,6 +40,10 @@ updated: 2026-12-22
 - `packaged: true` 只允许出现在产物树；源码树扫描遇到即失败；产物树用 `ScanPackaged` / `build -packaged` 校验，此时 `backend`、`api` 可缺席。
 - `children` 只列直接子模块；builder 校验目录与 `children` 双向一致。
 - 声明能力的模块必须在模块根提供 `fixtures.json`，覆盖全部 `provides.capabilities`；缺项构建失败。
+- `provides.functions` 可选，声明独立功能：`id/title/handler/category/side_effect/mode/inputs/outputs`；功能 ID 全局唯一。
+- `handler.type` 仅 `capability`（复用已注册能力）或 `core`（已注册平台处理器）；`side_effect` 仅 `read/write/destructive`；`mode` 仅 `sync/async`。
+- 输入输出字段为 `name/type/required/description/enum`；类型限定为 string/number/integer/boolean/enum/object/array/any 与 project_id/credential_id/target_id/object_id/relation_id/evidence_id/baseline_id/execution_id/secret_ref 及约定数组类型。
+- 功能不携带 S1/S2/S3 阶段；阶段只是编排 group 展示字段。
 - 父子继承面、不可继承面与三个算法见 `modules/inheritance.md`。
 
 ## 生命周期

@@ -40,6 +40,35 @@ type DependsOn struct {
 type Provides struct {
 	Capabilities []string         `json:"capabilities"`
 	ObjectTypes  []ObjectTypeDecl `json:"object_types,omitempty"`
+	Functions    []FunctionDecl   `json:"functions,omitempty"`
+}
+
+// FunctionHandler maps a function to its execution implementation.
+type FunctionHandler struct {
+	Type string `json:"type"`
+	ID   string `json:"id"`
+}
+
+// FunctionField is one named function input or output.
+type FunctionField struct {
+	Name        string   `json:"name"`
+	Type        string   `json:"type"`
+	Required    bool     `json:"required,omitempty"`
+	Description string   `json:"description,omitempty"`
+	Enum        []string `json:"enum,omitempty"`
+}
+
+// FunctionDecl is one independent, callable function declared by a module.
+type FunctionDecl struct {
+	ID          string          `json:"id"`
+	Title       string          `json:"title"`
+	Description string          `json:"description,omitempty"`
+	Handler     FunctionHandler `json:"handler"`
+	Category    string          `json:"category,omitempty"`
+	SideEffect  string          `json:"side_effect"`
+	Mode        string          `json:"mode,omitempty"`
+	Inputs      []FunctionField `json:"inputs,omitempty"`
+	Outputs     []FunctionField `json:"outputs,omitempty"`
 }
 
 // ObjectTypeDecl is one managed object kind declared by a module.
@@ -105,6 +134,7 @@ type Plan struct {
 	Capabilities map[string][]string    `json:"capabilities"`
 	Order        []string               `json:"order"`
 	UIFragments  map[string]*UIFragment `json:"ui_fragments,omitempty"`
+	Functions    map[string]string      `json:"functions,omitempty"`
 }
 
 // UIFragment is the resolved frontend declaration for one module. Parent
