@@ -94,6 +94,7 @@ func scan(root string, packaged bool) (*Plan, error) {
 	}
 	errs = append(errs, validateRelations(plan)...)
 	errs = append(errs, validateRegistry(plan)...)
+	errs = append(errs, validateTaxonomy(plan)...)
 	errs = append(errs, validateFunctions(plan)...)
 	errs = append(errs, validateOrchestrations(plan)...)
 	errs = append(errs, loadUIFragments(plan)...)

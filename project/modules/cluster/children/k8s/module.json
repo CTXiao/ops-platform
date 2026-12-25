@@ -13,7 +13,17 @@
     "platform": ">=1.0.0"
   },
   "provides": {
-    "capabilities": []
+    "capabilities": [],
+    "object_types": [
+      {
+        "name": "k8s_cluster",
+        "display_name": "Kubernetes 集群",
+        "identity": "cluster_uid",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      }
+    ]
   },
   "compatibility": {
     "object_types": [

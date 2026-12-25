@@ -13,10 +13,10 @@
   "provides": {
     "capabilities": [],
     "object_types": [
-      { "name": "province", "display_name": "省份", "identity": "province_code" },
-      { "name": "customer", "display_name": "客户", "identity": "customer_code" },
-      { "name": "project", "display_name": "项目", "identity": "project_code" },
-      { "name": "personnel", "display_name": "项目人员", "identity": "employee_id" }
+      { "name": "province", "display_name": "省份", "identity": "province_code", "category": "organization_location", "category_title": "组织位置", "category_order": 20 },
+      { "name": "customer", "display_name": "客户", "identity": "customer_code", "category": "organization_location", "category_title": "组织位置", "category_order": 20 },
+      { "name": "project", "display_name": "项目", "identity": "project_code", "category": "organization_location", "category_title": "组织位置", "category_order": 20 },
+      { "name": "personnel", "display_name": "项目人员", "identity": "employee_id", "category": "organization_location", "category_title": "组织位置", "category_order": 20 }
     ]
   },
   "compatibility": {

@@ -5,7 +5,7 @@ import (
 )
 
 func objectTypeDecl(name, identity string) map[string]any {
-	return map[string]any{"name": name, "display_name": name, "identity": identity}
+	return map[string]any{"name": name, "display_name": name, "identity": identity, "category": "resource", "category_title": "资源", "category_order": 10}
 }
 
 func relationDecl(source, target, semantics, cardinality string, order int) map[string]any {

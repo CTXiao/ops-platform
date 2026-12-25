@@ -27,21 +27,22 @@ import {
   fetchWorkflows
 } from "./api";
 
-export type ViewKey = "home" | "functions" | "map" | "objects" | "flows" | "executions" | "registry";
-export type PerspectiveKey = "organization" | "location" | "project" | "system" | "flow";
+export type ViewKey = "home" | "functions" | "objects" | "flows" | "executions" | "registry";
+export type ObjectMode = "list" | "map";
+export type PerspectiveKey = "organization" | "location" | "project" | "system";
 
 export const perspectives: { id: PerspectiveKey; title: string; hint: string; types: string[] }[] = [
   { id: "organization", title: "组织", hint: "客户 → 项目 → 人员", types: ["customer", "project", "personnel"] },
   { id: "location", title: "位置", hint: "省 → 数据中心 → 机房 → 机架", types: ["province", "datacenter", "room", "rack", "position"] },
-  { id: "project", title: "项目", hint: "项目 → 服务器 → OS/服务", types: ["project", "server", "os", "mysql", "k8s_cluster"] },
-  { id: "system", title: "系统", hint: "服务器 → OS → 服务", types: ["server", "os", "mysql", "k8s_cluster"] },
-  { id: "flow", title: "执行", hint: "编排与执行", types: [] }
+  { id: "project", title: "项目", hint: "项目 → 服务器 → OS/服务", types: ["project", "server", "os", "mysql", "k8s_cluster", "k8s_pod"] },
+  { id: "system", title: "系统", hint: "服务器 → OS → 服务", types: ["server", "os", "mysql", "k8s_cluster", "k8s_pod"] }
 ];
 
 const runningStatuses: ExecutionStatus[] = ["pending", "running", "retrying", "waiting_confirmation"];
 
 export const state = reactive({
   view: "home" as ViewKey,
+  objectMode: "list" as ObjectMode,
   perspective: "project" as PerspectiveKey,
   projects: [] as Asset[],
   objects: [] as Asset[],
@@ -61,6 +62,7 @@ export const state = reactive({
   timeline: [] as TimelineEntry[],
   search: "",
   typeFilter: "",
+  objectFacet: "",
   loading: false,
   error: ""
 });
@@ -79,6 +81,15 @@ export const journey = computed(() => {
   }
   return { id: "S3", title: "基线确认", hint: "多特征佐证服务身份" };
 });
+
+export function objectTypeInfo(name: string): ObjectTypeRef | undefined {
+  return state.objectTypes.find((item) => item.name === name);
+}
+
+export function isMappableType(name: string): boolean {
+  const declaration = objectTypeInfo(name);
+  return Boolean(declaration && declaration.category !== "configuration");
+}
 
 export const selectedObject = computed<Asset | null>(() => {
   if (state.detail?.asset.id === state.selectedId) {
@@ -110,23 +121,27 @@ export const filteredObjects = computed(() => {
   });
 });
 
+export const facetedObjects = computed(() => {
+  if (!state.objectFacet) {
+    return filteredObjects.value;
+  }
+  return filteredObjects.value.filter((item) => objectTypeInfo(item.object_type)?.category === state.objectFacet);
+});
+
+export const mappableObjects = computed(() => state.objects.filter((item) => isMappableType(item.object_type)));
+
 export const perspectiveObjects = computed(() => {
   const definition = perspectives.find((item) => item.id === state.perspective);
   if (!definition || definition.types.length === 0) {
-    return filteredObjects.value;
+    return mappableObjects.value;
   }
   const allowed = new Set(definition.types);
-  return filteredObjects.value.filter((item) => allowed.has(item.object_type));
+  return mappableObjects.value.filter((item) => allowed.has(item.object_type));
 });
 
 export const availablePerspectives = computed(() => {
-  const present = new Set(state.objects.map((item) => item.object_type));
-  return perspectives.filter((item) => {
-    if (item.id === "flow") {
-      return hasObjects.value && (state.workflows.length > 0 || hasExecutions.value);
-    }
-    return item.types.some((type) => present.has(type));
-  });
+  const present = new Set(mappableObjects.value.map((item) => item.object_type));
+  return perspectives.filter((item) => item.types.some((type) => present.has(type)));
 });
 
 export const availableViews = computed<ViewKey[]>(() => {
@@ -135,8 +150,7 @@ export const availableViews = computed<ViewKey[]>(() => {
   }
   const views: ViewKey[] = ["home", "functions"];
   if (hasObjects.value) {
-    views.push("objects", "map");
-    views.push("registry");
+    views.push("objects", "registry");
   }
   if (state.orchestrations.length > 0 || state.workflows.length > 0) {
     views.push("flows");
@@ -171,7 +185,7 @@ export const relationGroups = computed(() => {
 
 function normalizeView(): void {
   if (!availableViews.value.includes(state.view)) {
-    state.view = hasProject.value ? "home" : "home";
+    state.view = "home";
   }
   if (!availablePerspectives.value.some((item) => item.id === state.perspective)) {
     state.perspective = availablePerspectives.value[0]?.id ?? "project";
@@ -252,12 +266,37 @@ export function setView(view: ViewKey): void {
     state.view = "home";
     return;
   }
+  if (view === "objects" && state.view !== "objects") {
+    state.objectMode = "list";
+    state.typeFilter = "";
+    state.objectFacet = "";
+  }
   state.view = view;
+}
+
+export function openObjects(mode: ObjectMode = "list", options: { type?: string; facet?: string } = {}): void {
+  if (!hasProject.value) {
+    return;
+  }
+  state.objectMode = mode;
+  state.typeFilter = options.type ?? "";
+  state.objectFacet = options.facet ?? "";
+  state.view = "objects";
+}
+
+export function setObjectMode(mode: ObjectMode): void {
+  if (!availableViews.value.includes("objects")) {
+    return;
+  }
+  state.objectMode = mode;
+  state.view = "objects";
 }
 
 export function selectExecution(id: string): void {
   state.selectedExecutionId = id;
-  state.view = "executions";
+  if (availableViews.value.includes("executions")) {
+    state.view = "executions";
+  }
 }
 
 export function openFunction(id: string): void {
@@ -267,31 +306,22 @@ export function openFunction(id: string): void {
 
 export function openOrchestration(id: string): void {
   state.selectedOrchestrationId = id;
-  state.view = "flows";
+  if (availableViews.value.includes("flows")) {
+    state.view = "flows";
+  }
 }
 
-export function setPerspective(perspective: PerspectiveKey, keepView = false): void {
+export function setPerspective(perspective: PerspectiveKey): void {
   const definition = availablePerspectives.value.find((item) => item.id === perspective);
   if (!definition) {
     return;
   }
   state.perspective = perspective;
-  if (perspective === "flow") {
-    if (state.orchestrations.length > 0 || state.workflows.length > 0) {
-      state.view = "flows";
-    } else if (hasExecutions.value) {
-      state.view = "executions";
-    }
-    return;
-  }
-  if (!keepView) {
-    state.view = "objects";
-  }
   const current = state.objects.find((item) => item.id === state.selectedId);
-  if (current && definition.types.includes(current.object_type)) {
+  if (current && isMappableType(current.object_type) && definition.types.includes(current.object_type)) {
     return;
   }
-  const root = state.objects.find((item) => definition.types.includes(item.object_type));
+  const root = mappableObjects.value.find((item) => definition.types.includes(item.object_type));
   if (root) {
     void selectObject(root.id);
   }
@@ -299,9 +329,17 @@ export function setPerspective(perspective: PerspectiveKey, keepView = false): v
 
 export function restoreFromURL(): void {
   const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-  const view = params.get("view") as ViewKey | null;
-  if (view && ["home", "functions", "map", "objects", "flows", "executions", "registry"].includes(view)) {
-    state.view = view;
+  const view = params.get("view") as ViewKey | "map" | null;
+  if (view === "map") {
+    state.view = "objects";
+    state.objectMode = "map";
+  } else if (view && ["home", "functions", "objects", "flows", "executions", "registry"].includes(view)) {
+    state.view = view as ViewKey;
+  }
+  if (params.get("mode") === "map" && state.view === "objects") {
+    state.objectMode = "map";
+  } else if (params.get("mode") === "list" && state.view === "objects") {
+    state.objectMode = "list";
   }
   const perspective = params.get("perspective") as PerspectiveKey | null;
   if (perspective && perspectives.some((item) => item.id === perspective)) {
@@ -310,6 +348,7 @@ export function restoreFromURL(): void {
   state.selectedId = params.get("object") ?? "";
   state.selectedExecutionId = params.get("exec") ?? "";
   state.typeFilter = params.get("type") ?? "";
+  state.objectFacet = params.get("facet") ?? "";
   state.search = params.get("q") ?? "";
 }
 
@@ -317,6 +356,20 @@ export function syncURL(): void {
   const params = new URLSearchParams();
   if (state.view !== "home") {
     params.set("view", state.view);
+  }
+  if (state.view === "objects") {
+    if (state.objectMode === "map") {
+      params.set("mode", "map");
+    }
+    if (state.typeFilter) {
+      params.set("type", state.typeFilter);
+    }
+    if (state.objectFacet) {
+      params.set("facet", state.objectFacet);
+    }
+    if (state.search.trim()) {
+      params.set("q", state.search.trim());
+    }
   }
   if (state.perspective !== "project") {
     params.set("perspective", state.perspective);
@@ -326,12 +379,6 @@ export function syncURL(): void {
   }
   if (state.selectedExecutionId) {
     params.set("exec", state.selectedExecutionId);
-  }
-  if (state.typeFilter) {
-    params.set("type", state.typeFilter);
-  }
-  if (state.search.trim()) {
-    params.set("q", state.search.trim());
   }
   const query = params.toString();
   const next = window.location.pathname + window.location.search + (query ? "#" + query : "");

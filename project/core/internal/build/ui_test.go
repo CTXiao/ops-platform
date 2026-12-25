@@ -34,7 +34,7 @@ func writeUIParentChild(t *testing.T, root string) {
 	parent := baseModule("net", TypeGroup, nil, []string{"net.huawei"}, []string{"net.device.get_version"})
 	parent["provides"] = map[string]any{
 		"capabilities": []string{"net.device.get_version"},
-		"object_types": []map[string]any{{"name": "network_device", "display_name": "Network Device", "identity": "serial"}},
+		"object_types": []map[string]any{{"name": "network_device", "display_name": "Network Device", "identity": "serial", "category": "resource", "category_title": "资源", "category_order": 10}},
 	}
 	writeModule(t, root, "modules/net", parent)
 	writeUI(t, root, "modules/net", `

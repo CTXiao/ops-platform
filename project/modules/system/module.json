@@ -16,17 +16,26 @@
       {
         "name": "credential",
         "display_name": "凭据引用",
-        "identity": "project_id:name"
+        "identity": "project_id:name",
+        "category": "configuration",
+        "category_title": "配置证据",
+        "category_order": 30
       },
       {
         "name": "target",
         "display_name": "目标种子",
-        "identity": "project_id:address"
+        "identity": "project_id:address",
+        "category": "configuration",
+        "category_title": "配置证据",
+        "category_order": 30
       },
       {
         "name": "baseline",
         "display_name": "服务基线",
-        "identity": "object_id"
+        "identity": "object_id",
+        "category": "configuration",
+        "category_title": "配置证据",
+        "category_order": 30
       }
     ],
     "functions": [

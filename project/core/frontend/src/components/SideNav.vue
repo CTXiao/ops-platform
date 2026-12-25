@@ -6,7 +6,6 @@ import type { ViewKey } from "../lib/store";
 const meta: Record<ViewKey, { title: string; icon: string }> = {
   home: { title: "总览", icon: "⌂" },
   functions: { title: "功能", icon: "✦" },
-  map: { title: "对象地图", icon: "◎" },
   objects: { title: "对象", icon: "▤" },
   flows: { title: "编排", icon: "⇄" },
   executions: { title: "执行", icon: "▶" },

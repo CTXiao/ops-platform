@@ -53,7 +53,10 @@
       {
         "name": "os",
         "display_name": "操作系统",
-        "identity": "hostname"
+        "identity": "hostname",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
       }
     ]
   },

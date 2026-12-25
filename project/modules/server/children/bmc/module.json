@@ -77,7 +77,10 @@
       {
         "name": "server",
         "display_name": "服务器",
-        "identity": "serial"
+        "identity": "serial",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
       }
     ]
   },

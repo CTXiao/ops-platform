@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { countsByType, hasObjects, journey, runningExecutions, setView, state } from "../lib/store";
+import { countsByType, hasObjects, journey, openObjects, runningExecutions, setView, state } from "../lib/store";
 import UiEmpty from "../ui/UiEmpty.vue";
 import UiPanel from "../ui/UiPanel.vue";
 import UiStatus from "../ui/UiStatus.vue";
@@ -65,7 +65,7 @@ function barWidth(count: number): number {
           <table class="data-table">
             <thead><tr><th>类型</th><th>数量</th><th>占比</th></tr></thead>
             <tbody>
-              <tr v-for="row in countsByType" :key="row.type" @click="state.typeFilter = row.type; setView('objects')">
+              <tr v-for="row in countsByType" :key="row.type" @click="openObjects('list', { type: row.type })">
                 <td>{{ row.title }}</td>
                 <td>{{ row.count }}</td>
                 <td><span class="bar"><span :style="{ width: barWidth(row.count) + '%' }"></span></span></td>

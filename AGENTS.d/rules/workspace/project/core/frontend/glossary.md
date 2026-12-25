@@ -3,7 +3,7 @@ status: active
 owner: lead
 scope: workspace/project/core/frontend
 enforced_by: review
-updated: 2026-12-23
+updated: 2026-12-25
 -->
 # 前端术语
 
@@ -14,6 +14,10 @@ updated: 2026-12-23
 | 身份 | 身份 | `identity_key` | 主键 |
 | 关系 | 关系 | `relation`（UI），`association`（API 旧名） | 关联、边 |
 | 关系语义 | 关系语义 | `semantics` | `kind` |
+| 对象分类 | 资源 / 组织位置 / 配置证据（声明值） | `category` / `category_title` / `category_order` | 前端硬编码分组 |
+| 对象工作区 | 对象清单 / 对象地图 | `objects` 视图 + `objectMode` | 独立地图菜单 |
+| 清单 | 对象清单 | `objectMode=list` | 对象列表页、资产台账 |
+| 地图 | 对象地图 | `objectMode=map` | 关系全图、独立地图路由 |
 | 基数 | 基数 | `cardinality` | 数量 |
 | 维度 | 维度 | 视图概念，无代码实体 | `dimension` 实体/目录 |
 | 视角 | 视角 | `perspective`（前端配置） | 镜头、维度 |

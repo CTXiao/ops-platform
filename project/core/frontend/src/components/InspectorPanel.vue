@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { relationGroups, selectedObject, setView, state } from "../lib/store";
+import { isMappableType, openObjects, relationGroups, selectedObject, state } from "../lib/store";
 import ModuleFragment from "./ModuleFragment.vue";
 import UiButton from "../ui/UiButton.vue";
 import UiEmpty from "../ui/UiEmpty.vue";
@@ -8,6 +8,7 @@ import UiPanel from "../ui/UiPanel.vue";
 import UiStatus from "../ui/UiStatus.vue";
 
 const object = computed(() => selectedObject.value);
+const mappable = computed(() => Boolean(object.value && isMappableType(object.value.object_type)));
 const timeline = computed(() => state.timeline.slice(0, 8));
 const associations = computed(() => state.detail?.associations ?? []);
 const objectState = computed(() => {
@@ -44,7 +45,7 @@ function formatTime(value?: string | null): string {
           <p class="ui-hint">{{ object.identity_key || "无身份键" }}</p>
           <UiStatus :status="objectState" />
         </div>
-        <UiButton size="sm" @click="setView('map')">聚焦</UiButton>
+        <UiButton v-if="mappable" size="sm" @click="openObjects('map')">地图聚焦</UiButton>
       </header>
       <dl class="property-list">
         <div><dt>ID</dt><dd><code>{{ object.id }}</code></dd></div>

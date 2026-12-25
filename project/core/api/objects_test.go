@@ -99,7 +99,7 @@ func TestRegistryEndpoints(t *testing.T) {
 			"modules/server": {
 				ID: "server",
 				ObjectTypes: []registry.ObjectTypeRef{
-					{Name: "server", DisplayName: "服务器", Identity: "serial", ModuleID: "server"},
+					{Name: "server", DisplayName: "服务器", Identity: "serial", Category: "resource", CategoryTitle: "资源", CategoryOrder: 10, ModuleID: "server"},
 				},
 				Relations: []registry.RelationRef{
 					{SourceType: "server", TargetType: "os", Semantics: "runs", Cardinality: "one_to_one", Scenario: "server-bmc", Order: 1, ModuleID: "server"},
@@ -123,6 +123,9 @@ func TestRegistryEndpoints(t *testing.T) {
 	}
 	if len(typesBody.Items) != 1 || typesBody.Items[0].Identity != "serial" {
 		t.Fatalf("unexpected object types: %+v", typesBody.Items)
+	}
+	if got := typesBody.Items[0]; got.Category != "resource" || got.CategoryTitle != "资源" || got.CategoryOrder != 10 {
+		t.Fatalf("object type classification not returned: %+v", got)
 	}
 
 	relationsRec := httptest.NewRecorder()

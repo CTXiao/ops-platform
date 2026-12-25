@@ -3,7 +3,7 @@ status: active
 owner: lead
 scope: workspace/project/core/internal/registry
 enforced_by: review
-updated: 2026-12-22
+updated: 2026-12-25
 -->
 # registry
 
@@ -12,3 +12,4 @@ updated: 2026-12-22
 - 工作流从编排包 `entries.workflow` 解析；解析失败启动失败。
 - 只读视图按 id 排序，返回 items；不返回裸数组。
 - 模块 `provides.functions` 载入 `Node.Functions` 与 `Registry.Functions`；workflow 步骤可用 function 或 legacy capability。
+- `provides.object_types` 的 `category`、`category_title`、`category_order` 原样载入 `ObjectTypeRef` 并经 `GET /api/v1/object-types` 返回，供前端排序筛选，不在前端另建映射。

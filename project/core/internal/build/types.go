@@ -73,9 +73,12 @@ type FunctionDecl struct {
 
 // ObjectTypeDecl is one managed object kind declared by a module.
 type ObjectTypeDecl struct {
-	Name        string `json:"name"`
-	DisplayName string `json:"display_name"`
-	Identity    string `json:"identity"`
+	Name          string `json:"name"`
+	DisplayName   string `json:"display_name"`
+	Identity      string `json:"identity"`
+	Category      string `json:"category"`
+	CategoryTitle string `json:"category_title"`
+	CategoryOrder int    `json:"category_order"`
 }
 
 // RelationDecl is one declared edge between two object types.

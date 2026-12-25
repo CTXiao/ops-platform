@@ -125,6 +125,9 @@ export interface ObjectTypeRef {
   name: string;
   display_name: string;
   identity: string;
+  category: string;
+  category_title: string;
+  category_order: number;
   module_id?: string;
 }
 

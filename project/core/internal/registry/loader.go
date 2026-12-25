@@ -27,10 +27,13 @@ type Feature struct {
 
 // ObjectTypeRef is one declared managed object kind.
 type ObjectTypeRef struct {
-	Name        string `json:"name"`
-	DisplayName string `json:"display_name"`
-	Identity    string `json:"identity"`
-	ModuleID    string `json:"module_id"`
+	Name          string `json:"name"`
+	DisplayName   string `json:"display_name"`
+	Identity      string `json:"identity"`
+	Category      string `json:"category"`
+	CategoryTitle string `json:"category_title"`
+	CategoryOrder int    `json:"category_order"`
+	ModuleID      string `json:"module_id"`
 }
 
 // RelationRef is one declared edge between object types.
@@ -124,9 +127,12 @@ type moduleProvides struct {
 }
 
 type moduleObjectType struct {
-	Name        string `json:"name"`
-	DisplayName string `json:"display_name"`
-	Identity    string `json:"identity"`
+	Name          string `json:"name"`
+	DisplayName   string `json:"display_name"`
+	Identity      string `json:"identity"`
+	Category      string `json:"category"`
+	CategoryTitle string `json:"category_title"`
+	CategoryOrder int    `json:"category_order"`
 }
 
 type moduleRelation struct {
@@ -236,10 +242,13 @@ func Load(root string) (*Registry, error) {
 			}
 			for _, objectType := range manifest.Provides.ObjectTypes {
 				node.ObjectTypes = append(node.ObjectTypes, ObjectTypeRef{
-					Name:        objectType.Name,
-					DisplayName: objectType.DisplayName,
-					Identity:    objectType.Identity,
-					ModuleID:    manifest.ID,
+					Name:          objectType.Name,
+					DisplayName:   objectType.DisplayName,
+					Identity:      objectType.Identity,
+					Category:      objectType.Category,
+					CategoryTitle: objectType.CategoryTitle,
+					CategoryOrder: objectType.CategoryOrder,
+					ModuleID:      manifest.ID,
 				})
 			}
 			for _, relation := range manifest.Relations {
