@@ -14,10 +14,11 @@ import (
 )
 
 type createAssociationRequest struct {
-	SourceID string         `json:"source_id"`
-	TargetID string         `json:"target_id"`
-	Kind     string         `json:"kind"`
-	Evidence map[string]any `json:"evidence"`
+	ProjectID string         `json:"project_id"`
+	SourceID  string         `json:"source_id"`
+	TargetID  string         `json:"target_id"`
+	Kind      string         `json:"kind"`
+	Evidence  map[string]any `json:"evidence"`
 }
 
 // createAssociation writes one declared relation between two existing objects.
@@ -37,6 +38,17 @@ func (s *Server) createAssociation(w http.ResponseWriter, r *http.Request) {
 	if source == "" || target == "" || kind == "" {
 		writeError(w, apierrors.InvalidBody, "source_id, target_id and kind are required")
 		return
+	}
+	projectID, ok := s.validateProjectContext(w, r.Context(), request.ProjectID)
+	if !ok {
+		return
+	}
+	for _, objectID := range []string{source, target} {
+		asset, err := s.Storage.GetAsset(r.Context(), objectID)
+		if err != nil || !s.assetBelongsToProject(r.Context(), asset, projectID) {
+			writeError(w, apierrors.ObjectNotFound, "source or target object not found")
+			return
+		}
 	}
 	sum := sha256.Sum256([]byte(source + "|" + target + "|" + kind))
 	association := storage.Association{

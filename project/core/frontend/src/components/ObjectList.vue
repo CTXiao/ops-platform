@@ -11,13 +11,19 @@ const rows = computed(() => facetedObjects.value.slice(0, visibleLimit.value));
 const facetOptions = computed(() => {
   const map = new Map<string, { id: string; title: string; order: number; count: number }>();
   for (const type of state.objectTypes as ObjectTypeRef[]) {
-    if (!type.category) continue;
+    if (!type.category || type.category === "configuration") continue;
+    const count = state.objects.filter((item) => objectTypeInfo(item.object_type)?.category === type.category).length;
+    if (count === 0) continue;
     const entry = map.get(type.category) ?? { id: type.category, title: type.category_title, order: type.category_order, count: 0 };
-    entry.count = state.objects.filter((item) => objectTypeInfo(item.object_type)?.category === type.category).length;
+    entry.count = count;
     map.set(type.category, entry);
   }
   return Array.from(map.values()).sort((left, right) => left.order - right.order || left.title.localeCompare(right.title, "zh-CN"));
 });
+
+const workspaceTypes = computed(() =>
+  (state.objectTypes as ObjectTypeRef[]).filter((type) => type.category !== "configuration" && state.objects.some((item) => item.object_type === type.name))
+);
 
 const groupedRows = computed(() => {
   const groups = new Map<string, Asset[]>();
@@ -87,7 +93,7 @@ function formatSeen(value?: string): string {
       <div class="form-row">
         <select v-model="state.typeFilter" aria-label="对象类型">
           <option value="">全部类型</option>
-          <option v-for="type in state.objectTypes" :key="type.name" :value="type.name">{{ type.display_name }}</option>
+          <option v-for="type in workspaceTypes" :key="type.name" :value="type.name">{{ type.display_name }}</option>
         </select>
         <select v-model.number="visibleLimit" aria-label="展示条数">
           <option :value="100">100 条</option>

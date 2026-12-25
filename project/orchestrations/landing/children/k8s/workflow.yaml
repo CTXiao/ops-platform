@@ -6,6 +6,7 @@ category: landing
 category_title: "数据落地"
 category_order: 20
 subject_types: [k8s_pod]
+action_scope: onboarding
 inputs:
   - { name: project_id, type: project_id, required: true }
   - { name: kubeconfig, type: string, required: false }

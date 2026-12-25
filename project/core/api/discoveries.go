@@ -15,9 +15,10 @@ import (
 )
 
 type createDiscoveryRequest struct {
-	Scenario string          `json:"scenario"`
-	Title    string          `json:"title"`
-	Input    json.RawMessage `json:"input"`
+	ProjectID string          `json:"project_id"`
+	Scenario  string          `json:"scenario"`
+	Title     string          `json:"title"`
+	Input     json.RawMessage `json:"input"`
 }
 
 // createDiscovery builds one execution with a stage per declared step and runs
@@ -26,6 +27,10 @@ func (s *Server) createDiscovery(w http.ResponseWriter, r *http.Request) {
 	var request createDiscoveryRequest
 	if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
 		writeError(w, apierrors.InvalidBody, "invalid JSON body")
+		return
+	}
+	projectID, valid := s.validateProjectContext(w, r.Context(), request.ProjectID)
+	if !valid {
 		return
 	}
 	scenario := strings.TrimSpace(request.Scenario)
@@ -65,11 +70,13 @@ func (s *Server) createDiscovery(w http.ResponseWriter, r *http.Request) {
 	if title == "" {
 		title = "发现 " + scenario
 	}
+	request.Input = withProjectInput(request.Input, projectID)
 	operator, _ := IdentityFromContext(r.Context())
 	created, err := s.Engine.CreateExecutionPlan(r.Context(), runtime.CreateOptions{
-		Type:     "discovery",
-		Title:    title,
-		Operator: operator,
+		Type:      "discovery",
+		Title:     title,
+		Operator:  operator,
+		ProjectID: projectID,
 	}, steps)
 	if err != nil {
 		writeError(w, apierrors.Internal, err.Error())

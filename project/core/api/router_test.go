@@ -19,14 +19,16 @@ import (
 
 func newExecutionRouter(t *testing.T) http.Handler {
 	t.Helper()
-	engine := runtime.NewEngine()
+	memory := store.NewMemoryStore()
+	seedMemoryProject(t, memory)
+	engine := runtime.NewEngine(memory)
 	reg := &registry.Registry{Nodes: map[string]*registry.Node{}, Capabilities: map[string]*registry.Feature{}}
-	return NewRouter(engine, reg, t.TempDir(), AuthConfig{Bypass: true})
+	return NewRouter(engine, reg, t.TempDir(), AuthConfig{Bypass: true}, WithStorage(memory))
 }
 
 func TestCreateAndGetExecution(t *testing.T) {
 	handler := newExecutionRouter(t)
-	body := bytes.NewBufferString(`{"type":"inspection","title":"demo","target_object":"server-1"}`)
+	body := bytes.NewBufferString(`{"project_id":"project-1","type":"inspection","title":"demo","target_object":"server-1"}`)
 	rec := httptest.NewRecorder()
 	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/v1/executions", body))
 	if rec.Code != http.StatusCreated {
@@ -44,7 +46,7 @@ func TestCreateAndGetExecution(t *testing.T) {
 	}
 
 	getRec := httptest.NewRecorder()
-	handler.ServeHTTP(getRec, httptest.NewRequest(http.MethodGet, "/api/v1/executions/"+created.ID, nil))
+	handler.ServeHTTP(getRec, httptest.NewRequest(http.MethodGet, "/api/v1/executions/"+created.ID+"?project_id=project-1", nil))
 	if getRec.Code != http.StatusOK {
 		t.Fatalf("get status = %d", getRec.Code)
 	}
@@ -58,17 +60,19 @@ func TestCreateAndGetExecution(t *testing.T) {
 }
 
 func TestExecutionEventsSSE(t *testing.T) {
-	engine := runtime.NewEngine()
+	memory := store.NewMemoryStore()
+	seedMemoryProject(t, memory)
+	engine := runtime.NewEngine(memory)
 	reg := &registry.Registry{Nodes: map[string]*registry.Node{}, Capabilities: map[string]*registry.Feature{}}
-	server := httptest.NewServer(NewRouter(engine, reg, t.TempDir(), AuthConfig{Bypass: true}))
+	server := httptest.NewServer(NewRouter(engine, reg, t.TempDir(), AuthConfig{Bypass: true}, WithStorage(memory)))
 	defer server.Close()
-	created, err := engine.CreateExecution(context.Background(), runtime.CreateOptions{Type: "inspection", Title: "demo"})
+	created, err := engine.CreateExecution(context.Background(), runtime.CreateOptions{Type: "inspection", Title: "demo", ProjectID: testProjectID})
 	if err != nil {
 		t.Fatalf("create: %v", err)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, server.URL+"/api/v1/executions/"+created.ID+"/events", nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, server.URL+"/api/v1/executions/"+created.ID+"/events?project_id=project-1", nil)
 	if err != nil {
 		t.Fatalf("request: %v", err)
 	}
@@ -102,10 +106,12 @@ func TestExecutionEventsSSE(t *testing.T) {
 }
 
 func TestCreateExecutionUsesProxyIdentity(t *testing.T) {
-	engine := runtime.NewEngine()
+	memory := store.NewMemoryStore()
+	seedMemoryProject(t, memory)
+	engine := runtime.NewEngine(memory)
 	reg := &registry.Registry{Nodes: map[string]*registry.Node{}, Capabilities: map[string]*registry.Feature{}}
-	handler := NewRouter(engine, reg, t.TempDir(), AuthConfig{WriteGroups: []string{"ops-write"}})
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/executions", bytes.NewBufferString(`{"type":"inspection","title":"demo","operator":"mallory"}`))
+	handler := NewRouter(engine, reg, t.TempDir(), AuthConfig{WriteGroups: []string{"ops-write"}}, WithStorage(memory))
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/executions", bytes.NewBufferString(`{"project_id":"project-1","type":"inspection","title":"demo","operator":"mallory"}`))
 	req.Header.Set("X-Forwarded-User", "alice")
 	req.Header.Set("X-Forwarded-Groups", "ops-write")
 	rec := httptest.NewRecorder()
@@ -143,15 +149,17 @@ func (f fakeCapabilityLookup) Lookup(id string) (capapi.Handler, bool) {
 }
 
 func TestCreateExecutionRunsCapability(t *testing.T) {
-	engine := runtime.NewEngine()
+	memory := store.NewMemoryStore()
+	seedMemoryProject(t, memory)
+	engine := runtime.NewEngine(memory)
 	engine.SetHandlers(fakeCapabilityLookup{id: "server.bmc.inventory", handler: fakeCapability{result: capapi.Result{Summary: "bmc ok"}}})
 	reg := &registry.Registry{
 		Nodes:        map[string]*registry.Node{},
 		Capabilities: map[string]*registry.Feature{},
 	}
 	reg.Capabilities["server.bmc.inventory"] = &registry.Feature{ID: "server.bmc.inventory"}
-	handler := NewRouter(engine, reg, t.TempDir(), AuthConfig{Bypass: true})
-	body := bytes.NewBufferString(`{"type":"inspection","title":"bmc","capability_id":"server.bmc.inventory","input":{"host":"10.0.0.1"},"timeout_ms":5000}`)
+	handler := NewRouter(engine, reg, t.TempDir(), AuthConfig{Bypass: true}, WithStorage(memory))
+	body := bytes.NewBufferString(`{"project_id":"project-1","type":"inspection","title":"bmc","capability_id":"server.bmc.inventory","input":{"host":"10.0.0.1"},"timeout_ms":5000}`)
 	rec := httptest.NewRecorder()
 	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/v1/executions", body))
 	if rec.Code != http.StatusCreated {
@@ -177,7 +185,7 @@ func TestCreateExecutionRunsCapability(t *testing.T) {
 
 func TestCreateExecutionRejectsUnknownCapability(t *testing.T) {
 	handler := newExecutionRouter(t)
-	body := bytes.NewBufferString(`{"type":"inspection","title":"x","capability_id":"missing.cap"}`)
+	body := bytes.NewBufferString(`{"project_id":"project-1","type":"inspection","title":"x","capability_id":"missing.cap"}`)
 	rec := httptest.NewRecorder()
 	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/v1/executions", body))
 	if rec.Code != http.StatusBadRequest {
@@ -186,10 +194,12 @@ func TestCreateExecutionRejectsUnknownCapability(t *testing.T) {
 }
 
 func TestCreateExecutionRejectsUnknownCapabilityWithoutExecution(t *testing.T) {
-	engine := runtime.NewEngine()
+	memory := store.NewMemoryStore()
+	seedMemoryProject(t, memory)
+	engine := runtime.NewEngine(memory)
 	reg := &registry.Registry{Nodes: map[string]*registry.Node{}, Capabilities: map[string]*registry.Feature{}}
-	handler := NewRouter(engine, reg, t.TempDir(), AuthConfig{Bypass: true})
-	body := bytes.NewBufferString(`{"type":"inspection","title":"x","capability_id":"missing.cap"}`)
+	handler := NewRouter(engine, reg, t.TempDir(), AuthConfig{Bypass: true}, WithStorage(memory))
+	body := bytes.NewBufferString(`{"project_id":"project-1","type":"inspection","title":"x","capability_id":"missing.cap"}`)
 	rec := httptest.NewRecorder()
 	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/v1/executions", body))
 	if rec.Code != http.StatusBadRequest {
@@ -203,13 +213,15 @@ func TestCreateExecutionRejectsUnknownCapabilityWithoutExecution(t *testing.T) {
 func TestGetMissingExecution(t *testing.T) {
 	handler := newExecutionRouter(t)
 	rec := httptest.NewRecorder()
-	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/executions/missing", nil))
+	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/executions/missing?project_id=project-1", nil))
 	if rec.Code != http.StatusNotFound {
 		t.Fatalf("want 404, got %d", rec.Code)
 	}
 }
 func TestCapabilitiesAndCreateRespectEnabledSet(t *testing.T) {
-	engine := runtime.NewEngine()
+	memory := store.NewMemoryStore()
+	seedMemoryProject(t, memory)
+	engine := runtime.NewEngine(memory)
 	engine.SetHandlers(fakeCapabilityLookup{id: "server.bmc.inventory", handler: fakeCapability{result: capapi.Result{Summary: "ok"}}})
 	reg := &registry.Registry{
 		Nodes:        map[string]*registry.Node{},
@@ -217,7 +229,7 @@ func TestCapabilitiesAndCreateRespectEnabledSet(t *testing.T) {
 	}
 	reg.Capabilities["server.bmc.inventory"] = &registry.Feature{ID: "server.bmc.inventory"}
 	reg.Capabilities["cluster.k8s.pod.status"] = &registry.Feature{ID: "cluster.k8s.pod.status"}
-	handler := NewRouter(engine, reg, t.TempDir(), AuthConfig{Bypass: true})
+	handler := NewRouter(engine, reg, t.TempDir(), AuthConfig{Bypass: true}, WithStorage(memory))
 
 	rec := httptest.NewRecorder()
 	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/capabilities", nil))
@@ -231,7 +243,7 @@ func TestCapabilitiesAndCreateRespectEnabledSet(t *testing.T) {
 		t.Fatalf("health must count enabled only: %s", healthRec.Body.String())
 	}
 
-	body := bytes.NewBufferString(`{"type":"inspection","title":"pod","capability_id":"cluster.k8s.pod.status"}`)
+	body := bytes.NewBufferString(`{"project_id":"project-1","type":"inspection","title":"pod","capability_id":"cluster.k8s.pod.status"}`)
 	createRec := httptest.NewRecorder()
 	handler.ServeHTTP(createRec, httptest.NewRequest(http.MethodPost, "/api/v1/executions", body))
 	if createRec.Code != http.StatusBadRequest {
@@ -251,7 +263,7 @@ func TestErrorResponsesCarryStableCodes(t *testing.T) {
 		code   string
 	}{
 		{"invalid body", http.MethodPost, "/api/v1/executions", "{", "api.invalid_body"},
-		{"unknown execution", http.MethodGet, "/api/v1/executions/missing", "", "execution.not_found"},
+		{"unknown execution", http.MethodGet, "/api/v1/executions/missing?project_id=project-1", "", "execution.not_found"},
 	}
 	for _, testCase := range cases {
 		rec := httptest.NewRecorder()
@@ -273,8 +285,9 @@ func TestSuccessfulWriteIsAudited(t *testing.T) {
 	engine := runtime.NewEngine()
 	reg := &registry.Registry{Nodes: map[string]*registry.Node{}, Capabilities: map[string]*registry.Feature{}}
 	memory := store.NewMemoryStore()
-	handler := NewRouter(engine, reg, t.TempDir(), AuthConfig{WriteGroups: []string{"ops-write"}, Audit: memory})
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/executions", bytes.NewBufferString(`{"type":"inspection","title":"demo"}`))
+	seedMemoryProject(t, memory)
+	handler := NewRouter(engine, reg, t.TempDir(), AuthConfig{WriteGroups: []string{"ops-write"}, Audit: memory}, WithStorage(memory))
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/executions", bytes.NewBufferString(`{"project_id":"project-1","type":"inspection","title":"demo"}`))
 	req.Header.Set("X-Forwarded-User", "alice")
 	req.Header.Set("X-Forwarded-Groups", "ops-write")
 	rec := httptest.NewRecorder()

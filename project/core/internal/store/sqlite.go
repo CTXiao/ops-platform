@@ -63,6 +63,8 @@ func (s *SQLiteStore) Migrate(ctx context.Context, schemaPath string) error {
 		{"log_entry", "object_type"},
 		{"log_entry", "object_id"},
 		{"artifact", "name"},
+		{"asset", "project_id"},
+		{"execution_node", "project_id"},
 	} {
 		exists, existsErr := s.tableExists(ctx, item.table)
 		if existsErr != nil {
@@ -159,6 +161,7 @@ type nodeInsert struct {
 	status                         runtime.Status
 	progress, retryCount           int
 	capabilityID, mode, operator   string
+	projectID                      string
 	targetObject, outputSummary    string
 	outputRef, errorCode, errorMsg string
 	auditID                        string
@@ -172,15 +175,15 @@ func insertNode(ctx context.Context, tx *sql.Tx, executionID string, row nodeIns
 	_, err := tx.ExecContext(ctx, `
 		INSERT INTO execution_node (
 			id, execution_id, parent_id, layer, name, type, node_type, status, progress,
-			capability_id, mode, operator, target_object,
+			capability_id, mode, project_id, operator, target_object,
 			output_summary, output_ref, error_code, error_message,
 			retry_count, audit_id, stuck, created_at, started_at, finished_at, heartbeat_at, position
-		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT(id) DO UPDATE SET
 			execution_id=excluded.execution_id, parent_id=excluded.parent_id, layer=excluded.layer,
 			name=excluded.name, type=excluded.type, node_type=excluded.node_type, status=excluded.status,
 			progress=excluded.progress, capability_id=excluded.capability_id, mode=excluded.mode,
-			operator=excluded.operator, target_object=excluded.target_object,
+			project_id=excluded.project_id, operator=excluded.operator, target_object=excluded.target_object,
 			output_summary=excluded.output_summary, output_ref=excluded.output_ref,
 			error_code=excluded.error_code, error_message=excluded.error_message,
 			retry_count=excluded.retry_count, audit_id=excluded.audit_id, stuck=excluded.stuck,
@@ -188,7 +191,7 @@ func insertNode(ctx context.Context, tx *sql.Tx, executionID string, row nodeIns
 			heartbeat_at=excluded.heartbeat_at, position=excluded.position
 	`,
 		row.id, executionID, nullable(row.parentID), row.layer, row.name, nullable(row.executionType), nullable(row.nodeType), string(row.status), row.progress,
-		nullable(row.capabilityID), nullable(row.mode), nullable(row.operator), nullable(row.targetObject),
+		nullable(row.capabilityID), nullable(row.mode), nullable(row.projectID), nullable(row.operator), nullable(row.targetObject),
 		nullable(row.outputSummary), nullable(row.outputRef), nullable(row.errorCode), nullable(row.errorMsg),
 		row.retryCount, nullable(row.auditID), boolInt(row.stuck), ts(row.createdAt), ts(row.startedAt), ts(row.finishedAt), ts(row.heartbeatAt), row.position,
 	)
@@ -204,7 +207,7 @@ func (s *SQLiteStore) SaveExecution(ctx context.Context, value *runtime.Executio
 	root := nodeInsert{
 		id: value.ID, layer: "execution", name: value.Title, executionType: value.Type, nodeType: "execution",
 		status: value.Status, progress: value.Progress, retryCount: value.RetryCount,
-		operator: value.Operator, targetObject: value.TargetObject,
+		projectID: value.ProjectID, operator: value.Operator, targetObject: value.TargetObject,
 		outputSummary: value.OutputSummary, outputRef: value.OutputRef,
 		errorCode: value.ErrorCode, errorMsg: value.ErrorMessage, auditID: value.AuditID, stuck: value.Stuck,
 		createdAt: &value.CreatedAt, startedAt: value.StartedAt, finishedAt: value.FinishedAt, heartbeatAt: value.HeartbeatAt,
@@ -292,13 +295,14 @@ type nodeRecord struct {
 	targetObject, outputSummary                        string
 	outputRef, errorCode, errorMessage                 string
 	auditID                                            string
+	projectID                                          string
 	createdAt, startedAt, finishedAt, heartbeatAt      sql.NullString
 }
 
 func (s *SQLiteStore) GetExecution(ctx context.Context, id string) (*runtime.Execution, error) {
 	rows, err := s.db.QueryContext(ctx, `
 		SELECT id, parent_id, layer, name, type, node_type, status, progress,
-			capability_id, mode, operator, target_object,
+			capability_id, mode, project_id, operator, target_object,
 			output_summary, output_ref, error_code, error_message,
 			retry_count, audit_id, stuck, created_at, started_at, finished_at, heartbeat_at
 		FROM execution_node WHERE execution_id = ?
@@ -320,10 +324,10 @@ func (s *SQLiteStore) GetExecution(ctx context.Context, id string) (*runtime.Exe
 	found := false
 	for rows.Next() {
 		var record nodeRecord
-		var parentID, executionType, nodeType, capabilityID, mode, operator, targetObject sql.NullString
+		var parentID, executionType, nodeType, capabilityID, mode, projectID, operator, targetObject sql.NullString
 		var outputSummary, outputRef, errorCode, errorMessage, auditID sql.NullString
 		if err := rows.Scan(&record.id, &parentID, &record.layer, &record.name, &executionType, &nodeType, &record.status, &record.progress,
-			&capabilityID, &mode, &operator, &targetObject, &outputSummary, &outputRef, &errorCode, &errorMessage,
+			&capabilityID, &mode, &projectID, &operator, &targetObject, &outputSummary, &outputRef, &errorCode, &errorMessage,
 			&record.retryCount, &auditID, &record.stuck, &record.createdAt, &record.startedAt, &record.finishedAt, &record.heartbeatAt); err != nil {
 			return nil, err
 		}
@@ -332,6 +336,7 @@ func (s *SQLiteStore) GetExecution(ctx context.Context, id string) (*runtime.Exe
 		record.nodeType = nodeType.String
 		record.capabilityID = capabilityID.String
 		record.mode = mode.String
+		record.projectID = projectID.String
 		record.operator = operator.String
 		record.targetObject = targetObject.String
 		record.outputSummary = outputSummary.String
@@ -349,6 +354,7 @@ func (s *SQLiteStore) GetExecution(ctx context.Context, id string) (*runtime.Exe
 			execution.Title = record.name
 			execution.Status = runtime.Status(record.status)
 			execution.Progress = record.progress
+			execution.ProjectID = record.projectID
 			execution.Operator = record.operator
 			execution.TargetObject = record.targetObject
 			execution.RetryCount = record.retryCount

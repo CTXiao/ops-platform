@@ -3,7 +3,7 @@ status: active
 owner: lead
 scope: workspace/project/orchestrations
 enforced_by: review
-updated: 2026-12-22
+updated: 2026-12-25
 -->
 # 编排包与 workflow
 
@@ -20,6 +20,9 @@ updated: 2026-12-22
 | `schema_version` | 固定 `1.0` |
 | `id` | 必须等于编排包模块 ID |
 | `title` | 名称 |
+| `category` / `category_title` / `category_order` | 声明分类，builder 全局校验 |
+| `subject_types` | 适用对象类型数组；不限定写 `[]` |
+| `action_scope` | 使用场景：`onboarding`（指挥台接维/更新）或 `project`（项目内作业） |
 | `inputs` | 输入参数数组 |
 | `steps` | DAG 步骤数组 |
 | `outputs` | 输出页面或结果结构 |
@@ -51,3 +54,4 @@ updated: 2026-12-22
 - `inputs` 引用必须存在且来自流程输入或上游步骤输出；悬空引用构建失败。
 - 运行器按 DAG 拓扑顺序执行 function 节点；confirm 节点必须显式 `confirm: true` 才执行。
 - legacy capability 节点可由旧执行链运行，但新编排必须使用 function。
+- `action_scope: onboarding` 的动作只投影到指挥台；`action_scope: project` 的动作只投影到满足 `subject_types` 的项目工作区。实际执行请求必须携带项目 `project_id`，执行记录归该项目；平台能力页只读定义，不直接运行。

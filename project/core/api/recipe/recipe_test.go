@@ -5,8 +5,11 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	capapi "ops-platform/platform/core/api/capabilities"
+	"ops-platform/platform/core/api/storage"
+	"ops-platform/platform/core/internal/store"
 )
 
 type stubRunner struct{ output string }
@@ -37,6 +40,7 @@ version: 1
 inputs:
   host:
     required: true
+  project_id:
 steps:
   - id: mc
     run: echo
@@ -135,5 +139,27 @@ func TestRunWritesRawArtifacts(t *testing.T) {
 	}
 	if string(record.Content) != "Serial Number : SN1\nProduct Name : R740\n" {
 		t.Fatalf("content = %q", record.Content)
+	}
+}
+func TestRunAttributesEmittedAssetToProject(t *testing.T) {
+	dir := writeRecipe(t, base)
+	memory := store.NewMemoryStore()
+	now := time.Now().UTC()
+	if err := memory.UpsertObjectType(context.Background(), storage.ObjectType{Name: "server", DisplayName: "服务器", CreatedAt: now}); err != nil {
+		t.Fatalf("type: %v", err)
+	}
+	handler, err := New(resolver{dir: dir}, "server.bmc", "commands/inventory.yaml", memory, WithRunner(stubRunner{output: "Serial Number : SN1\nProduct Name : R740\n"}))
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+	if _, err := handler.Handle(context.Background(), capapi.Request{Input: []byte(`{"host":"10.0.0.1","project_id":"project-1"}`)}); err != nil {
+		t.Fatalf("Handle: %v", err)
+	}
+	assets, err := memory.ListAssets(context.Background(), "server")
+	if err != nil || len(assets) != 1 {
+		t.Fatalf("assets = %+v, %v", assets, err)
+	}
+	if assets[0].ProjectID != "project-1" || assets[0].Labels["project_id"] != "project-1" {
+		t.Fatalf("emitted asset is not project-owned: %+v", assets[0])
 	}
 }

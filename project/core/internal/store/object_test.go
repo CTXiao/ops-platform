@@ -196,3 +196,63 @@ func TestUpsertAssetIdentityIsIdempotent(t *testing.T) {
 		})
 	}
 }
+func TestUpsertAssetIdentityScopedByProject(t *testing.T) {
+	ctx := context.Background()
+	cases := []struct {
+		name string
+		open func(t *testing.T) storage.Store
+	}{
+		{"memory", func(t *testing.T) storage.Store { return NewMemoryStore() }},
+		{"sqlite", func(t *testing.T) storage.Store {
+			sqlStore, err := NewSQLite(filepath.Join(t.TempDir(), "project-identity.db"))
+			if err != nil {
+				t.Fatalf("NewSQLite: %v", err)
+			}
+			t.Cleanup(func() { _ = sqlStore.Close() })
+			if err := sqlStore.Migrate(ctx, "schema/001_init.sql"); err != nil {
+				t.Fatalf("Migrate: %v", err)
+			}
+			return sqlStore
+		}},
+	}
+	for _, testCase := range cases {
+		t.Run(testCase.name, func(t *testing.T) {
+			objectStore := testCase.open(t)
+			now := time.Now().UTC()
+			if err := objectStore.UpsertObjectType(ctx, storage.ObjectType{Name: "server", DisplayName: "服务器", CreatedAt: now}); err != nil {
+				t.Fatalf("type: %v", err)
+			}
+			for _, projectID := range []string{"project-a", "project-b"} {
+				if err := objectStore.UpsertAsset(ctx, storage.Asset{ProjectID: projectID, ObjectType: "server", IdentityKey: "SN-1", Name: "server-" + projectID, CreatedAt: now, UpdatedAt: now}); err != nil {
+					t.Fatalf("upsert %s: %v", projectID, err)
+				}
+			}
+			assets, err := objectStore.ListAssets(ctx, "server")
+			if err != nil || len(assets) != 2 {
+				t.Fatalf("assets = %+v, %v", assets, err)
+			}
+			byProject := map[string]storage.Asset{}
+			for _, asset := range assets {
+				byProject[asset.ProjectID] = asset
+			}
+			if byProject["project-a"].ID == "" || byProject["project-b"].ID == "" || byProject["project-a"].ID == byProject["project-b"].ID {
+				t.Fatalf("identity collided across projects: %+v", assets)
+			}
+			if err := objectStore.UpsertAsset(ctx, storage.Asset{ProjectID: "project-b", ObjectType: "server", IdentityKey: "SN-1", Name: "updated-b", CreatedAt: now, UpdatedAt: now}); err != nil {
+				t.Fatalf("update b: %v", err)
+			}
+			assets, _ = objectStore.ListAssets(ctx, "server")
+			if len(assets) != 2 {
+				t.Fatalf("update cross-project identity duplicated rows: %+v", assets)
+			}
+			for _, asset := range assets {
+				if asset.ProjectID == "project-a" && asset.Name != "server-project-a" {
+					t.Fatalf("project A was overwritten: %+v", asset)
+				}
+				if asset.ProjectID == "project-b" && asset.Name != "updated-b" {
+					t.Fatalf("project B was not updated: %+v", asset)
+				}
+			}
+		})
+	}
+}

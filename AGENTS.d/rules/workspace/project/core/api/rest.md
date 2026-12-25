@@ -35,4 +35,12 @@ updated: 2026-12-25
 - 编排接口：`GET /api/v1/orchestrations` 返回已启用编排的 id/title/description/category/category_title/category_order/subject_types/module/inputs/steps/outputs，步骤含 function 或 capability、group、inputs 映射；按 id 排序。
 - 功能与编排接口同样返回 `items` 与 `next_cursor`，支持 `limit/cursor`。
 - 功能运行：`POST /api/v1/functions/{id}/runs` 接收 `input` 与可选 `target_object`；capability 功能返回 201 执行体，core 功能返回 200 `{id,status,output}`。
-- 编排运行：`POST /api/v1/orchestrations/{id}/runs` 接收 `input` 与 `confirm`；按 DAG 执行功能节点，返回 `{id,status,steps}`；confirm 节点未确认时返回失败结果。
+- 编排运行：`POST /api/v1/orchestrations/{id}/runs` 接收 `input`、`confirm` 与必填 `project_id`；按 DAG 执行功能节点，返回 `{id,status,steps}`；confirm 节点未确认时返回失败结果；legacy capability 步骤同样在带 `project_id` 的子执行中运行。
+- 执行归属：运行功能、编排、通用执行与发现时请求必须带已存在项目的 `project_id`；功能运行、执行创建、发现执行、编排的 capability 子执行与落地活动记录全部关联该项目。仅项目创建本身可从无项目上下文发起并立即形成新项目。
+- 项目作用域读取：`GET /objects`、`GET /objects/{id}`、时间线、执行列表/详情/事件/证据与关系写入必须携带 `project_id`（查询参数或请求体）；服务端按项目校验并过滤，跨项目返回 `project.not_found` 或稳定拒绝码，不得只靠前端过滤。项目内对象响应含 `project_id`。
+- 项目组合：`GET /projects` 返回 `items` 与 `next_cursor`，每项含项目真实接维状态、证据/候选/确认计数；`POST /projects` 创建项目并返回 `{project, ...summary}`，建项目不要求预先选择对象类型、厂商或中间件。
+- 项目接维：`GET /projects/{id}/landing` 返回真实接维概览：配置计数、证据/候选/未匹配/已确认/已驳回计数、逐对象类型落地域（已落地待基线确认、已确认、过期、漂移、缺失）与总状态；待确认与未匹配不得折算为完成。
+- 动作投影：`GET /projects/{id}/actions` 按服务端校验返回 `onboarding_ids` 与 `project_ids`；onboarding 动作来自 `action_scope=onboarding`，project 动作还必须在当前项目存在适用 `subject_types` 对象；运行编排时同一校验必须再次执行。
+- 观测与匹配：`GET/POST /projects/{id}/evidence` 读写该项目观测证据（address、source、signals、facts、observed_at）；`POST /projects/{id}/refreshes` 新建一次重新匹配并返回执行体与最新概览，依据全部启用模块/子模块/孙模块对象类型声明的 `match.signals` 匹配，保留既有确认；`GET /projects/{id}/candidates` 返回候选（含状态与当前落地状态）；`PATCH /candidates/{id}` 接收 `status=confirmed|rejected` 与可选 `object_type`，仅能从匹配结果确认；确认时幂等写入该项目资源对象。
+- 落地活动：登记观测证据、重新匹配、确认/驳回候选均写入该项目关联的已完成执行记录；执行类型分别使用 `landing_collect`、`landing_refresh`、`landing_confirm`，不得产生无项目业务执行。
+- 平台只读：功能、编排定义与注册表属于平台契约，不带项目数据；实际运行必须按上条落到明确项目。

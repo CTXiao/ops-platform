@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"sync"
 
+	"ops-platform/platform/core/api/landing"
 	"ops-platform/platform/core/api/storage"
 	"ops-platform/platform/core/internal/logging"
 	"ops-platform/platform/core/internal/runtime"
@@ -30,6 +31,8 @@ type MemoryStore struct {
 	objectTypes  map[string]storage.ObjectType
 	assets       map[string]storage.Asset
 	associations map[string]storage.Association
+	evidence     []landing.Evidence
+	candidates   map[string]landing.Candidate
 }
 
 func NewMemoryStore() *MemoryStore {
@@ -38,6 +41,7 @@ func NewMemoryStore() *MemoryStore {
 		objectTypes:  make(map[string]storage.ObjectType),
 		assets:       make(map[string]storage.Asset),
 		associations: make(map[string]storage.Association),
+		candidates:   make(map[string]landing.Candidate),
 	}
 }
 

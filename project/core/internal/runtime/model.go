@@ -119,6 +119,7 @@ type Execution struct {
 	HeartbeatAt   *time.Time `json:"heartbeat_at"`
 	Stuck         bool       `json:"stuck"`
 	RetryCount    int        `json:"retry_count"`
+	ProjectID     string     `json:"project_id,omitempty"`
 	Operator      string     `json:"operator"`
 	TargetObject  string     `json:"target_object"`
 	AuditID       string     `json:"audit_id"`

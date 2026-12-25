@@ -21,7 +21,8 @@
         "identity": "cluster_uid",
         "category": "resource",
         "category_title": "资源",
-        "category_order": 10
+        "category_order": 10,
+        "match": { "signals": ["kubernetes", "k8s-cluster", "k8s-api"] }
       }
     ]
   },

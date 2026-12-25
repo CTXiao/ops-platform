@@ -18,6 +18,7 @@ import (
 func coreFunctionRouter(t *testing.T, handler string) (http.Handler, storage.Store) {
 	t.Helper()
 	memory := store.NewMemoryStore()
+	seedMemoryProject(t, memory)
 	reg := &registry.Registry{
 		Nodes: map[string]*registry.Node{
 			"modules/system": {ID: "system", Kind: "service", Title: "System"},
@@ -33,7 +34,7 @@ func coreFunctionRouter(t *testing.T, handler string) (http.Handler, storage.Sto
 
 func TestCoreFunctionBaselineEvaluate(t *testing.T) {
 	router, _ := coreFunctionRouter(t, "system.baseline.evaluate")
-	body := bytes.NewBufferString(`{"input":{"object_id":"obj-1","identity_anchor":"SN-1","observed":{"port":"3306"},"expected":{}}}`)
+	body := bytes.NewBufferString(`{"project_id":"project-1","input":{"object_id":"obj-1","identity_anchor":"SN-1","observed":{"port":"3306"},"expected":{}}}`)
 	rec := httptest.NewRecorder()
 	router.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/v1/functions/system.baseline.evaluate/runs", body))
 	if rec.Code != http.StatusOK {
@@ -49,7 +50,7 @@ func TestCoreFunctionBaselineEvaluate(t *testing.T) {
 		t.Fatalf("port-only status = %v, want partial", response.Output["status"])
 	}
 
-	body = bytes.NewBufferString(`{"input":{"object_id":"obj-2","identity_anchor":"SN-2","observed":{"port":"3306","version":"8.0.36"},"expected":{}}}`)
+	body = bytes.NewBufferString(`{"project_id":"project-1","input":{"object_id":"obj-2","identity_anchor":"SN-2","observed":{"port":"3306","version":"8.0.36"},"expected":{}}}`)
 	rec = httptest.NewRecorder()
 	router.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/v1/functions/system.baseline.evaluate/runs", body))
 	if rec.Code != http.StatusOK {
@@ -72,7 +73,7 @@ func TestCoreFunctionObjectQuery(t *testing.T) {
 	if err := memory.UpsertAsset(ctx, storage.Asset{ID: "server-1", ObjectType: "server", IdentityKey: "SN-1", Name: "server-01", CreatedAt: time.Now().UTC(), UpdatedAt: time.Now().UTC()}); err != nil {
 		t.Fatalf("asset: %v", err)
 	}
-	body := bytes.NewBufferString(`{"input":{"object_type":"server","q":"server-01"}}`)
+	body := bytes.NewBufferString(`{"project_id":"project-1","input":{"object_type":"server","q":"server-01"}}`)
 	rec := httptest.NewRecorder()
 	router.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/v1/functions/system.object.query/runs", body))
 	if rec.Code != http.StatusOK {

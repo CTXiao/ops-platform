@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { reactive, ref } from "vue";
+import { computed, reactive, ref } from "vue";
 import type { OrchestrationInfo } from "../types";
 import { runOrchestration } from "../lib/api";
 import type { OrchestrationRunResult } from "../lib/api";
@@ -7,8 +7,10 @@ import { project } from "../lib/store";
 import UiButton from "../ui/UiButton.vue";
 import UiStatus from "../ui/UiStatus.vue";
 
-const props = defineProps<{ orchestration: OrchestrationInfo }>();
-const emit = defineEmits<{ (event: "close"): void }>();
+const props = defineProps<{ orchestration: OrchestrationInfo; embedded?: boolean; projectId?: string; projectName?: string }>();
+const emit = defineEmits<{ (event: "close"): void; (event: "finished", result: OrchestrationRunResult): void }>();
+const activeProjectId = computed(() => props.projectId || project.value?.id || "");
+const activeProjectName = computed(() => props.projectName || project.value?.name || "当前项目");
 
 const values = reactive<Record<string, string>>({});
 const checks = reactive<Record<string, boolean>>({});
@@ -28,7 +30,7 @@ function setBoolean(name: string, event: Event): void {
 function buildInput(): Record<string, unknown> {
   const input: Record<string, unknown> = {};
   for (const field of props.orchestration.inputs) {
-    const raw = field.name === "project_id" ? project.value?.id : field.type === "boolean" ? checks[field.name] : values[field.name];
+    const raw = field.name === "project_id" ? activeProjectId.value : field.type === "boolean" ? checks[field.name] : values[field.name];
     if (raw === "" || raw === undefined || raw === null) {
       if (field.required) throw new Error("缺少必填输入：" + field.name);
       continue;
@@ -46,7 +48,8 @@ async function run(): Promise<void> {
   result.value = null;
   running.value = true;
   try {
-    result.value = await runOrchestration(props.orchestration.id, buildInput(), confirm.value);
+    result.value = await runOrchestration(props.orchestration.id, buildInput(), confirm.value, activeProjectId.value);
+    emit("finished", result.value);
   } catch (reason) {
     error.value = String(reason);
   } finally {
@@ -65,17 +68,17 @@ function stepStatus(value: string): "success" | "failed" | "pending" {
   <section class="run-panel">
     <header class="run-panel-head">
       <div>
-        <p class="eyebrow">运行整条编排</p>
+        <p class="eyebrow">{{ props.embedded ? "项目动作" : "项目内作业" }} · {{ activeProjectName }}</p>
         <h3>{{ orchestration.title }}</h3>
       </div>
-      <UiButton size="sm" @click="emit('close')">返回节点</UiButton>
+      <UiButton v-if="!props.embedded" size="sm" @click="emit('close')">返回节点</UiButton>
     </header>
-    <p class="ui-hint">按固定 DAG 执行步骤；确认节点需要人工确认，结果按步骤显示。</p>
+    <p class="ui-hint">按声明的固定 DAG 执行；确认节点需要人工确认。实际执行归属当前项目并记录 project_id。</p>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <form class="function-form run-form" @submit.prevent="run">
       <label v-for="field in orchestration.inputs" :key="field.name" class="function-field" :class="{ wide: field.type === 'object' || field.type === 'array' }">
         <span>{{ field.name }}<b v-if="field.required"> *</b><small>{{ field.type }}</small></span>
-        <input v-if="field.name === 'project_id'" :value="project?.name || '未选择项目'" disabled />
+        <input v-if="field.name === 'project_id'" :value="activeProjectName" disabled />
         <select v-else-if="field.enum?.length" v-model="values[field.name]">
           <option value="">请选择</option>
           <option v-for="item in field.enum" :key="item" :value="item">{{ item }}</option>
@@ -86,7 +89,7 @@ function stepStatus(value: string): "success" | "failed" | "pending" {
       </label>
       <label class="inline-check wide"><input v-model="confirm" type="checkbox" /> 已人工确认（遇到 confirm 节点时）</label>
       <div class="action-row wide">
-        <UiButton variant="primary" type="submit" :disabled="running">{{ running ? "运行中…" : "运行整条编排" }}</UiButton>
+        <UiButton variant="primary" type="submit" :disabled="running">{{ running ? "运行中…" : props.embedded ? "运行项目作业" : "运行整条编排" }}</UiButton>
       </div>
     </form>
     <div v-if="result" class="function-result">

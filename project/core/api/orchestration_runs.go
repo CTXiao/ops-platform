@@ -17,8 +17,9 @@ import (
 var orchestrationRefRE = regexp.MustCompile(`\$\{(inputs|steps)\.([A-Za-z0-9_]+)(?:\.outputs\.([A-Za-z0-9_]+))?\}`)
 
 type orchestrationRunRequest struct {
-	Input   map[string]any `json:"input"`
-	Confirm bool           `json:"confirm"`
+	ProjectID string         `json:"project_id"`
+	Input     map[string]any `json:"input"`
+	Confirm   bool           `json:"confirm"`
 }
 
 type orchestrationStepResult struct {
@@ -43,13 +44,41 @@ func (s *Server) runOrchestration(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	projectID, valid := s.validateProjectContext(w, r.Context(), request.ProjectID)
+	if !valid {
+		return
+	}
+	applies, reason, err := s.workflowAppliesToProject(r.Context(), node, projectID)
+	if err != nil {
+		writeError(w, apierrors.Internal, err.Error())
+		return
+	}
+	if !applies {
+		writeError(w, apierrors.ActionNotApplicable, reason)
+		return
+	}
 	if request.Input == nil {
 		request.Input = map[string]any{}
 	}
+	request.Input["project_id"] = projectID
 	steps, err := topology(node.Workflow.Steps)
 	if err != nil {
 		writeError(w, apierrors.InvalidBody, err.Error())
 		return
+	}
+	operator, _ := IdentityFromContext(r.Context())
+	root, err := s.Engine.CreateExecution(r.Context(), runtime.CreateOptions{
+		Type: "orchestration", Title: node.Workflow.Title, Operator: operator, ProjectID: projectID,
+	})
+	if err != nil {
+		writeError(w, apierrors.Internal, err.Error())
+		return
+	}
+	w.Header().Set("X-Execution-Id", root.ID)
+	finish := func(payload map[string]any, status runtime.Status, summary string) {
+		payload["execution_id"] = root.ID
+		_ = s.Engine.CompleteExecution(context.WithoutCancel(r.Context()), root.ID, status, summary)
+		writeJSON(w, http.StatusOK, payload)
 	}
 	outputs := map[string]map[string]any{}
 	results := make([]orchestrationStepResult, 0, len(steps))
@@ -59,23 +88,26 @@ func (s *Server) runOrchestration(w http.ResponseWriter, r *http.Request) {
 			result.Status = "failed"
 			result.Error = "step requires confirmation"
 			results = append(results, result)
-			writeJSON(w, http.StatusOK, map[string]any{"id": id, "status": "failed", "steps": results, "error": "step requires confirmation"})
+			finish(map[string]any{"id": id, "status": "failed", "steps": results, "error": "step requires confirmation"}, runtime.StatusFailed, root.Title+": 需要人工确认")
 			return
 		}
 		input, resolveErr := resolveStepInputs(step, request.Input, outputs)
+		if resolveErr == nil {
+			input["project_id"] = projectID
+		}
 		if resolveErr != nil {
 			result.Status = "failed"
 			result.Error = resolveErr.Error()
 			results = append(results, result)
-			writeJSON(w, http.StatusOK, map[string]any{"id": id, "status": "failed", "steps": results, "error": resolveErr.Error()})
+			finish(map[string]any{"id": id, "status": "failed", "steps": results, "error": resolveErr.Error()}, runtime.StatusFailed, resolveErr.Error())
 			return
 		}
-		stepOutput, runErr := s.runWorkflowStep(r.Context(), step, input)
+		stepOutput, runErr := s.runWorkflowStep(r.Context(), step, input, projectID)
 		if runErr != nil {
 			result.Status = "failed"
 			result.Error = runErr.Error()
 			results = append(results, result)
-			writeJSON(w, http.StatusOK, map[string]any{"id": id, "status": "failed", "steps": results, "error": runErr.Error()})
+			finish(map[string]any{"id": id, "status": "failed", "steps": results, "error": runErr.Error()}, runtime.StatusFailed, runErr.Error())
 			return
 		}
 		result.Status = "success"
@@ -83,7 +115,38 @@ func (s *Server) runOrchestration(w http.ResponseWriter, r *http.Request) {
 		outputs[step.ID] = stepOutput
 		results = append(results, result)
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"id": id, "status": "success", "steps": results})
+	finish(map[string]any{"id": id, "status": "success", "steps": results}, runtime.StatusSuccess, fmt.Sprintf("完成 %d 个步骤", len(results)))
+}
+
+// workflowAppliesToProject enforces the declared action scope at the server boundary.
+// Onboarding actions build the project foundation; project actions require at least
+// one already-landed object of their declared subject types.
+func (s *Server) workflowAppliesToProject(ctx context.Context, node *registry.Node, projectID string) (bool, string, error) {
+	if node == nil || node.Workflow == nil {
+		return false, "", fmt.Errorf("workflow is not loaded")
+	}
+	switch node.Workflow.ActionScope {
+	case "onboarding":
+		return true, "", nil
+	case "project":
+		if len(node.Workflow.SubjectTypes) == 0 {
+			return true, "", nil
+		}
+		assets, err := s.projectAssets(ctx, projectID)
+		if err != nil {
+			return false, "", err
+		}
+		for _, asset := range assets {
+			for _, subject := range node.Workflow.SubjectTypes {
+				if asset.ObjectType == subject {
+					return true, "", nil
+				}
+			}
+		}
+		return false, "project has no applicable object for this action: " + strings.Join(node.Workflow.SubjectTypes, ", "), nil
+	default:
+		return false, "workflow action_scope is not declared", nil
+	}
 }
 
 func (s *Server) workflowByID(id string) *registry.Node {
@@ -95,9 +158,9 @@ func (s *Server) workflowByID(id string) *registry.Node {
 	return nil
 }
 
-func (s *Server) runWorkflowStep(ctx context.Context, step registry.WorkflowStep, input map[string]any) (map[string]any, error) {
+func (s *Server) runWorkflowStep(ctx context.Context, step registry.WorkflowStep, input map[string]any, projectID string) (map[string]any, error) {
 	if step.Function == "" {
-		return nil, fmt.Errorf("legacy capability steps are not runnable from the orchestration runner")
+		return s.runLegacyCapabilityStep(ctx, step, input, projectID)
 	}
 	function, ok := s.Registry.Functions[step.Function]
 	if !ok || !s.moduleAvailable(function.ModuleID) {
@@ -114,7 +177,7 @@ func (s *Server) runWorkflowStep(ctx context.Context, step registry.WorkflowStep
 		return nil, err
 	}
 	operator, _ := IdentityFromContext(ctx)
-	created, err := s.Engine.CreateExecution(ctx, runtime.CreateOptions{Type: "orchestration", Title: step.Title, Operator: operator})
+	created, err := s.Engine.CreateExecution(ctx, runtime.CreateOptions{Type: "orchestration", Title: step.Title, Operator: operator, ProjectID: projectID})
 	if err != nil {
 		return nil, err
 	}
@@ -124,6 +187,41 @@ func (s *Server) runWorkflowStep(ctx context.Context, step registry.WorkflowStep
 		ExecutionID: created.ID, ActionID: action.ID,
 		ModuleID:     s.Registry.CapabilityOwner(function.Handler.ID),
 		CapabilityID: function.Handler.ID, Input: payload,
+		Attempt: 1, MaxAttempts: 1, Actor: operator,
+	})
+	if err != nil {
+		return nil, err
+	}
+	if mapped, ok := result.Output.(map[string]any); ok {
+		return mapped, nil
+	}
+	return map[string]any{"result": result.Output}, nil
+}
+
+// runLegacyCapabilityStep keeps the legacy capability binding runnable while the
+// workflow migrates to functions. Every child execution still carries project_id.
+func (s *Server) runLegacyCapabilityStep(ctx context.Context, step registry.WorkflowStep, input map[string]any, projectID string) (map[string]any, error) {
+	capabilityID := strings.TrimSpace(step.Capability)
+	if capabilityID == "" {
+		return nil, fmt.Errorf("step has no function or capability: %s", step.ID)
+	}
+	if !s.Engine.RegisteredCapability(capabilityID) {
+		return nil, fmt.Errorf("capability not enabled: %s", capabilityID)
+	}
+	payload, err := json.Marshal(input)
+	if err != nil {
+		return nil, err
+	}
+	operator, _ := IdentityFromContext(ctx)
+	created, err := s.Engine.CreateExecution(ctx, runtime.CreateOptions{Type: "project_action", Title: step.Title, Operator: operator, ProjectID: projectID})
+	if err != nil {
+		return nil, err
+	}
+	action := created.Stages[0].Tasks[0].Actions[0]
+	action.Name = capabilityID
+	result, err := s.Engine.RunActionWithResult(ctx, runtime.ActionRequest{
+		ExecutionID: created.ID, ActionID: action.ID,
+		ModuleID: s.Registry.CapabilityOwner(capabilityID), CapabilityID: capabilityID, Input: payload,
 		Attempt: 1, MaxAttempts: 1, Actor: operator,
 	})
 	if err != nil {

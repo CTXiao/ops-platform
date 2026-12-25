@@ -57,6 +57,7 @@ func (s *Server) orchestrations(w http.ResponseWriter, r *http.Request) {
 			"category_title": node.Workflow.CategoryTitle,
 			"category_order": node.Workflow.CategoryOrder,
 			"subject_types":  node.Workflow.SubjectTypes,
+			"action_scope":   node.Workflow.ActionScope,
 			"module":         node.ID,
 			"inputs":         node.Workflow.Inputs,
 			"steps":          node.Workflow.Steps,

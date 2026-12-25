@@ -1,5 +1,5 @@
 <!--
-status: accepted
+status: done
 owner: lead
 batch: B53
 labels: architecture,commandcenter,workspace,discovery,capabilities
@@ -215,7 +215,7 @@ design: —
     {
       "title": "固化三层职责、动作归属声明与术语规则",
       "owner": "lead",
-      "status": "open",
+      "status": "done",
       "hat": "lead",
       "action": "design",
       "target": "workspace",
@@ -224,7 +224,7 @@ design: —
     {
       "title": "建立真实项目上下文与服务端项目隔离",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -233,7 +233,7 @@ design: —
     {
       "title": "拆分平台能力入口并按场景投影项目动作",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -242,7 +242,7 @@ design: —
     {
       "title": "重构指挥台为项目组合与项目接维视图",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -251,7 +251,7 @@ design: —
     {
       "title": "实现证据驱动的落地范围发现、确认与增量更新",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -260,7 +260,7 @@ design: —
     {
       "title": "按证据与覆盖计算落地完成度并驱动持续更新",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -269,7 +269,7 @@ design: —
     {
       "title": "独立评审与全量回归验证",
       "owner": "review",
-      "status": "open",
+      "status": "done",
       "hat": "review",
       "action": "verify",
       "target": "project",

@@ -9,17 +9,21 @@ updated: 2026-12-25
 
 - 唯一壳：`core/frontend` 拥有布局、路由、状态、主题；模块只提供 `ui.yaml` 片段。
 - 页面只调用 `lib/api.ts`，禁止在组件里散落 fetch。
-- 路由包含独立一级指挥台（默认根视图 `command`）与项目工作区视图：功能、对象工作区（清单/地图切换）、编排、执行、注册表；对象地图和总览不再是项目同级菜单。
+- 顶层视图固定：`command`（指挥台）、`platform`（平台能力，子页 `functions / orchestrations / registry`）；项目工作区视图：`objects`、`actions`、`patrol`、`access`、`executions`。旧 URL `view=home` 归一到指挥台，`view=map` 归一到对象地图，旧 `view=functions / flows / registry` 归一到平台能力对应子页。
+- `state.selectedProjectId` 是工作区唯一项目上下文并写入 URL `project`；指挥台独立持有当前接维项目 `commandProjectId`（URL `command_project`），不得默认取 `projects[0]`。切换项目必须重新读取该项目的对象、执行与落地数据。
+- 工作区数据请求必须带 `project_id`；API 客户端集中附加并校验，不在组件拼接项目过滤。
 - 对象详情必须同时展示关联与时间线，缺一不可。
-- artifact 只按 id 下载，不得拼接文件路径。
+- artifact 只按 id 与 `project_id` 下载，不得拼接文件路径。
 - 组件库只允许经 `@/ui` 包装层引用；禁止直接 import。
 - 模块片段只能通过 slot 注册表挂载；不得新增模块路由、壳或全局样式。
 - 命名以 `../glossary.md` 为准；禁止同义词漂移。
 - 不引入第二套导航或重复数据源。
 - 注册表必须平铺展示对象类型、关系、模块、功能、编排五类声明，并支持搜索与交叉跳转；不允许只展示前三类。
 - 功能目录显示声明分类/顺序/适用对象/受众/模块/输入输出/被编排引用，支持搜索与声明属性筛选；不得维护 `categoryTitles` 等本地映射。
-- 编排画布标明“节点=功能、箭头=数据依赖、分组仅展示”，支持按声明的 `category/category_title/category_order` 筛选与分组排序；节点详情与运行面板共享右侧栏。
+- 编排画布标明“节点=功能、箭头=数据依赖、分组仅展示”，支持按声明的 `category/category_title/category_order` 筛选与分组排序；平台能力页只展示定义与场景，运行入口按 `action_scope` 投影到指挥台或项目内作业。
 - 注册表功能/编排/对象类型表直接展示 API 返回的 `category_title` 与声明属性，禁止本地翻译表。
 - 术语固定：功能独立可调用；编排固定 DAG；执行是运行记录；能力是内部 handler。
-- 对象分类与对象类型展示名来自 API 声明；前端不得维护对象分类表；进入对象工作区默认清单并清除陈旧类型/分类过滤。
-- 指挥台只读 store 的真实对象/编排/执行/声明数据，按状态给出唯一主操作和实际可用的下一步；不得维护 job/fake stage；导航层级由 `App.vue` 的独立 command 模式与 `SideNav` 项目分组承载。
+- 对象分类、类型显示名与匹配信号来自 API 声明；前端不得维护对象分类表；工作区对象只含当前项目非 `configuration` 对象。
+- 指挥台只读 store 的真实项目、落地覆盖、候选、证据、配置计数与执行数据，按真实状态给出下一步；不得维护假阶段或百分比；不得以 `projects[0]` 代替用户选择。
+- 项目内作业与指挥台接维动作只使用 `GET /projects/{id}/actions` 的服务端声明投影结果；不得按 workflow/category ID 或本地对象集合猜测归位。
+- 工作区加载与项目切换必须同时刷新当前项目的 landing、候选与动作投影；直接打开巡检等 URL 不得复用上一项目候选。

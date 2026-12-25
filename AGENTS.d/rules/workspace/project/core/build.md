@@ -36,6 +36,7 @@ updated: 2026-12-25
 ## 功能与编排
 
 - builder 校验 `provides.functions`：ID 唯一、handler 可解析、side_effect/mode 合法、输入输出字段类型与重名；必须声明 `category/category_title/category_order/subject_types/audience`，audience 仅 tool/reference/internal，subject_types 必须是已声明对象类型且不重复；不限定对象类型时必须显式写 `[]`，缺省构建失败。
-- workflow 必须声明 `category/category_title/category_order/subject_types`，subject_types 必须是已声明对象类型；不限定对象类型时必须显式写 `[]`，缺省构建失败；workflow 步骤必须声明 `function` 或 legacy `capability`；function 必须已声明；destructive 功能节点必须 `confirm: true`。
+- workflow 必须声明 `category/category_title/category_order/subject_types/action_scope`，subject_types 必须是已声明对象类型；不限定对象类型时必须显式写 `[]`，缺省构建失败；`action_scope` 仅允许 `onboarding`（指挥台接维/持续更新）或 `project`（项目内作业）；workflow 步骤必须声明 `function` 或 legacy `capability`；function 必须已声明；destructive 功能节点必须 `confirm: true`。功能自身是平台底层原子，不直接作为项目工作区动作入口。
+- 对象类型可选声明 `match.signals`：出现时非空、规范化小写、同类型内不重复；它是观测证据匹配到该类型的唯一声明来源。没有 `match` 的类型不参与自动匹配。
 - 步骤 `inputs` 只能引用 `${inputs.<name>}` 或 `${steps.<id>.outputs.<name>}`；引用必须存在，DAG 无环。
 - `group` 只是展示分组，不参与状态机；`start.json` 输出 functions/orchestrations 清单。

@@ -105,7 +105,7 @@ async function setDepth(value: number): Promise<void> {
   loadingDepth.value = true;
   try {
     const ids = firstHop.value.map((item) => item.id);
-    const results = await Promise.all(ids.map((id) => fetchObject(id).catch(() => null)));
+    const results = await Promise.all(ids.map((id) => fetchObject(state.selectedProjectId, id).catch(() => null)));
     const map: Record<string, ObjectDetail> = {};
     results.forEach((item, index) => {
       if (item) map[ids[index]] = item;

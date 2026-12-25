@@ -22,6 +22,7 @@ type Workflow struct {
 	CategoryTitle string           `json:"category_title" yaml:"category_title"`
 	CategoryOrder int              `json:"category_order" yaml:"category_order"`
 	SubjectTypes  []string         `json:"subject_types" yaml:"subject_types"`
+	ActionScope   string           `json:"action_scope" yaml:"action_scope"`
 	Inputs        []WorkflowInput  `json:"inputs" yaml:"inputs"`
 	Steps         []WorkflowStep   `json:"steps" yaml:"steps"`
 	Outputs       []map[string]any `json:"outputs,omitempty" yaml:"outputs"`

@@ -17,8 +17,12 @@ import (
 
 // assetIDFor derives a stable id from the registered identity so repeated
 // collection updates the same row instead of creating a new one.
-func assetIDFor(objectType, identity string) string {
-	sum := sha256.Sum256([]byte(objectType + "|" + identity))
+func assetIDFor(projectID, objectType, identity string) string {
+	key := objectType + "|" + identity
+	if projectID != "" {
+		key = projectID + "|" + key
+	}
+	sum := sha256.Sum256([]byte(key))
 	return "asset-" + hex.EncodeToString(sum[:8])
 }
 
@@ -31,7 +35,7 @@ func normalizeIdentity(value storage.Asset) (storage.Asset, error) {
 		return value, nil
 	}
 	if strings.TrimSpace(value.ID) == "" {
-		value.ID = assetIDFor(value.ObjectType, value.IdentityKey)
+		value.ID = assetIDFor(value.ProjectID, value.ObjectType, value.IdentityKey)
 	}
 	return value, nil
 }
@@ -124,11 +128,21 @@ func (m *MemoryStore) UpsertAsset(_ context.Context, value storage.Asset) error 
 		return err
 	}
 	for id, existing := range m.assets {
-		if existing.ObjectType == value.ObjectType && value.IdentityKey != "" && existing.IdentityKey == value.IdentityKey {
-			value.ID = id
-			value.CreatedAt = existing.CreatedAt
-			break
+		if existing.ObjectType != value.ObjectType || value.IdentityKey == "" || existing.IdentityKey != value.IdentityKey {
+			continue
 		}
+		if value.ObjectType != "project" && existing.ProjectID != value.ProjectID {
+			continue
+		}
+		value.ID = id
+		value.CreatedAt = existing.CreatedAt
+		if value.ProjectID == "" {
+			value.ProjectID = existing.ProjectID
+		}
+		break
+	}
+	if value.ProjectID == "" && value.ObjectType == "project" {
+		value.ProjectID = value.ID
 	}
 	m.assets[value.ID] = value
 	return nil
@@ -296,32 +310,46 @@ func (s *SQLiteStore) UpsertAsset(ctx context.Context, value storage.Asset) erro
 		return err
 	}
 	if value.IdentityKey != "" {
-		var existing string
-		lookupErr := s.db.QueryRowContext(ctx,
-			`SELECT id FROM asset WHERE object_type = ? AND identity_key = ?`,
-			value.ObjectType, value.IdentityKey).Scan(&existing)
+		var existing, existingProject string
+		var lookupErr error
+		if value.ObjectType == "project" {
+			lookupErr = s.db.QueryRowContext(ctx,
+				`SELECT id, COALESCE(project_id, '') FROM asset WHERE object_type = ? AND identity_key = ?`,
+				value.ObjectType, value.IdentityKey).Scan(&existing, &existingProject)
+		} else {
+			lookupErr = s.db.QueryRowContext(ctx,
+				`SELECT id, COALESCE(project_id, '') FROM asset WHERE object_type = ? AND identity_key = ? AND COALESCE(project_id, '') = ?`,
+				value.ObjectType, value.IdentityKey, value.ProjectID).Scan(&existing, &existingProject)
+		}
 		switch {
 		case lookupErr == nil:
 			value.ID = existing
+			if value.ProjectID == "" {
+				value.ProjectID = existingProject
+			}
 		case !errors.Is(lookupErr, sql.ErrNoRows):
 			return lookupErr
 		}
+	}
+	if value.ProjectID == "" && value.ObjectType == "project" {
+		value.ProjectID = value.ID
 	}
 	labels, err := encodeLabels(value.Labels)
 	if err != nil {
 		return err
 	}
 	_, err = s.db.ExecContext(ctx, `
-		INSERT INTO asset (id, object_type, name, identity_key, ip, cluster_id, namespace, pod_name, service_name, order_id, vendor, os, version, labels_json, last_execution_id, last_seen_at, created_at, updated_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		INSERT INTO asset (id, project_id, object_type, name, identity_key, ip, cluster_id, namespace, pod_name, service_name, order_id, vendor, os, version, labels_json, last_execution_id, last_seen_at, created_at, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT(id) DO UPDATE SET
+			project_id=COALESCE(excluded.project_id, asset.project_id),
 			object_type=excluded.object_type, name=excluded.name, identity_key=excluded.identity_key,
 			ip=excluded.ip, cluster_id=excluded.cluster_id,
 			namespace=excluded.namespace, pod_name=excluded.pod_name, service_name=excluded.service_name,
 			order_id=excluded.order_id, vendor=excluded.vendor, os=excluded.os, version=excluded.version,
 			labels_json=excluded.labels_json, last_execution_id=excluded.last_execution_id,
 			last_seen_at=excluded.last_seen_at, updated_at=excluded.updated_at
-	`, value.ID, value.ObjectType, value.Name, nullable(value.IdentityKey),
+	`, value.ID, nullable(value.ProjectID), value.ObjectType, value.Name, nullable(value.IdentityKey),
 		nullable(value.IP), nullable(value.ClusterID), nullable(value.Namespace),
 		nullable(value.PodName), nullable(value.ServiceName), nullable(value.OrderID), nullable(value.Vendor),
 		nullable(value.OS), nullable(value.Version), labels, nullable(value.LastExecutionID),
@@ -334,18 +362,19 @@ func (s *SQLiteStore) GetAsset(ctx context.Context, id string) (*storage.Asset, 
 	var value storage.Asset
 	var labelsJSON string
 	var createdAt, updatedAt string
-	var identityKey, ip, clusterID, namespace, podName, serviceName, orderID, vendor, osVersion, version sql.NullString
+	var projectID, identityKey, ip, clusterID, namespace, podName, serviceName, orderID, vendor, osVersion, version sql.NullString
 	var lastExecutionID, lastSeenAt sql.NullString
 	err := s.db.QueryRowContext(ctx, `
-		SELECT id, object_type, name, identity_key, ip, cluster_id, namespace, pod_name, service_name, order_id, vendor, os, version, labels_json, last_execution_id, last_seen_at, created_at, updated_at
+		SELECT id, project_id, object_type, name, identity_key, ip, cluster_id, namespace, pod_name, service_name, order_id, vendor, os, version, labels_json, last_execution_id, last_seen_at, created_at, updated_at
 		FROM asset WHERE id = ?`, id).
-		Scan(&value.ID, &value.ObjectType, &value.Name, &identityKey, &ip, &clusterID, &namespace, &podName, &serviceName, &orderID, &vendor, &osVersion, &version, &labelsJSON, &lastExecutionID, &lastSeenAt, &createdAt, &updatedAt)
+		Scan(&value.ID, &projectID, &value.ObjectType, &value.Name, &identityKey, &ip, &clusterID, &namespace, &podName, &serviceName, &orderID, &vendor, &osVersion, &version, &labelsJSON, &lastExecutionID, &lastSeenAt, &createdAt, &updatedAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, storage.ErrNotFound
 	}
 	if err != nil {
 		return nil, err
 	}
+	value.ProjectID = projectID.String
 	value.IdentityKey = identityKey.String
 	value.IP, value.ClusterID, value.Namespace = ip.String, clusterID.String, namespace.String
 	value.PodName, value.ServiceName, value.OrderID = podName.String, serviceName.String, orderID.String

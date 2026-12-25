@@ -20,6 +20,7 @@ type workflowDoc struct {
 	CategoryTitle string          `yaml:"category_title"`
 	CategoryOrder int             `yaml:"category_order"`
 	SubjectTypes  *[]string       `yaml:"subject_types"`
+	ActionScope   string          `yaml:"action_scope"`
 	Inputs        []workflowInput `yaml:"inputs"`
 	Steps         []workflowStep  `yaml:"steps"`
 }
@@ -80,6 +81,9 @@ func validateOrchestrations(plan *Plan) []error {
 		}
 		if strings.TrimSpace(workflow.Title) == "" {
 			errs = append(errs, fmt.Errorf("%s: title is empty", prefix))
+		}
+		if workflow.ActionScope != "onboarding" && workflow.ActionScope != "project" {
+			errs = append(errs, fmt.Errorf("%s: action_scope must be onboarding or project", prefix))
 		}
 		if workflow.SubjectTypes == nil {
 			errs = append(errs, fmt.Errorf("%s: subject_types is required; use [] when the workflow does not target a specific object type", prefix))

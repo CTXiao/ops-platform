@@ -117,7 +117,7 @@ func TestScanRejectsWorkflowCategoryConflictWithFunction(t *testing.T) {
 	root := t.TempDir()
 	writeOrchestration(t, root, "k8s", "cert", nil)
 	path := filepath.Join(root, "orchestrations", "k8s", "children", "cert", "workflow.yaml")
-	raw := "schema_version: \"1.0\"\nid: k8s.cert\ntitle: Test\ncategory: change\ncategory_title: 变更\ncategory_order: 30\nsubject_types: []\ninputs: []\nsteps:\n  - id: health\n    title: Health\n    function: k8s.cert.health\n    outputs: [ok]\n"
+	raw := "schema_version: \"1.0\"\nid: k8s.cert\ntitle: Test\ncategory: change\ncategory_title: 变更\ncategory_order: 30\nsubject_types: []\naction_scope: onboarding\ninputs: []\nsteps:\n  - id: health\n    title: Health\n    function: k8s.cert.health\n    outputs: [ok]\n"
 	if err := os.WriteFile(path, []byte(raw), 0o644); err != nil {
 		t.Fatalf("write workflow: %v", err)
 	}
@@ -128,7 +128,7 @@ func TestScanRejectsWorkflowUnknownSubjectType(t *testing.T) {
 	root := t.TempDir()
 	writeOrchestration(t, root, "k8s", "cert", nil)
 	path := filepath.Join(root, "orchestrations", "k8s", "children", "cert", "workflow.yaml")
-	raw := "schema_version: \"1.0\"\nid: k8s.cert\ntitle: Test\ncategory: change\ncategory_title: 变更操作\ncategory_order: 30\nsubject_types: [missing_type]\ninputs: []\nsteps:\n  - id: health\n    title: Health\n    function: k8s.cert.health\n    outputs: [ok]\n"
+	raw := "schema_version: \"1.0\"\nid: k8s.cert\ntitle: Test\ncategory: change\ncategory_title: 变更操作\ncategory_order: 30\nsubject_types: [missing_type]\naction_scope: onboarding\ninputs: []\nsteps:\n  - id: health\n    title: Health\n    function: k8s.cert.health\n    outputs: [ok]\n"
 	if err := os.WriteFile(path, []byte(raw), 0o644); err != nil {
 		t.Fatalf("write workflow: %v", err)
 	}

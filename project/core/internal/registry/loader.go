@@ -26,14 +26,19 @@ type Feature struct {
 }
 
 // ObjectTypeRef is one declared managed object kind.
+type ObjectTypeMatch struct {
+	Signals []string `json:"signals"`
+}
+
 type ObjectTypeRef struct {
-	Name          string `json:"name"`
-	DisplayName   string `json:"display_name"`
-	Identity      string `json:"identity"`
-	Category      string `json:"category"`
-	CategoryTitle string `json:"category_title"`
-	CategoryOrder int    `json:"category_order"`
-	ModuleID      string `json:"module_id"`
+	Name          string           `json:"name"`
+	DisplayName   string           `json:"display_name"`
+	Identity      string           `json:"identity"`
+	Category      string           `json:"category"`
+	CategoryTitle string           `json:"category_title"`
+	CategoryOrder int              `json:"category_order"`
+	ModuleID      string           `json:"module_id"`
+	Match         *ObjectTypeMatch `json:"match,omitempty"`
 }
 
 // RelationRef is one declared edge between object types.
@@ -131,12 +136,13 @@ type moduleProvides struct {
 }
 
 type moduleObjectType struct {
-	Name          string `json:"name"`
-	DisplayName   string `json:"display_name"`
-	Identity      string `json:"identity"`
-	Category      string `json:"category"`
-	CategoryTitle string `json:"category_title"`
-	CategoryOrder int    `json:"category_order"`
+	Name          string           `json:"name"`
+	DisplayName   string           `json:"display_name"`
+	Identity      string           `json:"identity"`
+	Category      string           `json:"category"`
+	CategoryTitle string           `json:"category_title"`
+	CategoryOrder int              `json:"category_order"`
+	Match         *ObjectTypeMatch `json:"match,omitempty"`
 }
 
 type moduleRelation struct {
@@ -253,6 +259,7 @@ func Load(root string) (*Registry, error) {
 					CategoryTitle: objectType.CategoryTitle,
 					CategoryOrder: objectType.CategoryOrder,
 					ModuleID:      manifest.ID,
+					Match:         objectType.Match,
 				})
 			}
 			for _, relation := range manifest.Relations {

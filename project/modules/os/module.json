@@ -62,7 +62,8 @@
         "identity": "hostname",
         "category": "resource",
         "category_title": "资源",
-        "category_order": 10
+        "category_order": 10,
+        "match": { "signals": ["os", "ssh", "winrm", "linux", "windows"] }
       }
     ]
   },

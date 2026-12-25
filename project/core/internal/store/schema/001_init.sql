@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS execution_node (
   progress INTEGER NOT NULL DEFAULT 0 CHECK (progress BETWEEN 0 AND 100),
   capability_id TEXT,
   mode TEXT,
+  project_id TEXT,
   operator TEXT,
   target_object TEXT,
   output_summary TEXT,
@@ -85,6 +86,7 @@ CREATE TABLE IF NOT EXISTS object_type (
 
 CREATE TABLE IF NOT EXISTS asset (
   id TEXT PRIMARY KEY,
+  project_id TEXT,
   object_type TEXT NOT NULL REFERENCES object_type(name),
   name TEXT NOT NULL,
   identity_key TEXT,
@@ -104,7 +106,9 @@ CREATE TABLE IF NOT EXISTS asset (
   updated_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_asset_type ON asset(object_type);
-CREATE UNIQUE INDEX IF NOT EXISTS idx_asset_identity ON asset(object_type, identity_key) WHERE identity_key IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_asset_project ON asset(project_id);
+DROP INDEX IF EXISTS idx_asset_identity;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_asset_identity_scoped ON asset(project_id, object_type, identity_key) WHERE identity_key IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_asset_ip ON asset(ip);
 CREATE INDEX IF NOT EXISTS idx_asset_cluster ON asset(cluster_id);
 CREATE INDEX IF NOT EXISTS idx_asset_order ON asset(order_id);
@@ -169,3 +173,36 @@ CREATE INDEX IF NOT EXISTS idx_log_trace ON log_entry(trace_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_log_execution ON log_entry(execution_id);
 CREATE INDEX IF NOT EXISTS idx_log_object ON log_entry(object_type, object_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_log_kind ON log_entry(kind, created_at);
+
+-- Project landing evidence and candidates. These are onboarding domain records,
+-- not alternate asset/association storage.
+CREATE TABLE IF NOT EXISTS landing_evidence (
+  id TEXT PRIMARY KEY,
+  project_id TEXT NOT NULL,
+  address TEXT NOT NULL,
+  source TEXT NOT NULL,
+  signals_json TEXT NOT NULL,
+  facts_json TEXT,
+  observed_at TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_landing_evidence_project ON landing_evidence(project_id, address, observed_at);
+
+CREATE TABLE IF NOT EXISTS landing_candidate (
+  id TEXT PRIMARY KEY,
+  project_id TEXT NOT NULL,
+  address TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('candidate','unmatched','confirmed','rejected')),
+  object_type TEXT,
+  title TEXT,
+  matches_json TEXT NOT NULL,
+  signals_json TEXT NOT NULL,
+  evidence_ids_json TEXT NOT NULL,
+  evidence_count INTEGER NOT NULL DEFAULT 0,
+  first_observed_at TEXT,
+  last_observed_at TEXT,
+  confirmed_at TEXT,
+  updated_at TEXT NOT NULL,
+  UNIQUE (project_id, address)
+);
+CREATE INDEX IF NOT EXISTS idx_landing_candidate_project ON landing_candidate(project_id, status);

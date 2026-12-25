@@ -23,6 +23,7 @@ type ObjectType struct {
 // Asset is one concrete managed object instance.
 type Asset struct {
 	ID              string            `json:"id"`
+	ProjectID       string            `json:"project_id,omitempty"`
 	ObjectType      string            `json:"object_type"`
 	Name            string            `json:"name"`
 	IdentityKey     string            `json:"identity_key"`

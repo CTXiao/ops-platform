@@ -4,30 +4,40 @@ import type {
   Execution,
   ExecutionStatus,
   FunctionInfo,
+  LandingCandidate,
+  LandingEvidence,
+  LandingOverview,
   ModuleInfo,
   ObjectDetail,
   ObjectTypeRef,
   OrchestrationInfo,
+  ProjectSummary,
   RelationRef,
   TimelineEntry,
   UIFragment,
   WorkflowInfo
 } from "../types";
 import {
+  fetchCandidates,
+  fetchEvidence,
   fetchExecutions,
   fetchFragments,
   fetchFunctions,
+  fetchLanding,
   fetchModules,
   fetchObject,
   fetchObjectTypes,
   fetchObjects,
   fetchOrchestrations,
+  fetchProjectActions,
+  fetchProjects,
   fetchRelations,
   fetchTimeline,
   fetchWorkflows
 } from "./api";
 
-export type ViewKey = "command" | "functions" | "objects" | "flows" | "executions" | "registry";
+export type ViewKey = "command" | "platform" | "objects" | "actions" | "patrol" | "access" | "executions";
+export type PlatformTab = "functions" | "orchestrations" | "registry";
 export type ObjectMode = "list" | "map";
 export type PerspectiveKey = "organization" | "location" | "project" | "system";
 
@@ -39,12 +49,22 @@ export const perspectives: { id: PerspectiveKey; title: string; hint: string; ty
 ];
 
 const runningStatuses: ExecutionStatus[] = ["pending", "running", "retrying", "waiting_confirmation"];
+const workspaceViews: ViewKey[] = ["objects", "actions", "patrol", "access", "executions"];
 
 export const state = reactive({
   view: "command" as ViewKey,
+  platformTab: "functions" as PlatformTab,
+  commandProjectId: "",
+  selectedProjectId: "",
   objectMode: "list" as ObjectMode,
   perspective: "project" as PerspectiveKey,
-  projects: [] as Asset[],
+  projects: [] as ProjectSummary[],
+  landing: null as LandingOverview | null,
+  evidence: [] as LandingEvidence[],
+  candidates: [] as LandingCandidate[],
+  commandExecutions: [] as Execution[],
+  onboardingActionIds: [] as string[],
+  projectActionIds: [] as string[],
   objects: [] as Asset[],
   objectTypes: [] as ObjectTypeRef[],
   relations: [] as RelationRef[],
@@ -67,10 +87,13 @@ export const state = reactive({
   error: ""
 });
 
-export const project = computed(() => state.projects[0] ?? null);
-export const hasProject = computed(() => state.projects.length > 0);
+export const project = computed(() => state.projects.find((item) => item.project.id === state.selectedProjectId)?.project ?? null);
+export const commandProject = computed(() => state.projects.find((item) => item.project.id === state.commandProjectId) ?? null);
+export const hasProject = computed(() => Boolean(project.value));
+export const hasProjects = computed(() => state.projects.length > 0);
 export const hasObjects = computed(() => state.objects.length > 0);
 export const hasExecutions = computed(() => state.executions.length > 0);
+export const inWorkspace = computed(() => workspaceViews.includes(state.view));
 
 export function objectTypeInfo(name: string): ObjectTypeRef | undefined {
   return state.objectTypes.find((item) => item.name === name);
@@ -82,29 +105,28 @@ export function isMappableType(name: string): boolean {
 }
 
 export const selectedObject = computed<Asset | null>(() => {
-  if (state.detail?.asset.id === state.selectedId) {
-    return state.detail.asset;
-  }
+  if (state.detail?.asset.id === state.selectedId) return state.detail.asset;
   return state.objects.find((item) => item.id === state.selectedId) ?? null;
 });
 
-export const runningExecutions = computed(() =>
-  state.executions.filter((item) => runningStatuses.includes(item.status))
-);
+export const runningExecutions = computed(() => state.executions.filter((item) => runningStatuses.includes(item.status)));
+export const selectedExecution = computed<Execution | null>(() => state.executions.find((item) => item.id === state.selectedExecutionId) ?? null);
 
-export const selectedExecution = computed<Execution | null>(
-  () => state.executions.find((item) => item.id === state.selectedExecutionId) ?? null
-);
+export const projectActions = computed<OrchestrationInfo[]>(() => {
+  const ids = new Set(state.projectActionIds);
+  return state.orchestrations.filter((item) => ids.has(item.id));
+});
+
+export const onboardingActions = computed<OrchestrationInfo[]>(() => {
+  const ids = new Set(state.onboardingActionIds);
+  return state.orchestrations.filter((item) => ids.has(item.id));
+});
 
 export const filteredObjects = computed(() => {
   const query = state.search.trim().toLowerCase();
   return state.objects.filter((item) => {
-    if (state.typeFilter && item.object_type !== state.typeFilter) {
-      return false;
-    }
-    if (!query) {
-      return true;
-    }
+    if (state.typeFilter && item.object_type !== state.typeFilter) return false;
+    if (!query) return true;
     return [item.name, item.identity_key, item.ip, item.vendor, item.os]
       .filter(Boolean)
       .some((value) => String(value).toLowerCase().includes(query));
@@ -112,9 +134,7 @@ export const filteredObjects = computed(() => {
 });
 
 export const facetedObjects = computed(() => {
-  if (!state.objectFacet) {
-    return filteredObjects.value;
-  }
+  if (!state.objectFacet) return filteredObjects.value;
   return filteredObjects.value.filter((item) => objectTypeInfo(item.object_type)?.category === state.objectFacet);
 });
 
@@ -122,9 +142,7 @@ export const mappableObjects = computed(() => state.objects.filter((item) => isM
 
 export const perspectiveObjects = computed(() => {
   const definition = perspectives.find((item) => item.id === state.perspective);
-  if (!definition || definition.types.length === 0) {
-    return mappableObjects.value;
-  }
+  if (!definition || definition.types.length === 0) return mappableObjects.value;
   const allowed = new Set(definition.types);
   return mappableObjects.value.filter((item) => allowed.has(item.object_type));
 });
@@ -135,50 +153,152 @@ export const availablePerspectives = computed(() => {
 });
 
 export const availableViews = computed<ViewKey[]>(() => {
-  if (!hasProject.value) {
-    return [];
-  }
-  const views: ViewKey[] = ["functions"];
-  if (hasObjects.value) {
-    views.push("objects", "registry");
-  }
-  if (state.orchestrations.length > 0 || state.workflows.length > 0) {
-    views.push("flows");
-  }
-  if (hasExecutions.value) {
-    views.push("executions");
-  }
-  return views;
+  if (!state.selectedProjectId) return ["command", "platform"];
+  return ["command", "platform", ...workspaceViews];
 });
 
 export const countsByType = computed(() => {
   const counts = new Map<string, number>();
-  for (const item of state.objects) {
-    counts.set(item.object_type, (counts.get(item.object_type) ?? 0) + 1);
-  }
+  for (const item of state.objects) counts.set(item.object_type, (counts.get(item.object_type) ?? 0) + 1);
   return Array.from(counts.entries())
-    .map(([type, count]) => ({
-      type,
-      title: state.objectTypes.find((item) => item.name === type)?.display_name ?? type,
-      count
-    }))
+    .map(([type, count]) => ({ type, title: state.objectTypes.find((item) => item.name === type)?.display_name ?? type, count }))
     .sort((left, right) => right.count - left.count);
 });
 
 export const relationGroups = computed(() => {
   const groups = new Map<string, number>();
-  for (const relation of state.detail?.associations ?? []) {
-    groups.set(relation.kind, (groups.get(relation.kind) ?? 0) + 1);
-  }
+  for (const relation of state.detail?.associations ?? []) groups.set(relation.kind, (groups.get(relation.kind) ?? 0) + 1);
   return Array.from(groups.entries()).map(([kind, count]) => ({ kind, count }));
 });
 
 function normalizeView(): void {
-  if (state.view !== "command" && !availableViews.value.includes(state.view)) {
-    state.view = "command";
-  }
+  if (workspaceViews.includes(state.view) && !state.selectedProjectId) state.view = "command";
   if (!availablePerspectives.value.some((item) => item.id === state.perspective)) {
     state.perspective = availablePerspectives.value[0]?.id ?? "project";
+  }
+}
+
+async function loadPlatform(): Promise<void> {
+  const [modules, workflows, functions, orchestrations, fragments, objectTypes, relations] = await Promise.all([
+    fetchModules(), fetchWorkflows(), fetchFunctions(), fetchOrchestrations(), fetchFragments(), fetchObjectTypes(), fetchRelations()
+  ]);
+  state.modules = modules;
+  state.workflows = workflows;
+  state.functions = functions;
+  state.orchestrations = orchestrations;
+  state.fragments = fragments;
+  state.objectTypes = objectTypes;
+  state.relations = relations;
+}
+
+async function loadProjects(): Promise<void> {
+  state.projects = await fetchProjects();
+  if (state.commandProjectId && !state.projects.some((item) => item.project.id === state.commandProjectId)) state.commandProjectId = "";
+  if (state.selectedProjectId && !state.projects.some((item) => item.project.id === state.selectedProjectId)) {
+    state.selectedProjectId = "";
+    state.objects = [];
+    state.executions = [];
+    state.onboardingActionIds = [];
+    state.projectActionIds = [];
+    state.detail = null;
+    state.timeline = [];
+  }
+}
+
+export async function loadCommandDetail(): Promise<void> {
+  const id = state.commandProjectId;
+  if (!id) {
+    state.landing = null;
+    state.evidence = [];
+    state.candidates = [];
+    state.commandExecutions = [];
+    state.onboardingActionIds = [];
+    state.projectActionIds = [];
+    return;
+  }
+  if (state.landing?.project.id !== id) {
+    state.landing = null;
+    state.evidence = [];
+    state.candidates = [];
+    state.commandExecutions = [];
+    state.onboardingActionIds = [];
+    state.projectActionIds = [];
+  }
+  try {
+    const [landing, evidence, candidates, executions, projection] = await Promise.all([
+      fetchLanding(id), fetchEvidence(id), fetchCandidates(id), fetchExecutions(id), fetchProjectActions(id)
+    ]);
+    if (state.commandProjectId !== id) return;
+    state.landing = landing;
+    state.evidence = evidence;
+    state.candidates = candidates;
+    state.commandExecutions = executions;
+    state.onboardingActionIds = projection.onboarding_ids;
+    state.projectActionIds = projection.project_ids;
+  } catch (error) {
+    state.error = String(error);
+  }
+}
+
+export async function reloadCommandCenter(): Promise<void> {
+  try {
+    await loadProjects();
+    await loadCommandDetail();
+  } catch (error) {
+    state.error = String(error);
+  }
+}
+
+export async function loadWorkspace(): Promise<void> {
+  const id = state.selectedProjectId;
+  if (!id) {
+    state.objects = [];
+    state.executions = [];
+    state.selectedId = "";
+    state.detail = null;
+    state.timeline = [];
+    return;
+  }
+  state.loading = true;
+  state.objects = [];
+  state.executions = [];
+  state.landing = null;
+  state.candidates = [];
+  state.onboardingActionIds = [];
+  state.projectActionIds = [];
+  state.selectedId = "";
+  state.detail = null;
+  state.timeline = [];
+  try {
+    const [objects, executions, landing, candidates, projection] = await Promise.all([
+      fetchObjects("", id),
+      fetchExecutions(id),
+      fetchLanding(id),
+      fetchCandidates(id),
+      fetchProjectActions(id)
+    ]);
+    if (state.selectedProjectId !== id) return;
+    state.objects = objects.filter((item) => item.object_type !== "project" && objectTypeInfo(item.object_type)?.category !== "configuration");
+    state.executions = executions;
+    state.landing = landing;
+    state.candidates = candidates;
+    state.onboardingActionIds = projection.onboarding_ids;
+    state.projectActionIds = projection.project_ids;
+    if (state.selectedExecutionId && !executions.some((item) => item.id === state.selectedExecutionId)) state.selectedExecutionId = "";
+    normalizeView();
+    if (state.selectedId && state.objects.some((item) => item.id === state.selectedId)) {
+      await selectObject(state.selectedId);
+    } else if (state.objects.length > 0) {
+      await selectObject(state.objects[0].id);
+    } else {
+      state.selectedId = "";
+      state.detail = null;
+      state.timeline = [];
+    }
+  } catch (error) {
+    state.error = String(error);
+  } finally {
+    state.loading = false;
   }
 }
 
@@ -186,43 +306,10 @@ export async function loadAll(): Promise<void> {
   state.loading = true;
   state.error = "";
   try {
-    const [modules, workflows, functions, orchestrations, fragments, objectTypes, relations, objects, executions] = await Promise.all([
-      fetchModules(),
-      fetchWorkflows(),
-      fetchFunctions(),
-      fetchOrchestrations(),
-      fetchFragments(),
-      fetchObjectTypes(),
-      fetchRelations(),
-      fetchObjects(""),
-      fetchExecutions()
-    ]);
-    state.modules = modules;
-    state.workflows = workflows;
-    state.functions = functions;
-    state.orchestrations = orchestrations;
-    state.fragments = fragments;
-    state.objectTypes = objectTypes;
-    state.relations = relations;
-    state.objects = objects;
-    state.projects = objects.filter((item) => item.object_type === "project");
-    state.executions = executions;
-    if (state.selectedExecutionId && !executions.some((item) => item.id === state.selectedExecutionId)) {
-      state.selectedExecutionId = "";
-    }
+    await Promise.all([loadPlatform(), loadProjects()]);
     normalizeView();
-    if (!hasProject.value) {
-      state.selectedId = "";
-      state.detail = null;
-      state.timeline = [];
-      state.view = "command";
-      return;
-    }
-    if (state.selectedId && objects.some((item) => item.id === state.selectedId)) {
-      await selectObject(state.selectedId);
-    } else if (objects.length > 0) {
-      await selectObject(objects[0].id);
-    }
+    if (state.selectedProjectId) await loadWorkspace();
+    if (state.view === "command") await loadCommandDetail();
   } catch (error) {
     state.error = String(error);
   } finally {
@@ -232,23 +319,25 @@ export async function loadAll(): Promise<void> {
 
 export async function refreshExecutions(): Promise<void> {
   try {
-    state.executions = await fetchExecutions();
+    if (state.selectedProjectId) state.executions = await fetchExecutions(state.selectedProjectId);
+    if (state.commandProjectId && state.view === "command") state.commandExecutions = await fetchExecutions(state.commandProjectId);
   } catch {
     // Keep the last snapshot; the next tick may recover.
   }
 }
 
 export async function selectObject(id: string): Promise<void> {
+  const projectId = state.selectedProjectId;
+  if (!projectId) return;
   state.selectedId = id;
   const selected = state.objects.find((item) => item.id === id);
   if (selected && isMappableType(selected.object_type)) {
     const candidates = availablePerspectives.value.filter((item) => item.types.includes(selected.object_type));
-    if (candidates.length > 0 && !candidates.some((item) => item.id === state.perspective)) {
-      state.perspective = candidates[0].id;
-    }
+    if (candidates.length > 0 && !candidates.some((item) => item.id === state.perspective)) state.perspective = candidates[0].id;
   }
   try {
-    const [detail, timeline] = await Promise.all([fetchObject(id), fetchTimeline(id)]);
+    const [detail, timeline] = await Promise.all([fetchObject(projectId, id), fetchTimeline(projectId, id)]);
+    if (state.selectedProjectId !== projectId || state.selectedId !== id) return;
     state.detail = detail;
     state.timeline = timeline;
   } catch (error) {
@@ -258,27 +347,59 @@ export async function selectObject(id: string): Promise<void> {
   }
 }
 
-export function setView(view: ViewKey): void {
+export async function setView(view: ViewKey): Promise<void> {
   if (view === "command") {
-    state.view = "command";
+    state.view = view;
+    await loadCommandDetail();
     return;
   }
-  if (!availableViews.value.includes(view)) {
-    state.view = "command";
-    return;
-  }
-  if (view === "objects" && state.view !== "objects") {
-    state.objectMode = "list";
-    state.typeFilter = "";
-    state.objectFacet = "";
-  }
+  if (view === "platform") { state.view = view; return; }
+  if (!workspaceViews.includes(view) || !state.selectedProjectId) { state.view = "command"; return; }
+  if (view === "objects" && state.view !== "objects") { state.objectMode = "list"; state.typeFilter = ""; state.objectFacet = ""; }
   state.view = view;
 }
 
+export function setPlatformTab(tab: PlatformTab): void {
+  state.platformTab = tab;
+  state.view = "platform";
+}
+
+export async function openCommandProject(id: string): Promise<void> {
+  state.commandProjectId = id;
+  state.view = "command";
+  await loadCommandDetail();
+}
+
+export function closeCommandProject(): void {
+  state.commandProjectId = "";
+  state.landing = null;
+  state.evidence = [];
+  state.candidates = [];
+  state.commandExecutions = [];
+}
+
+export async function enterWorkspace(id?: string): Promise<void> {
+  const target = id || state.commandProjectId || state.selectedProjectId;
+  if (!target || !state.projects.some((item) => item.project.id === target)) return;
+  state.selectedProjectId = target;
+  state.view = "objects";
+  state.objectMode = "list";
+  state.typeFilter = "";
+  state.objectFacet = "";
+  state.selectedId = "";
+  await loadWorkspace();
+}
+
+export async function switchProject(id: string): Promise<void> {
+  if (!id || !state.projects.some((item) => item.project.id === id)) return;
+  state.selectedProjectId = id;
+  state.selectedId = "";
+  state.selectedExecutionId = "";
+  await loadWorkspace();
+}
+
 export function openObjects(mode: ObjectMode = "list", options: { type?: string; facet?: string } = {}): void {
-  if (!hasProject.value) {
-    return;
-  }
+  if (!state.selectedProjectId) return;
   state.objectMode = mode;
   state.typeFilter = options.type ?? "";
   state.objectFacet = options.facet ?? "";
@@ -286,68 +407,61 @@ export function openObjects(mode: ObjectMode = "list", options: { type?: string;
 }
 
 export function setObjectMode(mode: ObjectMode): void {
-  if (!availableViews.value.includes("objects")) {
-    return;
-  }
+  if (!state.selectedProjectId) return;
   state.objectMode = mode;
   state.view = "objects";
 }
 
 export function selectExecution(id: string): void {
   state.selectedExecutionId = id;
-  if (availableViews.value.includes("executions")) {
-    state.view = "executions";
-  }
+  if (state.selectedProjectId) state.view = "executions";
 }
 
 export function openFunction(id: string): void {
   state.selectedFunctionId = id;
-  state.view = "functions";
+  state.platformTab = "functions";
+  state.view = "platform";
 }
 
 export function openOrchestration(id: string): void {
   state.selectedOrchestrationId = id;
-  if (availableViews.value.includes("flows")) {
-    state.view = "flows";
-  }
+  state.platformTab = "orchestrations";
+  state.view = "platform";
+}
+
+export function openProjectAction(id: string): void {
+  state.selectedOrchestrationId = id;
+  if (state.selectedProjectId) state.view = "actions";
 }
 
 export function setPerspective(perspective: PerspectiveKey): void {
   const definition = availablePerspectives.value.find((item) => item.id === perspective);
-  if (!definition) {
-    return;
-  }
+  if (!definition) return;
   state.perspective = perspective;
   const current = state.objects.find((item) => item.id === state.selectedId);
-  if (current && isMappableType(current.object_type) && definition.types.includes(current.object_type)) {
-    return;
-  }
+  if (current && isMappableType(current.object_type) && definition.types.includes(current.object_type)) return;
   const root = mappableObjects.value.find((item) => definition.types.includes(item.object_type));
-  if (root) {
-    void selectObject(root.id);
-  }
+  if (root) void selectObject(root.id);
 }
 
 export function restoreFromURL(): void {
   const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-  const view = params.get("view") as ViewKey | "map" | "home" | null;
-  if (view === "map") {
-    state.view = "objects";
-    state.objectMode = "map";
-  } else if (view === "home") {
-    state.view = "command";
-  } else if (view && ["command", "functions", "objects", "flows", "executions", "registry"].includes(view)) {
-    state.view = view as ViewKey;
-  }
-  if (params.get("mode") === "map" && state.view === "objects") {
-    state.objectMode = "map";
-  } else if (params.get("mode") === "list" && state.view === "objects") {
-    state.objectMode = "list";
-  }
+  const rawView = params.get("view");
+  state.view = "command";
+  state.platformTab = "functions";
+  state.objectMode = "list";
+  if (rawView === "map") { state.view = "objects"; state.objectMode = "map"; }
+  else if (rawView === "home") { state.view = "command"; }
+  else if (rawView === "functions") { state.view = "platform"; state.platformTab = "functions"; }
+  else if (rawView === "flows") { state.view = "platform"; state.platformTab = "orchestrations"; }
+  else if (rawView === "registry") { state.view = "platform"; state.platformTab = "registry"; }
+  else if (rawView === "platform") { state.view = "platform"; const tab = params.get("tab"); if (tab === "functions" || tab === "orchestrations" || tab === "registry") state.platformTab = tab; }
+  else if (rawView && ["objects", "actions", "patrol", "access", "executions"].includes(rawView)) state.view = rawView as ViewKey;
+  if (params.get("mode") === "map" && state.view === "objects") state.objectMode = "map";
   const perspective = params.get("perspective") as PerspectiveKey | null;
-  if (perspective && perspectives.some((item) => item.id === perspective)) {
-    state.perspective = perspective;
-  }
+  if (perspective && perspectives.some((item) => item.id === perspective)) state.perspective = perspective;
+  state.selectedProjectId = params.get("project") ?? "";
+  state.commandProjectId = params.get("command_project") ?? "";
   state.selectedId = params.get("object") ?? "";
   state.selectedExecutionId = params.get("exec") ?? "";
   state.typeFilter = params.get("type") ?? "";
@@ -357,32 +471,23 @@ export function restoreFromURL(): void {
 
 export function syncURL(): void {
   const params = new URLSearchParams();
-  if (state.view !== "command") {
+  if (state.view === "platform") {
+    params.set("view", "platform");
+    params.set("tab", state.platformTab);
+  } else if (state.view !== "command") {
     params.set("view", state.view);
   }
+  if (workspaceViews.includes(state.view) && state.selectedProjectId) params.set("project", state.selectedProjectId);
+  if (state.view === "command" && state.commandProjectId) params.set("command_project", state.commandProjectId);
   if (state.view === "objects") {
-    if (state.objectMode === "map") {
-      params.set("mode", "map");
-    }
-    if (state.typeFilter) {
-      params.set("type", state.typeFilter);
-    }
-    if (state.objectFacet) {
-      params.set("facet", state.objectFacet);
-    }
-    if (state.search.trim()) {
-      params.set("q", state.search.trim());
-    }
-    if (state.perspective !== "project") {
-      params.set("perspective", state.perspective);
-    }
-    if (state.selectedId) {
-      params.set("object", state.selectedId);
-    }
+    if (state.objectMode === "map") params.set("mode", "map");
+    if (state.typeFilter) params.set("type", state.typeFilter);
+    if (state.objectFacet) params.set("facet", state.objectFacet);
+    if (state.search.trim()) params.set("q", state.search.trim());
+    if (state.perspective !== "project") params.set("perspective", state.perspective);
+    if (state.selectedId) params.set("object", state.selectedId);
   }
-  if (state.view === "executions" && state.selectedExecutionId) {
-    params.set("exec", state.selectedExecutionId);
-  }
+  if (state.view === "executions" && state.selectedExecutionId) params.set("exec", state.selectedExecutionId);
   const query = params.toString();
   const next = window.location.pathname + window.location.search + (query ? "#" + query : "");
   window.history.replaceState(null, "", next);

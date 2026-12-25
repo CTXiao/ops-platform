@@ -538,6 +538,15 @@ func (h *Handler) emit(ctx context.Context, request capapi.Request, scope map[st
 	if strings.TrimSpace(asset.Name) == "" {
 		asset.Name = identity
 	}
+	asset.ProjectID = strings.TrimSpace(asset.Labels["project_id"])
+	if asset.ProjectID == "" {
+		if value, ok := lookup(scope, "input.project_id"); ok && value != nil {
+			asset.ProjectID = strings.TrimSpace(fmt.Sprint(value))
+		}
+	}
+	if asset.ProjectID != "" {
+		asset.Labels["project_id"] = asset.ProjectID
+	}
 	if err := h.store.UpsertAsset(ctx, asset); err != nil {
 		return "", err
 	}

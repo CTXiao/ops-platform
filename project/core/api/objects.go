@@ -26,6 +26,10 @@ func (s *Server) listObjects(w http.ResponseWriter, r *http.Request) {
 		writeError(w, apierrors.Internal, "storage is not configured")
 		return
 	}
+	projectID, ok := s.validateProjectContext(w, r.Context(), projectIDFromQuery(r))
+	if !ok {
+		return
+	}
 	limit := objectListDefaultLimit
 	if raw := strings.TrimSpace(r.URL.Query().Get("limit")); raw != "" {
 		parsed, err := strconv.Atoi(raw)
@@ -39,10 +43,20 @@ func (s *Server) listObjects(w http.ResponseWriter, r *http.Request) {
 		limit = parsed
 	}
 	objectType := strings.TrimSpace(r.URL.Query().Get("type"))
-	assets, err := s.Storage.ListAssets(r.Context(), objectType)
+	allAssets, err := s.projectAssets(r.Context(), projectID)
 	if err != nil {
 		writeError(w, apierrors.Internal, err.Error())
 		return
+	}
+	assets := make([]storage.Asset, 0, len(allAssets))
+	for _, asset := range allAssets {
+		// The project container is boundary context, not an inventory asset.
+		if asset.ObjectType == "project" {
+			continue
+		}
+		if objectType == "" || asset.ObjectType == objectType {
+			assets = append(assets, asset)
+		}
 	}
 	start := 0
 	if cursor := strings.TrimSpace(r.URL.Query().Get("cursor")); cursor != "" {
@@ -65,6 +79,7 @@ func (s *Server) listObjects(w http.ResponseWriter, r *http.Request) {
 }
 
 type createObjectRequest struct {
+	ProjectID   string            `json:"project_id"`
 	ObjectType  string            `json:"object_type"`
 	IdentityKey string            `json:"identity_key"`
 	Name        string            `json:"name"`
@@ -101,12 +116,28 @@ func (s *Server) createObject(w http.ResponseWriter, r *http.Request) {
 		writeError(w, apierrors.InvalidBody, "identity_key is required")
 		return
 	}
+	projectID := strings.TrimSpace(request.ProjectID)
+	if objectType != "project" {
+		var ok bool
+		projectID, ok = s.validateProjectContext(w, r.Context(), projectID)
+		if !ok {
+			return
+		}
+	}
 	now := time.Now().UTC()
 	name := strings.TrimSpace(request.Name)
 	if name == "" {
 		name = identity
 	}
+	labels := request.Labels
+	if labels == nil {
+		labels = map[string]string{}
+	}
+	if objectType != "project" {
+		labels["project_id"] = projectID
+	}
 	asset := storage.Asset{
+		ProjectID:   projectID,
 		ObjectType:  objectType,
 		IdentityKey: identity,
 		Name:        name,
@@ -114,7 +145,7 @@ func (s *Server) createObject(w http.ResponseWriter, r *http.Request) {
 		Vendor:      strings.TrimSpace(request.Vendor),
 		OS:          strings.TrimSpace(request.OS),
 		Version:     strings.TrimSpace(request.Version),
-		Labels:      request.Labels,
+		Labels:      labels,
 		CreatedAt:   now,
 		UpdatedAt:   now,
 	}
@@ -152,9 +183,13 @@ func (s *Server) getObject(w http.ResponseWriter, r *http.Request) {
 		writeError(w, apierrors.Internal, "storage is not configured")
 		return
 	}
+	projectID, ok := s.validateProjectContext(w, r.Context(), projectIDFromQuery(r))
+	if !ok {
+		return
+	}
 	id := r.PathValue("id")
 	asset, err := s.Storage.GetAsset(r.Context(), id)
-	if errors.Is(err, storage.ErrNotFound) {
+	if errors.Is(err, storage.ErrNotFound) || (err == nil && !s.assetBelongsToProject(r.Context(), asset, projectID)) {
 		writeError(w, apierrors.ObjectNotFound, "object not found")
 		return
 	}
@@ -167,7 +202,18 @@ func (s *Server) getObject(w http.ResponseWriter, r *http.Request) {
 		writeError(w, apierrors.Internal, err.Error())
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"asset": asset, "associations": associations})
+	scoped := make([]storage.Association, 0, len(associations))
+	for _, association := range associations {
+		otherID := association.TargetID
+		if otherID == id {
+			otherID = association.SourceID
+		}
+		other, otherErr := s.Storage.GetAsset(r.Context(), otherID)
+		if otherErr == nil && s.assetBelongsToProject(r.Context(), other, projectID) {
+			scoped = append(scoped, association)
+		}
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"asset": asset, "associations": scoped})
 }
 
 // objectTimeline returns the lifecycle events recorded for one object.
@@ -176,9 +222,13 @@ func (s *Server) objectTimeline(w http.ResponseWriter, r *http.Request) {
 		writeError(w, apierrors.Internal, "timeline is not configured")
 		return
 	}
+	projectID, ok := s.validateProjectContext(w, r.Context(), projectIDFromQuery(r))
+	if !ok {
+		return
+	}
 	id := r.PathValue("id")
 	asset, err := s.Storage.GetAsset(r.Context(), id)
-	if errors.Is(err, storage.ErrNotFound) {
+	if errors.Is(err, storage.ErrNotFound) || (err == nil && !s.assetBelongsToProject(r.Context(), asset, projectID)) {
 		writeError(w, apierrors.ObjectNotFound, "object not found")
 		return
 	}

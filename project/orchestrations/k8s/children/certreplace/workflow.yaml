@@ -5,68 +5,45 @@ category: change
 category_title: "变更操作"
 category_order: 30
 subject_types: [k8s_cluster]
-description: "预检、计划、人工确认、备份、替换、重启、验证；每步可审计。"
+action_scope: project
+description: "替换指定 Secret 的证书引用并重启工作负载；高危操作需人工确认。"
 owner: release
 status: active
 version: "1.0.0"
 inputs:
-  - name: cluster_id
+  - name: kubeconfig
+    type: string
+    required: false
+  - name: context
+    type: string
+    required: false
+  - name: namespace
     type: string
     required: true
-  - name: component
+  - name: name
     type: string
     required: true
-  - name: backup_root
-    type: string
+  - name: new_secret
+    type: secret_ref
     required: true
+  - name: workload
+    type: string
+    required: false
 steps:
-  - id: precheck
-    title: "证书与权限预检"
-    capability: cluster.k8s.cert.replace
-    mode: interactive
-    depends_on: []
-    confirm: false
-    destructive: false
-    outputs: [precheck_report]
-  - id: plan
-    title: "生成替换计划"
-    capability: cluster.k8s.cert.replace
-    mode: interactive
-    depends_on: [precheck]
-    confirm: false
-    destructive: false
-    outputs: [replace_plan]
-  - id: confirm
-    title: "人工确认计划"
-    capability: cluster.k8s.cert.replace
-    mode: interactive
-    depends_on: [plan]
-    confirm: true
-    destructive: false
-    outputs: [approved_plan]
-  - id: backup
-    title: "备份证书与配置"
-    capability: cluster.k8s.cert.replace
-    depends_on: [confirm]
-    confirm: false
-    destructive: false
-    outputs: [backup_path]
   - id: replace
-    title: "替换证书并重启组件"
+    title: "替换证书并重启工作负载"
     capability: cluster.k8s.cert.replace
-    depends_on: [backup]
+    mode: interactive
     confirm: true
     destructive: true
-    outputs: [replace_result]
-  - id: verify
-    title: "组件与证书验证"
-    capability: cluster.k8s.cert.replace
-    depends_on: [replace]
-    confirm: false
-    destructive: false
-    outputs: [verify_report]
+    inputs:
+      kubeconfig: "${inputs.kubeconfig}"
+      context: "${inputs.context}"
+      namespace: "${inputs.namespace}"
+      name: "${inputs.name}"
+      new_secret: "${inputs.new_secret}"
+      workload: "${inputs.workload}"
+    outputs: [rotated_at]
 outputs:
-  - name: cert_report
-    source: verify
-  - name: evidence
-    source: [precheck, plan, backup, replace, verify]
+  - name: rotated_at
+    source: replace

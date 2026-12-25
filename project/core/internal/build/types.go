@@ -75,14 +75,20 @@ type FunctionDecl struct {
 	Outputs       []FunctionField `json:"outputs,omitempty"`
 }
 
+// ObjectTypeMatch declares evidence signals that match an object type.
+type ObjectTypeMatch struct {
+	Signals []string `json:"signals"`
+}
+
 // ObjectTypeDecl is one managed object kind declared by a module.
 type ObjectTypeDecl struct {
-	Name          string `json:"name"`
-	DisplayName   string `json:"display_name"`
-	Identity      string `json:"identity"`
-	Category      string `json:"category"`
-	CategoryTitle string `json:"category_title"`
-	CategoryOrder int    `json:"category_order"`
+	Name          string           `json:"name"`
+	DisplayName   string           `json:"display_name"`
+	Identity      string           `json:"identity"`
+	Category      string           `json:"category"`
+	CategoryTitle string           `json:"category_title"`
+	CategoryOrder int              `json:"category_order"`
+	Match         *ObjectTypeMatch `json:"match,omitempty"`
 }
 
 // RelationDecl is one declared edge between two object types.

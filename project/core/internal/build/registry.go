@@ -8,6 +8,7 @@ import (
 )
 
 var objectTypeRE = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
+var matchSignalRE = regexp.MustCompile(`^[a-z][a-z0-9_.-]*$`)
 
 var cardinalities = map[string]bool{
 	"one_to_one":   true,
@@ -31,6 +32,21 @@ func validateModuleRegistry(module *Module) error {
 		}
 		if seen[objectType.Name] {
 			return fmt.Errorf("%s: object type %q is declared twice", module.Path, objectType.Name)
+		}
+		if objectType.Match != nil {
+			if len(objectType.Match.Signals) == 0 {
+				return fmt.Errorf("%s: object type %q match.signals must not be empty", module.Path, objectType.Name)
+			}
+			seenSignals := map[string]bool{}
+			for _, signal := range objectType.Match.Signals {
+				if !matchSignalRE.MatchString(signal) {
+					return fmt.Errorf("%s: object type %q has invalid match signal %q", module.Path, objectType.Name, signal)
+				}
+				if seenSignals[signal] {
+					return fmt.Errorf("%s: object type %q repeats match signal %q", module.Path, objectType.Name, signal)
+				}
+				seenSignals[signal] = true
+			}
 		}
 		seen[objectType.Name] = true
 	}

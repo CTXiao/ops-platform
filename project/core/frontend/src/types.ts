@@ -79,6 +79,7 @@ export interface Stage {
 
 export interface Execution {
   id: string;
+  project_id?: string;
   type: string;
   parent_id?: string | null;
   node_type?: string | null;
@@ -123,6 +124,7 @@ export interface Capability {
 }
 export interface ObjectTypeRef {
   name: string;
+  match?: { signals: string[] };
   display_name: string;
   identity: string;
   category: string;
@@ -144,6 +146,7 @@ export interface RelationRef {
 
 export interface Asset {
   id: string;
+  project_id?: string;
   object_type: string;
   name: string;
   identity_key?: string;
@@ -298,8 +301,89 @@ export interface OrchestrationInfo {
   category_title: string;
   category_order: number;
   subject_types: string[];
+  action_scope: "onboarding" | "project";
   module: string;
   inputs: WorkflowInput[];
   steps: OrchestrationStep[];
   outputs?: unknown[];
+}
+export interface LandingReadiness {
+  credentials: number;
+  targets: number;
+  configured: boolean;
+}
+
+export interface LandingCounts {
+  evidence: number;
+  pending: number;
+  unmatched: number;
+  confirmed: number;
+  rejected: number;
+}
+
+export interface LandingDomain {
+  object_type: string;
+  title: string;
+  module_id?: string;
+  confirmed: number;
+  landed: number;
+  stale: number;
+  drifted: number;
+  missing: number;
+  status: string;
+}
+
+export interface LandingOverview {
+  project: Asset;
+  status: string;
+  readiness: LandingReadiness;
+  counts: LandingCounts;
+  domains: LandingDomain[];
+  updated_at: string;
+}
+
+export interface ProjectSummary {
+  project: Asset;
+  status: string;
+  readiness: LandingReadiness;
+  counts: LandingCounts;
+  updated_at: string;
+}
+
+export interface LandingEvidence {
+  id: string;
+  project_id: string;
+  address: string;
+  source: string;
+  signals: string[];
+  facts?: Record<string, unknown>;
+  observed_at: string;
+  created_at: string;
+}
+
+export interface LandingMatch {
+  object_type: string;
+  display_name: string;
+  module_id: string;
+  matched_signals: string[];
+  score: number;
+}
+
+export interface LandingCandidate {
+  id: string;
+  project_id: string;
+  address: string;
+  status: "candidate" | "unmatched" | "confirmed" | "rejected";
+  object_type?: string;
+  title?: string;
+  matches: LandingMatch[];
+  signals: string[];
+  evidence_ids: string[];
+  evidence_count: number;
+  first_observed_at: string;
+  last_observed_at: string;
+  confirmed_at?: string;
+  updated_at: string;
+  asset_id?: string;
+  state: "candidate" | "unmatched" | "confirmed" | "rejected" | "landed" | "stale" | "drifted" | "missing";
 }

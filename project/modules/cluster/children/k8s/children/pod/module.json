@@ -81,7 +81,8 @@
         "identity": "cluster_id:namespace:name",
         "category": "resource",
         "category_title": "资源",
-        "category_order": 10
+        "category_order": 10,
+        "match": { "signals": ["k8s-pod", "pod"] }
       }
     ]
   },

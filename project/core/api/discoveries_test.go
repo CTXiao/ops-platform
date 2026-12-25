@@ -14,6 +14,7 @@ import (
 	capregistry "ops-platform/platform/core/internal/capabilities"
 	"ops-platform/platform/core/internal/registry"
 	"ops-platform/platform/core/internal/runtime"
+	"ops-platform/platform/core/internal/store"
 )
 
 type noopHandler struct{}
@@ -35,18 +36,20 @@ func discoveryRouter(t *testing.T) http.Handler {
 		},
 		Capabilities: map[string]*registry.Feature{},
 	}
-	engine := runtime.NewEngine()
+	memory := store.NewMemoryStore()
+	seedMemoryProject(t, memory)
+	engine := runtime.NewEngine(memory)
 	caps := capregistry.New()
 	if err := caps.Register("os.inventory", noopHandler{}); err != nil {
 		t.Fatalf("Register: %v", err)
 	}
 	engine.SetHandlers(caps)
-	return NewRouter(engine, reg, t.TempDir(), AuthConfig{Bypass: true})
+	return NewRouter(engine, reg, t.TempDir(), AuthConfig{Bypass: true}, WithStorage(memory))
 }
 
 func TestCreateDiscoveryUsesDeclaredOrder(t *testing.T) {
 	handler := discoveryRouter(t)
-	body := bytes.NewBufferString(`{"scenario":"server-os","input":{"host":"10.0.0.1"}}`)
+	body := bytes.NewBufferString(`{"project_id":"project-1","scenario":"server-os","input":{"host":"10.0.0.1"}}`)
 	rec := httptest.NewRecorder()
 	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/v1/discoveries", body))
 	if rec.Code != http.StatusCreated {
@@ -64,7 +67,7 @@ func TestCreateDiscoveryUsesDeclaredOrder(t *testing.T) {
 func TestCreateDiscoveryRejectsUnknownScenario(t *testing.T) {
 	handler := discoveryRouter(t)
 	rec := httptest.NewRecorder()
-	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/v1/discoveries", bytes.NewBufferString(`{"scenario":"ghost"}`)))
+	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/v1/discoveries", bytes.NewBufferString(`{"project_id":"project-1","scenario":"ghost"}`)))
 	if rec.Code != http.StatusBadRequest {
 		t.Fatalf("status = %d", rec.Code)
 	}
@@ -120,7 +123,9 @@ func TestDiscoveryPassesPreviousOutput(t *testing.T) {
 		},
 		Capabilities: map[string]*registry.Feature{},
 	}
-	engine := runtime.NewEngine()
+	memory := store.NewMemoryStore()
+	seedMemoryProject(t, memory)
+	engine := runtime.NewEngine(memory)
 	caps := capregistry.New()
 	first := &recorder{output: map[string]any{"from": "a"}}
 	second := &recorder{}
@@ -131,10 +136,10 @@ func TestDiscoveryPassesPreviousOutput(t *testing.T) {
 		t.Fatalf("Register second: %v", err)
 	}
 	engine.SetHandlers(caps)
-	handler := NewRouter(engine, reg, t.TempDir(), AuthConfig{Bypass: true})
+	handler := NewRouter(engine, reg, t.TempDir(), AuthConfig{Bypass: true}, WithStorage(memory))
 
 	rec := httptest.NewRecorder()
-	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/v1/discoveries", bytes.NewBufferString(`{"scenario":"chain","input":{"host":"10.0.0.1"}}`)))
+	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/v1/discoveries", bytes.NewBufferString(`{"project_id":"project-1","scenario":"chain","input":{"host":"10.0.0.1"}}`)))
 	if rec.Code != http.StatusCreated {
 		t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
 	}

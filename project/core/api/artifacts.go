@@ -37,6 +37,14 @@ func WithArtifacts(reader ArtifactReader) Option {
 }
 
 func (s *Server) executionArtifacts(w http.ResponseWriter, r *http.Request) {
+	projectID, valid := s.validateProjectContext(w, r.Context(), projectIDFromQuery(r))
+	if !valid {
+		return
+	}
+	if !s.executionBelongsToProject(r.Context(), r.PathValue("id"), projectID) {
+		writeError(w, apierrors.ExecutionNotFound, "execution not found")
+		return
+	}
 	if s.Artifacts == nil {
 		writeError(w, apierrors.Internal, "artifact storage is not configured")
 		return
@@ -50,6 +58,10 @@ func (s *Server) executionArtifacts(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) downloadArtifact(w http.ResponseWriter, r *http.Request) {
+	projectID, valid := s.validateProjectContext(w, r.Context(), projectIDFromQuery(r))
+	if !valid {
+		return
+	}
 	if s.Artifacts == nil {
 		writeError(w, apierrors.Internal, "artifact storage is not configured")
 		return
@@ -61,6 +73,10 @@ func (s *Server) downloadArtifact(w http.ResponseWriter, r *http.Request) {
 	}
 	if err != nil {
 		writeError(w, apierrors.Internal, err.Error())
+		return
+	}
+	if !s.executionBelongsToProject(r.Context(), artifact.ExecutionID, projectID) {
+		writeError(w, apierrors.ArtifactNotFound, "artifact not found")
 		return
 	}
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")

@@ -7,6 +7,7 @@ import WorkflowRunPanel from "./WorkflowRunPanel.vue";
 import UiButton from "../ui/UiButton.vue";
 import UiEmpty from "../ui/UiEmpty.vue";
 
+const props = withDefaults(defineProps<{ readonly?: boolean }>(), { readonly: true });
 const query = ref("");
 const category = ref("");
 const selectedStepId = ref("");
@@ -91,9 +92,9 @@ function subjectLabels(values?: string[]): string {
   <section class="orchestration-view">
     <header class="list-head">
       <div>
-        <p class="eyebrow">编排 · 作业主线</p>
-        <h2>编排画布</h2>
-        <p class="ui-hint">编排在对象数据之上组合独立功能；分类与适用对象来自 workflow 声明。</p>
+        <p class="eyebrow">平台能力 · 编排定义</p>
+        <h2>编排契约画布</h2>
+        <p class="ui-hint">定义只读展示。使用场景来自 workflow 的 action_scope：接维/更新动作投影到指挥台，项目内作业投影到适用项目。</p>
         <p class="canvas-legend"><b>节点</b> = 功能 · <b>箭头</b> = 数据依赖 · <b>分组标签</b> = 步骤展示，不是可点击阶段按钮</p>
       </div>
       <div class="catalog-count"><strong>{{ filtered.length }}</strong><span>/ {{ state.orchestrations.length }} 条编排</span></div>
@@ -137,10 +138,12 @@ function subjectLabels(values?: string[]): string {
             <h2>{{ selected.title }}</h2>
             <p class="ui-hint">{{ selected.id }} · {{ selected.module }}<template v-if="selected.description"> · {{ selected.description }}</template></p>
           </div>
-          <UiButton variant="primary" @click="runOpen = true">运行整条编排</UiButton>
+          <span v-if="props.readonly" class="state-pill" data-status="sealed">定义只读 · 不在平台执行</span>
+          <UiButton v-else variant="primary" @click="runOpen = true">运行整条编排</UiButton>
         </div>
         <div class="orchestration-facts">
           <span class="meta-chip">适用：{{ subjectLabels(selected.subject_types) }}</span>
+          <span class="meta-chip">场景：{{ selected.action_scope === 'project' ? '项目内作业' : '接维 / 更新' }} · {{ selected.action_scope }}</span>
           <span class="meta-chip">输入 {{ selected.inputs.length }} 项</span>
           <span class="meta-chip">必填 {{ requiredToFill(selected) }} 项</span>
           <span class="meta-chip">{{ selected.steps.length }} 步</span>
@@ -150,10 +153,10 @@ function subjectLabels(values?: string[]): string {
           <button v-for="fn in involvedFunctions" :key="fn.id" class="ref-chip" @click="openFunction(fn.id)">{{ fn.title }} · {{ fn.id }}</button>
         </div>
         <OrchestrationCanvas :orchestration="selected" :selected-step-id="selectedStep?.id || ''" @select="chooseStep" />
-        <p class="canvas-hint">点击节点在右侧查看定义；在功能目录可单独运行节点功能。</p>
+        <p class="canvas-hint">{{ props.readonly ? "点击节点只读查看定义；实际使用按声明的 action_scope 归位到指挥台或项目工作区。" : "点击节点在右侧查看定义；运行整条编排会归属当前项目。" }}</p>
       </div>
       <aside class="orchestration-side">
-        <WorkflowRunPanel v-if="runOpen" :key="selected.id" :orchestration="selected" @close="runOpen = false" />
+        <WorkflowRunPanel v-if="!props.readonly && runOpen" :key="selected.id" :orchestration="selected" @close="runOpen = false" />
         <section v-else-if="selectedStep" class="node-detail">
           <p class="eyebrow">选中节点</p>
           <h3>{{ selectedStep.title }}</h3>

@@ -18,6 +18,7 @@ import (
 )
 
 type runFunctionRequest struct {
+	ProjectID    string          `json:"project_id"`
 	Input        json.RawMessage `json:"input"`
 	TargetObject string          `json:"target_object"`
 	Title        string          `json:"title"`
@@ -40,6 +41,15 @@ func (s *Server) runFunction(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	projectID := strings.TrimSpace(request.ProjectID)
+	bootstrap := function.Handler.Type == "core" && function.Handler.ID == "system.project.save"
+	if !bootstrap {
+		var ok bool
+		projectID, ok = s.validateProjectContext(w, r.Context(), projectID)
+		if !ok {
+			return
+		}
+	}
 	if function.Handler.Type == "core" {
 		input := map[string]any{}
 		if len(strings.TrimSpace(string(request.Input))) > 0 {
@@ -48,12 +58,27 @@ func (s *Server) runFunction(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 		}
+		if projectID != "" {
+			input["project_id"] = projectID
+		}
 		output, err := s.runCoreFunction(r.Context(), function.Handler.ID, input)
 		if err != nil {
 			writeError(w, apierrors.InvalidBody, err.Error())
 			return
 		}
-		writeJSON(w, http.StatusOK, map[string]any{"id": function.ID, "status": "success", "output": output})
+		response := map[string]any{"id": function.ID, "status": "success", "output": output}
+		activityProject := projectID
+		if bootstrap {
+			if createdID, _ := output["project_id"].(string); createdID != "" {
+				activityProject = createdID
+			}
+		}
+		if activityProject != "" {
+			if execution, recordErr := s.recordLandingActivity(r.Context(), activityProject, "function", function.Title, "平台功能同步执行成功"); recordErr == nil {
+				response["execution_id"] = execution.ID
+			}
+		}
+		writeJSON(w, http.StatusOK, response)
 		return
 	}
 	if function.Handler.Type != "capability" {
@@ -70,7 +95,7 @@ func (s *Server) runFunction(w http.ResponseWriter, r *http.Request) {
 		title = function.Title
 	}
 	created, err := s.Engine.CreateExecution(r.Context(), runtime.CreateOptions{
-		Type: "function", Title: title, Operator: operator, TargetObject: request.TargetObject,
+		Type: "function", Title: title, Operator: operator, ProjectID: projectID, TargetObject: request.TargetObject,
 	})
 	if err != nil {
 		writeError(w, apierrors.Internal, err.Error())
@@ -78,11 +103,12 @@ func (s *Server) runFunction(w http.ResponseWriter, r *http.Request) {
 	}
 	action := created.Stages[0].Tasks[0].Actions[0]
 	action.Name = function.Handler.ID
+	inputPayload := withProjectInput(request.Input, projectID)
 	go func() {
 		_ = s.Engine.RunAction(context.Background(), runtime.ActionRequest{
 			ExecutionID: created.ID, ActionID: action.ID,
 			ModuleID:     s.Registry.CapabilityOwner(function.Handler.ID),
-			CapabilityID: function.Handler.ID, Input: request.Input,
+			CapabilityID: function.Handler.ID, Input: inputPayload,
 			Attempt: 1, MaxAttempts: 1, Actor: operator,
 		})
 	}()
@@ -123,6 +149,22 @@ func (s *Server) runCoreFunction(ctx context.Context, handler string, input map[
 	}
 }
 
+// withProjectInput guarantees capability inputs carry the authoritative project context.
+func withProjectInput(raw json.RawMessage, projectID string) json.RawMessage {
+	fields := map[string]any{}
+	if len(strings.TrimSpace(string(raw))) > 0 {
+		if err := json.Unmarshal(raw, &fields); err != nil {
+			return raw
+		}
+	}
+	fields["project_id"] = projectID
+	merged, err := json.Marshal(fields)
+	if err != nil {
+		return raw
+	}
+	return merged
+}
+
 func stringValue(input map[string]any, key string) string {
 	value, _ := input[key].(string)
 	return strings.TrimSpace(value)
@@ -145,9 +187,13 @@ func (s *Server) upsertAndFind(ctx context.Context, asset storage.Asset) (*stora
 		return nil, err
 	}
 	for index := range items {
-		if strings.EqualFold(items[index].IdentityKey, asset.IdentityKey) {
-			return &items[index], nil
+		if !strings.EqualFold(items[index].IdentityKey, asset.IdentityKey) {
+			continue
 		}
+		if asset.ObjectType != "project" && items[index].ProjectID != asset.ProjectID {
+			continue
+		}
+		return &items[index], nil
 	}
 	return nil, fmt.Errorf("upserted asset not found")
 }
@@ -157,6 +203,15 @@ func (s *Server) coreProjectSave(ctx context.Context, input map[string]any) (map
 	code := stringValue(input, "code")
 	if name == "" || code == "" {
 		return nil, fmt.Errorf("name and code are required")
+	}
+	if requestProjectID := stringValue(input, "project_id"); requestProjectID != "" {
+		current, err := s.Storage.GetAsset(ctx, requestProjectID)
+		if err != nil || current.ObjectType != "project" {
+			return nil, fmt.Errorf("project not found: %s", requestProjectID)
+		}
+		if !strings.EqualFold(current.IdentityKey, code) {
+			return nil, fmt.Errorf("project creation must use POST /projects; existing project context cannot create another project")
+		}
 	}
 	asset, err := s.upsertAndFind(ctx, storage.Asset{
 		ObjectType: "project", IdentityKey: code, Name: name,
@@ -189,7 +244,7 @@ func (s *Server) coreCredentialSave(ctx context.Context, input map[string]any) (
 		return nil, fmt.Errorf("secret_ref must start with env://, vault://, secret:// or ref://")
 	}
 	asset, err := s.upsertAndFind(ctx, storage.Asset{
-		ObjectType: "credential", IdentityKey: projectID + ":" + name, Name: name,
+		ProjectID: projectID, ObjectType: "credential", IdentityKey: projectID + ":" + name, Name: name,
 		Labels: map[string]string{"project_id": projectID, "kind": kind, "secret_ref": secretRef, "scope": stringValue(input, "scope")},
 	})
 	if err != nil {
@@ -200,12 +255,16 @@ func (s *Server) coreCredentialSave(ctx context.Context, input map[string]any) (
 
 func (s *Server) coreCredentialTest(ctx context.Context, input map[string]any) (map[string]any, error) {
 	id := stringValue(input, "credential_id")
-	if id == "" {
-		return nil, fmt.Errorf("credential_id is required")
+	projectID := stringValue(input, "project_id")
+	if id == "" || projectID == "" {
+		return nil, fmt.Errorf("credential_id and project_id are required")
 	}
 	asset, err := s.Storage.GetAsset(ctx, id)
 	if err != nil || asset.ObjectType != "credential" {
 		return nil, fmt.Errorf("credential not found: %s", id)
+	}
+	if owner := s.canonicalProjectID(ctx, asset); owner != projectID {
+		return nil, fmt.Errorf("credential does not belong to project %s", projectID)
 	}
 	ref := asset.Labels["secret_ref"]
 	return map[string]any{"credential_id": id, "reference_valid": validSecretRef(ref), "message": "secret reference accepted; value is resolved only by the execution runtime"}, nil
@@ -218,7 +277,7 @@ func (s *Server) coreTargetAdd(ctx context.Context, input map[string]any) (map[s
 		return nil, fmt.Errorf("project_id and address are required")
 	}
 	asset, err := s.upsertAndFind(ctx, storage.Asset{
-		ObjectType: "target", IdentityKey: projectID + ":" + address, Name: address,
+		ProjectID: projectID, ObjectType: "target", IdentityKey: projectID + ":" + address, Name: address,
 		Labels: map[string]string{"project_id": projectID, "kind": stringValue(input, "kind")},
 	})
 	if err != nil {
@@ -308,8 +367,20 @@ func (s *Server) coreBaselineConfirm(ctx context.Context, input map[string]any) 
 		return nil, fmt.Errorf("baseline can only be confirmed when assessment status is corroborated")
 	}
 	payload, _ := json.Marshal(assessment)
+	requestProjectID := stringValue(input, "project_id")
+	if requestProjectID == "" {
+		return nil, fmt.Errorf("project_id is required")
+	}
+	owner, ownerErr := s.Storage.GetAsset(ctx, objectID)
+	if ownerErr != nil {
+		return nil, fmt.Errorf("baseline object not found: %s", objectID)
+	}
+	projectID := s.canonicalProjectID(ctx, owner)
+	if projectID == "" || projectID != requestProjectID {
+		return nil, fmt.Errorf("baseline object does not belong to project %s", requestProjectID)
+	}
 	asset, err := s.upsertAndFind(ctx, storage.Asset{
-		ObjectType: "baseline", IdentityKey: objectID, Name: "baseline-" + objectID,
+		ProjectID: projectID, ObjectType: "baseline", IdentityKey: objectID, Name: "baseline-" + objectID,
 		Labels: map[string]string{"object_id": objectID, "status": "corroborated", "assessment": string(payload), "confirmed_at": time.Now().UTC().Format(time.RFC3339)},
 	})
 	if err != nil {
@@ -319,37 +390,48 @@ func (s *Server) coreBaselineConfirm(ctx context.Context, input map[string]any) 
 }
 
 func (s *Server) coreBaselineList(ctx context.Context, input map[string]any) (map[string]any, error) {
+	projectID := stringValue(input, "project_id")
+	if projectID == "" {
+		return nil, fmt.Errorf("project_id is required")
+	}
 	items, err := s.Storage.ListAssets(ctx, "baseline")
 	if err != nil {
 		return nil, err
 	}
-	if objectID := stringValue(input, "object_id"); objectID != "" {
-		filtered := items[:0]
-		for _, item := range items {
-			if item.IdentityKey == objectID || item.Labels["object_id"] == objectID {
-				filtered = append(filtered, item)
-			}
+	objectID := stringValue(input, "object_id")
+	filtered := make([]storage.Asset, 0)
+	for _, item := range items {
+		if !s.assetBelongsToProject(ctx, &item, projectID) {
+			continue
 		}
-		items = filtered
+		if objectID != "" && item.IdentityKey != objectID && item.Labels["object_id"] != objectID {
+			continue
+		}
+		filtered = append(filtered, item)
 	}
-	return map[string]any{"items": items}, nil
+	return map[string]any{"items": filtered}, nil
 }
 
 func (s *Server) coreObjectQuery(ctx context.Context, input map[string]any) (map[string]any, error) {
+	projectID := stringValue(input, "project_id")
+	if projectID == "" {
+		return nil, fmt.Errorf("project_id is required")
+	}
 	objectType := stringValue(input, "object_type")
 	query := strings.ToLower(stringValue(input, "q"))
-	items, err := s.Storage.ListAssets(ctx, objectType)
+	assets, err := s.Storage.ListAssets(ctx, objectType)
 	if err != nil {
 		return nil, err
 	}
-	if query != "" {
-		filtered := make([]storage.Asset, 0)
-		for _, item := range items {
-			if strings.Contains(strings.ToLower(item.Name), query) || strings.Contains(strings.ToLower(item.IdentityKey), query) {
-				filtered = append(filtered, item)
-			}
+	items := make([]storage.Asset, 0)
+	for _, item := range assets {
+		if !s.assetBelongsToProject(ctx, &item, projectID) {
+			continue
 		}
-		items = filtered
+		if query != "" && !strings.Contains(strings.ToLower(item.Name), query) && !strings.Contains(strings.ToLower(item.IdentityKey), query) {
+			continue
+		}
+		items = append(items, item)
 	}
 	if len(items) > 200 {
 		items = items[:200]
@@ -390,13 +472,28 @@ func (s *Server) coreEventList(ctx context.Context, input map[string]any) (map[s
 	if s.Executions == nil {
 		return map[string]any{"items": []any{}}, nil
 	}
-	items, err := s.Executions.ListExecutions(ctx, 100)
+	projectID := stringValue(input, "project_id")
+	if projectID == "" {
+		return nil, fmt.Errorf("project_id is required")
+	}
+	var items []runtime.Execution
+	var err error
+	if scoped, supported := s.Executions.(interface {
+		ListProjectExecutions(context.Context, string, int) ([]runtime.Execution, error)
+	}); supported {
+		items, err = scoped.ListProjectExecutions(ctx, projectID, 100)
+	} else {
+		items, err = s.Executions.ListExecutions(ctx, 100)
+	}
 	if err != nil {
 		return nil, err
 	}
 	status := stringValue(input, "status")
 	filtered := make([]runtime.Execution, 0, len(items))
 	for _, item := range items {
+		if item.ProjectID != projectID {
+			continue
+		}
 		if status != "" && string(item.Status) != status {
 			continue
 		}

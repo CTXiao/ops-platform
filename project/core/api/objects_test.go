@@ -28,10 +28,11 @@ func TestObjectEndpoints(t *testing.T) {
 	ctx := context.Background()
 	objectStore := store.NewMemoryStore()
 	now := time.Now().UTC()
+	seedTestProject(t, ctx, objectStore)
 	if err := objectStore.UpsertObjectType(ctx, storage.ObjectType{Name: "server", DisplayName: "服务器", ModuleID: "server.bmc", Source: "module", CreatedAt: now}); err != nil {
 		t.Fatalf("UpsertObjectType: %v", err)
 	}
-	if err := objectStore.UpsertAsset(ctx, storage.Asset{ObjectType: "server", Name: "r740", IdentityKey: "SN-1", CreatedAt: now, UpdatedAt: now}); err != nil {
+	if err := objectStore.UpsertAsset(ctx, storage.Asset{ProjectID: testProjectID, ObjectType: "server", Name: "r740", IdentityKey: "SN-1", CreatedAt: now, UpdatedAt: now}); err != nil {
 		t.Fatalf("UpsertAsset: %v", err)
 	}
 	assets, err := objectStore.ListAssets(ctx, "server")
@@ -41,7 +42,7 @@ func TestObjectEndpoints(t *testing.T) {
 	handler := newObjectRouter(t, objectStore)
 
 	listRec := httptest.NewRecorder()
-	handler.ServeHTTP(listRec, httptest.NewRequest(http.MethodGet, "/api/v1/objects?type=server&limit=10", nil))
+	handler.ServeHTTP(listRec, httptest.NewRequest(http.MethodGet, "/api/v1/objects?project_id=project-1&type=server&limit=10", nil))
 	if listRec.Code != http.StatusOK {
 		t.Fatalf("list status = %d, body = %s", listRec.Code, listRec.Body.String())
 	}
@@ -56,7 +57,7 @@ func TestObjectEndpoints(t *testing.T) {
 	}
 
 	getRec := httptest.NewRecorder()
-	handler.ServeHTTP(getRec, httptest.NewRequest(http.MethodGet, "/api/v1/objects/"+assets[0].ID, nil))
+	handler.ServeHTTP(getRec, httptest.NewRequest(http.MethodGet, "/api/v1/objects/"+assets[0].ID+"?project_id=project-1", nil))
 	if getRec.Code != http.StatusOK {
 		t.Fatalf("get status = %d, body = %s", getRec.Code, getRec.Body.String())
 	}
@@ -72,7 +73,7 @@ func TestObjectEndpoints(t *testing.T) {
 	}
 
 	missingRec := httptest.NewRecorder()
-	handler.ServeHTTP(missingRec, httptest.NewRequest(http.MethodGet, "/api/v1/objects/asset-missing", nil))
+	handler.ServeHTTP(missingRec, httptest.NewRequest(http.MethodGet, "/api/v1/objects/asset-missing?project_id=project-1", nil))
 	if missingRec.Code != http.StatusNotFound {
 		t.Fatalf("missing status = %d", missingRec.Code)
 	}
@@ -87,7 +88,7 @@ func TestObjectEndpoints(t *testing.T) {
 	}
 
 	badRec := httptest.NewRecorder()
-	handler.ServeHTTP(badRec, httptest.NewRequest(http.MethodGet, "/api/v1/objects?limit=0", nil))
+	handler.ServeHTTP(badRec, httptest.NewRequest(http.MethodGet, "/api/v1/objects?project_id=project-1&limit=0", nil))
 	if badRec.Code != http.StatusBadRequest {
 		t.Fatalf("bad limit status = %d", badRec.Code)
 	}
@@ -149,10 +150,11 @@ func TestObjectTimelineEndpoint(t *testing.T) {
 	memory := store.NewMemoryStore()
 	timeline := store.NewTimeline(memory, memory)
 	now := time.Now().UTC()
+	seedTestProject(t, ctx, timeline)
 	if err := timeline.UpsertObjectType(ctx, storage.ObjectType{Name: "server", DisplayName: "服务器", CreatedAt: now}); err != nil {
 		t.Fatalf("UpsertObjectType: %v", err)
 	}
-	if err := timeline.UpsertAsset(ctx, storage.Asset{ObjectType: "server", Name: "r740", IdentityKey: "sn-1", LastExecutionID: "exec-1", CreatedAt: now, UpdatedAt: now}); err != nil {
+	if err := timeline.UpsertAsset(ctx, storage.Asset{ProjectID: testProjectID, ObjectType: "server", Name: "r740", IdentityKey: "sn-1", LastExecutionID: "exec-1", CreatedAt: now, UpdatedAt: now}); err != nil {
 		t.Fatalf("UpsertAsset: %v", err)
 	}
 	assets, err := memory.ListAssets(ctx, "server")
@@ -164,7 +166,7 @@ func TestObjectTimelineEndpoint(t *testing.T) {
 		WithStorage(memory), WithLogging(logging.New(io.Discard, memory), memory))
 
 	rec := httptest.NewRecorder()
-	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/objects/"+assets[0].ID+"/timeline", nil))
+	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/objects/"+assets[0].ID+"/timeline?project_id=project-1", nil))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("timeline status = %d, body = %s", rec.Code, rec.Body.String())
 	}
@@ -179,7 +181,7 @@ func TestObjectTimelineEndpoint(t *testing.T) {
 	}
 
 	missing := httptest.NewRecorder()
-	handler.ServeHTTP(missing, httptest.NewRequest(http.MethodGet, "/api/v1/objects/missing/timeline", nil))
+	handler.ServeHTTP(missing, httptest.NewRequest(http.MethodGet, "/api/v1/objects/missing/timeline?project_id=project-1", nil))
 	if missing.Code != http.StatusNotFound {
 		t.Fatalf("missing timeline status = %d", missing.Code)
 	}
@@ -188,6 +190,7 @@ func TestObjectTimelineEndpoint(t *testing.T) {
 func TestCreateObjectIsIdempotent(t *testing.T) {
 	ctx := context.Background()
 	memory := store.NewMemoryStore()
+	seedMemoryProject(t, memory)
 	if err := memory.UpsertObjectType(ctx, storage.ObjectType{Name: "server", DisplayName: "服务器", CreatedAt: time.Now().UTC()}); err != nil {
 		t.Fatalf("UpsertObjectType: %v", err)
 	}
@@ -204,7 +207,7 @@ func TestCreateObjectIsIdempotent(t *testing.T) {
 		handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/v1/objects", bytes.NewBufferString(body)))
 		return rec
 	}
-	first := post(`{"object_type":"server","identity_key":"SN-9","name":"r740"}`)
+	first := post(`{"project_id":"project-1","object_type":"server","identity_key":"SN-9","name":"r740"}`)
 	if first.Code != http.StatusCreated {
 		t.Fatalf("create status = %d, body = %s", first.Code, first.Body.String())
 	}
@@ -217,7 +220,7 @@ func TestCreateObjectIsIdempotent(t *testing.T) {
 	if firstBody.Asset.ID == "" || firstBody.Asset.IdentityKey != "sn-9" {
 		t.Fatalf("unexpected asset: %+v", firstBody.Asset)
 	}
-	second := post(`{"object_type":"server","identity_key":"SN-9","name":"r740-renamed"}`)
+	second := post(`{"project_id":"project-1","object_type":"server","identity_key":"SN-9","name":"r740-renamed"}`)
 	var secondBody struct {
 		Asset storage.Asset `json:"asset"`
 	}

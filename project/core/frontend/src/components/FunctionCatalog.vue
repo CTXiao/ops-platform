@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { hasProject, objectTypeInfo, state } from "../lib/store";
+import { objectTypeInfo, state } from "../lib/store";
 import type { FunctionInfo } from "../types";
 import FunctionPanel from "./FunctionPanel.vue";
 import UiEmpty from "../ui/UiEmpty.vue";
@@ -10,12 +10,7 @@ const category = ref("");
 const audience = ref("");
 const subject = ref("");
 
-const available = computed(() =>
-  state.functions.filter((item) => {
-    const needsProject = (item.inputs ?? []).some((field) => field.required && field.name === "project_id");
-    return !needsProject || hasProject.value;
-  })
-);
+const available = computed(() => state.functions);
 
 const categoryOptions = computed(() => {
   const map = new Map<string, { id: string; title: string; order: number; count: number }>();
@@ -72,9 +67,9 @@ function subjectLabels(values?: string[]): string {
   <section class="function-catalog">
     <header class="list-head">
       <div>
-        <p class="eyebrow">功能 · 工具原子</p>
-        <h2>功能目录</h2>
-        <p class="ui-hint">功能是独立可调用的底层能力；分类、顺序、适用对象与受众全部来自模块 manifest。</p>
+        <p class="eyebrow">平台能力 · 功能定义</p>
+        <h2>功能契约目录</h2>
+        <p class="ui-hint">这里只查看平台声明的底层能力与参数契约；运行必须落到明确项目与场景。</p>
       </div>
       <div class="catalog-count"><strong>{{ filtered.length }}</strong><span>/ {{ available.length }} 个可用功能</span></div>
     </header>
@@ -129,7 +124,7 @@ function subjectLabels(values?: string[]): string {
           </button>
         </section>
       </nav>
-      <FunctionPanel v-if="selected" :key="selected.id" :fn="selected" />
+      <FunctionPanel v-if="selected" :key="selected.id" :fn="selected" :readonly="true" />
     </div>
   </section>
 </template>

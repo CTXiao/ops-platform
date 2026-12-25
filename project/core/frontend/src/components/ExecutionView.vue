@@ -32,7 +32,7 @@ watch(
       return;
     }
     try {
-      artifacts.value = await fetchArtifacts(id);
+      artifacts.value = await fetchArtifacts(state.selectedProjectId, id);
     } catch (error) {
       artifactError.value = String(error);
     }
@@ -97,7 +97,7 @@ function statusOf(value?: string): ExecutionStatus {
   <section class="execution-view">
     <header class="list-head">
       <div>
-        <p class="eyebrow">执行</p>
+        <p class="eyebrow">项目工作区 · 执行记录</p>
         <h2>{{ executions.length }} 条执行历史</h2>
         <p class="ui-hint">四层进度与证据；运行中的执行在底部 dock 常驻。</p>
       </div>
@@ -141,7 +141,7 @@ function statusOf(value?: string): ExecutionStatus {
           <ul v-if="artifacts.length" class="compact-list">
             <li v-for="artifact in artifacts" :key="artifact.id">
               <span>{{ artifact.name || artifact.kind }}</span>
-              <a :href="artifactLink(artifact.id)" target="_blank" rel="noreferrer">下载</a>
+              <a :href="artifactLink(artifact.id, state.selectedProjectId)" target="_blank" rel="noreferrer">下载</a>
             </li>
           </ul>
           <p v-else class="ui-hint">暂无证据。</p>

@@ -4,16 +4,24 @@ import (
 	"context"
 	"fmt"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"ops-platform/platform/core/internal/logging"
 )
+
+var executionSequence atomic.Uint64
+
+func newExecutionID(now time.Time) string {
+	return fmt.Sprintf("exec-%d-%d", now.UnixNano(), executionSequence.Add(1))
+}
 
 // CreateOptions is the input for a new execution.
 type CreateOptions struct {
 	Type         string
 	Title        string
 	Operator     string
+	ProjectID    string
 	TargetObject string
 }
 
@@ -80,12 +88,13 @@ func (e *Engine) SetAudit(sink AuditSink) {
 func (e *Engine) CreateExecution(ctx context.Context, opts CreateOptions) (*Execution, error) {
 	now := time.Now().UTC()
 	execution := &Execution{
-		ID:           fmt.Sprintf("exec-%d", now.UnixNano()),
+		ID:           newExecutionID(now),
 		NodeType:     "execution",
 		Type:         opts.Type,
 		Title:        opts.Title,
 		Status:       StatusPending,
 		CreatedAt:    now,
+		ProjectID:    opts.ProjectID,
 		Operator:     opts.Operator,
 		TargetObject: opts.TargetObject,
 		Stages: []*Stage{
@@ -146,12 +155,13 @@ func (e *Engine) CreateExecutionPlan(ctx context.Context, opts CreateOptions, st
 	}
 	now := time.Now().UTC()
 	execution := &Execution{
-		ID:           fmt.Sprintf("exec-%d", now.UnixNano()),
+		ID:           newExecutionID(now),
 		NodeType:     "execution",
 		Type:         opts.Type,
 		Title:        opts.Title,
 		Status:       StatusPending,
 		CreatedAt:    now,
+		ProjectID:    opts.ProjectID,
 		Operator:     opts.Operator,
 		TargetObject: opts.TargetObject,
 		Stages:       make([]*Stage, 0, len(steps)),
@@ -193,6 +203,41 @@ func (e *Engine) CreateExecutionPlan(ctx context.Context, opts CreateOptions, st
 	e.mu.Unlock()
 	e.Publish(Event{ExecutionID: execution.ID, NodeType: "execution", Status: StatusPending, Progress: 0, Message: "execution created", At: now})
 	return execution, nil
+}
+
+// CompleteExecution marks an execution and its default tree as finished and persists it.
+func (e *Engine) CompleteExecution(ctx context.Context, id string, status Status, summary string) error {
+	e.mu.Lock()
+	execution, ok := e.executions[id]
+	if !ok {
+		e.mu.Unlock()
+		return fmt.Errorf("execution %s not found", id)
+	}
+	now := time.Now().UTC()
+	if execution.StartedAt == nil {
+		execution.StartedAt = &now
+	}
+	execution.Status = status
+	execution.Progress = 100
+	execution.FinishedAt = &now
+	execution.OutputSummary = summary
+	for _, stage := range execution.Stages {
+		if stage.StartedAt == nil {
+			stage.StartedAt = execution.StartedAt
+		}
+		stage.Status, stage.Progress, stage.FinishedAt = status, 100, &now
+		for _, task := range stage.Tasks {
+			task.Status, task.Progress = status, 100
+			for _, action := range task.Actions {
+				action.Status, action.Progress = status, 100
+			}
+		}
+	}
+	e.mu.Unlock()
+	if e.repo != nil {
+		return e.repo.SaveExecution(ctx, execution)
+	}
+	return nil
 }
 
 // GetExecution returns an execution from memory or the repository.

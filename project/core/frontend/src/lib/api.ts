@@ -6,10 +6,14 @@ import type {
   Execution,
   ExecutionEvent,
   FunctionInfo,
+  LandingCandidate,
+  LandingEvidence,
+  LandingOverview,
   ModuleInfo,
   ObjectDetail,
   ObjectTypeRef,
   OrchestrationInfo,
+  ProjectSummary,
   RelationRef,
   TimelineEntry,
   UIFragment,
@@ -24,9 +28,21 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, init);
   if (!response.ok) {
     const body = await response.text();
-    throw new Error(`${path}: ${response.status} ${body}`);
+    let message = body;
+    try {
+      const parsed = JSON.parse(body) as { error?: string; code?: string };
+      if (parsed.error) message = parsed.code ? `${parsed.code}: ${parsed.error}` : parsed.error;
+    } catch {
+      // Keep the raw response body when it is not JSON.
+    }
+    throw new Error(`${path}: ${response.status} ${message}`);
   }
   return (await response.json()) as T;
+}
+
+function scoped(projectId: string): string {
+  if (!projectId) throw new Error("缺少项目上下文");
+  return projectId;
 }
 
 export async function fetchCapabilities(): Promise<Capability[]> {
@@ -53,11 +69,95 @@ export async function fetchOrchestrations(): Promise<OrchestrationInfo[]> {
   return (await request<{ items: OrchestrationInfo[] }>("/api/v1/orchestrations")).items;
 }
 
-export async function runFunction(functionId: string, input: unknown, targetObject?: string): Promise<Record<string, unknown>> {
-  const body: Record<string, unknown> = { input };
-  if (targetObject) {
-    body.target_object = targetObject;
-  }
+export async function fetchProjects(): Promise<ProjectSummary[]> {
+  return (await request<{ items: ProjectSummary[] }>("/api/v1/projects")).items;
+}
+
+export interface CreateProjectInput {
+  name: string;
+  code: string;
+  owner?: string;
+  customer?: string;
+}
+
+export async function createProject(input: CreateProjectInput): Promise<ProjectSummary> {
+  return request<ProjectSummary>("/api/v1/projects", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input)
+  });
+}
+
+export async function fetchLanding(projectId: string): Promise<LandingOverview> {
+  return request<LandingOverview>(`/api/v1/projects/${encodeURIComponent(scoped(projectId))}/landing`);
+}
+
+export async function fetchEvidence(projectId: string): Promise<LandingEvidence[]> {
+  return (await request<{ items: LandingEvidence[] }>(`/api/v1/projects/${encodeURIComponent(scoped(projectId))}/evidence`)).items;
+}
+
+export interface AddEvidenceInput {
+  address: string;
+  source?: string;
+  signals?: string[];
+  facts?: Record<string, unknown>;
+  observed_at?: string;
+}
+
+export async function addEvidence(projectId: string, input: AddEvidenceInput): Promise<LandingEvidence> {
+  const response = await request<{ evidence: LandingEvidence }>(`/api/v1/projects/${encodeURIComponent(scoped(projectId))}/evidence`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input)
+  });
+  return response.evidence;
+}
+
+export interface ProjectActionProjection {
+  onboarding_ids: string[];
+  project_ids: string[];
+}
+
+export async function fetchProjectActions(projectId: string): Promise<ProjectActionProjection> {
+  return request<ProjectActionProjection>(`/api/v1/projects/${encodeURIComponent(scoped(projectId))}/actions`);
+}
+
+export async function fetchCandidates(projectId: string): Promise<LandingCandidate[]> {
+  return (await request<{ items: LandingCandidate[] }>(`/api/v1/projects/${encodeURIComponent(scoped(projectId))}/candidates`)).items;
+}
+
+export interface LandingRefreshResult {
+  execution: Execution;
+  overview: LandingOverview;
+}
+
+export async function refreshLanding(projectId: string): Promise<LandingRefreshResult> {
+  return request<LandingRefreshResult>(`/api/v1/projects/${encodeURIComponent(scoped(projectId))}/refreshes`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: "{}"
+  });
+}
+
+export async function updateCandidate(
+  candidateId: string,
+  projectId: string,
+  status: "confirmed" | "rejected",
+  objectType?: string
+): Promise<LandingCandidate> {
+  const body: Record<string, unknown> = { project_id: scoped(projectId), status };
+  if (objectType) body.object_type = objectType;
+  const response = await request<{ candidate: LandingCandidate }>(`/api/v1/candidates/${encodeURIComponent(candidateId)}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  return response.candidate;
+}
+
+export async function runFunction(functionId: string, input: unknown, targetObject?: string, projectId = ""): Promise<Record<string, unknown>> {
+  const body: Record<string, unknown> = { project_id: scoped(projectId), input };
+  if (targetObject) body.target_object = targetObject;
   return request<Record<string, unknown>>(`/api/v1/functions/${encodeURIComponent(functionId)}/runs`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -72,11 +172,11 @@ export interface OrchestrationRunResult {
   error?: string;
 }
 
-export async function runOrchestration(id: string, input: Record<string, unknown>, confirm = false): Promise<OrchestrationRunResult> {
+export async function runOrchestration(id: string, input: Record<string, unknown>, confirm: boolean, projectId: string): Promise<OrchestrationRunResult> {
   return request<OrchestrationRunResult>(`/api/v1/orchestrations/${encodeURIComponent(id)}/runs`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ input, confirm })
+    body: JSON.stringify({ project_id: scoped(projectId), input, confirm })
   });
 }
 
@@ -86,17 +186,11 @@ export interface CreateExecutionOptions {
   targetObject?: string;
 }
 
-export async function createExecution(type: string, title: string, options: CreateExecutionOptions = {}): Promise<Execution> {
-  const body: Record<string, unknown> = { type, title };
-  if (options.capabilityId) {
-    body.capability_id = options.capabilityId;
-  }
-  if (options.input !== undefined) {
-    body.input = options.input;
-  }
-  if (options.targetObject) {
-    body.target_object = options.targetObject;
-  }
+export async function createExecution(projectId: string, type: string, title: string, options: CreateExecutionOptions = {}): Promise<Execution> {
+  const body: Record<string, unknown> = { project_id: scoped(projectId), type, title };
+  if (options.capabilityId) body.capability_id = options.capabilityId;
+  if (options.input !== undefined) body.input = options.input;
+  if (options.targetObject) body.target_object = options.targetObject;
   return request<Execution>("/api/v1/executions", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -104,15 +198,18 @@ export async function createExecution(type: string, title: string, options: Crea
   });
 }
 
-export async function fetchExecution(id: string): Promise<Execution> {
-  return request<Execution>(`/api/v1/executions/${encodeURIComponent(id)}`);
+export async function fetchExecution(projectId: string, id: string): Promise<Execution> {
+  const query = new URLSearchParams({ project_id: scoped(projectId) });
+  return request<Execution>(`/api/v1/executions/${encodeURIComponent(id)}?${query.toString()}`);
 }
 
-export async function fetchExecutions(limit = 50): Promise<Execution[]> {
-  return (await request<{ items: Execution[] }>(`/api/v1/executions?limit=${limit}`)).items;
+export async function fetchExecutions(projectId: string, limit = 50): Promise<Execution[]> {
+  const query = new URLSearchParams({ project_id: scoped(projectId), limit: String(limit) });
+  return (await request<{ items: Execution[] }>(`/api/v1/executions?${query.toString()}`)).items;
 }
 
 export async function createAssociation(input: {
+  project_id: string;
   source_id: string;
   target_id: string;
   kind: string;
@@ -134,37 +231,35 @@ export async function fetchRelations(): Promise<RelationRef[]> {
   return (await request<{ items: RelationRef[] }>("/api/v1/relations")).items;
 }
 
-export async function fetchObjects(objectType: string): Promise<Asset[]> {
+export async function fetchObjects(objectType: string, projectId: string): Promise<Asset[]> {
   const items: Asset[] = [];
   let cursor = "";
   for (;;) {
     const query = new URLSearchParams();
-    if (objectType) {
-      query.set("type", objectType);
-    }
+    query.set("project_id", scoped(projectId));
+    if (objectType) query.set("type", objectType);
     query.set("limit", "500");
-    if (cursor) {
-      query.set("cursor", cursor);
-    }
+    if (cursor) query.set("cursor", cursor);
     const page = await request<{ items: Asset[]; next_cursor?: string }>(`/api/v1/objects?${query.toString()}`);
     items.push(...page.items);
-    if (!page.next_cursor) {
-      break;
-    }
+    if (!page.next_cursor) break;
     cursor = page.next_cursor;
   }
   return items;
 }
 
-export async function fetchObject(id: string): Promise<ObjectDetail> {
-  return request<ObjectDetail>(`/api/v1/objects/${encodeURIComponent(id)}`);
+export async function fetchObject(projectId: string, id: string): Promise<ObjectDetail> {
+  const query = new URLSearchParams({ project_id: scoped(projectId) });
+  return request<ObjectDetail>(`/api/v1/objects/${encodeURIComponent(id)}?${query.toString()}`);
 }
 
-export async function fetchTimeline(id: string): Promise<TimelineEntry[]> {
-  return (await request<{ items: TimelineEntry[] }>(`/api/v1/objects/${encodeURIComponent(id)}/timeline`)).items;
+export async function fetchTimeline(projectId: string, id: string): Promise<TimelineEntry[]> {
+  const query = new URLSearchParams({ project_id: scoped(projectId) });
+  return (await request<{ items: TimelineEntry[] }>(`/api/v1/objects/${encodeURIComponent(id)}/timeline?${query.toString()}`)).items;
 }
 
 export async function createObject(input: {
+  project_id?: string;
   object_type: string;
   identity_key: string;
   name: string;
@@ -179,81 +274,51 @@ export async function createObject(input: {
   ).asset;
 }
 
-export async function fetchArtifacts(executionId: string): Promise<ArtifactInfo[]> {
+export async function fetchArtifacts(projectId: string, executionId: string): Promise<ArtifactInfo[]> {
+  const query = new URLSearchParams({ project_id: scoped(projectId) });
   return (
-    await request<{ items: ArtifactInfo[] }>(
-      `/api/v1/executions/${encodeURIComponent(executionId)}/artifacts`
-    )
+    await request<{ items: ArtifactInfo[] }>(`/api/v1/executions/${encodeURIComponent(executionId)}/artifacts?${query.toString()}`)
   ).items;
 }
 
-export function artifactLink(id: string): string {
-  return `/api/v1/artifacts/${encodeURIComponent(id)}`;
+export function artifactLink(id: string, projectId: string): string {
+  const query = new URLSearchParams({ project_id: scoped(projectId) });
+  return `/api/v1/artifacts/${encodeURIComponent(id)}?${query.toString()}`;
 }
 
-export async function createDiscovery(scenario: string, input: unknown): Promise<Execution> {
+export async function createDiscovery(projectId: string, scenario: string, input: unknown): Promise<Execution> {
   return request<Execution>("/api/v1/discoveries", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ scenario, input })
+    body: JSON.stringify({ project_id: scoped(projectId), scenario, input })
   });
 }
 
 export function subscribeExecution(
+  projectId: string,
   id: string,
   onEvent: (event: ExecutionEvent) => void,
   onSnapshot: (execution: Execution) => void
 ): ExecutionSubscription {
-  const source = new EventSource(`/api/v1/executions/${encodeURIComponent(id)}/events`);
+  const query = new URLSearchParams({ project_id: scoped(projectId) });
+  const source = new EventSource(`/api/v1/executions/${encodeURIComponent(id)}/events?${query.toString()}`);
   let pollTimer: number | undefined;
   let closed = false;
 
   const poll = async () => {
-    if (closed) {
-      return;
-    }
-    try {
-      onSnapshot(await fetchExecution(id));
-    } catch {
-      // Keep polling; the next tick may succeed after a transient outage.
-    }
+    if (closed) return;
+    try { onSnapshot(await fetchExecution(projectId, id)); } catch { /* next tick may recover */ }
   };
-
-  const stopPolling = () => {
-    if (pollTimer !== undefined) {
-      window.clearInterval(pollTimer);
-      pollTimer = undefined;
-    }
-  };
-
-  const startPolling = () => {
-    if (closed || pollTimer !== undefined) {
-      return;
-    }
-    void poll();
-    pollTimer = window.setInterval(poll, 2000);
-  };
-
+  const stopPolling = () => { if (pollTimer !== undefined) { window.clearInterval(pollTimer); pollTimer = undefined; } };
+  const startPolling = () => { if (closed || pollTimer !== undefined) return; void poll(); pollTimer = window.setInterval(poll, 2000); };
   const handle = (event: Event) => {
     const message = event as MessageEvent;
-    try {
-      onEvent(JSON.parse(message.data) as ExecutionEvent);
-    } catch {
-      // Ignore malformed progress frames; the next refresh reconciles state.
-    }
+    try { onEvent(JSON.parse(message.data) as ExecutionEvent); } catch { /* ignore malformed frame */ }
   };
-
   source.addEventListener("execution", handle);
   source.addEventListener("progress", handle);
   source.addEventListener("message", handle);
   source.onopen = () => stopPolling();
   source.onerror = () => startPolling();
-
-  return {
-    close: () => {
-      closed = true;
-      stopPolling();
-      source.close();
-    }
-  };
+  return { close: () => { closed = true; stopPolling(); source.close(); } };
 }

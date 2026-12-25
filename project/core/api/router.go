@@ -10,6 +10,7 @@ import (
 	"time"
 
 	apierrors "ops-platform/platform/core/api/errors"
+	"ops-platform/platform/core/api/landing"
 	"ops-platform/platform/core/api/storage"
 	"ops-platform/platform/core/internal/logging"
 	"ops-platform/platform/core/internal/registry"
@@ -22,6 +23,7 @@ type Server struct {
 	Storage        storage.Store
 	Artifacts      ArtifactReader
 	Executions     ExecutionReader
+	Landing        landing.Repository
 	WebDir         string
 	Logger         *logging.Logger
 	Logs           LogReader
@@ -70,6 +72,16 @@ func NewRouter(engine *runtime.Engine, registry *registry.Registry, webDir strin
 	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", server.health)
+	mux.HandleFunc("GET /api/v1/projects", server.listProjects)
+	mux.HandleFunc("POST /api/v1/projects", server.createProject)
+	mux.HandleFunc("GET /api/v1/projects/{id}", server.getLanding)
+	mux.HandleFunc("GET /api/v1/projects/{id}/landing", server.getLanding)
+	mux.HandleFunc("GET /api/v1/projects/{id}/evidence", server.listEvidence)
+	mux.HandleFunc("POST /api/v1/projects/{id}/evidence", server.createEvidence)
+	mux.HandleFunc("GET /api/v1/projects/{id}/candidates", server.listCandidates)
+	mux.HandleFunc("GET /api/v1/projects/{id}/actions", server.projectActions)
+	mux.HandleFunc("POST /api/v1/projects/{id}/refreshes", server.refreshLanding)
+	mux.HandleFunc("PATCH /api/v1/candidates/{id}", server.updateCandidate)
 	mux.HandleFunc("GET /api/v1/capabilities", server.capabilities)
 	mux.HandleFunc("GET /api/v1/modules", server.modules)
 	mux.HandleFunc("GET /api/v1/workflows", server.workflows)
@@ -139,6 +151,7 @@ func (s *Server) capabilities(w http.ResponseWriter, _ *http.Request) {
 }
 
 type createExecutionRequest struct {
+	ProjectID    string          `json:"project_id"`
 	Type         string          `json:"type"`
 	Title        string          `json:"title"`
 	TargetObject string          `json:"target_object"`
@@ -151,6 +164,10 @@ func (s *Server) createExecution(w http.ResponseWriter, r *http.Request) {
 	var request createExecutionRequest
 	if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
 		writeError(w, apierrors.InvalidBody, "invalid JSON body")
+		return
+	}
+	projectID, ok := s.validateProjectContext(w, r.Context(), request.ProjectID)
+	if !ok {
 		return
 	}
 	if request.Type == "" {
@@ -171,6 +188,7 @@ func (s *Server) createExecution(w http.ResponseWriter, r *http.Request) {
 		Type:         request.Type,
 		Title:        request.Title,
 		Operator:     operator,
+		ProjectID:    projectID,
 		TargetObject: request.TargetObject,
 	})
 	if err != nil {
@@ -184,6 +202,7 @@ func (s *Server) createExecution(w http.ResponseWriter, r *http.Request) {
 		traceID := traceIDFromContext(r.Context())
 		timeout := time.Duration(request.TimeoutMS) * time.Millisecond
 		// Run asynchronously: the POST returns the execution id immediately.
+		inputPayload := withProjectInput(request.Input, projectID)
 		go func() {
 			_ = s.Engine.RunAction(context.Background(), runtime.ActionRequest{
 				ExecutionID:  created.ID,
@@ -192,7 +211,7 @@ func (s *Server) createExecution(w http.ResponseWriter, r *http.Request) {
 				ActionID:     action.ID,
 				ModuleID:     s.Registry.CapabilityOwner(capabilityID),
 				CapabilityID: capabilityID,
-				Input:        request.Input,
+				Input:        inputPayload,
 				Timeout:      timeout,
 				Attempt:      1,
 				MaxAttempts:  1,
@@ -204,7 +223,15 @@ func (s *Server) createExecution(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) getExecution(w http.ResponseWriter, r *http.Request) {
+	projectID, valid := s.validateProjectContext(w, r.Context(), projectIDFromQuery(r))
+	if !valid {
+		return
+	}
 	found, ok := s.Engine.GetExecution(r.Context(), r.PathValue("id"))
+	if ok && found.ProjectID != projectID {
+		writeError(w, apierrors.ExecutionNotFound, "execution not found")
+		return
+	}
 	if !ok {
 		writeError(w, apierrors.ExecutionNotFound, "execution not found")
 		return
@@ -213,6 +240,14 @@ func (s *Server) getExecution(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) executionEvents(w http.ResponseWriter, r *http.Request) {
+	projectID, valid := s.validateProjectContext(w, r.Context(), projectIDFromQuery(r))
+	if !valid {
+		return
+	}
+	if !s.executionBelongsToProject(r.Context(), r.PathValue("id"), projectID) {
+		writeError(w, apierrors.ExecutionNotFound, "execution not found")
+		return
+	}
 	flusher, ok := w.(http.Flusher)
 	if !ok {
 		writeError(w, apierrors.StreamUnsupported, "streaming unsupported")

@@ -16,6 +16,7 @@ import (
 
 	"ops-platform/platform/core/api"
 	capapi "ops-platform/platform/core/api/capabilities"
+	landingapi "ops-platform/platform/core/api/landing"
 	"ops-platform/platform/core/api/storage"
 	"ops-platform/platform/core/internal/build"
 	capabilities "ops-platform/platform/core/internal/capabilities"
@@ -49,6 +50,22 @@ type executionStore interface {
 }
 
 type executionAdapter struct{ inner executionStore }
+
+func (a executionAdapter) ListProjectExecutions(ctx context.Context, projectID string, limit int) ([]runtime.Execution, error) {
+	items, err := a.inner.(interface {
+		ListProjectExecutions(context.Context, string, int) ([]*runtime.Execution, error)
+	}).ListProjectExecutions(ctx, projectID, limit)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]runtime.Execution, 0, len(items))
+	for _, item := range items {
+		if item != nil {
+			out = append(out, *item)
+		}
+	}
+	return out, nil
+}
 
 func (a executionAdapter) ListExecutions(ctx context.Context, limit int) ([]runtime.Execution, error) {
 	items, err := a.inner.ListExecutions(ctx, limit)
@@ -381,7 +398,7 @@ func runServe(args []string) {
 
 	server := &http.Server{
 		Addr:              *addr,
-		Handler:           api.NewRouter(engine, tree, *webDir, auth, api.WithStorage(objectStore), api.WithArtifacts(artifactReader), api.WithExecutions(executionReader), api.WithLogging(logger, logStoreOf(sink)), api.WithVersion(platformVersion(*treeRoot)), api.WithEnabledModules(enabledModules), api.WithUIFragments(apiFragments(plan))),
+		Handler:           api.NewRouter(engine, tree, *webDir, auth, api.WithStorage(objectStore), api.WithLanding(sink.(landingapi.Repository)), api.WithArtifacts(artifactReader), api.WithExecutions(executionReader), api.WithLogging(logger, logStoreOf(sink)), api.WithVersion(platformVersion(*treeRoot)), api.WithEnabledModules(enabledModules), api.WithUIFragments(apiFragments(plan))),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

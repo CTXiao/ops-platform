@@ -58,11 +58,12 @@ func (s *Server) workflows(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 		items = append(items, map[string]any{
-			"id":     node.Workflow.ID,
-			"title":  node.Workflow.Title,
-			"module": node.ID,
-			"inputs": node.Workflow.Inputs,
-			"steps":  node.Workflow.Steps,
+			"id":           node.Workflow.ID,
+			"title":        node.Workflow.Title,
+			"module":       node.ID,
+			"inputs":       node.Workflow.Inputs,
+			"steps":        node.Workflow.Steps,
+			"action_scope": node.Workflow.ActionScope,
 		})
 	}
 	sort.Slice(items, func(i, j int) bool {

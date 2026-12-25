@@ -4,11 +4,14 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
+	capapi "ops-platform/platform/core/api/capabilities"
 	"ops-platform/platform/core/api/storage"
 	"ops-platform/platform/core/internal/registry"
 	"ops-platform/platform/core/internal/runtime"
@@ -18,10 +21,14 @@ import (
 func TestRunLandingInitOrchestration(t *testing.T) {
 	memory := store.NewMemoryStore()
 	ctx := context.Background()
+	now := time.Now().UTC()
 	for _, objectType := range []string{"project", "credential", "target"} {
-		if err := memory.UpsertObjectType(ctx, storage.ObjectType{Name: objectType, DisplayName: objectType, CreatedAt: time.Now().UTC()}); err != nil {
+		if err := memory.UpsertObjectType(ctx, storage.ObjectType{Name: objectType, DisplayName: objectType, CreatedAt: now}); err != nil {
 			t.Fatalf("type %s: %v", objectType, err)
 		}
+	}
+	if err := memory.UpsertAsset(ctx, storage.Asset{ID: testProjectID, ObjectType: "project", IdentityKey: "P-1", Name: "Seed", CreatedAt: now, UpdatedAt: now}); err != nil {
+		t.Fatalf("seed project: %v", err)
 	}
 	functions := map[string]*registry.FunctionRef{}
 	for _, id := range []string{"system.project.save", "system.credential.save", "system.target.add", "system.precheck"} {
@@ -33,7 +40,7 @@ func TestRunLandingInitOrchestration(t *testing.T) {
 			"orchestrations/landing/children/init": {
 				ID: "landing.init", Kind: "orchestration", Title: "Init",
 				Workflow: &registry.Workflow{
-					SchemaVersion: "1.0", ID: "landing.init", Title: "Init",
+					SchemaVersion: "1.0", ID: "landing.init", Title: "Init", ActionScope: "onboarding",
 					Inputs: []registry.WorkflowInput{
 						{Name: "project_name", Type: "string", Required: true},
 						{Name: "project_code", Type: "string", Required: true},
@@ -55,7 +62,7 @@ func TestRunLandingInitOrchestration(t *testing.T) {
 		Functions:    functions,
 	}
 	handler := NewRouter(runtime.NewEngine(), reg, t.TempDir(), AuthConfig{Bypass: true}, WithStorage(memory))
-	body := bytes.NewBufferString(`{"input":{"project_name":"Demo","project_code":"P-1","credential_name":"cred","credential_kind":"ssh","secret_ref":"env://DEMO_SECRET","target":"127.0.0.1","port":1}}`)
+	body := bytes.NewBufferString(`{"project_id":"project-1","input":{"project_name":"Demo","project_code":"P-1","credential_name":"cred","credential_kind":"ssh","secret_ref":"env://DEMO_SECRET","target":"127.0.0.1","port":1}}`)
 	rec := httptest.NewRecorder()
 	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/v1/orchestrations/landing.init/runs", body))
 	if rec.Code != http.StatusOK {
@@ -77,5 +84,136 @@ func TestRunLandingInitOrchestration(t *testing.T) {
 	projects, err := memory.ListAssets(ctx, "project")
 	if err != nil || len(projects) != 1 || projects[0].Name != "Demo" {
 		t.Fatalf("projects = %+v err = %v", projects, err)
+	}
+}
+func TestRunProjectLegacyCapabilityActionKeepsProjectAttribution(t *testing.T) {
+	memory := store.NewMemoryStore()
+	seedMemoryProject(t, memory)
+	now := time.Now().UTC()
+	if err := memory.UpsertObjectType(context.Background(), storage.ObjectType{Name: "k8s_cluster", DisplayName: "Kubernetes 集群", CreatedAt: now}); err != nil {
+		t.Fatalf("type: %v", err)
+	}
+	if err := memory.UpsertAsset(context.Background(), storage.Asset{ID: "cluster-1", ProjectID: testProjectID, ObjectType: "k8s_cluster", IdentityKey: "cluster-1", Name: "cluster-1", CreatedAt: now, UpdatedAt: now}); err != nil {
+		t.Fatalf("asset: %v", err)
+	}
+	engine := runtime.NewEngine(memory)
+	engine.SetHandlers(fakeCapabilityLookup{id: "demo.cert.replace", handler: fakeCapability{result: capapi.Result{Summary: "rotated"}}})
+	reg := &registry.Registry{
+		Nodes: map[string]*registry.Node{
+			"orchestrations/k8s/children/cert": {
+				ID: "k8s.certreplace", Kind: "orchestration", Title: "Cert Replace",
+				Workflow: &registry.Workflow{SchemaVersion: "1.0", ID: "k8s.certreplace", Title: "Cert Replace", ActionScope: "project", SubjectTypes: []string{"k8s_cluster"},
+					Inputs: []registry.WorkflowInput{{Name: "namespace", Type: "string", Required: true}},
+					Steps:  []registry.WorkflowStep{{ID: "replace", Title: "Replace", Capability: "demo.cert.replace", Confirm: true, Destructive: true, Inputs: map[string]string{"namespace": "${inputs.namespace}"}}},
+				},
+			},
+		},
+		Capabilities: map[string]*registry.Feature{"demo.cert.replace": {ID: "demo.cert.replace"}},
+		Functions:    map[string]*registry.FunctionRef{},
+	}
+	handler := NewRouter(engine, reg, t.TempDir(), AuthConfig{Bypass: true}, WithStorage(memory))
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/v1/orchestrations/k8s.certreplace/runs", bytes.NewBufferString(`{"project_id":"project-1","confirm":true,"input":{"namespace":"default"}}`)))
+	if rec.Code != http.StatusOK || !bytes.Contains(rec.Body.Bytes(), []byte(`"status":"success"`)) {
+		t.Fatalf("run project action: %d %s", rec.Code, rec.Body.String())
+	}
+	found := false
+	for _, execution := range engine.All() {
+		if execution.Type == "project_action" && execution.ProjectID == testProjectID && execution.Title == "Replace" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("project action execution missing project attribution: %+v", engine.All())
+	}
+}
+func TestRealCertReplaceWorkflowRunsWithProjectContext(t *testing.T) {
+	memory := store.NewMemoryStore()
+	seedMemoryProject(t, memory)
+	now := time.Now().UTC()
+	if err := memory.UpsertObjectType(context.Background(), storage.ObjectType{Name: "k8s_cluster", DisplayName: "Kubernetes 集群", CreatedAt: now}); err != nil {
+		t.Fatalf("type: %v", err)
+	}
+	if err := memory.UpsertAsset(context.Background(), storage.Asset{ID: "cluster-real", ProjectID: testProjectID, ObjectType: "k8s_cluster", IdentityKey: "cluster-real", Name: "cluster-real", CreatedAt: now, UpdatedAt: now}); err != nil {
+		t.Fatalf("asset: %v", err)
+	}
+	tree, err := registry.Load("../..")
+	if err != nil {
+		t.Fatalf("load real registry: %v", err)
+	}
+	engine := runtime.NewEngine(memory)
+	engine.SetHandlers(fakeCapabilityLookup{id: "cluster.k8s.cert.replace", handler: fakeCapability{result: capapi.Result{Summary: "certificate rotated"}}})
+	handler := NewRouter(engine, tree, t.TempDir(), AuthConfig{Bypass: true}, WithStorage(memory))
+	body := bytes.NewBufferString(`{"project_id":"project-1","confirm":true,"input":{"namespace":"kube-system","name":"api-cert","new_secret":"ref://certs/api"}}`)
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/v1/orchestrations/k8s.certreplace/runs", body))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("real certreplace status = %d body=%s", rec.Code, rec.Body.String())
+	}
+	var response struct {
+		Status      string `json:"status"`
+		ExecutionID string `json:"execution_id"`
+		Steps       []struct {
+			ID     string `json:"id"`
+			Status string `json:"status"`
+		} `json:"steps"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &response); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if response.Status != "success" || response.ExecutionID == "" || len(response.Steps) != 1 || response.Steps[0].ID != "replace" {
+		t.Fatalf("unexpected real workflow response: %+v", response)
+	}
+	actionRec, actionPayload := apiJSON(t, handler, http.MethodGet, "/api/v1/projects/project-1/actions", "")
+	if actionRec.Code != http.StatusOK {
+		t.Fatalf("project actions: %d %s", actionRec.Code, actionRec.Body.String())
+	}
+	onboarding := fmt.Sprint(actionPayload["onboarding_ids"])
+	projectActions := fmt.Sprint(actionPayload["project_ids"])
+	if !strings.Contains(onboarding, "landing.bmc") || !strings.Contains(onboarding, "landing.os") {
+		t.Fatalf("onboarding actions not projected from declarations: %v", actionPayload["onboarding_ids"])
+	}
+	if !strings.Contains(projectActions, "k8s.certreplace") {
+		t.Fatalf("applicable project action missing: %v", actionPayload["project_ids"])
+	}
+	root, ok := engine.GetExecution(context.Background(), response.ExecutionID)
+	if !ok || root.ProjectID != testProjectID || root.Type != "orchestration" {
+		t.Fatalf("root execution missing project attribution: %+v", root)
+	}
+	foundChild := false
+	for _, execution := range engine.All() {
+		if execution.Type == "project_action" && execution.ProjectID == testProjectID {
+			foundChild = true
+		}
+	}
+	if !foundChild {
+		t.Fatalf("capability child execution missing project attribution: %+v", engine.All())
+	}
+}
+func TestProjectActionRejectedWithoutApplicableObject(t *testing.T) {
+	memory := store.NewMemoryStore()
+	seedMemoryProject(t, memory)
+	tree, err := registry.Load("../..")
+	if err != nil {
+		t.Fatalf("load real registry: %v", err)
+	}
+	engine := runtime.NewEngine(memory)
+	engine.SetHandlers(fakeCapabilityLookup{id: "cluster.k8s.cert.replace", handler: fakeCapability{result: capapi.Result{Summary: "should not run"}}})
+	handler := NewRouter(engine, tree, t.TempDir(), AuthConfig{Bypass: true}, WithStorage(memory))
+	body := bytes.NewBufferString(`{"project_id":"project-1","confirm":true,"input":{"namespace":"kube-system","name":"api-cert","new_secret":"ref://certs/api"}}`)
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/v1/orchestrations/k8s.certreplace/runs", body))
+	if rec.Code != http.StatusBadRequest || !bytes.Contains(rec.Body.Bytes(), []byte("action.not_applicable")) {
+		t.Fatalf("inapplicable action was not rejected: %d %s", rec.Code, rec.Body.String())
+	}
+	if len(engine.All()) != 0 {
+		t.Fatalf("inapplicable action created executions: %+v", engine.All())
+	}
+	actionRec, actionPayload := apiJSON(t, handler, http.MethodGet, "/api/v1/projects/project-1/actions", "")
+	if actionRec.Code != http.StatusOK {
+		t.Fatalf("project actions: %d %s", actionRec.Code, actionRec.Body.String())
+	}
+	if strings.Contains(fmt.Sprint(actionPayload["project_ids"]), "k8s.certreplace") {
+		t.Fatalf("inapplicable project action was projected: %v", actionPayload["project_ids"])
 	}
 }

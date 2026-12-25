@@ -7,7 +7,7 @@ import UiButton from "../ui/UiButton.vue";
 import UiEmpty from "../ui/UiEmpty.vue";
 import UiStatus from "../ui/UiStatus.vue";
 
-const props = defineProps<{ fn: FunctionInfo; targetObject?: string }>();
+const props = defineProps<{ fn: FunctionInfo; targetObject?: string; readonly?: boolean }>();
 const emit = defineEmits<{ (event: "finished", execution: Execution): void }>();
 const usedBy = computed(() => state.orchestrations.filter((item) => item.steps.some((step) => step.function === props.fn.id)));
 
@@ -73,7 +73,7 @@ async function run(): Promise<void> {
   running.value = true;
   stop();
   try {
-    const response = await runFunction(props.fn.id, buildInput(), props.targetObject);
+    const response = await runFunction(props.fn.id, buildInput(), props.targetObject, project.value?.id ?? "");
     if (!("stages" in response)) {
       coreOutput.value = response.output ?? response;
       running.value = false;
@@ -88,7 +88,7 @@ async function run(): Promise<void> {
     }
     timer = window.setInterval(async () => {
       try {
-        const latest = await fetchExecution(created.id);
+        const latest = await fetchExecution(project.value?.id ?? "", created.id);
         execution.value = latest;
         if (terminals.includes(latest.status)) {
           running.value = false;
@@ -130,6 +130,8 @@ async function run(): Promise<void> {
       <span class="meta-label">被编排引用</span>
       <button v-for="item in usedBy" :key="item.id" class="ref-chip" @click="openOrchestration(item.id)">{{ item.title }}</button>
     </div>
+    <p v-if="readonly" class="ui-hint">平台能力页只展示定义与参数契约，不在此执行。实际使用必须带项目上下文：接维动作在指挥台，项目内作业在对应项目工作区。</p>
+    <template v-else>
     <div class="panel-section-title"><h3>运行功能</h3><small>按声明输入输出直接调用</small></div>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <form class="function-form" @submit.prevent="run">
@@ -169,5 +171,6 @@ async function run(): Promise<void> {
       <pre class="output">{{ JSON.stringify(coreOutput, null, 2) }}</pre>
     </div>
     <UiEmpty v-else-if="!fn.inputs?.length" title="该功能无需输入" description="点击运行功能即可调用。" />
+    </template>
   </section>
 </template>
