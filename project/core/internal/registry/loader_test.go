@@ -55,20 +55,45 @@ func TestLoadProjectTree(t *testing.T) {
 		title string
 		order int
 	}{}
+	claim := func(id, title string, order int, source string) {
+		if id == "" || title == "" || order < 1 {
+			t.Fatalf("%s missing classification: id=%q title=%q order=%d", source, id, title, order)
+		}
+		if previous, ok := categories[id]; ok {
+			if previous.title != title || previous.order != order {
+				t.Fatalf("category %q inconsistent: %+v vs %s (%q,%d)", id, previous, source, title, order)
+			}
+			return
+		}
+		categories[id] = struct {
+			title string
+			order int
+		}{title, order}
+	}
 	for _, node := range registry.Nodes {
 		for _, objectType := range node.ObjectTypes {
-			if objectType.Category == "" || objectType.CategoryTitle == "" || objectType.CategoryOrder < 1 {
-				t.Fatalf("object type %q missing classification: %+v", objectType.Name, objectType)
+			claim(objectType.Category, objectType.CategoryTitle, objectType.CategoryOrder, "object type "+objectType.Name)
+		}
+		for _, function := range node.Functions {
+			claim(function.Category, function.CategoryTitle, function.CategoryOrder, "function "+function.ID)
+			if function.SubjectTypes == nil {
+				t.Fatalf("function %q has no explicit subject_types", function.ID)
 			}
-			if previous, ok := categories[objectType.Category]; ok {
-				if previous.title != objectType.CategoryTitle || previous.order != objectType.CategoryOrder {
-					t.Fatalf("category %q inconsistent: %+v vs %+v", objectType.Category, previous, objectType)
-				}
+			switch function.Audience {
+			case "tool", "reference", "internal":
+			default:
+				t.Fatalf("function %q has invalid audience %q", function.ID, function.Audience)
 			}
-			categories[objectType.Category] = struct {
-				title string
-				order int
-			}{objectType.CategoryTitle, objectType.CategoryOrder}
+		}
+		if node.Workflow != nil {
+			workflow := node.Workflow
+			claim(workflow.Category, workflow.CategoryTitle, workflow.CategoryOrder, "workflow "+workflow.ID)
+			if workflow.Description == "" {
+				t.Fatalf("workflow %q description is empty", workflow.ID)
+			}
+			if workflow.SubjectTypes == nil {
+				t.Fatalf("workflow %q has no explicit subject_types", workflow.ID)
+			}
 		}
 	}
 }

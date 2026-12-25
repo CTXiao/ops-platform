@@ -28,7 +28,7 @@ func TestFunctionsAndOrchestrations(t *testing.T) {
 				ID: "landing.net", Kind: "orchestration", Title: "Net Landing",
 				Workflow: &registry.Workflow{
 					SchemaVersion: "1.0", ID: "landing.net", Title: "Net Landing",
-					Category: "landing", CategoryTitle: "数据落地", CategoryOrder: 20, SubjectTypes: []string{"server"},
+					Description: "Net landing workflow", Category: "landing", CategoryTitle: "数据落地", CategoryOrder: 20, SubjectTypes: []string{"server"},
 					Inputs: []registry.WorkflowInput{{Name: "target", Type: "string", Required: true}},
 					Steps:  []registry.WorkflowStep{{ID: "collect", Title: "Collect", Function: "net.collect", Group: "S2", Inputs: map[string]string{"target": "${inputs.target}"}, Outputs: []string{"objects"}}},
 				},
@@ -80,6 +80,12 @@ func TestFunctionsAndOrchestrations(t *testing.T) {
 		if test.path == "/api/v1/orchestrations" {
 			if body.Items[0]["category_title"] != "数据落地" || body.Items[0]["category"] != "landing" || body.Items[0]["category_order"] != float64(20) {
 				t.Fatalf("orchestration classification = %+v", body.Items[0])
+			}
+			if body.Items[0]["description"] != "Net landing workflow" {
+				t.Fatalf("orchestration description = %+v", body.Items[0]["description"])
+			}
+			if subjects, ok := body.Items[0]["subject_types"].([]any); !ok || len(subjects) != 1 || subjects[0] != "server" {
+				t.Fatalf("orchestration subject_types = %+v", body.Items[0]["subject_types"])
 			}
 		}
 	}
