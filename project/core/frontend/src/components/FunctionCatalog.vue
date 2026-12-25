@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed } from "vue";
 import { hasProject, state } from "../lib/store";
 import FunctionPanel from "./FunctionPanel.vue";
 import UiEmpty from "../ui/UiEmpty.vue";
 
-const selectedId = ref("");
 const categoryTitles: Record<string, string> = {
   initialization: "初始化",
   collection: "采集",
@@ -30,7 +29,7 @@ const groups = computed(() => {
   }
   return Array.from(map.entries()).map(([category, items]) => ({ category, title: categoryTitles[category] || category, items }));
 });
-const selected = computed(() => available.value.find((item) => item.id === selectedId.value) ?? available.value[0] ?? null);
+const selected = computed(() => available.value.find((item) => item.id === state.selectedFunctionId) ?? available.value[0] ?? null);
 </script>
 
 <template>
@@ -52,10 +51,11 @@ const selected = computed(() => available.value.find((item) => item.id === selec
             :key="item.id"
             class="function-item"
             :class="{ active: selected?.id === item.id }"
-            @click="selectedId = item.id"
+            @click="state.selectedFunctionId = item.id"
           >
             <strong>{{ item.title }}</strong>
-            <small>{{ item.id }}</small>
+            <small>{{ item.id }} · {{ item.module_id || "未归属" }}</small>
+            <small>输入 {{ item.inputs?.length || 0 }} · 输出 {{ item.outputs?.length || 0 }}</small>
             <span class="tag">{{ item.side_effect }}</span>
           </button>
         </section>

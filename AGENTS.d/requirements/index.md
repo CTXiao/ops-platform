@@ -16,6 +16,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 consistency.py --write
 | 074 | [浅色五色与区域解锁](074_consolelight.md) | done | lead | p0 | B50 | project, workspace | frontend,theme,gating,perspective | 5/5 | — |
 | 075 | [功能目录与编排画布](075_functioncatalog.md) | done | lead | p0 | B50 | project, workspace | frontend,catalog,orchestration | 5/5 | — |
 | 076 | [数据落地功能](076_landingfunctions.md) | done | lead | p0 | B50 | project, workspace | function,landing,baseline,collection | 6/6 | — |
+| 077 | [注册表补全功能与编排](077_registryfunctions.md) | done | lead | p1 | B51 | project, workspace | frontend,registry,functions,orchestration | 4/4 | — |
 
 ## 维度
 
@@ -23,7 +24,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 consistency.py --write
 
 | 维度 | 卡 |
 |---|---|
-| project | 069,070,071,072,073,074,075,076 |
+| project | 069,070,071,072,073,074,075,076,077 |
 
 ## 分组
 
@@ -33,6 +34,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 consistency.py --write
 |---|---|---|---|---|---|
 | B49 | landed | 否 | 069,070,071,072 | — | — |
 | B50 | landed | 否 | 073,074,075,076 | — | — |
+| B51 | landed | 否 | 077 | — | — |
 
 ## 口径
 

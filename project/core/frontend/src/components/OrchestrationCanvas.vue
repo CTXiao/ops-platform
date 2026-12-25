@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import type { OrchestrationInfo, OrchestrationStep } from "../types";
+import { state } from "../lib/store";
 
 const props = defineProps<{ orchestration: OrchestrationInfo; selectedStepId?: string }>();
 const emit = defineEmits<{ (event: "select", id: string): void }>();
@@ -52,6 +53,11 @@ const height = computed(() => Math.max(240, Math.max(1, ...groups.value.map((gro
 function shortTitle(value: string): string {
   return value.length > 16 ? value.slice(0, 15) + "…" : value;
 }
+
+function functionTitle(id?: string): string {
+  if (!id) return "";
+  return state.functions.find((item) => item.id === id)?.title || "";
+}
 </script>
 
 <template>
@@ -76,7 +82,7 @@ function shortTitle(value: string): string {
     >
       <title>{{ node.step.title }}</title>
       <rect x="-104" y="-34" width="208" height="68" rx="9" />
-      <text y="-8" text-anchor="middle" class="canvas-title">{{ shortTitle(node.step.title) }}</text>
+      <text y="-8" text-anchor="middle" class="canvas-title">{{ shortTitle(functionTitle(node.step.function) || node.step.title) }}</text>
       <text y="12" text-anchor="middle" class="canvas-sub">{{ node.step.function || node.step.capability || "未绑定" }}</text>
       <text v-if="node.step.confirm || node.step.destructive" y="28" text-anchor="middle" class="canvas-warn">
         {{ node.step.destructive ? "破坏性 · 需确认" : "需确认" }}

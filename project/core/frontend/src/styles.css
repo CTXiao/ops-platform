@@ -287,3 +287,23 @@ textarea { width: 100%; margin-top: 8px; font-family: ui-monospace, SFMono-Regul
 .inline-check { display: flex; align-items: center; gap: 6px; font-size: .78rem; color: var(--ink-soft); }
 
 pre.output { white-space: pre-wrap; word-break: break-word; background: var(--canvas); border: 1px solid var(--line-soft); border-radius: var(--radius-sm); padding: 10px; font-size: .76rem; }
+
+/* registry */
+.registry-view .list-head { align-items: center; }
+.registry-search { width: 280px; max-width: 100%; }
+.registry-tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--line); margin: 4px 0 6px; }
+.registry-tab { border: 1px solid transparent; border-bottom: 0; background: transparent; color: var(--ink-soft); padding: 8px 12px; cursor: pointer; border-radius: 7px 7px 0 0; font-weight: 600; }
+.registry-tab span { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 999px; background: var(--line-soft); color: var(--ink-soft); font-size: .68rem; }
+.registry-tab:hover { color: var(--ink); background: var(--canvas); }
+.registry-tab.active { color: var(--cyan-ink); background: var(--cyan); border-color: var(--cyan-border); }
+.registry-tab.active span { background: var(--surface); color: var(--cyan-ink); }
+.table-scroll { overflow-x: auto; }
+.registry-table { min-width: 980px; }
+.schema-cell { max-width: 260px; color: var(--ink-soft); font-size: .76rem; line-height: 1.5; }
+.ref-chip { display: inline-block; margin: 2px 4px 2px 0; padding: 2px 7px; border: 1px solid var(--line); border-radius: 999px; background: var(--canvas); color: var(--ink-soft); font-size: .7rem; cursor: pointer; }
+button.ref-chip { font: inherit; cursor: pointer; }
+button.ref-chip:hover { border-color: var(--cyan-border); color: var(--cyan-ink); background: var(--cyan); }
+.link-button { border: 0; background: transparent; color: var(--cyan-solid); cursor: pointer; font-weight: 700; padding: 2px 4px; }
+.link-button:hover { text-decoration: underline; }
+.canvas-legend { margin: 6px 0 0; color: var(--ink-soft); font-size: .76rem; }
+.orchestration-functions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 8px 0; font-size: .76rem; color: var(--muted); }

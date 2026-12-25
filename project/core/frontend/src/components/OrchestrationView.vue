@@ -1,26 +1,29 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { project, state } from "../lib/store";
+import { openFunction, project, state } from "../lib/store";
 import type { OrchestrationInfo } from "../types";
 import FunctionPanel from "./FunctionPanel.vue";
 import OrchestrationCanvas from "./OrchestrationCanvas.vue";
 import WorkflowRunPanel from "./WorkflowRunPanel.vue";
 import UiEmpty from "../ui/UiEmpty.vue";
 
-const selectedId = ref(state.orchestrations[0]?.id ?? "");
 const selectedStepId = ref(state.orchestrations[0]?.steps[0]?.id ?? "");
 
 const selected = computed<OrchestrationInfo | null>(
-  () => state.orchestrations.find((item) => item.id === selectedId.value) ?? state.orchestrations[0] ?? null
+  () => state.orchestrations.find((item) => item.id === state.selectedOrchestrationId) ?? state.orchestrations[0] ?? null
 );
-const selectedStep = computed(() => selected.value?.steps.find((step) => step.id === selectedStepId.value) ?? null);
+const selectedStep = computed(() => selected.value?.steps.find((step) => step.id === selectedStepId.value) ?? selected.value?.steps[0] ?? null);
 const selectedFunction = computed(() =>
   selectedStep.value?.function ? state.functions.find((item) => item.id === selectedStep.value?.function) ?? null : null
 );
 const selectedMappings = computed(() => Object.entries(selectedStep.value?.inputs ?? {}));
+const involvedFunctions = computed(() => {
+  const ids = new Set((selected.value?.steps ?? []).map((step) => step.function).filter((id): id is string => Boolean(id)));
+  return state.functions.filter((item) => ids.has(item.id));
+});
 
 function choose(id: string): void {
-  selectedId.value = id;
+  state.selectedOrchestrationId = id;
   const orchestration = state.orchestrations.find((item) => item.id === id);
   selectedStepId.value = orchestration?.steps[0]?.id ?? "";
 }
@@ -48,6 +51,7 @@ function missingInputs(orchestration: OrchestrationInfo): string[] {
         <p class="eyebrow">编排</p>
         <h2>{{ state.orchestrations.length }} 条固定编排</h2>
         <p class="ui-hint">编排只连接独立功能；点节点打开功能面板，可单独运行节点。</p>
+        <p class="canvas-legend"><b>节点</b> = 功能 · <b>箭头</b> = 数据依赖 · <b>S1/S2/S3</b> = 分组展示，不是可点击阶段按钮</p>
       </div>
     </header>
     <UiEmpty v-if="!selected" title="暂无编排" description="orchestrations 下的 workflow 声明后会在这里出现。" />
@@ -79,7 +83,11 @@ function missingInputs(orchestration: OrchestrationInfo): string[] {
             <span class="tag">{{ missingInputs(selected).length ? "缺 " + missingInputs(selected).join(", ") : "可运行" }}</span>
           </div>
         </div>
-        <OrchestrationCanvas :orchestration="selected" :selected-step-id="selectedStepId" @select="selectedStepId = $event" />
+        <div v-if="involvedFunctions.length" class="orchestration-functions">
+          涉及功能：
+          <button v-for="fn in involvedFunctions" :key="fn.id" class="ref-chip" @click="openFunction(fn.id)">{{ fn.title }} · {{ fn.id }}</button>
+        </div>
+        <OrchestrationCanvas :orchestration="selected" :selected-step-id="selectedStep?.id || ''" @select="selectedStepId = $event" />
         <WorkflowRunPanel :key="selected.id" :orchestration="selected" />
         <p v-if="selectedMappings.length" class="step-mapping">
           输入映射：

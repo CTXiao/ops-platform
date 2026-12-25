@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { onUnmounted, reactive, ref } from "vue";
-import type { Execution, FunctionField, FunctionInfo } from "../types";
+import { computed, onUnmounted, reactive, ref } from "vue";
+import type { Execution, FunctionInfo } from "../types";
 import { fetchExecution, runFunction } from "../lib/api";
-import { project } from "../lib/store";
+import { project, state } from "../lib/store";
 import UiButton from "../ui/UiButton.vue";
 import UiEmpty from "../ui/UiEmpty.vue";
 import UiStatus from "../ui/UiStatus.vue";
 
 const props = defineProps<{ fn: FunctionInfo; targetObject?: string }>();
 const emit = defineEmits<{ (event: "finished", execution: Execution): void }>();
+const usedBy = computed(() => state.orchestrations.filter((item) => item.steps.some((step) => step.function === props.fn.id)));
 
 const values = reactive<Record<string, string>>({});
 const checks = reactive<Record<string, boolean>>({});
@@ -107,12 +108,16 @@ async function run(): Promise<void> {
         <p class="eyebrow">功能 · {{ fn.category || "other" }}</p>
         <h2>{{ fn.title }}</h2>
         <p class="ui-hint">{{ fn.description || fn.id }}</p>
+        <p class="ui-hint">模块 {{ fn.module_id || "-" }} · 输入 {{ fn.inputs?.length || 0 }} · 输出 {{ fn.outputs?.length || 0 }} · handler {{ fn.handler.type }}:{{ fn.handler.id }}</p>
       </div>
       <div class="function-badges">
         <span class="tag">{{ fn.side_effect }}</span>
         <span class="tag">{{ fn.mode || "async" }}</span>
       </div>
     </header>
+    <p v-if="usedBy.length" class="ui-hint">
+      被编排引用：<span v-for="item in usedBy" :key="item.id" class="ref-chip">{{ item.title }}</span>
+    </p>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <form class="function-form" @submit.prevent="run">
       <label v-for="field in fn.inputs || []" :key="field.name" class="function-field">

@@ -35,7 +35,7 @@ export const perspectives: { id: PerspectiveKey; title: string; hint: string; ty
   { id: "location", title: "位置", hint: "省 → 数据中心 → 机房 → 机架", types: ["province", "datacenter", "room", "rack", "position"] },
   { id: "project", title: "项目", hint: "项目 → 服务器 → OS/服务", types: ["project", "server", "os", "mysql", "k8s_cluster"] },
   { id: "system", title: "系统", hint: "服务器 → OS → 服务", types: ["server", "os", "mysql", "k8s_cluster"] },
-  { id: "flow", title: "流程", hint: "编排与执行", types: [] }
+  { id: "flow", title: "执行", hint: "编排与执行", types: [] }
 ];
 
 const runningStatuses: ExecutionStatus[] = ["pending", "running", "retrying", "waiting_confirmation"];
@@ -54,6 +54,8 @@ export const state = reactive({
   fragments: [] as UIFragment[],
   executions: [] as Execution[],
   selectedExecutionId: "",
+  selectedFunctionId: "",
+  selectedOrchestrationId: "",
   selectedId: "",
   detail: null as ObjectDetail | null,
   timeline: [] as TimelineEntry[],
@@ -256,6 +258,16 @@ export function setView(view: ViewKey): void {
 export function selectExecution(id: string): void {
   state.selectedExecutionId = id;
   state.view = "executions";
+}
+
+export function openFunction(id: string): void {
+  state.selectedFunctionId = id;
+  state.view = "functions";
+}
+
+export function openOrchestration(id: string): void {
+  state.selectedOrchestrationId = id;
+  state.view = "flows";
 }
 
 export function setPerspective(perspective: PerspectiveKey, keepView = false): void {
