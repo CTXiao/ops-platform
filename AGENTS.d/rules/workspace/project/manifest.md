@@ -42,7 +42,7 @@ updated: 2026-12-25
 - 声明能力的模块必须在模块根提供 `fixtures.json`，覆盖全部 `provides.capabilities`；缺项构建失败。
 - `provides.object_types` 每项声明 `name/display_name/identity` 与分类三元组 `category/category_title/category_order`；分类 ID 与标题全局唯一一致，顺序只在本声明域内排序。
 - `provides.functions` 可选，声明独立功能：`id/title/handler/category/category_title/category_order/subject_types/audience/side_effect/mode/inputs/outputs`；功能 ID 全局唯一。
-- 功能 `subject_types` 必须引用已声明对象类型；`audience` 仅 `tool/reference/internal`；功能分类与对象/编排分类共享同一 ID/标题唯一口径。
+- 功能 `subject_types` 键必须出现，不限定对象类型时显式写 `[]`；引用必须是已声明对象类型；`audience` 仅 `tool/reference/internal`；功能分类与对象/编排分类共享同一 ID/标题唯一口径。
 - `handler.type` 仅 `capability`（复用已注册能力）或 `core`（已注册平台处理器）；`side_effect` 仅 `read/write/destructive`；`mode` 仅 `sync/async`。
 - 输入输出字段为 `name/type/required/description/enum`；类型限定为 string/number/integer/boolean/enum/object/array/any 与 project_id/credential_id/target_id/object_id/relation_id/evidence_id/baseline_id/execution_id/secret_ref 及约定数组类型。
 - 功能不携带 S1/S2/S3 阶段；阶段只是编排 group 展示字段。
