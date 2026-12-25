@@ -4,6 +4,7 @@ owner: lead
 scope: workspace/project/orchestrations
 enforced_by: review
 updated: 2026-12-25
+confirmed_by: human
 -->
 # 编排包与 workflow
 
@@ -52,6 +53,9 @@ updated: 2026-12-25
 - workflow 只编排、传参、聚合、展示；不实现采集与动作。
 - 功能是独立原子；同一功能可被多条编排引用，也可单独调用；工作流只连接输入输出。
 - `inputs` 引用必须存在且来自流程输入或上游步骤输出；悬空引用构建失败。
-- 运行器按 DAG 拓扑顺序执行 function 节点；confirm 节点必须显式 `confirm: true` 才执行。
+- 运行器异步调度 DAG：依赖已满足的 function 节点可并发执行，多个独立编排运行之间也可并发；confirm 节点必须显式 `confirm: true` 才执行。
+- 接维运行由项目接入配置与模块 `extension.access.collectors` 声明生成计划，普通采集/关联/评估自动执行；一次提交只产生一个根执行，目标级失败保留为可重跑项。
+- 自动采集器若 `side_effect` 为 `write`/`destructive`，或声明 `exclusive`/`confirm`，计划必须标记 `requires_confirmation`；未在提交中显式确认时禁止创建根执行。
+- 模块在 `extension.access.credential_types` 声明凭据类型与字段结构；注册表只投影已启用模块及其祖先链，前端不得维护同义枚举。
 - legacy capability 节点可由旧执行链运行，但新编排必须使用 function。
 - `action_scope: onboarding` 的动作只投影到指挥台；`action_scope: project` 的动作只投影到满足 `subject_types` 的项目工作区。实际执行请求必须携带项目 `project_id`，执行记录归该项目；平台能力页只读定义，不直接运行。

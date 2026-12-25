@@ -114,7 +114,21 @@
   "extension": {
     "recipe_capabilities": [
       "server.bmc.inventory"
-    ]
+    ],
+    "access": {
+      "credential_types": [
+        {
+          "id": "ipmi",
+          "title": "IPMI",
+          "description": "BMC/IPMI 采集使用的目标侧账密",
+          "fields": [
+            { "name": "username", "label": "用户名", "required": true },
+            { "name": "password", "label": "密码", "secret": true, "required": true },
+            { "name": "interface", "label": "接口（可选）" }
+          ]
+        }
+      ]
+    }
   },
   "relations": [
     {

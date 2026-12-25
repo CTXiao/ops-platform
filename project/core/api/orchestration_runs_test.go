@@ -18,6 +18,19 @@ import (
 	"ops-platform/platform/core/internal/store"
 )
 
+func waitTerminalExecution(t *testing.T, engine *runtime.Engine, id string) *runtime.Execution {
+	t.Helper()
+	deadline := time.Now().Add(3 * time.Second)
+	for time.Now().Before(deadline) {
+		if execution, ok := engine.GetExecution(context.Background(), id); ok && execution.Status.Terminal() {
+			return execution
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	t.Fatalf("execution %s did not finish", id)
+	return nil
+}
+
 func TestRunLandingInitOrchestration(t *testing.T) {
 	memory := store.NewMemoryStore()
 	ctx := context.Background()
@@ -61,25 +74,21 @@ func TestRunLandingInitOrchestration(t *testing.T) {
 		Capabilities: map[string]*registry.Feature{},
 		Functions:    functions,
 	}
-	handler := NewRouter(runtime.NewEngine(), reg, t.TempDir(), AuthConfig{Bypass: true}, WithStorage(memory))
+	engine := runtime.NewEngine()
+	handler := NewRouter(engine, reg, t.TempDir(), AuthConfig{Bypass: true}, WithStorage(memory))
 	body := bytes.NewBufferString(`{"project_id":"project-1","input":{"project_name":"Demo","project_code":"P-1","credential_name":"cred","credential_kind":"ssh","secret_ref":"env://DEMO_SECRET","target":"127.0.0.1","port":1}}`)
 	rec := httptest.NewRecorder()
 	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/v1/orchestrations/landing.init/runs", body))
-	if rec.Code != http.StatusOK {
+	if rec.Code != http.StatusAccepted {
 		t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
 	}
-	var response struct {
-		Status string `json:"status"`
-		Steps  []struct {
-			ID     string `json:"id"`
-			Status string `json:"status"`
-		} `json:"steps"`
+	var accepted runtime.Execution
+	if err := json.Unmarshal(rec.Body.Bytes(), &accepted); err != nil {
+		t.Fatalf("decode accepted: %v", err)
 	}
-	if err := json.Unmarshal(rec.Body.Bytes(), &response); err != nil {
-		t.Fatalf("decode: %v", err)
-	}
-	if response.Status != "success" || len(response.Steps) != 4 {
-		t.Fatalf("response = %+v", response)
+	response := waitTerminalExecution(t, engine, accepted.ID)
+	if response.Status != runtime.StatusSuccess || len(response.Stages) != 4 {
+		t.Fatalf("execution = %+v", response)
 	}
 	projects, err := memory.ListAssets(ctx, "project")
 	if err != nil || len(projects) != 1 || projects[0].Name != "Demo" {
@@ -114,8 +123,15 @@ func TestRunProjectLegacyCapabilityActionKeepsProjectAttribution(t *testing.T) {
 	handler := NewRouter(engine, reg, t.TempDir(), AuthConfig{Bypass: true}, WithStorage(memory))
 	rec := httptest.NewRecorder()
 	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/v1/orchestrations/k8s.certreplace/runs", bytes.NewBufferString(`{"project_id":"project-1","confirm":true,"input":{"namespace":"default"}}`)))
-	if rec.Code != http.StatusOK || !bytes.Contains(rec.Body.Bytes(), []byte(`"status":"success"`)) {
+	if rec.Code != http.StatusAccepted {
 		t.Fatalf("run project action: %d %s", rec.Code, rec.Body.String())
+	}
+	var accepted runtime.Execution
+	if err := json.Unmarshal(rec.Body.Bytes(), &accepted); err != nil {
+		t.Fatal(err)
+	}
+	if root := waitTerminalExecution(t, engine, accepted.ID); root.Status != runtime.StatusSuccess {
+		t.Fatalf("root status = %+v", root)
 	}
 	found := false
 	for _, execution := range engine.All() {
@@ -147,23 +163,21 @@ func TestRealCertReplaceWorkflowRunsWithProjectContext(t *testing.T) {
 	body := bytes.NewBufferString(`{"project_id":"project-1","confirm":true,"input":{"namespace":"kube-system","name":"api-cert","new_secret":"ref://certs/api"}}`)
 	rec := httptest.NewRecorder()
 	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/v1/orchestrations/k8s.certreplace/runs", body))
-	if rec.Code != http.StatusOK {
+	if rec.Code != http.StatusAccepted {
 		t.Fatalf("real certreplace status = %d body=%s", rec.Code, rec.Body.String())
 	}
-	var response struct {
-		Status      string `json:"status"`
-		ExecutionID string `json:"execution_id"`
-		Steps       []struct {
-			ID     string `json:"id"`
-			Status string `json:"status"`
-		} `json:"steps"`
+	var accepted runtime.Execution
+	if err := json.Unmarshal(rec.Body.Bytes(), &accepted); err != nil {
+		t.Fatalf("decode accepted: %v", err)
 	}
-	if err := json.Unmarshal(rec.Body.Bytes(), &response); err != nil {
-		t.Fatalf("decode: %v", err)
+	if accepted.ID == "" || len(accepted.Stages) != 1 {
+		t.Fatalf("unexpected accepted workflow: %+v", accepted)
 	}
-	if response.Status != "success" || response.ExecutionID == "" || len(response.Steps) != 1 || response.Steps[0].ID != "replace" {
-		t.Fatalf("unexpected real workflow response: %+v", response)
+	response := waitTerminalExecution(t, engine, accepted.ID)
+	if response.Status != runtime.StatusSuccess {
+		t.Fatalf("unexpected final workflow: %+v", response)
 	}
+	responseID := response.ID
 	actionRec, actionPayload := apiJSON(t, handler, http.MethodGet, "/api/v1/projects/project-1/actions", "")
 	if actionRec.Code != http.StatusOK {
 		t.Fatalf("project actions: %d %s", actionRec.Code, actionRec.Body.String())
@@ -176,7 +190,7 @@ func TestRealCertReplaceWorkflowRunsWithProjectContext(t *testing.T) {
 	if !strings.Contains(projectActions, "k8s.certreplace") {
 		t.Fatalf("applicable project action missing: %v", actionPayload["project_ids"])
 	}
-	root, ok := engine.GetExecution(context.Background(), response.ExecutionID)
+	root, ok := engine.GetExecution(context.Background(), responseID)
 	if !ok || root.ProjectID != testProjectID || root.Type != "orchestration" {
 		t.Fatalf("root execution missing project attribution: %+v", root)
 	}

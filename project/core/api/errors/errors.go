@@ -29,6 +29,7 @@ const (
 	DiscoveryInvalid     Code = "discovery.invalid"
 	TraceNotFound        Code = "trace.not_found"
 	TraceDisabled        Code = "trace.disabled"
+	AccessNotFound       Code = "access.not_found"
 	StreamUnsupported    Code = "api.stream_unsupported"
 	Internal             Code = "api.internal"
 )
@@ -54,6 +55,7 @@ var status = map[Code]int{
 	DiscoveryInvalid:     http.StatusBadRequest,
 	TraceNotFound:        http.StatusNotFound,
 	TraceDisabled:        http.StatusNotFound,
+	AccessNotFound:       http.StatusNotFound,
 	StreamUnsupported:    http.StatusInternalServerError,
 	Internal:             http.StatusInternalServerError,
 }

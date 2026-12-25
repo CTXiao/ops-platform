@@ -121,15 +121,34 @@ func (s *Server) landingSnapshot(ctx context.Context, projectID string, now time
 		return nil, err
 	}
 	readiness := LandingReadiness{}
-	for _, asset := range assets {
-		switch asset.ObjectType {
-		case "credential":
-			readiness.Credentials++
-		case "target":
-			readiness.Targets++
+	if s.Access != nil {
+		credentials, accessErr := s.Access.ListCredentials(ctx, projectID, s.credentialTypes())
+		if accessErr != nil {
+			return nil, accessErr
 		}
+		ranges, accessErr := s.Access.ListRanges(ctx, projectID)
+		if accessErr != nil {
+			return nil, accessErr
+		}
+		readiness.Credentials, readiness.Targets = len(credentials), len(ranges)
+		for _, credential := range credentials {
+			if len(credential.RangeIDs) > 0 {
+				readiness.Configured = true
+				break
+			}
+		}
+		readiness.Configured = readiness.Configured && readiness.Credentials > 0 && readiness.Targets > 0
+	} else {
+		for _, asset := range assets {
+			switch asset.ObjectType {
+			case "credential":
+				readiness.Credentials++
+			case "target":
+				readiness.Targets++
+			}
+		}
+		readiness.Configured = readiness.Credentials > 0 && readiness.Targets > 0
 	}
-	readiness.Configured = readiness.Credentials > 0 && readiness.Targets > 0
 	counts := LandingCounts{Evidence: len(evidence)}
 	decls := s.matchDeclarations()
 	signalByType := map[string][]string{}
@@ -377,7 +396,6 @@ func (s *Server) listEvidence(w http.ResponseWriter, r *http.Request) {
 
 type createEvidenceRequest struct {
 	Address    string         `json:"address"`
-	Source     string         `json:"source"`
 	Signals    []string       `json:"signals"`
 	Facts      map[string]any `json:"facts"`
 	ObservedAt string         `json:"observed_at"`
@@ -408,10 +426,8 @@ func (s *Server) createEvidence(w http.ResponseWriter, r *http.Request) {
 		}
 		observed = parsed.UTC()
 	}
-	source := strings.TrimSpace(request.Source)
-	if source == "" {
-		source = "seed"
-	}
+	// Evidence source is bound by the backend to the owning module; clients cannot invent it.
+	source := s.sourceForModule("system", "system.access.manual_input", "").ID
 	evidence := landingapi.Evidence{ID: newActivityID("ev"), ProjectID: projectID, Address: address, Source: source, Signals: landingapi.NormalizeSignals(request.Signals), Facts: request.Facts, ObservedAt: observed, CreatedAt: now}
 	if evidence.Signals == nil {
 		evidence.Signals = []string{}

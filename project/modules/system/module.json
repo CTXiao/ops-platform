@@ -517,5 +517,31 @@
   "entries": {
     "docs": "docs/index.md"
   },
+  "extension": {
+    "access": {
+      "credential_types": [
+        {
+          "id": "network_device",
+          "title": "网络设备",
+          "description": "网络设备采集使用的目标侧账密",
+          "fields": [
+            { "name": "username", "label": "用户名", "required": true },
+            { "name": "password", "label": "密码", "secret": true, "required": true },
+            { "name": "protocol", "label": "协议（可选）" }
+          ]
+        },
+        {
+          "id": "web",
+          "title": "Web 页面",
+          "description": "目标系统 Web 管理页面采集使用的登录账密",
+          "fields": [
+            { "name": "username", "label": "用户名", "required": true },
+            { "name": "password", "label": "密码", "secret": true, "required": true },
+            { "name": "login_url", "label": "登录地址（可选）" }
+          ]
+        }
+      ]
+    }
+  },
   "children": []
 }

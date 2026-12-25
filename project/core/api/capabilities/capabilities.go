@@ -27,6 +27,39 @@ type Request struct {
 	MaxAttempts int `json:"max_attempts"`
 	// Progress is supplied by the runtime; handlers report stages, never nil-check it.
 	Progress ProgressFunc `json:"-"`
+	// Secrets is a write-only channel for target-side credentials discovered during collection.
+	Secrets SecretSink `json:"-"`
+	// Credentials resolves a project-bound target credential only at the execution boundary.
+	Credentials CredentialResolver `json:"-"`
+}
+
+// CredentialMaterial is decrypted target credential material for one capability call.
+type CredentialMaterial struct {
+	ID           string            `json:"id"`
+	TypeID       string            `json:"type_id"`
+	Fields       map[string]string `json:"fields"`
+	SecretFields []string          `json:"-"`
+}
+
+// CredentialResolver resolves a credential id inside the runtime-bound project.
+type CredentialResolver interface {
+	Resolve(ctx context.Context, credentialID string) (CredentialMaterial, error)
+}
+
+// DiscoveredCredential is the payload a capability may publish through SecretSink.
+type DiscoveredCredential struct {
+	Name      string            `json:"name"`
+	TypeID    string            `json:"type_id"`
+	Fields    map[string]string `json:"fields"`
+	RangeIDs  []string          `json:"range_ids"`
+	Reusable  bool              `json:"reusable"`
+	Validated bool              `json:"validated"`
+	ExpiresAt *time.Time        `json:"expires_at,omitempty"`
+}
+
+// SecretSink is the only capability-facing credential write boundary.
+type SecretSink interface {
+	RecordDiscovered(ctx context.Context, value DiscoveredCredential) (string, error)
 }
 
 // Report sends progress when a callback is wired; safe to call with nil.

@@ -1,14 +1,12 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from "vue";
-import type { OrchestrationInfo } from "../types";
-import { runOrchestration } from "../lib/api";
-import type { OrchestrationRunResult } from "../lib/api";
-import { project } from "../lib/store";
+import { computed, onUnmounted, reactive, ref } from "vue";
+import type { Execution, OrchestrationInfo } from "../types";
+import { cancelProjectExecution, project, runProjectOrchestration, watchExecution } from "../lib/store";
+import TaskProgress from "./TaskProgress.vue";
 import UiButton from "../ui/UiButton.vue";
-import UiStatus from "../ui/UiStatus.vue";
 
 const props = defineProps<{ orchestration: OrchestrationInfo; embedded?: boolean; projectId?: string; projectName?: string }>();
-const emit = defineEmits<{ (event: "close"): void; (event: "finished", result: OrchestrationRunResult): void }>();
+const emit = defineEmits<{ (event: "close"): void; (event: "finished", result: Execution): void }>();
 const activeProjectId = computed(() => props.projectId || project.value?.id || "");
 const activeProjectName = computed(() => props.projectName || project.value?.name || "当前项目");
 
@@ -20,13 +18,15 @@ for (const input of props.orchestration.inputs) {
 }
 const confirm = ref(false);
 const running = ref(false);
+const cancelling = ref(false);
 const error = ref("");
-const result = ref<OrchestrationRunResult | null>(null);
+const result = ref<Execution | null>(null);
+let subscription: { close: () => void } | undefined;
+let finishedId = "";
 
 function setBoolean(name: string, event: Event): void {
   checks[name] = (event.target as HTMLInputElement).checked;
 }
-
 function buildInput(): Record<string, unknown> {
   const input: Record<string, unknown> = {};
   for (const field of props.orchestration.inputs) {
@@ -42,26 +42,48 @@ function buildInput(): Record<string, unknown> {
   }
   return input;
 }
-
+function terminal(status: string): boolean {
+  return ["success", "failed", "timeout", "skipped", "partial", "cancelled"].includes(status);
+}
+function closeSubscription(): void {
+  subscription?.close();
+  subscription = undefined;
+}
+function accept(snapshot: Execution): void {
+  if (!result.value || snapshot.id !== result.value.id) return;
+  result.value = snapshot;
+  if (terminal(snapshot.status)) {
+    running.value = false;
+    if (finishedId !== snapshot.id) { finishedId = snapshot.id; emit("finished", snapshot); }
+  }
+}
 async function run(): Promise<void> {
   error.value = "";
   result.value = null;
+  finishedId = "";
+  closeSubscription();
+  let input: Record<string, unknown>;
+  try { input = buildInput(); } catch (reason) { error.value = String(reason); return; }
   running.value = true;
   try {
-    result.value = await runOrchestration(props.orchestration.id, buildInput(), confirm.value, activeProjectId.value);
-    emit("finished", result.value);
+    const started = await runProjectOrchestration(props.orchestration.id, input, confirm.value, activeProjectId.value);
+    result.value = started;
+    if (terminal(started.status)) accept(started);
+    subscription = watchExecution(activeProjectId.value, started.id, accept, (message) => { error.value = message; });
   } catch (reason) {
     error.value = String(reason);
-  } finally {
     running.value = false;
   }
 }
-
-function stepStatus(value: string): "success" | "failed" | "pending" {
-  if (value === "success") return "success";
-  if (value === "failed") return "failed";
-  return "pending";
+async function cancelRun(): Promise<void> {
+  if (!result.value) return;
+  error.value = "";
+  cancelling.value = true;
+  try { await cancelProjectExecution(activeProjectId.value, result.value.id); }
+  catch (reason) { error.value = String(reason); }
+  finally { cancelling.value = false; }
 }
+onUnmounted(closeSubscription);
 </script>
 
 <template>
@@ -73,7 +95,7 @@ function stepStatus(value: string): "success" | "failed" | "pending" {
       </div>
       <UiButton v-if="!props.embedded" size="sm" @click="emit('close')">返回节点</UiButton>
     </header>
-    <p class="ui-hint">按声明的固定 DAG 执行；确认节点需要人工确认。实际执行归属当前项目并记录 project_id。</p>
+    <p class="ui-hint">提交后立即返回一个根执行；独立 DAG 分支与多个运行可并发。确认节点必须在本次提交中明确确认；执行归属当前项目。</p>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <form class="function-form run-form" @submit.prevent="run">
       <label v-for="field in orchestration.inputs" :key="field.name" class="function-field" :class="{ wide: field.type === 'object' || field.type === 'array' }">
@@ -89,21 +111,10 @@ function stepStatus(value: string): "success" | "failed" | "pending" {
       </label>
       <label class="inline-check wide"><input v-model="confirm" type="checkbox" /> 已人工确认（遇到 confirm 节点时）</label>
       <div class="action-row wide">
-        <UiButton variant="primary" type="submit" :disabled="running">{{ running ? "运行中…" : props.embedded ? "运行项目作业" : "运行整条编排" }}</UiButton>
+        <UiButton variant="primary" type="submit" :disabled="running">{{ running ? "执行中…" : props.embedded ? "运行项目作业" : "运行整条编排" }}</UiButton>
+        <UiButton v-if="result && !terminal(result.status)" variant="danger" :disabled="cancelling" @click="cancelRun">{{ cancelling ? "取消中…" : "取消运行" }}</UiButton>
       </div>
     </form>
-    <div v-if="result" class="function-result">
-      <p><UiStatus :status="result.status === 'success' ? 'success' : 'failed'" /> <code>{{ result.id }}</code></p>
-      <ul class="compact-list run-steps">
-        <li v-for="step in result.steps" :key="step.id">
-          <span>{{ step.title || step.id }}</span>
-          <UiStatus :status="stepStatus(step.status)" />
-        </li>
-      </ul>
-      <p v-if="result.error" class="error-line">{{ result.error }}</p>
-      <ul v-if="result.steps.some((step) => step.error)" class="run-step-errors">
-        <li v-for="step in result.steps.filter((item) => item.error)" :key="step.id"><code>{{ step.id }}</code> · {{ step.error }}</li>
-      </ul>
-    </div>
+    <TaskProgress v-if="result" :execution="result" />
   </section>
 </template>

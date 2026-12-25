@@ -65,6 +65,7 @@ func (s *SQLiteStore) Migrate(ctx context.Context, schemaPath string) error {
 		{"artifact", "name"},
 		{"asset", "project_id"},
 		{"execution_node", "project_id"},
+		{"access_credential", "material_revision"},
 	} {
 		exists, existsErr := s.tableExists(ctx, item.table)
 		if existsErr != nil {

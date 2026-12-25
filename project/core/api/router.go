@@ -7,8 +7,10 @@ import (
 	"net"
 	"net/http"
 	"strings"
+	"sync"
 	"time"
 
+	accessapi "ops-platform/platform/core/api/access"
 	apierrors "ops-platform/platform/core/api/errors"
 	"ops-platform/platform/core/api/landing"
 	"ops-platform/platform/core/api/storage"
@@ -24,12 +26,20 @@ type Server struct {
 	Artifacts      ArtifactReader
 	Executions     ExecutionReader
 	Landing        landing.Repository
+	Access         *accessapi.Service
 	WebDir         string
 	Logger         *logging.Logger
 	Logs           LogReader
 	Version        string
 	EnabledModules map[string]bool
 	UIFragments    []UIFragment
+	runSlots       chan struct{}
+	targetLocks    sync.Map
+}
+
+// WithAccess enables project-scoped target-side access configuration.
+func WithAccess(service *accessapi.Service) Option {
+	return func(s *Server) { s.Access = service }
 }
 
 // WithStorage enables the read-only object endpoints.
@@ -66,7 +76,7 @@ func WithLogging(logger *logging.Logger, logs LogReader) Option {
 }
 
 func NewRouter(engine *runtime.Engine, registry *registry.Registry, webDir string, auth AuthConfig, options ...Option) http.Handler {
-	server := &Server{Engine: engine, Registry: registry, WebDir: webDir}
+	server := &Server{Engine: engine, Registry: registry, WebDir: webDir, runSlots: make(chan struct{}, 8)}
 	for _, option := range options {
 		option(server)
 	}
@@ -81,6 +91,15 @@ func NewRouter(engine *runtime.Engine, registry *registry.Registry, webDir strin
 	mux.HandleFunc("GET /api/v1/projects/{id}/candidates", server.listCandidates)
 	mux.HandleFunc("GET /api/v1/projects/{id}/actions", server.projectActions)
 	mux.HandleFunc("POST /api/v1/projects/{id}/refreshes", server.refreshLanding)
+	mux.HandleFunc("GET /api/v1/access/catalog", server.accessCatalogHandler)
+	mux.HandleFunc("GET /api/v1/projects/{id}/access", server.getAccessConfig)
+	mux.HandleFunc("PUT /api/v1/projects/{id}/access/ranges", server.replaceAccessRanges)
+	mux.HandleFunc("POST /api/v1/projects/{id}/access/credentials", server.createAccessCredential)
+	mux.HandleFunc("PUT /api/v1/projects/{id}/access/credentials/{credential_id}", server.updateAccessCredential)
+	mux.HandleFunc("DELETE /api/v1/projects/{id}/access/credentials/{credential_id}", server.deleteAccessCredential)
+	mux.HandleFunc("GET /api/v1/projects/{id}/onboarding/plan", server.getOnboardingPlan)
+	mux.HandleFunc("POST /api/v1/projects/{id}/onboarding/runs", server.startOnboardingRun)
+	mux.HandleFunc("POST /api/v1/projects/{id}/onboarding/runs/{run_id}/retry", server.retryOnboardingRun)
 	mux.HandleFunc("PATCH /api/v1/candidates/{id}", server.updateCandidate)
 	mux.HandleFunc("GET /api/v1/capabilities", server.capabilities)
 	mux.HandleFunc("GET /api/v1/modules", server.modules)
@@ -103,6 +122,7 @@ func NewRouter(engine *runtime.Engine, registry *registry.Registry, webDir strin
 	mux.HandleFunc("GET /api/v1/executions", server.listExecutions)
 	mux.HandleFunc("POST /api/v1/discoveries", server.createDiscovery)
 	mux.HandleFunc("GET /api/v1/executions/{id}", server.getExecution)
+	mux.HandleFunc("POST /api/v1/executions/{id}/cancel", server.cancelExecution)
 	mux.HandleFunc("GET /api/v1/executions/{id}/events", server.executionEvents)
 	mux.HandleFunc("GET /api/v1/traces/{id}", server.getTrace)
 	mux.Handle("/", http.FileServer(http.Dir(webDir)))
@@ -203,7 +223,17 @@ func (s *Server) createExecution(w http.ResponseWriter, r *http.Request) {
 		timeout := time.Duration(request.TimeoutMS) * time.Millisecond
 		// Run asynchronously: the POST returns the execution id immediately.
 		inputPayload := withProjectInput(request.Input, projectID)
+		sideEffect := s.capabilitySideEffect(capabilityID)
 		go func() {
+			release, slotErr := s.acquireRunSlot(context.Background())
+			if slotErr != nil {
+				return
+			}
+			defer release()
+			if sideEffect == "write" {
+				unlock := s.lockTarget(projectID, inputTarget(inputPayload, request.TargetObject))
+				defer unlock()
+			}
 			_ = s.Engine.RunAction(context.Background(), runtime.ActionRequest{
 				ExecutionID:  created.ID,
 				TraceID:      traceID,
@@ -220,6 +250,15 @@ func (s *Server) createExecution(w http.ResponseWriter, r *http.Request) {
 		}()
 	}
 	writeJSON(w, http.StatusCreated, created)
+}
+
+func (s *Server) capabilitySideEffect(capabilityID string) string {
+	for _, function := range s.Registry.Functions {
+		if function.Handler.Type == "capability" && function.Handler.ID == capabilityID {
+			return function.SideEffect
+		}
+	}
+	return ""
 }
 
 func (s *Server) getExecution(w http.ResponseWriter, r *http.Request) {

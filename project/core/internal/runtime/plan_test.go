@@ -2,6 +2,7 @@ package runtime
 
 import (
 	"context"
+	"strings"
 	"testing"
 )
 
@@ -17,7 +18,7 @@ func TestCreateExecutionPlanOrdersStages(t *testing.T) {
 	if len(created.Stages) != 2 {
 		t.Fatalf("stages = %d", len(created.Stages))
 	}
-	if created.Stages[0].ID != "stage-1" || created.Stages[1].ID != "stage-2" {
+	if !strings.HasSuffix(created.Stages[0].ID, ":stage-1") || !strings.HasSuffix(created.Stages[1].ID, ":stage-2") {
 		t.Fatalf("stage order = %s, %s", created.Stages[0].ID, created.Stages[1].ID)
 	}
 	if created.Stages[0].Tasks[0].CapabilityID != "os.inventory" || created.Stages[1].Tasks[0].CapabilityID != "facility.bind" {

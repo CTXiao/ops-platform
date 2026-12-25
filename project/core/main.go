@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"ops-platform/platform/core/api"
+	accessapi "ops-platform/platform/core/api/access"
 	capapi "ops-platform/platform/core/api/capabilities"
 	landingapi "ops-platform/platform/core/api/landing"
 	"ops-platform/platform/core/api/storage"
@@ -25,6 +26,7 @@ import (
 	"ops-platform/platform/core/internal/logging"
 	"ops-platform/platform/core/internal/registry"
 	"ops-platform/platform/core/internal/runtime"
+	"ops-platform/platform/core/internal/secretbox"
 	"ops-platform/platform/core/internal/store"
 )
 
@@ -173,9 +175,23 @@ func main() {
 		case "handover":
 			runHandover(os.Args[2:])
 			return
+		case "access-init":
+			runAccessInit(os.Args[2:])
+			return
 		}
 	}
 	runServe(os.Args[1:])
+}
+
+// runAccessInit explicitly creates the independent target-credential master key.
+func runAccessInit(args []string) {
+	flags := flag.NewFlagSet("access-init", flag.ExitOnError)
+	keyPath := flags.String("key", "conf/access-master.key", "path for the independent 0600 master key")
+	_ = flags.Parse(args)
+	if err := secretbox.CreateKeyFile(*keyPath); err != nil {
+		log.Fatalf("access-init: %v", err)
+	}
+	log.Printf("access master key created at %s; back it up separately and never commit it", *keyPath)
 }
 
 // runMaintain prunes old artifacts whose executions finished successfully.
@@ -309,11 +325,13 @@ func runServe(args []string) {
 		engine      *runtime.Engine
 		sink        store.AuditSink
 		objectStore storage.Store
+		accessRepo  accessapi.Repository
 	)
 	if *dbPath == "" {
 		memory := store.NewMemoryStore()
 		sink = memory
 		objectStore = memory
+		accessRepo = memory
 		engine = runtime.NewEngine(memory)
 	} else {
 		sqlStore, storeErr := store.NewSQLite(*dbPath)
@@ -331,8 +349,18 @@ func runServe(args []string) {
 		}
 		sink = sqlStore
 		objectStore = sqlStore
+		accessRepo = sqlStore
 		engine = runtime.NewEngine(sqlStore)
 	}
+	keyPath := strings.TrimSpace(os.Getenv("OPS_ACCESS_KEY_FILE"))
+	if keyPath == "" {
+		keyPath = "conf/access-master.key"
+	}
+	box, boxErr := secretbox.Load(keyPath, os.Getenv)
+	if boxErr != nil {
+		log.Fatalf("load access master key: %v", boxErr)
+	}
+	accessService := accessapi.NewService(accessRepo, box)
 
 	caps := capabilities.New()
 	enabledModules := make(map[string]bool, len(tree.Nodes))
@@ -382,6 +410,8 @@ func runServe(args []string) {
 	logger.Log(context.Background(), logging.Envelope{Kind: logging.KindSystem, Module: "core", Message: "platform starting"})
 
 	engine.SetHandlers(caps)
+	engine.SetSecretRecorder(api.NewAccessSecretRecorder(accessService, tree))
+	engine.SetCredentialResolver(api.NewAccessCredentialResolver(accessService, tree))
 	engine.SetAudit(runtimeAudit{sink: sink})
 	engine.SetLogger(logger)
 
@@ -398,7 +428,7 @@ func runServe(args []string) {
 
 	server := &http.Server{
 		Addr:              *addr,
-		Handler:           api.NewRouter(engine, tree, *webDir, auth, api.WithStorage(objectStore), api.WithLanding(sink.(landingapi.Repository)), api.WithArtifacts(artifactReader), api.WithExecutions(executionReader), api.WithLogging(logger, logStoreOf(sink)), api.WithVersion(platformVersion(*treeRoot)), api.WithEnabledModules(enabledModules), api.WithUIFragments(apiFragments(plan))),
+		Handler:           api.NewRouter(engine, tree, *webDir, auth, api.WithStorage(objectStore), api.WithLanding(sink.(landingapi.Repository)), api.WithAccess(accessService), api.WithArtifacts(artifactReader), api.WithExecutions(executionReader), api.WithLogging(logger, logStoreOf(sink)), api.WithVersion(platformVersion(*treeRoot)), api.WithEnabledModules(enabledModules), api.WithUIFragments(apiFragments(plan))),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

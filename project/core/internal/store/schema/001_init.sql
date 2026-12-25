@@ -206,3 +206,47 @@ CREATE TABLE IF NOT EXISTS landing_candidate (
   UNIQUE (project_id, address)
 );
 CREATE INDEX IF NOT EXISTS idx_landing_candidate_project ON landing_candidate(project_id, status);
+
+-- Project-scoped target-side access configuration. Secret values live only as
+-- AES-GCM ciphertext; source_json is always issued by the backend registry.
+CREATE TABLE IF NOT EXISTS access_range (
+  id TEXT PRIMARY KEY,
+  project_id TEXT NOT NULL,
+  category TEXT NOT NULL CHECK (category IN ('ipmi','network_device','physical_os','virtual_os')),
+  cidr TEXT NOT NULL,
+  prefix_len INTEGER NOT NULL,
+  address_count INTEGER NOT NULL,
+  source_json TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  UNIQUE (project_id, category, cidr)
+);
+CREATE INDEX IF NOT EXISTS idx_access_range_project ON access_range(project_id, category, cidr);
+
+CREATE TABLE IF NOT EXISTS access_credential (
+  id TEXT PRIMARY KEY,
+  project_id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  type_id TEXT NOT NULL,
+  public_fields_json TEXT NOT NULL,
+  ciphertext BLOB NOT NULL,
+  range_ids_json TEXT NOT NULL,
+  source_json TEXT NOT NULL,
+  origin TEXT NOT NULL,
+  reusable INTEGER NOT NULL DEFAULT 1,
+  validated INTEGER NOT NULL DEFAULT 1,
+  material_revision INTEGER NOT NULL DEFAULT 1,
+  expires_at TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  UNIQUE (project_id, name)
+);
+CREATE INDEX IF NOT EXISTS idx_access_credential_project ON access_credential(project_id, name);
+
+CREATE TABLE IF NOT EXISTS onboarding_plan (
+  run_id TEXT PRIMARY KEY,
+  project_id TEXT NOT NULL,
+  plan_json TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_onboarding_plan_project ON onboarding_plan(project_id, created_at);

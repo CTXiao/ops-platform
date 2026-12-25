@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"sync"
 
+	accessapi "ops-platform/platform/core/api/access"
 	"ops-platform/platform/core/api/landing"
 	"ops-platform/platform/core/api/storage"
 	"ops-platform/platform/core/internal/logging"
@@ -22,26 +23,32 @@ type Store interface {
 }
 
 type MemoryStore struct {
-	mu           sync.RWMutex
-	executions   map[string]*runtime.Execution
-	events       []runtime.Event
-	artifacts    []Artifact
-	audits       []AuditEntry
-	logs         []logging.Envelope
-	objectTypes  map[string]storage.ObjectType
-	assets       map[string]storage.Asset
-	associations map[string]storage.Association
-	evidence     []landing.Evidence
-	candidates   map[string]landing.Candidate
+	mu              sync.RWMutex
+	executions      map[string]*runtime.Execution
+	events          []runtime.Event
+	artifacts       []Artifact
+	audits          []AuditEntry
+	logs            []logging.Envelope
+	objectTypes     map[string]storage.ObjectType
+	assets          map[string]storage.Asset
+	associations    map[string]storage.Association
+	evidence        []landing.Evidence
+	candidates      map[string]landing.Candidate
+	credentials     map[string]accessapi.Credential
+	ranges          map[string]accessapi.Range
+	onboardingPlans map[string]storedPlan
 }
 
 func NewMemoryStore() *MemoryStore {
 	return &MemoryStore{
-		executions:   make(map[string]*runtime.Execution),
-		objectTypes:  make(map[string]storage.ObjectType),
-		assets:       make(map[string]storage.Asset),
-		associations: make(map[string]storage.Association),
-		candidates:   make(map[string]landing.Candidate),
+		executions:      make(map[string]*runtime.Execution),
+		objectTypes:     make(map[string]storage.ObjectType),
+		assets:          make(map[string]storage.Asset),
+		associations:    make(map[string]storage.Association),
+		candidates:      make(map[string]landing.Candidate),
+		credentials:     make(map[string]accessapi.Credential),
+		ranges:          make(map[string]accessapi.Range),
+		onboardingPlans: make(map[string]storedPlan),
 	}
 }
 

@@ -24,5 +24,21 @@
   },
   "children": [
     "service.mysql"
-  ]
+  ],
+  "extension": {
+    "access": {
+      "credential_types": [
+        {
+          "id": "service",
+          "title": "服务",
+          "description": "数据库与基础服务采集使用的目标侧账密",
+          "fields": [
+            { "name": "username", "label": "用户名", "required": true },
+            { "name": "password", "label": "密码", "secret": true, "required": true },
+            { "name": "purpose", "label": "用途（可选）" }
+          ]
+        }
+      ]
+    }
+  }
 }

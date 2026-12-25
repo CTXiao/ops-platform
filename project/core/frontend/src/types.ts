@@ -350,6 +350,114 @@ export interface ProjectSummary {
   updated_at: string;
 }
 
+export interface CredentialFieldDecl {
+  name: string;
+  label: string;
+  secret?: boolean;
+  required?: boolean;
+}
+
+export interface CredentialTypeDecl {
+  id: string;
+  title: string;
+  description?: string;
+  module_id: string;
+  module_path: string[];
+  version: string;
+  fields: CredentialFieldDecl[];
+}
+
+export interface AccessRangeType {
+  id: string;
+  title: string;
+}
+
+export interface SourceRef {
+  id: string;
+  title: string;
+  module_id: string;
+  module_path: string[];
+  capability_id?: string;
+  function_id?: string;
+  version: string;
+}
+
+export interface AccessRange {
+  id: string;
+  project_id: string;
+  category: string;
+  cidr: string;
+  prefix_len: number;
+  address_count: number;
+  source: SourceRef;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AccessCredential {
+  id: string;
+  project_id: string;
+  name: string;
+  type_id: string;
+  public_fields: Record<string, string>;
+  secret_fields: string[];
+  has_secret: boolean;
+  range_ids: string[];
+  source: SourceRef;
+  origin: "manual" | "discovered";
+  reusable: boolean;
+  validated: boolean;
+  material_revision: number;
+  expires_at?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CollectorDecl {
+  id: string;
+  title: string;
+  function_id: string;
+  range_types: string[];
+  credential_types: string[];
+  automatic: boolean;
+  exclusive?: boolean;
+  confirm?: boolean;
+  source: SourceRef;
+}
+
+export interface AccessConfig {
+  range_types: AccessRangeType[];
+  credential_types: CredentialTypeDecl[];
+  sources: SourceRef[];
+  collectors: CollectorDecl[];
+  credentials: AccessCredential[];
+  ranges: AccessRange[];
+}
+
+export interface OnboardingTask {
+  key: string;
+  collector_id: string;
+  collector_title: string;
+  function_id: string;
+  capability_id: string;
+  module_id: string;
+  range_id: string;
+  range_category: string;
+  target: string;
+  credential_id: string;
+  credential_name: string;
+  credential_type_id: string;
+  lock_target: boolean;
+  requires_confirmation: boolean;
+}
+
+export interface OnboardingPlan {
+  project_id: string;
+  generated_at: string;
+  tasks: OnboardingTask[];
+  warnings: string[];
+}
+
 export interface LandingEvidence {
   id: string;
   project_id: string;

@@ -1,5 +1,7 @@
 import { computed, reactive } from "vue";
 import type {
+  AccessConfig,
+  AccessCredential,
   Asset,
   Execution,
   ExecutionStatus,
@@ -10,6 +12,7 @@ import type {
   ModuleInfo,
   ObjectDetail,
   ObjectTypeRef,
+  OnboardingPlan,
   OrchestrationInfo,
   ProjectSummary,
   RelationRef,
@@ -18,7 +21,10 @@ import type {
   WorkflowInfo
 } from "../types";
 import {
+  cancelExecution,
   fetchCandidates,
+  fetchAccessConfig,
+  fetchExecution,
   fetchEvidence,
   fetchExecutions,
   fetchFragments,
@@ -28,12 +34,24 @@ import {
   fetchObject,
   fetchObjectTypes,
   fetchObjects,
+  fetchOnboardingPlan,
   fetchOrchestrations,
   fetchProjectActions,
   fetchProjects,
   fetchRelations,
   fetchTimeline,
   fetchWorkflows
+} from "./api";
+import type { AccessCredentialInput } from "./api";
+import {
+  createAccessCredential,
+  deleteAccessCredential,
+  retryOnboardingRun,
+  runOrchestration,
+  saveAccessRanges,
+  startOnboardingRun,
+  subscribeExecution,
+  updateAccessCredential
 } from "./api";
 
 export type ViewKey = "command" | "platform" | "objects" | "actions" | "patrol" | "access" | "executions";
@@ -63,6 +81,8 @@ export const state = reactive({
   evidence: [] as LandingEvidence[],
   candidates: [] as LandingCandidate[],
   commandExecutions: [] as Execution[],
+  accessConfig: null as AccessConfig | null,
+  onboardingPlan: null as OnboardingPlan | null,
   onboardingActionIds: [] as string[],
   projectActionIds: [] as string[],
   objects: [] as Asset[],
@@ -200,6 +220,8 @@ async function loadProjects(): Promise<void> {
     state.executions = [];
     state.onboardingActionIds = [];
     state.projectActionIds = [];
+    state.accessConfig = null;
+    state.onboardingPlan = null;
     state.detail = null;
     state.timeline = [];
   }
@@ -214,6 +236,8 @@ export async function loadCommandDetail(): Promise<void> {
     state.commandExecutions = [];
     state.onboardingActionIds = [];
     state.projectActionIds = [];
+    state.accessConfig = null;
+    state.onboardingPlan = null;
     return;
   }
   if (state.landing?.project.id !== id) {
@@ -223,10 +247,12 @@ export async function loadCommandDetail(): Promise<void> {
     state.commandExecutions = [];
     state.onboardingActionIds = [];
     state.projectActionIds = [];
+    state.accessConfig = null;
+    state.onboardingPlan = null;
   }
   try {
-    const [landing, evidence, candidates, executions, projection] = await Promise.all([
-      fetchLanding(id), fetchEvidence(id), fetchCandidates(id), fetchExecutions(id), fetchProjectActions(id)
+    const [landing, evidence, candidates, executions, projection, accessConfig, onboardingPlan] = await Promise.all([
+      fetchLanding(id), fetchEvidence(id), fetchCandidates(id), fetchExecutions(id), fetchProjectActions(id), fetchAccessConfig(id), fetchOnboardingPlan(id)
     ]);
     if (state.commandProjectId !== id) return;
     state.landing = landing;
@@ -235,6 +261,8 @@ export async function loadCommandDetail(): Promise<void> {
     state.commandExecutions = executions;
     state.onboardingActionIds = projection.onboarding_ids;
     state.projectActionIds = projection.project_ids;
+    state.accessConfig = accessConfig;
+    state.onboardingPlan = onboardingPlan;
   } catch (error) {
     state.error = String(error);
   }
@@ -317,6 +345,66 @@ export async function loadAll(): Promise<void> {
   }
 }
 
+
+export function executionTerminal(status: ExecutionStatus): boolean {
+  return ["success", "failed", "timeout", "skipped", "partial", "cancelled"].includes(status);
+}
+
+export async function runProjectOrchestration(id: string, input: Record<string, unknown>, confirm: boolean, projectId: string): Promise<Execution> {
+  return runOrchestration(id, input, confirm, projectId);
+}
+
+export async function persistAccessCredential(projectId: string, credentialId: string, input: AccessCredentialInput): Promise<AccessCredential> {
+  return credentialId ? updateAccessCredential(projectId, credentialId, input) : createAccessCredential(projectId, input);
+}
+
+export async function removeAccessCredential(projectId: string, credentialId: string): Promise<void> {
+  await deleteAccessCredential(projectId, credentialId);
+}
+
+export async function persistAccessRanges(projectId: string, ranges: Array<{ category: string; input: string }>): Promise<void> {
+  await saveAccessRanges(projectId, ranges);
+}
+
+export async function startProjectOnboarding(projectId: string, previousExecutionId = "", confirm = false): Promise<Execution> {
+  return startOnboardingRun(projectId, previousExecutionId, confirm);
+}
+
+export async function retryProjectOnboarding(projectId: string, runId: string, confirm = false): Promise<Execution> {
+  return retryOnboardingRun(projectId, runId, confirm);
+}
+
+export async function cancelProjectExecution(projectId: string, executionId: string): Promise<Execution> {
+  return cancelExecution(projectId, executionId);
+}
+
+export function watchExecution(projectId: string, id: string, onUpdate: (snapshot: Execution) => void, onError?: (message: string) => void): { close: () => void } {
+  let closed = false;
+  let subscription: { close: () => void } | undefined;
+  const stop = (): void => {
+    closed = true;
+    subscription?.close();
+    subscription = undefined;
+  };
+  const refresh = async (): Promise<void> => {
+    try {
+      const snapshot = await fetchExecution(projectId, id);
+      if (closed) return;
+      onUpdate(snapshot);
+      if (executionTerminal(snapshot.status)) stop();
+    } catch (reason) {
+      if (!closed) onError?.(String(reason));
+    }
+  };
+  subscription = subscribeExecution(projectId, id, () => { void refresh(); }, (snapshot) => {
+    if (closed) return;
+    onUpdate(snapshot);
+    if (executionTerminal(snapshot.status)) stop();
+  });
+  void refresh();
+  return { close: stop };
+}
+
 export async function refreshExecutions(): Promise<void> {
   try {
     if (state.selectedProjectId) state.executions = await fetchExecutions(state.selectedProjectId);
@@ -376,6 +464,8 @@ export function closeCommandProject(): void {
   state.evidence = [];
   state.candidates = [];
   state.commandExecutions = [];
+  state.accessConfig = null;
+  state.onboardingPlan = null;
 }
 
 export async function enterWorkspace(id?: string): Promise<void> {

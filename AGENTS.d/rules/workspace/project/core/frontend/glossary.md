@@ -4,6 +4,7 @@ owner: lead
 scope: workspace/project/core/frontend
 enforced_by: review
 updated: 2026-12-25
+confirmed_by: human
 -->
 # 前端术语
 
@@ -56,6 +57,12 @@ updated: 2026-12-25
 | 项目接维 | 接维 / 落地 | `GET /projects/{id}/landing` | 项目仪表盘 |
 | 落地范围 | 实际落地范围 | 由证据与已确认候选形成 | 用户预选清单、平台能力全集 |
 | 观测证据 | 证据 | `evidence` | 凭据、附件 |
+| 目标侧凭据 | 凭据 / 目标侧账密 | `access_credential` | 平台登录账号、明文密码 |
+| 接入配置 | 接入配置 | `access` + `range_types` | 目标种子、采集参数 |
+| 网段/范围 | 范围 | `access_range` / `cidr` | 目标地址、扫描范围 |
+| 接入计划 | 计划预览 | `OnboardingPlan` / `onboarding_plan` | 编排草稿 |
+| 接入运行 | 接入运行 | `onboarding` 根 Execution | 采集步骤、单条动作 |
+| 临时凭据 | 临时凭据 | `reusable=false` + `expires_at` | 可复用账密 |
 | 候选 | 候选 / 待确认 | `candidate.status=candidate` | 已落地对象 |
 | 未匹配 | 未匹配 | `candidate.status=unmatched` | 忽略、自动归为通用资源 |
 | 落地状态 | 待确认 / 已确认 / 过期 / 漂移 / 缺失 | `landed / confirmed / stale / drifted / missing` | 由任意对象或基线数量推断完全落地 |

@@ -68,3 +68,21 @@ func (s *Server) listExecutions(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"items": items, "next_cursor": ""})
 }
+
+func (s *Server) cancelExecution(w http.ResponseWriter, r *http.Request) {
+	projectID, ok := s.validateProjectContext(w, r.Context(), projectIDFromQuery(r))
+	if !ok {
+		return
+	}
+	execution, found := s.Engine.GetExecution(r.Context(), r.PathValue("id"))
+	if !found || execution.ProjectID != projectID {
+		writeError(w, apierrors.ExecutionNotFound, "execution not found")
+		return
+	}
+	updated, err := s.Engine.CancelExecution(r.Context(), execution.ID)
+	if err != nil {
+		writeError(w, apierrors.ExecutionNotFound, err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, updated)
+}

@@ -91,7 +91,21 @@
   "extension": {
     "recipe_capabilities": [
       "os.inventory"
-    ]
+    ],
+    "access": {
+      "credential_types": [
+        {
+          "id": "os",
+          "title": "操作系统",
+          "description": "操作系统采集使用的目标侧账密",
+          "fields": [
+            { "name": "username", "label": "用户名", "required": true },
+            { "name": "password", "label": "密码", "secret": true, "required": true },
+            { "name": "port", "label": "端口（可选）" }
+          ]
+        }
+      ]
+    }
   },
   "relations": [
     {

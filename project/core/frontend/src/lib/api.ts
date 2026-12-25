@@ -1,5 +1,8 @@
 import type {
   ArtifactInfo,
+  AccessConfig,
+  AccessCredential,
+  AccessRange,
   Asset,
   Association,
   Capability,
@@ -13,6 +16,7 @@ import type {
   ObjectDetail,
   ObjectTypeRef,
   OrchestrationInfo,
+  OnboardingPlan,
   ProjectSummary,
   RelationRef,
   TimelineEntry,
@@ -165,18 +169,79 @@ export async function runFunction(functionId: string, input: unknown, targetObje
   });
 }
 
-export interface OrchestrationRunResult {
-  id: string;
-  status: string;
-  steps: Array<{ id: string; title: string; status: string; outputs?: Record<string, unknown>; error?: string }>;
-  error?: string;
-}
-
-export async function runOrchestration(id: string, input: Record<string, unknown>, confirm: boolean, projectId: string): Promise<OrchestrationRunResult> {
-  return request<OrchestrationRunResult>(`/api/v1/orchestrations/${encodeURIComponent(id)}/runs`, {
+export async function runOrchestration(id: string, input: Record<string, unknown>, confirm: boolean, projectId: string): Promise<Execution> {
+  return request<Execution>(`/api/v1/orchestrations/${encodeURIComponent(id)}/runs`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ project_id: scoped(projectId), input, confirm })
+  });
+}
+
+export async function fetchAccessConfig(projectId: string): Promise<AccessConfig> {
+  return request<AccessConfig>(`/api/v1/projects/${encodeURIComponent(scoped(projectId))}/access`);
+}
+
+export async function saveAccessRanges(projectId: string, ranges: Array<{ category: string; input: string }>): Promise<AccessConfig> {
+  return request<AccessConfig>(`/api/v1/projects/${encodeURIComponent(scoped(projectId))}/access/ranges`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ranges })
+  });
+}
+
+export interface AccessCredentialInput {
+  name: string;
+  type_id: string;
+  fields: Record<string, string>;
+  range_ids: string[];
+}
+
+export async function createAccessCredential(projectId: string, input: AccessCredentialInput): Promise<AccessCredential> {
+  const response = await request<{ credential: AccessCredential }>(`/api/v1/projects/${encodeURIComponent(scoped(projectId))}/access/credentials`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input)
+  });
+  return response.credential;
+}
+
+export async function updateAccessCredential(projectId: string, credentialId: string, input: AccessCredentialInput): Promise<AccessCredential> {
+  const response = await request<{ credential: AccessCredential }>(`/api/v1/projects/${encodeURIComponent(scoped(projectId))}/access/credentials/${encodeURIComponent(credentialId)}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input)
+  });
+  return response.credential;
+}
+
+export async function deleteAccessCredential(projectId: string, credentialId: string): Promise<void> {
+  const response = await fetch(`/api/v1/projects/${encodeURIComponent(scoped(projectId))}/access/credentials/${encodeURIComponent(credentialId)}`, { method: "DELETE" });
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(`删除凭据失败：${response.status} ${text}`);
+  }
+}
+
+export async function fetchOnboardingPlan(projectId: string): Promise<OnboardingPlan> {
+  return request<OnboardingPlan>(`/api/v1/projects/${encodeURIComponent(scoped(projectId))}/onboarding/plan`);
+}
+
+export async function startOnboardingRun(projectId: string, previousExecutionId = "", confirm = false): Promise<Execution> {
+  const body: Record<string, unknown> = {};
+  if (previousExecutionId) body.previous_execution_id = previousExecutionId;
+  body.confirm = confirm;
+  return request<Execution>(`/api/v1/projects/${encodeURIComponent(scoped(projectId))}/onboarding/runs`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+}
+
+export async function retryOnboardingRun(projectId: string, runId: string, confirm = false): Promise<Execution> {
+  return request<Execution>(`/api/v1/projects/${encodeURIComponent(scoped(projectId))}/onboarding/runs/${encodeURIComponent(runId)}/retry`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ confirm })
   });
 }
 
@@ -201,6 +266,11 @@ export async function createExecution(projectId: string, type: string, title: st
 export async function fetchExecution(projectId: string, id: string): Promise<Execution> {
   const query = new URLSearchParams({ project_id: scoped(projectId) });
   return request<Execution>(`/api/v1/executions/${encodeURIComponent(id)}?${query.toString()}`);
+}
+
+export async function cancelExecution(projectId: string, id: string): Promise<Execution> {
+  const query = new URLSearchParams({ project_id: scoped(projectId) });
+  return request<Execution>(`/api/v1/executions/${encodeURIComponent(id)}/cancel?${query.toString()}`, { method: "POST" });
 }
 
 export async function fetchExecutions(projectId: string, limit = 50): Promise<Execution[]> {

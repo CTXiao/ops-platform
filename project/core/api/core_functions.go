@@ -105,6 +105,15 @@ func (s *Server) runFunction(w http.ResponseWriter, r *http.Request) {
 	action.Name = function.Handler.ID
 	inputPayload := withProjectInput(request.Input, projectID)
 	go func() {
+		release, slotErr := s.acquireRunSlot(context.Background())
+		if slotErr != nil {
+			return
+		}
+		defer release()
+		if function.SideEffect == "write" {
+			unlock := s.lockTarget(projectID, inputTarget(inputPayload, request.TargetObject))
+			defer unlock()
+		}
 		_ = s.Engine.RunAction(context.Background(), runtime.ActionRequest{
 			ExecutionID: created.ID, ActionID: action.ID,
 			ModuleID:     s.Registry.CapabilityOwner(function.Handler.ID),

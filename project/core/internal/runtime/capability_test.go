@@ -58,6 +58,10 @@ func newRunEngine(t *testing.T, handler capapi.Handler, capabilityID string) (*E
 	return engine, created
 }
 
+func onlyActionID(value *Execution) string {
+	return value.Stages[0].Tasks[0].Actions[0].ID
+}
+
 func TestRunActionSuccessUpdatesFourLayers(t *testing.T) {
 	handler := &fakeHandler{result: capapi.Result{Output: "x", Summary: "done", Artifacts: []string{"artifact-1"}}}
 	engine, created := newRunEngine(t, handler, "server.bmc.inventory")
@@ -70,7 +74,7 @@ func TestRunActionSuccessUpdatesFourLayers(t *testing.T) {
 	defer cancel()
 	err = engine.RunAction(context.Background(), ActionRequest{
 		ExecutionID:  created.ID,
-		ActionID:     "action-1",
+		ActionID:     onlyActionID(created),
 		ModuleID:     "server.bmc",
 		Actor:        "alice",
 		CapabilityID: "server.bmc.inventory",
@@ -128,7 +132,7 @@ func TestRunActionFailureMarksAllLayers(t *testing.T) {
 	handler := &fakeHandler{err: errors.New("ipmitool failed")}
 	engine, created := newRunEngine(t, handler, "server.bmc.inventory")
 	err := engine.RunAction(context.Background(), ActionRequest{
-		ExecutionID: created.ID, ActionID: "action-1", CapabilityID: "server.bmc.inventory",
+		ExecutionID: created.ID, ActionID: onlyActionID(created), CapabilityID: "server.bmc.inventory",
 	})
 	if err == nil {
 		t.Fatal("expected failure")
@@ -145,7 +149,7 @@ func TestRunActionFailureMarksAllLayers(t *testing.T) {
 
 func TestRunActionReportsUnknownCapabilityAndAction(t *testing.T) {
 	engine, created := newRunEngine(t, &fakeHandler{}, "server.bmc.inventory")
-	if err := engine.RunAction(context.Background(), ActionRequest{ExecutionID: created.ID, ActionID: "action-1", CapabilityID: "missing.cap"}); err == nil {
+	if err := engine.RunAction(context.Background(), ActionRequest{ExecutionID: created.ID, ActionID: onlyActionID(created), CapabilityID: "missing.cap"}); err == nil {
 		t.Fatal("unknown capability must fail")
 	}
 	if err := engine.RunAction(context.Background(), ActionRequest{ExecutionID: created.ID, ActionID: "nope", CapabilityID: "server.bmc.inventory"}); err == nil {
@@ -159,7 +163,7 @@ func TestRunActionWithoutRegistryFails(t *testing.T) {
 	if err != nil {
 		t.Fatalf("CreateExecution: %v", err)
 	}
-	if err := engine.RunAction(context.Background(), ActionRequest{ExecutionID: created.ID, ActionID: "action-1", CapabilityID: "x.y"}); err == nil {
+	if err := engine.RunAction(context.Background(), ActionRequest{ExecutionID: created.ID, ActionID: onlyActionID(created), CapabilityID: "x.y"}); err == nil {
 		t.Fatal("missing registry must fail")
 	}
 }
