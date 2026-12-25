@@ -128,7 +128,7 @@ func writeOrchestration(t *testing.T, root, context, name string, mutate func(ma
 		mutate(child)
 	}
 	dir := writeModule(t, root, "orchestrations/"+context+"/children/"+name, child)
-	workflow := fmt.Sprintf("schema_version: \"1.0\"\nid: %s.%s\ntitle: Test\ncategory: change\ncategory_title: 变更操作\ncategory_order: 30\ninputs: []\nsteps:\n  - id: health\n    title: Health\n    function: %s\n    outputs: [ok]\n", context, name, functionID)
+	workflow := fmt.Sprintf("schema_version: \"1.0\"\nid: %s.%s\ntitle: Test\ncategory: change\ncategory_title: 变更操作\ncategory_order: 30\nsubject_types: []\ninputs: []\nsteps:\n  - id: health\n    title: Health\n    function: %s\n    outputs: [ok]\n", context, name, functionID)
 	if err := os.WriteFile(filepath.Join(dir, "workflow.yaml"), []byte(workflow), 0o644); err != nil {
 		t.Fatalf("write workflow: %v", err)
 	}
@@ -385,7 +385,7 @@ func TestScanOrchestrationContextGroup(t *testing.T) {
 		}},
 	}
 	dir := writeModule(t, root, "orchestrations/k8s/children/cert", child)
-	if err := os.WriteFile(filepath.Join(dir, "workflow.yaml"), []byte("schema_version: \"1.0\"\nid: k8s.cert\ntitle: Test\ncategory: change\ncategory_title: 变更操作\ncategory_order: 30\ninputs: []\nsteps:\n  - id: health\n    title: Health\n    function: k8s.cert.health\n    outputs: [ok]\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "workflow.yaml"), []byte("schema_version: \"1.0\"\nid: k8s.cert\ntitle: Test\ncategory: change\ncategory_title: 变更操作\ncategory_order: 30\nsubject_types: []\ninputs: []\nsteps:\n  - id: health\n    title: Health\n    function: k8s.cert.health\n    outputs: [ok]\n"), 0o644); err != nil {
 		t.Fatalf("write workflow: %v", err)
 	}
 

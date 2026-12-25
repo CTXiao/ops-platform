@@ -67,7 +67,7 @@ type FunctionDecl struct {
 	Category      string          `json:"category"`
 	CategoryTitle string          `json:"category_title"`
 	CategoryOrder int             `json:"category_order"`
-	SubjectTypes  []string        `json:"subject_types"`
+	SubjectTypes  *[]string       `json:"subject_types"`
 	Audience      string          `json:"audience"`
 	SideEffect    string          `json:"side_effect"`
 	Mode          string          `json:"mode,omitempty"`

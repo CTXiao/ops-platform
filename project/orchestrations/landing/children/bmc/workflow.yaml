@@ -1,6 +1,7 @@
 schema_version: "1.0"
 id: landing.bmc
 title: "BMC 数据落地"
+description: "从 BMC 采集服务器对象，评估身份特征并确认服务基线。"
 category: landing
 category_title: "数据落地"
 category_order: 20

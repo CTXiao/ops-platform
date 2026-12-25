@@ -80,7 +80,7 @@ func TestScanRejectsBadWorkflowMapping(t *testing.T) {
 			[]map[string]any{{"name": "ok", "type": "boolean"}}),
 	}}
 	dir := writeModule(t, root, "orchestrations/k8s/children/cert", child)
-	workflow := "schema_version: \"1.0\"\nid: k8s.cert\ntitle: T\ncategory: change\ncategory_title: 变更操作\ncategory_order: 30\ninputs:\n  - {name: target, type: string}\nsteps:\n  - id: health\n    title: H\n    function: k8s.cert.health\n    inputs:\n      target: \"${steps.missing.outputs.ok}\"\n"
+	workflow := "schema_version: \"1.0\"\nid: k8s.cert\ntitle: T\ncategory: change\ncategory_title: 变更操作\ncategory_order: 30\nsubject_types: []\ninputs:\n  - {name: target, type: string}\nsteps:\n  - id: health\n    title: H\n    function: k8s.cert.health\n    inputs:\n      target: \"${steps.missing.outputs.ok}\"\n"
 	if err := os.WriteFile(filepath.Join(dir, "workflow.yaml"), []byte(workflow), 0o644); err != nil {
 		t.Fatalf("write workflow: %v", err)
 	}
@@ -97,7 +97,7 @@ func TestScanRejectsDestructiveFunctionWithoutConfirm(t *testing.T) {
 		functionDecl("k8s.cert.wipe", "core", "system.baseline.confirm", "destructive", nil, nil),
 	}}
 	dir := writeModule(t, root, "orchestrations/k8s/children/cert", child)
-	workflow := "schema_version: \"1.0\"\nid: k8s.cert\ntitle: T\ncategory: change\ncategory_title: 变更操作\ncategory_order: 30\ninputs: []\nsteps:\n  - id: wipe\n    title: Wipe\n    function: k8s.cert.wipe\n"
+	workflow := "schema_version: \"1.0\"\nid: k8s.cert\ntitle: T\ncategory: change\ncategory_title: 变更操作\ncategory_order: 30\nsubject_types: []\ninputs: []\nsteps:\n  - id: wipe\n    title: Wipe\n    function: k8s.cert.wipe\n"
 	if err := os.WriteFile(filepath.Join(dir, "workflow.yaml"), []byte(workflow), 0o644); err != nil {
 		t.Fatalf("write workflow: %v", err)
 	}

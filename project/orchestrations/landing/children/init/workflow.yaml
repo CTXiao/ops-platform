@@ -1,6 +1,7 @@
 schema_version: "1.0"
 id: landing.init
 title: "项目初始化"
+description: "创建或更新项目，登记凭据引用与目标种子，并完成连通性预检。"
 category: initialization
 category_title: "初始化"
 category_order: 10

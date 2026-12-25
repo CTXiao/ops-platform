@@ -89,6 +89,11 @@ func validateTaxonomy(plan *Plan) []error {
 			continue
 		}
 		target := filepath.Join(module.dir, filepath.FromSlash(entry))
+		relative, err := filepath.Rel(module.dir, target)
+		if err != nil || relative == ".." || strings.HasPrefix(relative, ".."+string(filepath.Separator)) {
+			// validateOrchestrations reports the escaped entry with the workflow prefix.
+			continue
+		}
 		raw, err := os.ReadFile(target)
 		if err != nil {
 			// validateOrchestrations reports read failures with the workflow prefix.

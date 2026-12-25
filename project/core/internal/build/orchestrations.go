@@ -19,7 +19,7 @@ type workflowDoc struct {
 	Category      string          `yaml:"category"`
 	CategoryTitle string          `yaml:"category_title"`
 	CategoryOrder int             `yaml:"category_order"`
-	SubjectTypes  []string        `yaml:"subject_types"`
+	SubjectTypes  *[]string       `yaml:"subject_types"`
 	Inputs        []workflowInput `yaml:"inputs"`
 	Steps         []workflowStep  `yaml:"steps"`
 }
@@ -81,7 +81,11 @@ func validateOrchestrations(plan *Plan) []error {
 		if strings.TrimSpace(workflow.Title) == "" {
 			errs = append(errs, fmt.Errorf("%s: title is empty", prefix))
 		}
-		errs = append(errs, validateSubjectTypes(prefix+".subject_types", workflow.SubjectTypes, declaredSubjectTypes)...)
+		if workflow.SubjectTypes == nil {
+			errs = append(errs, fmt.Errorf("%s: subject_types is required; use [] when the workflow does not target a specific object type", prefix))
+		} else {
+			errs = append(errs, validateSubjectTypes(prefix+".subject_types", *workflow.SubjectTypes, declaredSubjectTypes)...)
+		}
 		inputNames := map[string]bool{}
 		for _, input := range workflow.Inputs {
 			if strings.TrimSpace(input.Name) == "" {

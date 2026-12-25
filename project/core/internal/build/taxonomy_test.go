@@ -117,7 +117,7 @@ func TestScanRejectsWorkflowCategoryConflictWithFunction(t *testing.T) {
 	root := t.TempDir()
 	writeOrchestration(t, root, "k8s", "cert", nil)
 	path := filepath.Join(root, "orchestrations", "k8s", "children", "cert", "workflow.yaml")
-	raw := "schema_version: \"1.0\"\nid: k8s.cert\ntitle: Test\ncategory: change\ncategory_title: 变更\ncategory_order: 30\ninputs: []\nsteps:\n  - id: health\n    title: Health\n    function: k8s.cert.health\n    outputs: [ok]\n"
+	raw := "schema_version: \"1.0\"\nid: k8s.cert\ntitle: Test\ncategory: change\ncategory_title: 变更\ncategory_order: 30\nsubject_types: []\ninputs: []\nsteps:\n  - id: health\n    title: Health\n    function: k8s.cert.health\n    outputs: [ok]\n"
 	if err := os.WriteFile(path, []byte(raw), 0o644); err != nil {
 		t.Fatalf("write workflow: %v", err)
 	}
@@ -133,4 +133,25 @@ func TestScanRejectsWorkflowUnknownSubjectType(t *testing.T) {
 		t.Fatalf("write workflow: %v", err)
 	}
 	scanError(t, root, "workflow.subject_types: subject type \"missing_type\" is not declared")
+}
+
+func TestScanRejectsMissingFunctionSubjectTypes(t *testing.T) {
+	root := t.TempDir()
+	doc := baseModule("a", TypeService, nil, nil, nil)
+	fn := functionDecl("a.collect", "core", "system.api.list", "write", nil, nil)
+	delete(fn, "subject_types")
+	doc["provides"].(map[string]any)["functions"] = []map[string]any{fn}
+	writeModule(t, root, "modules/a", doc)
+	scanError(t, root, "subject_types is required")
+}
+
+func TestScanRejectsMissingWorkflowSubjectTypes(t *testing.T) {
+	root := t.TempDir()
+	writeOrchestration(t, root, "k8s", "cert", nil)
+	path := filepath.Join(root, "orchestrations", "k8s", "children", "cert", "workflow.yaml")
+	raw := "schema_version: \"1.0\"\nid: k8s.cert\ntitle: Test\ncategory: change\ncategory_title: 变更操作\ncategory_order: 30\ninputs: []\nsteps:\n  - id: health\n    title: Health\n    function: k8s.cert.health\n    outputs: [ok]\n"
+	if err := os.WriteFile(path, []byte(raw), 0o644); err != nil {
+		t.Fatalf("write workflow: %v", err)
+	}
+	scanError(t, root, "workflow: subject_types is required")
 }

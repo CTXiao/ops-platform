@@ -70,7 +70,11 @@ func validateFunctions(plan *Plan) []error {
 			default:
 				errs = append(errs, fmt.Errorf("%s: audience must be tool, reference, or internal", prefix))
 			}
-			errs = append(errs, validateSubjectTypes(prefix+".subject_types", function.SubjectTypes, declaredSubjectTypes)...)
+			if function.SubjectTypes == nil {
+				errs = append(errs, fmt.Errorf("%s: subject_types is required; use [] when the function does not target a specific object type", prefix))
+			} else {
+				errs = append(errs, validateSubjectTypes(prefix+".subject_types", *function.SubjectTypes, declaredSubjectTypes)...)
+			}
 			switch function.Handler.Type {
 			case "capability":
 				if len(plan.Capabilities[function.Handler.ID]) == 0 {
