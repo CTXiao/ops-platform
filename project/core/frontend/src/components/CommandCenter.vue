@@ -33,6 +33,9 @@ const initializationFunction = computed(() => state.functions.find((item) => ite
 const collectionFunction = computed(() => state.functions.find((item) => item.category === "collection") ?? null);
 
 const stageKey = computed(() => {
+  // Readiness depends on the system module's declared object IDs and the
+  // workflow category IDs documented in the frontend design rule. Keep this
+  // mapping in sync with declarations; do not replace it with UI labels.
   if (credentials.value.length === 0 || targets.value.length === 0) return "initialization";
   if (resourceObjects.value.length === 0) return "landing";
   if (baselines.value.length === 0) return "baseline";
@@ -166,8 +169,8 @@ function openRecent(id: string): void {
       </div>
       <div class="command-status">
         <span class="command-state" :data-stage="stageKey">{{ statusLabel }}</span>
-        <span v-if="runningExecutions.length" class="command-pill">运行中 {{ runningExecutions.length }}</span>
-        <span v-if="abnormalCount" class="command-pill warn">需关注 {{ abnormalCount }}</span>
+        <button v-if="runningExecutions.length" class="command-pill" @click="setView('executions')">运行中 {{ runningExecutions.length }}</button>
+        <button v-if="abnormalCount" class="command-pill warn" @click="setView('executions')">需关注 {{ abnormalCount }}</button>
       </div>
     </header>
 
@@ -237,9 +240,11 @@ function openRecent(id: string): void {
           <UiButton v-if="state.executions.length" size="sm" @click="setView('executions')">全部执行</UiButton>
         </header>
         <ul v-if="recentExecutions.length" class="command-list">
-          <li v-for="item in recentExecutions" :key="item.id" @click="openRecent(item.id)">
-            <span class="command-list-main"><strong>{{ item.title }}</strong><small>{{ formatTime(item.created_at) }}</small></span>
-            <UiStatus :status="item.status" />
+          <li v-for="item in recentExecutions" :key="item.id">
+            <button class="command-list-button" @click="openRecent(item.id)">
+              <span class="command-list-main"><strong>{{ item.title }}</strong><small>{{ formatTime(item.created_at) }}</small></span>
+              <UiStatus :status="item.status" />
+            </button>
           </li>
         </ul>
         <p v-else class="command-empty">暂无执行记录。完成初始化后，运行编排或功能的结果会出现在这里。</p>
