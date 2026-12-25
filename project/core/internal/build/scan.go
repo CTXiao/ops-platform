@@ -83,7 +83,21 @@ func scan(root string, packaged bool) (*Plan, error) {
 		}
 	}
 
+	platformVersion, versionErr := PlatformVersion(absRoot)
+	if versionErr == nil {
+		for _, id := range sortedModuleIDs(plan) {
+			module := plan.Modules[id]
+			if !Satisfies(platformVersion, module.DependsOn.Platform) {
+				errs = append(errs, fmt.Errorf("%s: depends_on.platform %q is not satisfied by platform %s", module.Path, module.DependsOn.Platform, platformVersion))
+			}
+		}
+	}
 	errs = append(errs, validateRelations(plan)...)
+	errs = append(errs, validateRegistry(plan)...)
+	errs = append(errs, validateTaxonomy(plan)...)
+	errs = append(errs, validateFunctions(plan)...)
+	errs = append(errs, validateOrchestrations(plan)...)
+	errs = append(errs, loadUIFragments(plan)...)
 
 	for capability, owners := range plan.Capabilities {
 		sort.Strings(owners)
@@ -215,6 +229,15 @@ func decodeModule(root, file string, packaged bool) (*Module, error) {
 	}
 	if entriesErr := validateEntries(dir, module.Type, module.Entries, module.Packaged && packaged); entriesErr != nil {
 		return nil, entriesErr
+	}
+	if fixtureErr := validateFixtures(&module); fixtureErr != nil {
+		return nil, fixtureErr
+	}
+	if recipeErr := validateRecipes(&module); recipeErr != nil {
+		return nil, recipeErr
+	}
+	if registryErr := validateModuleRegistry(&module); registryErr != nil {
+		return nil, registryErr
 	}
 	seen := map[string]bool{}
 	for _, child := range module.Children {

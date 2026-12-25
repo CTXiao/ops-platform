@@ -2,6 +2,7 @@ package build
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -57,6 +58,22 @@ func writeModuleOpt(t *testing.T, root, rel string, doc map[string]any, material
 	if err := os.WriteFile(filepath.Join(dir, "module.json"), raw, 0o644); err != nil {
 		t.Fatalf("write module.json: %v", err)
 	}
+	// Modules with capabilities always carry fixtures next to module.json.
+	if provides, ok := doc["provides"].(map[string]any); ok {
+		if capabilities, ok := provides["capabilities"].([]string); ok && len(capabilities) > 0 {
+			fixtures := map[string]any{"capabilities": map[string]any{}}
+			for _, capability := range capabilities {
+				fixtures["capabilities"].(map[string]any)[capability] = map[string]any{"input": map[string]any{}}
+			}
+			rawFixtures, marshalErr := json.MarshalIndent(fixtures, "", "  ")
+			if marshalErr != nil {
+				t.Fatalf("marshal fixtures: %v", marshalErr)
+			}
+			if writeErr := os.WriteFile(filepath.Join(dir, "fixtures.json"), rawFixtures, 0o644); writeErr != nil {
+				t.Fatalf("write fixtures: %v", writeErr)
+			}
+		}
+	}
 	if materialize {
 		if entries, ok := doc["entries"].(map[string]string); ok {
 			for _, entry := range entries {
@@ -95,10 +112,26 @@ func writeOrchestration(t *testing.T, root, context, name string, mutate func(ma
 	writeModule(t, root, "orchestrations/"+context, group)
 	child := baseModule(context+"."+name, TypeOrchestration, context, nil, nil)
 	child["entries"] = map[string]string{"workflow": "workflow.yaml"}
+	functionID := context + "." + name + ".health"
+	child["provides"] = map[string]any{
+		"capabilities": []string{},
+		"functions": []map[string]any{{
+			"id": functionID, "title": "Health",
+			"handler":     map[string]any{"type": "core", "id": "system.api.list"},
+			"category": "change", "category_title": "变更操作", "category_order": 30,
+			"subject_types": []string{}, "audience": "reference",
+			"side_effect": "read",
+			"outputs":     []map[string]any{{"name": "ok", "type": "boolean"}},
+		}},
+	}
 	if mutate != nil {
 		mutate(child)
 	}
-	writeModule(t, root, "orchestrations/"+context+"/children/"+name, child)
+	dir := writeModule(t, root, "orchestrations/"+context+"/children/"+name, child)
+	workflow := fmt.Sprintf("schema_version: \"1.0\"\nid: %s.%s\ntitle: Test\ncategory: change\ncategory_title: 变更操作\ncategory_order: 30\nsubject_types: []\ninputs: []\nsteps:\n  - id: health\n    title: Health\n    function: %s\n    outputs: [ok]\n", context, name, functionID)
+	if err := os.WriteFile(filepath.Join(dir, "workflow.yaml"), []byte(workflow), 0o644); err != nil {
+		t.Fatalf("write workflow: %v", err)
+	}
 }
 
 func TestScanValidTree(t *testing.T) {
@@ -340,7 +373,21 @@ func TestScanOrchestrationContextGroup(t *testing.T) {
 	child := baseModule("k8s.cert", TypeOrchestration, "k8s", nil, nil)
 	child["entries"] = map[string]string{"workflow": "workflow.yaml"}
 	child["depends_on"] = map[string]any{"modules": []string{"k8s"}, "contracts": []string{}, "platform": ">=1.0.0"}
-	writeModule(t, root, "orchestrations/k8s/children/cert", child)
+	child["provides"] = map[string]any{
+		"capabilities": []string{},
+		"functions": []map[string]any{{
+			"id": "k8s.cert.health", "title": "Health",
+			"handler":     map[string]any{"type": "core", "id": "system.api.list"},
+			"category": "change", "category_title": "变更操作", "category_order": 30,
+			"subject_types": []string{}, "audience": "reference",
+			"side_effect": "read",
+			"outputs":     []map[string]any{{"name": "ok", "type": "boolean"}},
+		}},
+	}
+	dir := writeModule(t, root, "orchestrations/k8s/children/cert", child)
+	if err := os.WriteFile(filepath.Join(dir, "workflow.yaml"), []byte("schema_version: \"1.0\"\nid: k8s.cert\ntitle: Test\ncategory: change\ncategory_title: 变更操作\ncategory_order: 30\nsubject_types: []\ninputs: []\nsteps:\n  - id: health\n    title: Health\n    function: k8s.cert.health\n    outputs: [ok]\n"), 0o644); err != nil {
+		t.Fatalf("write workflow: %v", err)
+	}
 
 	plan, err := Scan(root)
 	if err != nil {
@@ -406,5 +453,52 @@ func TestScanPackagedAcceptsCompiledEntries(t *testing.T) {
 	ensureEntry(t, dir, "docs")
 	if _, err := ScanPackaged(root); err != nil {
 		t.Fatalf("ScanPackaged: %v", err)
+	}
+}
+func TestScanRejectsChildWithoutParentPrefix(t *testing.T) {
+	root := t.TempDir()
+	group := baseModule("server", TypeGroup, nil, []string{"bmc"}, []string{})
+	writeModule(t, root, "modules/server", group)
+	child := baseModule("bmc", TypeService, ptr("server"), []string{}, []string{"server.bmc.inventory"})
+	writeModule(t, root, "modules/server/children/bmc", child)
+	_, err := Scan(root)
+	if err == nil || !strings.Contains(err.Error(), "must be prefixed") {
+		t.Fatalf("err = %v, want prefix error", err)
+	}
+}
+
+func ptr(value string) *string { return &value }
+func TestSatisfies(t *testing.T) {
+	cases := []struct {
+		version    string
+		constraint string
+		want       bool
+	}{
+		{"1.2.3", ">=1.0.0", true},
+		{"0.9.0", ">=1.0.0", false},
+		{"1.0.0", ">1.0.0", false},
+		{"1.0.0", "<=1.0.0", true},
+		{"1.0.0", "=1.0.0", true},
+		{"1.0.0", "1.0.0", true},
+		{"1.0.0", "", true},
+		{"bad", ">=1.0.0", false},
+	}
+	for _, testCase := range cases {
+		if got := Satisfies(testCase.version, testCase.constraint); got != testCase.want {
+			t.Fatalf("Satisfies(%q, %q) = %v, want %v", testCase.version, testCase.constraint, got, testCase.want)
+		}
+	}
+}
+
+func TestScanRejectsUnsatisfiedPlatform(t *testing.T) {
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "platform.json"), []byte(`{"version":"0.5.0"}`), 0o644); err != nil {
+		t.Fatalf("write platform: %v", err)
+	}
+	module := baseModule("svc", TypeService, nil, []string{}, []string{"svc.info"})
+	writeModule(t, root, "modules/svc", module)
+	_, err := Scan(root)
+	if err == nil || !strings.Contains(err.Error(), "depends_on.platform") {
+		t.Fatalf("err = %v, want platform mismatch", err)
 	}
 }

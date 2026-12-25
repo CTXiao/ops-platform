@@ -44,6 +44,11 @@ func validateEntries(dir, moduleType string, entries map[string]string, packaged
 		if _, statErr := os.Stat(target); statErr != nil {
 			return fmt.Errorf("entries.%s does not exist: %q", key, value)
 		}
+		if key == "commands" {
+			if info, statErr := os.Stat(target); statErr != nil || !info.IsDir() {
+				return fmt.Errorf("entries.commands must be a directory: %q", value)
+			}
+		}
 	}
 	if moduleType == TypeOrchestration {
 		workflow, ok := entries["workflow"]
@@ -141,10 +146,11 @@ func validateRelations(plan *Plan) []error {
 		}
 		childrenDir := filepath.Join(module.dir, "children")
 		for _, childID := range module.Children {
-			name := childID
-			if strings.HasPrefix(name, module.ID+".") {
-				name = strings.TrimPrefix(name, module.ID+".")
+			if !strings.HasPrefix(childID, module.ID+".") {
+				errs = append(errs, fmt.Errorf("%s: child %q must be prefixed with %q", module.Path, childID, module.ID+"."))
+				continue
 			}
+			name := strings.TrimPrefix(childID, module.ID+".")
 			if name == "" || strings.Contains(name, ".") {
 				errs = append(errs, fmt.Errorf("%s: child %q is not a direct child of %q", module.Path, childID, module.ID))
 				continue
@@ -188,6 +194,15 @@ func validateRelations(plan *Plan) []error {
 		}
 	}
 	return errs
+}
+
+func sortedModuleIDs(plan *Plan) []string {
+	ids := make([]string, 0, len(plan.Modules))
+	for id := range plan.Modules {
+		ids = append(ids, id)
+	}
+	sort.Strings(ids)
+	return ids
 }
 
 func registrationOrder(plan *Plan) ([]string, error) {

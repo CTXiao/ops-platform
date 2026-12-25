@@ -12,14 +12,17 @@ import (
 
 // StartManifest is the build output consumed by the launcher.
 type StartManifest struct {
-	SchemaVersion     string    `json:"schema_version"`
-	PlatformVersion   string    `json:"platform_version"`
-	GeneratedAt       time.Time `json:"generated_at"`
-	Modules           []string  `json:"modules"`
-	RegistrationOrder []string  `json:"registration_order"`
-	Frontend          []string  `json:"frontend"`
-	Migrations        []string  `json:"migrations"`
-	Capabilities      []string  `json:"capabilities"`
+	SchemaVersion     string        `json:"schema_version"`
+	PlatformVersion   string        `json:"platform_version"`
+	GeneratedAt       time.Time     `json:"generated_at"`
+	Modules           []string      `json:"modules"`
+	RegistrationOrder []string      `json:"registration_order"`
+	Frontend          []string      `json:"frontend"`
+	FrontendFragments []*UIFragment `json:"frontend_fragments,omitempty"`
+	Functions         []string      `json:"functions,omitempty"`
+	Orchestrations    []string      `json:"orchestrations,omitempty"`
+	Migrations        []string      `json:"migrations"`
+	Capabilities      []string      `json:"capabilities"`
 }
 
 // NewStartManifest derives a full start manifest from a scan plan.
@@ -87,6 +90,28 @@ func NewStartManifestFor(plan *Plan, platformVersion string, enabled []string) (
 			order = append(order, id)
 		}
 	}
+	fragments := make([]*UIFragment, 0)
+	for id, fragment := range plan.UIFragments {
+		if !include(id) || !ancestorsIncluded(plan, id, include) {
+			continue
+		}
+		fragments = append(fragments, fragment)
+	}
+	sort.Slice(fragments, func(i, j int) bool { return fragments[i].Module < fragments[j].Module })
+	functionIDs := make([]string, 0)
+	for id, owner := range plan.Functions {
+		if include(owner) {
+			functionIDs = append(functionIDs, id)
+		}
+	}
+	sort.Strings(functionIDs)
+	orchestrationIDs := make([]string, 0)
+	for id, module := range plan.Modules {
+		if include(id) && strings.TrimSpace(module.Entries["workflow"]) != "" {
+			orchestrationIDs = append(orchestrationIDs, id)
+		}
+	}
+	sort.Strings(orchestrationIDs)
 	return StartManifest{
 		SchemaVersion:     "1.0",
 		PlatformVersion:   platformVersion,
@@ -94,9 +119,32 @@ func NewStartManifestFor(plan *Plan, platformVersion string, enabled []string) (
 		Modules:           modules,
 		RegistrationOrder: order,
 		Frontend:          frontend,
+		FrontendFragments: fragments,
+		Functions:         functionIDs,
+		Orchestrations:    orchestrationIDs,
 		Migrations:        migrations,
 		Capabilities:      capabilities,
 	}, nil
+}
+
+// ancestorsIncluded reports whether every parent of module id is enabled.
+// A child fragment is not usable when its parent UI is disabled.
+func ancestorsIncluded(plan *Plan, id string, include func(string) bool) bool {
+	module, ok := plan.Modules[id]
+	if !ok {
+		return false
+	}
+	for parent := module.Parent; parent != nil && *parent != ""; {
+		if !include(*parent) {
+			return false
+		}
+		next, ok := plan.Modules[*parent]
+		if !ok {
+			return false
+		}
+		parent = next.Parent
+	}
+	return true
 }
 
 // WriteStartManifest writes the manifest as indented JSON.

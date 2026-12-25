@@ -5,14 +5,104 @@
   "version": "1.0.0",
   "display_name": "操作系统",
   "parent": null,
-  "depends_on": { "modules": [], "contracts": [], "platform": ">=1.0.0" },
-  "provides": { "capabilities": ["os.inventory"] },
+  "depends_on": {
+    "modules": [],
+    "contracts": [],
+    "platform": ">=1.0.0"
+  },
+  "provides": {
+    "capabilities": [
+      "os.inventory"
+    ],
+    "functions": [
+      {
+        "id": "os.collect",
+        "title": "采集操作系统",
+        "description": "从 OS 入口采集主机与基础服务",
+        "handler": {
+          "type": "capability",
+          "id": "os.inventory"
+        },
+        "category": "collection",
+        "category_title": "采集",
+        "category_order": 20,
+        "subject_types": [
+          "os"
+        ],
+        "audience": "tool",
+        "side_effect": "write",
+        "mode": "async",
+        "inputs": [
+          {
+            "name": "project_id",
+            "type": "project_id",
+            "required": true
+          }
+        ],
+        "outputs": [
+          {
+            "name": "objects",
+            "type": "object[]"
+          },
+          {
+            "name": "relations",
+            "type": "relation[]"
+          },
+          {
+            "name": "evidence",
+            "type": "evidence_id[]"
+          }
+        ]
+      }
+    ],
+    "object_types": [
+      {
+        "name": "os",
+        "display_name": "操作系统",
+        "identity": "hostname",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      }
+    ]
+  },
   "compatibility": {
-    "object_types": ["os"],
-    "vendors": ["centos", "ubuntu", "kylin", "openeuler", "debian", "redhat"],
+    "object_types": [
+      "os"
+    ],
+    "vendors": [
+      "centos",
+      "ubuntu",
+      "kylin",
+      "openeuler",
+      "debian",
+      "redhat"
+    ],
     "models": [],
     "os_versions": []
   },
-  "entries": { "backend": "backend/register.go", "docs": "docs" },
-  "children": []
+  "entries": {
+    "backend": "backend/register.go",
+    "commands": "commands",
+    "docs": "docs"
+  },
+  "children": [],
+  "extension": {
+    "recipe_capabilities": [
+      "os.inventory"
+    ]
+  },
+  "relations": [
+    {
+      "source_type": "os",
+      "target_type": "server",
+      "semantics": "runs_on",
+      "cardinality": "one_to_one",
+      "discovery": {
+        "scenario": "server-os",
+        "order": 1,
+        "capability": "os.inventory"
+      }
+    }
+  ]
 }

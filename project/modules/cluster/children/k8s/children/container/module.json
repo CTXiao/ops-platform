@@ -27,7 +27,7 @@
   },
   "entries": {
     "backend": "backend/register.go",
-    "frontend": "frontend/index.md"
+    "frontend": "frontend/ui.yaml"
   },
   "children": [],
   "extension": {

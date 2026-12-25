@@ -16,6 +16,78 @@
     "capabilities": [
       "server.bmc.inventory",
       "server.bmc.associate"
+    ],
+    "functions": [
+      {
+        "id": "server.bmc.collect",
+        "title": "采集 BMC",
+        "description": "从 BMC 入口采集服务器及下层对象",
+        "handler": {
+          "type": "capability",
+          "id": "server.bmc.inventory"
+        },
+        "category": "collection",
+        "category_title": "采集",
+        "category_order": 20,
+        "subject_types": [
+          "server"
+        ],
+        "audience": "tool",
+        "side_effect": "write",
+        "mode": "async",
+        "inputs": [
+          {
+            "name": "project_id",
+            "type": "project_id",
+            "required": true
+          },
+          {
+            "name": "host",
+            "type": "string",
+            "required": true,
+            "description": "BMC 管理 IP"
+          },
+          {
+            "name": "username",
+            "type": "string",
+            "description": "IPMI 用户名"
+          },
+          {
+            "name": "interface",
+            "type": "string",
+            "description": "IPMI 接口，如 lanplus"
+          },
+          {
+            "name": "credential_id",
+            "type": "credential_id",
+            "description": "可选凭据引用"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "objects",
+            "type": "object[]"
+          },
+          {
+            "name": "relations",
+            "type": "relation[]"
+          },
+          {
+            "name": "evidence",
+            "type": "evidence_id[]"
+          }
+        ]
+      }
+    ],
+    "object_types": [
+      {
+        "name": "server",
+        "display_name": "服务器",
+        "identity": "serial",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      }
     ]
   },
   "compatibility": {
@@ -33,8 +105,22 @@
   },
   "entries": {
     "backend": "backend/register.go",
-    "frontend": "frontend/index.md",
+    "commands": "commands",
+    "frontend": "frontend/ui.yaml",
     "db": "db/schema.sql"
   },
-  "children": []
+  "children": [],
+  "extension": {
+    "recipe_capabilities": [
+      "server.bmc.inventory"
+    ]
+  },
+  "relations": [
+    {
+      "source_type": "server",
+      "target_type": "server",
+      "semantics": "manages",
+      "cardinality": "one_to_one"
+    }
+  ]
 }

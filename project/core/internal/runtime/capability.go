@@ -63,22 +63,32 @@ func (e *Engine) findAction(execution *Execution, actionID string) (*Stage, *Tas
 	return nil, nil, nil, fmt.Errorf("action %s not found", actionID)
 }
 
-// RunAction executes one capability on an existing action and records progress.
+// RunAction executes one capability and discards its structured output.
 func (e *Engine) RunAction(ctx context.Context, request ActionRequest) error {
+	_, err := e.runAction(ctx, request)
+	return err
+}
+
+// RunActionWithResult executes one capability and returns its structured output.
+func (e *Engine) RunActionWithResult(ctx context.Context, request ActionRequest) (capapi.Result, error) {
+	return e.runAction(ctx, request)
+}
+
+func (e *Engine) runAction(ctx context.Context, request ActionRequest) (capapi.Result, error) {
 	if e.handlers == nil {
-		return fmt.Errorf("no capability registry configured")
+		return capapi.Result{}, fmt.Errorf("no capability registry configured")
 	}
 	handler, ok := e.handlers.Lookup(request.CapabilityID)
 	if !ok {
-		return fmt.Errorf("capability %s not found", request.CapabilityID)
+		return capapi.Result{}, fmt.Errorf("capability %s not found", request.CapabilityID)
 	}
 	execution, ok := e.GetExecution(ctx, request.ExecutionID)
 	if !ok {
-		return fmt.Errorf("execution %s not found", request.ExecutionID)
+		return capapi.Result{}, fmt.Errorf("execution %s not found", request.ExecutionID)
 	}
 	stage, task, action, err := e.findAction(execution, request.ActionID)
 	if err != nil {
-		return err
+		return capapi.Result{}, err
 	}
 	moduleID := request.ModuleID
 	if moduleID == "" {
@@ -162,7 +172,7 @@ func (e *Engine) RunAction(ctx context.Context, request ActionRequest) error {
 	}
 	e.recordAudit(ctx, execution.ID, request, moduleID, auditAction, auditDetail(result, runErr))
 	e.logExecution(ctx, execution, stage, task, action, moduleID, request, result, runErr, finished.Sub(action.StartedAtOrZero()))
-	return runErr
+	return result, runErr
 }
 
 // Action.StartedAtOrZero keeps duration math nil-safe.

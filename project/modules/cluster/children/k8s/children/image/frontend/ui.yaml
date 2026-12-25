@@ -1,0 +1,15 @@
+schema_version: "1.0"
+object_type: k8s_cluster
+slots:
+  object.card:
+    visual: image-summary
+    fields: [image, tag, digest, pods, namespaces]
+  object.inspector.sections:
+    - id: image-tags
+      title: 镜像标签
+      fields: [image, tag, digest, pods, namespaces]
+  object.actions:
+    - id: image-summary
+      title: 采集镜像汇总
+      capability: cluster.k8s.image.summary
+      confirm: false

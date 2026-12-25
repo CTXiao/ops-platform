@@ -121,7 +121,9 @@ def check_project_mirror(errors: list[str]) -> None:
     expected = {
         path.name
         for path in project_root.iterdir()
-        if path.is_dir() and not path.name.startswith(".") and path.name != "dist"
+        if path.is_dir()
+        and not path.name.startswith(".")
+        and path.name not in {"dist", "data", "bin", "node_modules"}
     }
     actual: set[str] = set()
     if mirror_root.exists():

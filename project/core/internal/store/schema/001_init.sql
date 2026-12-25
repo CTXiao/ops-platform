@@ -65,6 +65,7 @@ CREATE TABLE IF NOT EXISTS artifact (
   execution_id TEXT NOT NULL REFERENCES execution_node(id) ON DELETE CASCADE,
   node_id TEXT REFERENCES execution_node(id) ON DELETE SET NULL,
   kind TEXT NOT NULL,
+  name TEXT,
   path TEXT NOT NULL,
   sha256 TEXT,
   bytes INTEGER,
@@ -86,6 +87,7 @@ CREATE TABLE IF NOT EXISTS asset (
   id TEXT PRIMARY KEY,
   object_type TEXT NOT NULL REFERENCES object_type(name),
   name TEXT NOT NULL,
+  identity_key TEXT,
   ip TEXT,
   cluster_id TEXT,
   namespace TEXT,
@@ -96,10 +98,13 @@ CREATE TABLE IF NOT EXISTS asset (
   os TEXT,
   version TEXT,
   labels_json TEXT,
+  last_execution_id TEXT,
+  last_seen_at TEXT,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_asset_type ON asset(object_type);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_asset_identity ON asset(object_type, identity_key) WHERE identity_key IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_asset_ip ON asset(ip);
 CREATE INDEX IF NOT EXISTS idx_asset_cluster ON asset(cluster_id);
 CREATE INDEX IF NOT EXISTS idx_asset_order ON asset(order_id);
@@ -145,6 +150,8 @@ CREATE TABLE IF NOT EXISTS log_entry (
   module TEXT,
   capability TEXT,
   execution_id TEXT,
+  object_type TEXT,
+  object_id TEXT,
   stage_id TEXT,
   task_id TEXT,
   action_id TEXT,
@@ -160,4 +167,5 @@ CREATE TABLE IF NOT EXISTS log_entry (
 );
 CREATE INDEX IF NOT EXISTS idx_log_trace ON log_entry(trace_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_log_execution ON log_entry(execution_id);
+CREATE INDEX IF NOT EXISTS idx_log_object ON log_entry(object_type, object_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_log_kind ON log_entry(kind, created_at);

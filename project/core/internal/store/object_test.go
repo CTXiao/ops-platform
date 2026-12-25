@@ -134,3 +134,65 @@ func TestSQLiteObjectModel(t *testing.T) {
 		t.Fatalf("expected ErrNotFound, got %v", err)
 	}
 }
+
+func TestUpsertAssetIdentityIsIdempotent(t *testing.T) {
+	ctx := context.Background()
+	cases := []struct {
+		name string
+		open func(t *testing.T) storage.Store
+	}{
+		{"memory", func(t *testing.T) storage.Store { return NewMemoryStore() }},
+		{"sqlite", func(t *testing.T) storage.Store {
+			sqlStore, err := NewSQLite(filepath.Join(t.TempDir(), "identity.db"))
+			if err != nil {
+				t.Fatalf("NewSQLite: %v", err)
+			}
+			t.Cleanup(func() { _ = sqlStore.Close() })
+			if err := sqlStore.Migrate(ctx, "schema/001_init.sql"); err != nil {
+				t.Fatalf("Migrate: %v", err)
+			}
+			return sqlStore
+		}},
+	}
+	for _, testCase := range cases {
+		t.Run(testCase.name, func(t *testing.T) {
+			objectStore := testCase.open(t)
+			now := time.Now().UTC()
+			if err := objectStore.UpsertObjectType(ctx, storage.ObjectType{Name: "server", DisplayName: "服务器", ModuleID: "server.bmc", Source: "module", CreatedAt: now}); err != nil {
+				t.Fatalf("UpsertObjectType: %v", err)
+			}
+			first := storage.Asset{
+				ObjectType: "server", Name: "r740", IdentityKey: "SN-1",
+				LastExecutionID: "exec-1", LastSeenAt: now, CreatedAt: now, UpdatedAt: now,
+			}
+			if err := objectStore.UpsertAsset(ctx, first); err != nil {
+				t.Fatalf("first upsert: %v", err)
+			}
+			assets, err := objectStore.ListAssets(ctx, "server")
+			if err != nil || len(assets) != 1 {
+				t.Fatalf("ListAssets = %d, %v", len(assets), err)
+			}
+			firstID := assets[0].ID
+			if firstID == "" {
+				t.Fatal("store did not derive an id from identity")
+			}
+			second := first
+			second.Name = "r740-renamed"
+			second.LastExecutionID = "exec-2"
+			second.UpdatedAt = now.Add(time.Minute)
+			if err := objectStore.UpsertAsset(ctx, second); err != nil {
+				t.Fatalf("second upsert: %v", err)
+			}
+			assets, err = objectStore.ListAssets(ctx, "server")
+			if err != nil || len(assets) != 1 {
+				t.Fatalf("after second upsert = %d, %v", len(assets), err)
+			}
+			if assets[0].ID != firstID || assets[0].Name != "r740-renamed" || assets[0].LastExecutionID != "exec-2" {
+				t.Fatalf("identity upsert did not update in place: %+v", assets[0])
+			}
+			if err := objectStore.UpsertAsset(ctx, storage.Asset{ObjectType: "server", Name: "no-identity"}); err == nil {
+				t.Fatal("asset without id or identity must be rejected")
+			}
+		})
+	}
+}

@@ -30,7 +30,10 @@ updated: 2026-12-22
 |---|---|---|
 | `id` | 是 | workflow 内唯一 |
 | `title` | 是 | 步骤名 |
-| `capability` | 是 | 能力 ID，如 `net.device.get_version` |
+| `function` | 是（与 capability 二选一） | 功能 ID，如 `server.bmc.collect` |
+| `capability` | legacy | 旧能力 ID；新编排使用 function |
+| `group` | 否 | 展示分组，如 `S2 采集`；不参与状态机 |
+| `inputs` | 否 | 输入映射：`${inputs.x}` 或 `${steps.<id>.outputs.<name>}` |
 | `mode` | 否 | 默认继承能力 |
 | `depends_on` | 否 | 前置步骤 ID 数组 |
 | `confirm` | 否 | 是否人工确认后执行 |
@@ -44,3 +47,7 @@ updated: 2026-12-22
 - 引用能力必须已注册；匹配不到适配器时明确失败，不猜命令。
 - `destructive: true` 必须 `confirm: true`。
 - workflow 只编排、传参、聚合、展示；不实现采集与动作。
+- 功能是独立原子；同一功能可被多条编排引用，也可单独调用；工作流只连接输入输出。
+- `inputs` 引用必须存在且来自流程输入或上游步骤输出；悬空引用构建失败。
+- 运行器按 DAG 拓扑顺序执行 function 节点；confirm 节点必须显式 `confirm: true` 才执行。
+- legacy capability 节点可由旧执行链运行，但新编排必须使用 function。

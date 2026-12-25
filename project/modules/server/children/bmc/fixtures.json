@@ -1,0 +1,10 @@
+{
+  "capabilities": {
+    "server.bmc.inventory": {
+      "input": {}
+    },
+    "server.bmc.associate": {
+      "input": {}
+    }
+  }
+}

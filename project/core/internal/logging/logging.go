@@ -42,6 +42,8 @@ type Envelope struct {
 	Module       string         `json:"module,omitempty"`
 	Capability   string         `json:"capability,omitempty"`
 	ExecutionID  string         `json:"execution_id,omitempty"`
+	ObjectType   string         `json:"object_type,omitempty"`
+	ObjectID     string         `json:"object_id,omitempty"`
 	StageID      string         `json:"stage_id,omitempty"`
 	TaskID       string         `json:"task_id,omitempty"`
 	ActionID     string         `json:"action_id,omitempty"`

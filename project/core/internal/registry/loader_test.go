@@ -45,11 +45,56 @@ func TestLoadProjectTree(t *testing.T) {
 	if _, ok := registry.Capabilities["cluster.k8s.cert.replace"]; !ok {
 		t.Fatal("cert.replace capability not loaded")
 	}
-	if len(registry.Nodes) != 13 {
-		t.Fatalf("nodes = %d, want 13", len(registry.Nodes))
+	if len(registry.Nodes) != 22 {
+		t.Fatalf("nodes = %d, want 22", len(registry.Nodes))
 	}
 	if _, ok := registry.Nodes["modules/server/children/bmc"]; !ok {
 		t.Fatal("modules/server/children/bmc node not loaded")
+	}
+	categories := map[string]struct {
+		title string
+		order int
+	}{}
+	claim := func(id, title string, order int, source string) {
+		if id == "" || title == "" || order < 1 {
+			t.Fatalf("%s missing classification: id=%q title=%q order=%d", source, id, title, order)
+		}
+		if previous, ok := categories[id]; ok {
+			if previous.title != title || previous.order != order {
+				t.Fatalf("category %q inconsistent: %+v vs %s (%q,%d)", id, previous, source, title, order)
+			}
+			return
+		}
+		categories[id] = struct {
+			title string
+			order int
+		}{title, order}
+	}
+	for _, node := range registry.Nodes {
+		for _, objectType := range node.ObjectTypes {
+			claim(objectType.Category, objectType.CategoryTitle, objectType.CategoryOrder, "object type "+objectType.Name)
+		}
+		for _, function := range node.Functions {
+			claim(function.Category, function.CategoryTitle, function.CategoryOrder, "function "+function.ID)
+			if function.SubjectTypes == nil {
+				t.Fatalf("function %q has no explicit subject_types", function.ID)
+			}
+			switch function.Audience {
+			case "tool", "reference", "internal":
+			default:
+				t.Fatalf("function %q has invalid audience %q", function.ID, function.Audience)
+			}
+		}
+		if node.Workflow != nil {
+			workflow := node.Workflow
+			claim(workflow.Category, workflow.CategoryTitle, workflow.CategoryOrder, "workflow "+workflow.ID)
+			if workflow.Description == "" {
+				t.Fatalf("workflow %q description is empty", workflow.ID)
+			}
+			if workflow.SubjectTypes == nil {
+				t.Fatalf("workflow %q has no explicit subject_types", workflow.ID)
+			}
+		}
 	}
 }
 

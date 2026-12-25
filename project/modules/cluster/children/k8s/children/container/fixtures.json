@@ -1,0 +1,7 @@
+{
+  "capabilities": {
+    "cluster.k8s.container.info": {
+      "input": {}
+    }
+  }
+}

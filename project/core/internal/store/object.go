@@ -2,7 +2,9 @@ package store
 
 import (
 	"context"
+	"crypto/sha256"
 	"database/sql"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -12,6 +14,27 @@ import (
 
 	"ops-platform/platform/core/api/storage"
 )
+
+// assetIDFor derives a stable id from the registered identity so repeated
+// collection updates the same row instead of creating a new one.
+func assetIDFor(objectType, identity string) string {
+	sum := sha256.Sum256([]byte(objectType + "|" + identity))
+	return "asset-" + hex.EncodeToString(sum[:8])
+}
+
+func normalizeIdentity(value storage.Asset) (storage.Asset, error) {
+	value.IdentityKey = strings.ToLower(strings.TrimSpace(value.IdentityKey))
+	if value.IdentityKey == "" {
+		if strings.TrimSpace(value.ID) == "" {
+			return value, errors.New("asset requires id or identity_key")
+		}
+		return value, nil
+	}
+	if strings.TrimSpace(value.ID) == "" {
+		value.ID = assetIDFor(value.ObjectType, value.IdentityKey)
+	}
+	return value, nil
+}
 
 var _ storage.Store = (*MemoryStore)(nil)
 var _ storage.Store = (*SQLiteStore)(nil)
@@ -95,6 +118,17 @@ func (m *MemoryStore) UpsertAsset(_ context.Context, value storage.Asset) error 
 	defer m.mu.Unlock()
 	if _, ok := m.objectTypes[value.ObjectType]; !ok {
 		return fmt.Errorf("unknown object type %q", value.ObjectType)
+	}
+	value, err := normalizeIdentity(value)
+	if err != nil {
+		return err
+	}
+	for id, existing := range m.assets {
+		if existing.ObjectType == value.ObjectType && value.IdentityKey != "" && existing.IdentityKey == value.IdentityKey {
+			value.ID = id
+			value.CreatedAt = existing.CreatedAt
+			break
+		}
 	}
 	m.assets[value.ID] = value
 	return nil
@@ -257,21 +291,41 @@ func (s *SQLiteStore) DeleteObjectType(ctx context.Context, name string) error {
 }
 
 func (s *SQLiteStore) UpsertAsset(ctx context.Context, value storage.Asset) error {
+	value, err := normalizeIdentity(value)
+	if err != nil {
+		return err
+	}
+	if value.IdentityKey != "" {
+		var existing string
+		lookupErr := s.db.QueryRowContext(ctx,
+			`SELECT id FROM asset WHERE object_type = ? AND identity_key = ?`,
+			value.ObjectType, value.IdentityKey).Scan(&existing)
+		switch {
+		case lookupErr == nil:
+			value.ID = existing
+		case !errors.Is(lookupErr, sql.ErrNoRows):
+			return lookupErr
+		}
+	}
 	labels, err := encodeLabels(value.Labels)
 	if err != nil {
 		return err
 	}
 	_, err = s.db.ExecContext(ctx, `
-		INSERT INTO asset (id, object_type, name, ip, cluster_id, namespace, pod_name, service_name, order_id, vendor, os, version, labels_json, created_at, updated_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		INSERT INTO asset (id, object_type, name, identity_key, ip, cluster_id, namespace, pod_name, service_name, order_id, vendor, os, version, labels_json, last_execution_id, last_seen_at, created_at, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT(id) DO UPDATE SET
-			object_type=excluded.object_type, name=excluded.name, ip=excluded.ip, cluster_id=excluded.cluster_id,
+			object_type=excluded.object_type, name=excluded.name, identity_key=excluded.identity_key,
+			ip=excluded.ip, cluster_id=excluded.cluster_id,
 			namespace=excluded.namespace, pod_name=excluded.pod_name, service_name=excluded.service_name,
 			order_id=excluded.order_id, vendor=excluded.vendor, os=excluded.os, version=excluded.version,
-			labels_json=excluded.labels_json, updated_at=excluded.updated_at
-	`, value.ID, value.ObjectType, value.Name, nullable(value.IP), nullable(value.ClusterID), nullable(value.Namespace),
+			labels_json=excluded.labels_json, last_execution_id=excluded.last_execution_id,
+			last_seen_at=excluded.last_seen_at, updated_at=excluded.updated_at
+	`, value.ID, value.ObjectType, value.Name, nullable(value.IdentityKey),
+		nullable(value.IP), nullable(value.ClusterID), nullable(value.Namespace),
 		nullable(value.PodName), nullable(value.ServiceName), nullable(value.OrderID), nullable(value.Vendor),
-		nullable(value.OS), nullable(value.Version), labels, value.CreatedAt.UTC().Format(time.RFC3339Nano),
+		nullable(value.OS), nullable(value.Version), labels, nullable(value.LastExecutionID),
+		nullableFormat(value.LastSeenAt), value.CreatedAt.UTC().Format(time.RFC3339Nano),
 		value.UpdatedAt.UTC().Format(time.RFC3339Nano))
 	return err
 }
@@ -280,22 +334,28 @@ func (s *SQLiteStore) GetAsset(ctx context.Context, id string) (*storage.Asset, 
 	var value storage.Asset
 	var labelsJSON string
 	var createdAt, updatedAt string
-	var ip, clusterID, namespace, podName, serviceName, orderID, vendor, osVersion, version sql.NullString
+	var identityKey, ip, clusterID, namespace, podName, serviceName, orderID, vendor, osVersion, version sql.NullString
+	var lastExecutionID, lastSeenAt sql.NullString
 	err := s.db.QueryRowContext(ctx, `
-		SELECT id, object_type, name, ip, cluster_id, namespace, pod_name, service_name, order_id, vendor, os, version, labels_json, created_at, updated_at
+		SELECT id, object_type, name, identity_key, ip, cluster_id, namespace, pod_name, service_name, order_id, vendor, os, version, labels_json, last_execution_id, last_seen_at, created_at, updated_at
 		FROM asset WHERE id = ?`, id).
-		Scan(&value.ID, &value.ObjectType, &value.Name, &ip, &clusterID, &namespace, &podName, &serviceName, &orderID, &vendor, &osVersion, &version, &labelsJSON, &createdAt, &updatedAt)
+		Scan(&value.ID, &value.ObjectType, &value.Name, &identityKey, &ip, &clusterID, &namespace, &podName, &serviceName, &orderID, &vendor, &osVersion, &version, &labelsJSON, &lastExecutionID, &lastSeenAt, &createdAt, &updatedAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, storage.ErrNotFound
 	}
 	if err != nil {
 		return nil, err
 	}
+	value.IdentityKey = identityKey.String
 	value.IP, value.ClusterID, value.Namespace = ip.String, clusterID.String, namespace.String
 	value.PodName, value.ServiceName, value.OrderID = podName.String, serviceName.String, orderID.String
 	value.Vendor, value.OS, value.Version = vendor.String, osVersion.String, version.String
+	value.LastExecutionID = lastExecutionID.String
 	if err := json.Unmarshal([]byte(labelsJSON), &value.Labels); err != nil {
 		return nil, err
+	}
+	if parsed, parseErr := time.Parse(time.RFC3339Nano, lastSeenAt.String); parseErr == nil {
+		value.LastSeenAt = parsed
 	}
 	if parsed, parseErr := time.Parse(time.RFC3339Nano, createdAt); parseErr == nil {
 		value.CreatedAt = parsed

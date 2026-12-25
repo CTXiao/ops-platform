@@ -3,7 +3,7 @@ status: active
 owner: lead
 scope: workspace/project/core
 enforced_by: review
-updated: 2026-12-22
+updated: 2026-12-23
 -->
 # 日志与链路
 
@@ -37,7 +37,8 @@ updated: 2026-12-22
 - 温数据：`data/logs/platform-YYYYMMDD.jsonl`，按天轮转，保留 30 天，gzip 归档；不按模块/维度拆子目录。
 - 冷数据：归档目录只保留 `error` 级与 `audit`，其余按保留期删除。
 - 日志目录与数据库都在 `data/` 下，不入库；`.gitignore` 覆盖。
-- 轮转与清理由运行期定时任务执行；失败必须写 `system` 级错误，禁止静默跳过。
+- 轮转与清理由定时任务调用 `maintain` 子命令执行；失败必须写 `system` 级错误，禁止静默跳过。
+- artifact 保留默认 720 小时；`maintain -retention 720h` 先删文件再删记录，失败/超时执行永久保留，`-dry-run` 只报告。
 
 ## 脱敏
 

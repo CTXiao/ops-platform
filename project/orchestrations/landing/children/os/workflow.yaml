@@ -1,0 +1,44 @@
+schema_version: "1.0"
+id: landing.os
+title: "OS 数据落地"
+description: "从操作系统入口采集主机对象，评估身份特征并确认服务基线。"
+category: landing
+category_title: "数据落地"
+category_order: 20
+subject_types: [os]
+inputs:
+  - { name: project_id, type: project_id, required: true }
+  - { name: identity_anchor, type: string, required: true }
+  - { name: observed, type: object, required: true }
+  - { name: expected, type: object, required: false }
+steps:
+  - id: collect
+    title: "OS 数据落地采集"
+    group: "S2 采集"
+    function: os.collect
+    inputs:
+      project_id: "${inputs.project_id}"
+    outputs: [objects, relations, evidence]
+  - id: evaluate
+    title: "基线评估"
+    group: "S3 基线确认"
+    function: system.baseline.evaluate
+    depends_on: [collect]
+    inputs:
+      object_id: "${steps.collect.outputs.objects}"
+      identity_anchor: "${inputs.identity_anchor}"
+      observed: "${inputs.observed}"
+      expected: "${inputs.expected}"
+    outputs: [status, matched, missing, conflicts, assessment]
+  - id: confirm
+    title: "确认基线"
+    group: "S3 基线确认"
+    function: system.baseline.confirm
+    depends_on: [evaluate]
+    confirm: true
+    inputs:
+      object_id: "${steps.collect.outputs.objects}"
+      assessment: "${steps.evaluate.outputs.assessment}"
+    outputs: [baseline_id, status]
+outputs:
+  - { name: baseline_id, source: confirm }

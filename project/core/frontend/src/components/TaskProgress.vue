@@ -3,7 +3,7 @@ import { computed } from "vue";
 import LayerOutput from "./LayerOutput.vue";
 import type { Action, Execution, ExecutionStatus, Stage, Task } from "../types";
 
-const props = defineProps<{ execution: Execution }>();
+const props = defineProps<{ execution: Execution; highlightStageId?: string | null }>();
 
 const labels: Record<ExecutionStatus, string> = {
   pending: "待执行",
@@ -105,7 +105,7 @@ const duration = (start?: string | null, end?: string | null): string => {
     />
     <p v-if="execution.stages.length === 0" class="muted">暂无阶段</p>
 
-    <div v-for="stage in execution.stages" :key="stage.id" class="stage">
+    <div v-for="stage in execution.stages" :key="stage.id" class="stage" :class="{ replaying: stage.id === highlightStageId }">
       <div class="layer-head">
         <div>
           <strong>{{ stage.name }}</strong>

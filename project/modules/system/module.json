@@ -1,0 +1,521 @@
+{
+  "schema_version": "1.0",
+  "id": "system",
+  "type": "service",
+  "version": "1.0.0",
+  "display_name": "系统功能",
+  "parent": null,
+  "depends_on": {
+    "modules": [],
+    "contracts": [],
+    "platform": ">=1.0.0"
+  },
+  "provides": {
+    "capabilities": [],
+    "object_types": [
+      {
+        "name": "credential",
+        "display_name": "凭据引用",
+        "identity": "project_id:name",
+        "category": "configuration",
+        "category_title": "配置证据",
+        "category_order": 30
+      },
+      {
+        "name": "target",
+        "display_name": "目标种子",
+        "identity": "project_id:address",
+        "category": "configuration",
+        "category_title": "配置证据",
+        "category_order": 30
+      },
+      {
+        "name": "baseline",
+        "display_name": "服务基线",
+        "identity": "object_id",
+        "category": "configuration",
+        "category_title": "配置证据",
+        "category_order": 30
+      }
+    ],
+    "functions": [
+      {
+        "id": "system.project.save",
+        "title": "保存项目",
+        "handler": {
+          "type": "core",
+          "id": "system.project.save"
+        },
+        "category": "initialization",
+        "category_title": "初始化",
+        "category_order": 10,
+        "subject_types": [
+          "project"
+        ],
+        "audience": "tool",
+        "side_effect": "write",
+        "mode": "sync",
+        "inputs": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "code",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "owner",
+            "type": "string"
+          },
+          {
+            "name": "customer",
+            "type": "string"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "project_id",
+            "type": "project_id"
+          },
+          {
+            "name": "object_id",
+            "type": "object_id"
+          },
+          {
+            "name": "code",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "id": "system.credential.save",
+        "title": "保存凭据引用",
+        "handler": {
+          "type": "core",
+          "id": "system.credential.save"
+        },
+        "category": "initialization",
+        "category_title": "初始化",
+        "category_order": 10,
+        "subject_types": [
+          "credential"
+        ],
+        "audience": "tool",
+        "side_effect": "write",
+        "mode": "sync",
+        "inputs": [
+          {
+            "name": "project_id",
+            "type": "project_id",
+            "required": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "kind",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "secret_ref",
+            "type": "secret_ref",
+            "required": true,
+            "description": "env:// / vault:// / secret:// / ref:// 引用"
+          },
+          {
+            "name": "scope",
+            "type": "string"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "credential_id",
+            "type": "credential_id"
+          },
+          {
+            "name": "object_id",
+            "type": "object_id"
+          }
+        ]
+      },
+      {
+        "id": "system.credential.test",
+        "title": "校验凭据引用",
+        "handler": {
+          "type": "core",
+          "id": "system.credential.test"
+        },
+        "category": "initialization",
+        "category_title": "初始化",
+        "category_order": 10,
+        "subject_types": [
+          "credential"
+        ],
+        "audience": "tool",
+        "side_effect": "read",
+        "mode": "sync",
+        "inputs": [
+          {
+            "name": "credential_id",
+            "type": "credential_id",
+            "required": true
+          }
+        ],
+        "outputs": [
+          {
+            "name": "reference_valid",
+            "type": "boolean"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "id": "system.target.add",
+        "title": "登记目标种子",
+        "handler": {
+          "type": "core",
+          "id": "system.target.add"
+        },
+        "category": "initialization",
+        "category_title": "初始化",
+        "category_order": 10,
+        "subject_types": [
+          "target"
+        ],
+        "audience": "tool",
+        "side_effect": "write",
+        "mode": "sync",
+        "inputs": [
+          {
+            "name": "project_id",
+            "type": "project_id",
+            "required": true
+          },
+          {
+            "name": "address",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "kind",
+            "type": "string"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "target_id",
+            "type": "target_id"
+          },
+          {
+            "name": "object_id",
+            "type": "object_id"
+          }
+        ]
+      },
+      {
+        "id": "system.precheck",
+        "title": "连通性预检",
+        "handler": {
+          "type": "core",
+          "id": "system.precheck"
+        },
+        "category": "initialization",
+        "category_title": "初始化",
+        "category_order": 10,
+        "subject_types": [
+          "target"
+        ],
+        "audience": "tool",
+        "side_effect": "read",
+        "mode": "sync",
+        "inputs": [
+          {
+            "name": "target",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "port",
+            "type": "integer"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "reachable",
+            "type": "boolean"
+          },
+          {
+            "name": "latency_ms",
+            "type": "integer"
+          },
+          {
+            "name": "error",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "id": "system.baseline.evaluate",
+        "title": "基线评估",
+        "handler": {
+          "type": "core",
+          "id": "system.baseline.evaluate"
+        },
+        "category": "baseline",
+        "category_title": "基线",
+        "category_order": 30,
+        "subject_types": [
+          "baseline"
+        ],
+        "audience": "tool",
+        "side_effect": "read",
+        "mode": "sync",
+        "inputs": [
+          {
+            "name": "object_id",
+            "type": "object_id",
+            "required": true
+          },
+          {
+            "name": "identity_anchor",
+            "type": "string",
+            "required": true,
+            "description": "身份锚点（SN/instance_id/cluster UID 等）"
+          },
+          {
+            "name": "observed",
+            "type": "object",
+            "required": true,
+            "description": "观察特征，如 port/banner/version/process/config_hash"
+          },
+          {
+            "name": "expected",
+            "type": "object",
+            "description": "期望特征（可选）"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "status",
+            "type": "enum",
+            "enum": [
+              "corroborated",
+              "partial",
+              "conflict"
+            ]
+          },
+          {
+            "name": "matched",
+            "type": "string[]"
+          },
+          {
+            "name": "missing",
+            "type": "string[]"
+          },
+          {
+            "name": "conflicts",
+            "type": "string[]"
+          }
+        ]
+      },
+      {
+        "id": "system.baseline.confirm",
+        "title": "确认基线",
+        "handler": {
+          "type": "core",
+          "id": "system.baseline.confirm"
+        },
+        "category": "baseline",
+        "category_title": "基线",
+        "category_order": 30,
+        "subject_types": [
+          "baseline"
+        ],
+        "audience": "tool",
+        "side_effect": "write",
+        "mode": "sync",
+        "inputs": [
+          {
+            "name": "object_id",
+            "type": "object_id",
+            "required": true
+          },
+          {
+            "name": "assessment",
+            "type": "object",
+            "required": true,
+            "description": "基线评估输出"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "baseline_id",
+            "type": "baseline_id"
+          },
+          {
+            "name": "status",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "id": "system.baseline.list",
+        "title": "查询基线",
+        "handler": {
+          "type": "core",
+          "id": "system.baseline.list"
+        },
+        "category": "baseline",
+        "category_title": "基线",
+        "category_order": 30,
+        "subject_types": [
+          "baseline"
+        ],
+        "audience": "reference",
+        "side_effect": "read",
+        "mode": "sync",
+        "inputs": [
+          {
+            "name": "object_id",
+            "type": "object_id"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "items",
+            "type": "array"
+          }
+        ]
+      },
+      {
+        "id": "system.object.query",
+        "title": "查询对象",
+        "handler": {
+          "type": "core",
+          "id": "system.object.query"
+        },
+        "category": "reference",
+        "category_title": "资料",
+        "category_order": 50,
+        "subject_types": [],
+        "audience": "reference",
+        "side_effect": "read",
+        "mode": "sync",
+        "inputs": [
+          {
+            "name": "object_type",
+            "type": "string"
+          },
+          {
+            "name": "q",
+            "type": "string"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "items",
+            "type": "array"
+          }
+        ]
+      },
+      {
+        "id": "system.api.list",
+        "title": "API/功能清单",
+        "handler": {
+          "type": "core",
+          "id": "system.api.list"
+        },
+        "category": "reference",
+        "category_title": "资料",
+        "category_order": 50,
+        "subject_types": [],
+        "audience": "reference",
+        "side_effect": "read",
+        "mode": "sync",
+        "inputs": [],
+        "outputs": [
+          {
+            "name": "items",
+            "type": "array"
+          },
+          {
+            "name": "endpoints",
+            "type": "string[]"
+          }
+        ]
+      },
+      {
+        "id": "system.rule.list",
+        "title": "规则清单",
+        "handler": {
+          "type": "core",
+          "id": "system.rule.list"
+        },
+        "category": "reference",
+        "category_title": "资料",
+        "category_order": 50,
+        "subject_types": [],
+        "audience": "reference",
+        "side_effect": "read",
+        "mode": "sync",
+        "inputs": [],
+        "outputs": [
+          {
+            "name": "items",
+            "type": "string[]"
+          }
+        ]
+      },
+      {
+        "id": "system.event.list",
+        "title": "事件/执行列表",
+        "handler": {
+          "type": "core",
+          "id": "system.event.list"
+        },
+        "category": "operation",
+        "category_title": "操作",
+        "category_order": 40,
+        "subject_types": [],
+        "audience": "reference",
+        "side_effect": "read",
+        "mode": "sync",
+        "inputs": [
+          {
+            "name": "status",
+            "type": "string"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "items",
+            "type": "array"
+          }
+        ]
+      }
+    ]
+  },
+  "compatibility": {
+    "object_types": [
+      "credential",
+      "target",
+      "baseline"
+    ],
+    "vendors": [],
+    "models": [],
+    "os_versions": []
+  },
+  "entries": {
+    "docs": "docs/index.md"
+  },
+  "children": []
+}

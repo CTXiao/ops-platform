@@ -23,3 +23,7 @@ updated: 2026-12-22
 - 旧 `platform.*` ID 只在迁移窗口内有效；新 ID 不带 `platform.` 前缀。
 - 模块名必须是被管对象或契约域，不用动作；动作写入能力 ID。
 - 禁止用 `-`、`_`、`.` 表达层级；点只用于 ID。
+- `frontend/ui.yaml` 固定文件名；禁止新增 `frontend/index.md`，存量由 072 清零。
+- 片段 ID 为 `<module-id>.<name>`，全局唯一；slot 名为小写点分，至少两段，如 `object.card`、`overview.widgets`。
+- Vue 组件文件用 `<Name>.vue`，不得用 `index.vue` 作为模块入口；组件只服务本模块片段。
+- UI、API、rules 术语以 `core/frontend/glossary.md` 为准；禁止同义词漂移。

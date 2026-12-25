@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	apierrors "ops-platform/platform/core/api/errors"
 	"ops-platform/platform/core/internal/store"
 )
 
@@ -128,16 +129,50 @@ func (c AuthConfig) Wrap(next http.Handler) http.Handler {
 		user, groups, ok := c.identity(r)
 		if !ok {
 			c.record(r, "anonymous", http.StatusUnauthorized, "missing identity header")
-			writeError(w, http.StatusUnauthorized, "unauthenticated")
+			writeError(w, apierrors.Unauthenticated, "unauthenticated")
 			return
 		}
 		if !safeMethod(r.Method) && !c.canWrite(groups) {
 			c.record(r, user, http.StatusForbidden, "insufficient group")
-			writeError(w, http.StatusForbidden, "forbidden")
+			writeError(w, apierrors.Forbidden, "forbidden")
 			return
 		}
 		ctx := context.WithValue(r.Context(), identityKey{}, user)
-		next.ServeHTTP(w, r.WithContext(ctx))
+		recorder := &statusRecorder{ResponseWriter: w, status: http.StatusOK}
+		next.ServeHTTP(recorder, r.WithContext(ctx))
+		// Successful state-changing calls are audited too; reads stay out of the log.
+		if !safeMethod(r.Method) && recorder.status < http.StatusBadRequest {
+			c.recordSuccess(r, user, recorder.status, recorder.Header().Get("X-Execution-Id"))
+		}
+	})
+}
+
+// recordSuccess stores one audit row for a successful write request.
+func (c AuthConfig) recordSuccess(r *http.Request, actor string, status int, executionID string) {
+	if c.Audit == nil {
+		return
+	}
+	if executionID == "" {
+		executionID = executionIDFromPath(r.URL.Path)
+	}
+	detail, err := json.Marshal(map[string]any{
+		"method": r.Method,
+		"path":   r.URL.Path,
+		"status": status,
+	})
+	if err != nil {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), 2*time.Second)
+	defer cancel()
+	_ = c.Audit.RecordAudit(ctx, store.AuditEntry{
+		Actor:       actor,
+		Action:      "http." + strings.ToLower(r.Method),
+		ObjectType:  "route",
+		ObjectID:    r.URL.Path,
+		ExecutionID: executionID,
+		Detail:      string(detail),
+		At:          time.Now().UTC(),
 	})
 }
 

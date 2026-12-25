@@ -53,15 +53,25 @@ func (s *SQLiteStore) Migrate(ctx context.Context, schemaPath string) error {
 	// Legacy databases only get missing columns backfilled; SQLite cannot add
 	// foreign keys via ALTER. FKs are guaranteed for newly created databases;
 	// B28 rebuilds legacy databases.
-	for table, column := range map[string]string{"audit_log": "execution_id", "artifact": "execution_id", "execution_node": "node_type"} {
-		exists, existsErr := s.tableExists(ctx, table)
+	for _, item := range []struct{ table, column string }{
+		{"audit_log", "execution_id"},
+		{"artifact", "execution_id"},
+		{"execution_node", "node_type"},
+		{"asset", "identity_key"},
+		{"asset", "last_execution_id"},
+		{"asset", "last_seen_at"},
+		{"log_entry", "object_type"},
+		{"log_entry", "object_id"},
+		{"artifact", "name"},
+	} {
+		exists, existsErr := s.tableExists(ctx, item.table)
 		if existsErr != nil {
 			return existsErr
 		}
 		if !exists {
 			continue
 		}
-		if err := s.ensureColumn(ctx, table, column); err != nil {
+		if err := s.ensureColumn(ctx, item.table, item.column); err != nil {
 			return err
 		}
 	}
@@ -126,6 +136,14 @@ func nullable(value string) any {
 		return nil
 	}
 	return value
+}
+
+// nullableFormat stores zero timestamps as NULL instead of year one.
+func nullableFormat(value time.Time) any {
+	if value.IsZero() {
+		return nil
+	}
+	return value.UTC().Format(time.RFC3339Nano)
 }
 
 func boolInt(value bool) int {

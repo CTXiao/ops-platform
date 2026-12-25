@@ -1,0 +1,64 @@
+schema_version: "1.0"
+id: landing.init
+title: "项目初始化"
+description: "创建或更新项目，登记凭据引用与目标种子，并完成连通性预检。"
+category: initialization
+category_title: "初始化"
+category_order: 10
+subject_types: [project, credential, target]
+inputs:
+  - { name: project_name, type: string, required: true }
+  - { name: project_code, type: string, required: true }
+  - { name: owner, type: string, required: false }
+  - { name: customer, type: string, required: false }
+  - { name: credential_name, type: string, required: true }
+  - { name: credential_kind, type: string, required: true }
+  - { name: secret_ref, type: secret_ref, required: true }
+  - { name: target, type: string, required: true }
+  - { name: target_kind, type: string, required: false }
+  - { name: port, type: integer, required: false }
+steps:
+  - id: project
+    title: "保存项目"
+    group: "S1 初始化"
+    function: system.project.save
+    inputs:
+      name: "${inputs.project_name}"
+      code: "${inputs.project_code}"
+      owner: "${inputs.owner}"
+      customer: "${inputs.customer}"
+    outputs: [project_id, object_id, code]
+  - id: credential
+    title: "保存凭据引用"
+    group: "S1 初始化"
+    function: system.credential.save
+    depends_on: [project]
+    inputs:
+      project_id: "${steps.project.outputs.project_id}"
+      name: "${inputs.credential_name}"
+      kind: "${inputs.credential_kind}"
+      secret_ref: "${inputs.secret_ref}"
+    outputs: [credential_id, object_id]
+  - id: target
+    title: "登记目标种子"
+    group: "S1 初始化"
+    function: system.target.add
+    depends_on: [project]
+    inputs:
+      project_id: "${steps.project.outputs.project_id}"
+      address: "${inputs.target}"
+      kind: "${inputs.target_kind}"
+    outputs: [target_id, object_id]
+  - id: precheck
+    title: "连通性预检"
+    group: "S1 初始化"
+    function: system.precheck
+    depends_on: [target]
+    inputs:
+      target: "${inputs.target}"
+      port: "${inputs.port}"
+    outputs: [reachable, latency_ms, error]
+outputs:
+  - { name: project_id, source: project }
+  - { name: credential_id, source: credential }
+  - { name: target_id, source: target }

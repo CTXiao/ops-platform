@@ -9,25 +9,54 @@ import (
 	"strings"
 	"time"
 
+	apierrors "ops-platform/platform/core/api/errors"
+	"ops-platform/platform/core/api/storage"
 	"ops-platform/platform/core/internal/logging"
 	"ops-platform/platform/core/internal/registry"
 	"ops-platform/platform/core/internal/runtime"
-	"ops-platform/platform/core/internal/store"
 )
 
 type Server struct {
-	Engine   *runtime.Engine
-	Registry *registry.Registry
-	WebDir   string
-	Logger   *logging.Logger
-	Logs     store.LogSink
+	Engine         *runtime.Engine
+	Registry       *registry.Registry
+	Storage        storage.Store
+	Artifacts      ArtifactReader
+	Executions     ExecutionReader
+	WebDir         string
+	Logger         *logging.Logger
+	Logs           LogReader
+	Version        string
+	EnabledModules map[string]bool
+	UIFragments    []UIFragment
+}
+
+// WithStorage enables the read-only object endpoints.
+func WithStorage(objectStore storage.Store) Option {
+	return func(s *Server) { s.Storage = objectStore }
+}
+
+// WithVersion exposes the platform version on /healthz.
+func WithVersion(version string) Option {
+	return func(s *Server) { s.Version = version }
+}
+
+// WithEnabledModules limits registry views to the modules enabled by the start
+// manifest. An empty set means all loaded modules are enabled.
+func WithEnabledModules(enabled map[string]bool) Option {
+	return func(s *Server) { s.EnabledModules = enabled }
 }
 
 // Option configures optional server collaborators.
 type Option func(*Server)
 
+// LogReader is the only storage capability the API needs; implementations live outside.
+type LogReader interface {
+	ListLogsByTrace(ctx context.Context, traceID string) ([]logging.Envelope, error)
+	ListLogsByObject(ctx context.Context, objectType, objectID string) ([]logging.Envelope, error)
+}
+
 // WithLogging enables access logs and the trace endpoint.
-func WithLogging(logger *logging.Logger, logs store.LogSink) Option {
+func WithLogging(logger *logging.Logger, logs LogReader) Option {
 	return func(s *Server) {
 		s.Logger = logger
 		s.Logs = logs
@@ -42,7 +71,25 @@ func NewRouter(engine *runtime.Engine, registry *registry.Registry, webDir strin
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", server.health)
 	mux.HandleFunc("GET /api/v1/capabilities", server.capabilities)
+	mux.HandleFunc("GET /api/v1/modules", server.modules)
+	mux.HandleFunc("GET /api/v1/workflows", server.workflows)
+	mux.HandleFunc("GET /api/v1/functions", server.functions)
+	mux.HandleFunc("POST /api/v1/functions/{id}/runs", server.runFunction)
+	mux.HandleFunc("GET /api/v1/orchestrations", server.orchestrations)
+	mux.HandleFunc("POST /api/v1/orchestrations/{id}/runs", server.runOrchestration)
+	mux.HandleFunc("GET /api/v1/ui/fragments", server.uiFragments)
+	mux.HandleFunc("GET /api/v1/objects", server.listObjects)
+	mux.HandleFunc("POST /api/v1/objects", server.createObject)
+	mux.HandleFunc("GET /api/v1/objects/{id}", server.getObject)
+	mux.HandleFunc("GET /api/v1/objects/{id}/timeline", server.objectTimeline)
+	mux.HandleFunc("GET /api/v1/executions/{id}/artifacts", server.executionArtifacts)
+	mux.HandleFunc("GET /api/v1/artifacts/{id}", server.downloadArtifact)
+	mux.HandleFunc("POST /api/v1/associations", server.createAssociation)
+	mux.HandleFunc("GET /api/v1/object-types", server.objectTypes)
+	mux.HandleFunc("GET /api/v1/relations", server.relations)
 	mux.HandleFunc("POST /api/v1/executions", server.createExecution)
+	mux.HandleFunc("GET /api/v1/executions", server.listExecutions)
+	mux.HandleFunc("POST /api/v1/discoveries", server.createDiscovery)
 	mux.HandleFunc("GET /api/v1/executions/{id}", server.getExecution)
 	mux.HandleFunc("GET /api/v1/executions/{id}/events", server.executionEvents)
 	mux.HandleFunc("GET /api/v1/traces/{id}", server.getTrace)
@@ -60,9 +107,17 @@ func (s *Server) enabledCapabilityIDs() []string {
 	return ids
 }
 
+func (s *Server) moduleEnabled(id string) bool {
+	if len(s.EnabledModules) == 0 {
+		return true
+	}
+	return s.EnabledModules[id]
+}
+
 func (s *Server) health(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{
 		"status":       "ok",
+		"version":      s.Version,
 		"capabilities": len(s.enabledCapabilityIDs()),
 		"nodes":        len(s.Registry.Nodes),
 	})
@@ -95,7 +150,7 @@ type createExecutionRequest struct {
 func (s *Server) createExecution(w http.ResponseWriter, r *http.Request) {
 	var request createExecutionRequest
 	if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid JSON body")
+		writeError(w, apierrors.InvalidBody, "invalid JSON body")
 		return
 	}
 	if request.Type == "" {
@@ -108,7 +163,7 @@ func (s *Server) createExecution(w http.ResponseWriter, r *http.Request) {
 	capabilityID := strings.TrimSpace(request.CapabilityID)
 	if capabilityID != "" {
 		if !s.Engine.RegisteredCapability(capabilityID) {
-			writeError(w, http.StatusBadRequest, "capability not enabled: "+capabilityID)
+			writeError(w, apierrors.CapabilityDisabled, "capability not enabled: "+capabilityID)
 			return
 		}
 	}
@@ -119,7 +174,7 @@ func (s *Server) createExecution(w http.ResponseWriter, r *http.Request) {
 		TargetObject: request.TargetObject,
 	})
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, err.Error())
+		writeError(w, apierrors.Internal, err.Error())
 		return
 	}
 	w.Header().Set("X-Execution-Id", created.ID)
@@ -151,7 +206,7 @@ func (s *Server) createExecution(w http.ResponseWriter, r *http.Request) {
 func (s *Server) getExecution(w http.ResponseWriter, r *http.Request) {
 	found, ok := s.Engine.GetExecution(r.Context(), r.PathValue("id"))
 	if !ok {
-		writeError(w, http.StatusNotFound, "execution not found")
+		writeError(w, apierrors.ExecutionNotFound, "execution not found")
 		return
 	}
 	writeJSON(w, http.StatusOK, found)
@@ -160,12 +215,12 @@ func (s *Server) getExecution(w http.ResponseWriter, r *http.Request) {
 func (s *Server) executionEvents(w http.ResponseWriter, r *http.Request) {
 	flusher, ok := w.(http.Flusher)
 	if !ok {
-		writeError(w, http.StatusInternalServerError, "streaming unsupported")
+		writeError(w, apierrors.StreamUnsupported, "streaming unsupported")
 		return
 	}
 	events, cancel, err := s.Engine.Subscribe(r.PathValue("id"))
 	if err != nil {
-		writeError(w, http.StatusNotFound, err.Error())
+		writeError(w, apierrors.ExecutionNotFound, err.Error())
 		return
 	}
 	defer cancel()
@@ -205,8 +260,8 @@ func writeJSON(w http.ResponseWriter, status int, value any) {
 	_ = json.NewEncoder(w).Encode(value)
 }
 
-func writeError(w http.ResponseWriter, status int, message string) {
-	writeJSON(w, status, map[string]string{"error": message})
+func writeError(w http.ResponseWriter, code apierrors.Code, message string) {
+	writeJSON(w, apierrors.Status(code), apierrors.Response{Error: message, Code: code})
 }
 
 // accessLog assigns a trace id, records one access entry and exposes the id.
@@ -304,16 +359,16 @@ func (r *statusRecorder) WriteHeader(status int) {
 
 func (s *Server) getTrace(w http.ResponseWriter, r *http.Request) {
 	if s.Logs == nil {
-		writeError(w, http.StatusNotFound, "trace log not enabled")
+		writeError(w, apierrors.TraceDisabled, "trace log not enabled")
 		return
 	}
 	entries, err := s.Logs.ListLogsByTrace(r.Context(), r.PathValue("id"))
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, err.Error())
+		writeError(w, apierrors.Internal, err.Error())
 		return
 	}
 	if len(entries) == 0 {
-		writeError(w, http.StatusNotFound, "trace not found")
+		writeError(w, apierrors.TraceNotFound, "trace not found")
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{

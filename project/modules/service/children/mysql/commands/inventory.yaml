@@ -1,0 +1,36 @@
+spec: recipe/v1
+id: service.mysql.inventory
+version: 1
+inputs:
+  host:
+    required: true
+  port: {}
+  user: {}
+steps:
+  - id: version
+    title: 读取版本与端口
+    run: mysql --batch --skip-column-names --connect-timeout=5 --host="$OPS_INPUT_HOST" --port="${OPS_INPUT_PORT:-3306}" --user="${OPS_INPUT_USER:-root}" --execute="SELECT VERSION(), @@port, @@hostname"
+    parse: table
+    separator: "\t"
+    columns: [version, port, hostname]
+  - id: variables
+    title: 读取关键变量
+    run: mysql --batch --skip-column-names --connect-timeout=5 --host="$OPS_INPUT_HOST" --port="${OPS_INPUT_PORT:-3306}" --user="${OPS_INPUT_USER:-root}" --execute="SHOW GLOBAL VARIABLES WHERE Variable_name IN ('max_connections','version_comment','wait_timeout')"
+    parse: table
+    separator: "\t"
+    columns: [name, value]
+emit:
+  object_type: mysql
+  display_name: MySQL 实例
+  module_id: service.mysql
+  identity:
+    - "{{ input.host }}:{{ steps.version.port }}"
+  fields:
+    name: "{{ input.host }}:{{ steps.version.port }}"
+    ip: "{{ input.host }}"
+    version: "{{ steps.version.version }}"
+    labels.port: "{{ steps.version.port }}"
+    labels.source: mysql
+  summary: "MySQL {{ steps.version.version }} {{ input.host }}:{{ steps.version.port }}"
+extension:
+  note: 密码只经 MYSQL_PWD 环境变量传给客户端

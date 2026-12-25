@@ -7,4 +7,5 @@ updated: 2026-12-22
 -->
 # frontend
 
-<!-- 暂无增量规则；补充时替换本行。 -->
+- 异常标签 not-ready、crashloop、restart-high 必须可见。
+- 必须展示 phase、ready、restarts、node、reason、最近事件；缺失字段标明未采集。

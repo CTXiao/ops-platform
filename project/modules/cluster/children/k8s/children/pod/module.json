@@ -15,6 +15,74 @@
   "provides": {
     "capabilities": [
       "cluster.k8s.pod.status"
+    ],
+    "functions": [
+      {
+        "id": "cluster.k8s.pod.collect",
+        "title": "采集 Pod 状态",
+        "description": "从 K8s 入口采集 Pod 状态与标签",
+        "handler": {
+          "type": "capability",
+          "id": "cluster.k8s.pod.status"
+        },
+        "category": "collection",
+        "category_title": "采集",
+        "category_order": 20,
+        "subject_types": [
+          "k8s_pod"
+        ],
+        "audience": "tool",
+        "side_effect": "write",
+        "mode": "async",
+        "inputs": [
+          {
+            "name": "project_id",
+            "type": "project_id",
+            "required": true
+          },
+          {
+            "name": "kubeconfig",
+            "type": "string",
+            "description": "kubeconfig 路径或内容引用"
+          },
+          {
+            "name": "context",
+            "type": "string"
+          },
+          {
+            "name": "namespace",
+            "type": "string"
+          },
+          {
+            "name": "cluster_id",
+            "type": "string"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "objects",
+            "type": "object[]"
+          },
+          {
+            "name": "relations",
+            "type": "relation[]"
+          },
+          {
+            "name": "evidence",
+            "type": "evidence_id[]"
+          }
+        ]
+      }
+    ],
+    "object_types": [
+      {
+        "name": "k8s_pod",
+        "display_name": "Pod",
+        "identity": "cluster_id:namespace:name",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      }
     ]
   },
   "compatibility": {
@@ -27,7 +95,7 @@
   },
   "entries": {
     "backend": "backend/register.go",
-    "frontend": "frontend/index.md"
+    "frontend": "frontend/ui.yaml"
   },
   "children": [],
   "extension": {

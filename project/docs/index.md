@@ -10,3 +10,4 @@
 - AI：只在 Web 客户端侧，默认关闭；服务端不部署模型、不访问外部大模型。
 - 启动与部署：`run.md`。
 - 迁移与批次：`AGENTS.d/requirements/archive/049_v5framework.md`。
+- 交接包：`handover.md`。

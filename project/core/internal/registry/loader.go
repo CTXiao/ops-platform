@@ -25,6 +25,29 @@ type Feature struct {
 	Workflow             string   `json:"workflow"`
 }
 
+// ObjectTypeRef is one declared managed object kind.
+type ObjectTypeRef struct {
+	Name          string `json:"name"`
+	DisplayName   string `json:"display_name"`
+	Identity      string `json:"identity"`
+	Category      string `json:"category"`
+	CategoryTitle string `json:"category_title"`
+	CategoryOrder int    `json:"category_order"`
+	ModuleID      string `json:"module_id"`
+}
+
+// RelationRef is one declared edge between object types.
+type RelationRef struct {
+	SourceType  string `json:"source_type"`
+	TargetType  string `json:"target_type"`
+	Semantics   string `json:"semantics"`
+	Cardinality string `json:"cardinality"`
+	Scenario    string `json:"scenario,omitempty"`
+	Order       int    `json:"order,omitempty"`
+	Capability  string `json:"capability,omitempty"`
+	ModuleID    string `json:"module_id"`
+}
+
 type Node struct {
 	SchemaVersion     string                  `json:"schema_version"`
 	ID                string                  `json:"id"`
@@ -40,13 +63,47 @@ type Node struct {
 	Dimensions        map[string]DimensionRef `json:"dimensions"`
 	Features          []Feature               `json:"features"`
 	Checks            []map[string]any        `json:"checks"`
-	Workflow          string                  `json:"workflow"`
+	Workflow          *Workflow               `json:"workflow,omitempty"`
 	Version           string                  `json:"version,omitempty"`
 	DependsOn         map[string]any          `json:"depends_on,omitempty"`
 	Entries           map[string]string       `json:"entries,omitempty"`
 	Compatibility     map[string]any          `json:"compatibility,omitempty"`
 	Extension         map[string]any          `json:"extension,omitempty"`
 	Children          []string                `json:"children,omitempty"`
+	ObjectTypes       []ObjectTypeRef         `json:"object_types,omitempty"`
+	Relations         []RelationRef           `json:"relations,omitempty"`
+	Functions         []FunctionRef           `json:"functions,omitempty"`
+}
+
+// FunctionRef is one independent function declared by a module manifest.
+type FunctionRef struct {
+	ID            string          `json:"id"`
+	Title         string          `json:"title"`
+	Description   string          `json:"description,omitempty"`
+	Handler       FunctionHandler `json:"handler"`
+	Category      string          `json:"category"`
+	CategoryTitle string          `json:"category_title"`
+	CategoryOrder int             `json:"category_order"`
+	SubjectTypes  []string        `json:"subject_types"`
+	Audience      string          `json:"audience"`
+	SideEffect    string          `json:"side_effect"`
+	Mode          string          `json:"mode,omitempty"`
+	Inputs        []FunctionField `json:"inputs,omitempty"`
+	Outputs       []FunctionField `json:"outputs,omitempty"`
+	ModuleID      string          `json:"module_id,omitempty"`
+}
+
+type FunctionHandler struct {
+	Type string `json:"type"`
+	ID   string `json:"id"`
+}
+
+type FunctionField struct {
+	Name        string   `json:"name"`
+	Type        string   `json:"type"`
+	Required    bool     `json:"required,omitempty"`
+	Description string   `json:"description,omitempty"`
+	Enum        []string `json:"enum,omitempty"`
 }
 
 // moduleManifest is the V5 module.json contract. Only fields the loader
@@ -64,10 +121,34 @@ type moduleManifest struct {
 	Entries       map[string]string `json:"entries"`
 	Children      []string          `json:"children"`
 	Extension     map[string]any    `json:"extension"`
+	Relations     []moduleRelation  `json:"relations"`
 }
 
 type moduleProvides struct {
-	Capabilities []string `json:"capabilities"`
+	Capabilities []string           `json:"capabilities"`
+	ObjectTypes  []moduleObjectType `json:"object_types"`
+	Functions    []FunctionRef      `json:"functions"`
+}
+
+type moduleObjectType struct {
+	Name          string `json:"name"`
+	DisplayName   string `json:"display_name"`
+	Identity      string `json:"identity"`
+	Category      string `json:"category"`
+	CategoryTitle string `json:"category_title"`
+	CategoryOrder int    `json:"category_order"`
+}
+
+type moduleRelation struct {
+	SourceType  string `json:"source_type"`
+	TargetType  string `json:"target_type"`
+	Semantics   string `json:"semantics"`
+	Cardinality string `json:"cardinality"`
+	Discovery   *struct {
+		Scenario   string `json:"scenario"`
+		Order      int    `json:"order"`
+		Capability string `json:"capability"`
+	} `json:"discovery"`
 }
 
 type Registry struct {
@@ -78,6 +159,7 @@ type Registry struct {
 	// Implementations lists every module path that declares a capability ID,
 	// including adapters that implement a group contract.
 	Implementations map[string][]string
+	Functions       map[string]*FunctionRef
 
 	// capabilityKinds records the declaring module type for each capability so a
 	// group contract can replace an adapter implementation loaded earlier.
@@ -92,6 +174,7 @@ func Load(root string) (*Registry, error) {
 		Nodes:           make(map[string]*Node),
 		Capabilities:    make(map[string]*Feature),
 		Implementations: make(map[string][]string),
+		Functions:       make(map[string]*FunctionRef),
 		capabilityKinds: make(map[string]string),
 	}
 	absRoot, err := filepath.Abs(root)
@@ -161,6 +244,48 @@ func Load(root string) (*Registry, error) {
 					Progress: "step",
 				})
 			}
+			for _, objectType := range manifest.Provides.ObjectTypes {
+				node.ObjectTypes = append(node.ObjectTypes, ObjectTypeRef{
+					Name:          objectType.Name,
+					DisplayName:   objectType.DisplayName,
+					Identity:      objectType.Identity,
+					Category:      objectType.Category,
+					CategoryTitle: objectType.CategoryTitle,
+					CategoryOrder: objectType.CategoryOrder,
+					ModuleID:      manifest.ID,
+				})
+			}
+			for _, relation := range manifest.Relations {
+				ref := RelationRef{
+					SourceType:  relation.SourceType,
+					TargetType:  relation.TargetType,
+					Semantics:   relation.Semantics,
+					Cardinality: relation.Cardinality,
+					ModuleID:    manifest.ID,
+				}
+				if relation.Discovery != nil {
+					ref.Scenario = relation.Discovery.Scenario
+					ref.Order = relation.Discovery.Order
+					ref.Capability = relation.Discovery.Capability
+				}
+				node.Relations = append(node.Relations, ref)
+			}
+			for index := range manifest.Provides.Functions {
+				function := manifest.Provides.Functions[index]
+				function.ModuleID = manifest.ID
+				node.Functions = append(node.Functions, function)
+				if _, exists := registry.Functions[function.ID]; !exists {
+					copyFunction := function
+					registry.Functions[function.ID] = &copyFunction
+				}
+			}
+			if entry := strings.TrimSpace(manifest.Entries["workflow"]); entry != "" {
+				workflow, workflowErr := loadWorkflow(dir, entry, manifest.ID)
+				if workflowErr != nil {
+					return fmt.Errorf("%s: %w", path, workflowErr)
+				}
+				node.Workflow = workflow
+			}
 			node.Path, err = modulePath(absRoot, dir)
 			if err != nil {
 				return err
@@ -228,6 +353,26 @@ func Load(root string) (*Registry, error) {
 		if parentPath, ok := idToPath[*item.node.Parent]; ok {
 			parent := parentPath
 			item.node.Parent = &parent
+		}
+	}
+	for _, node := range registry.Nodes {
+		if node.Workflow == nil {
+			continue
+		}
+		for _, step := range node.Workflow.Steps {
+			if step.Function != "" {
+				if _, ok := registry.Functions[step.Function]; ok {
+					continue
+				}
+				return nil, fmt.Errorf("%s: workflow step %q function %q is not registered", node.Path, step.ID, step.Function)
+			}
+			if _, ok := registry.Capabilities[step.Capability]; ok {
+				continue
+			}
+			if len(registry.Implementations[step.Capability]) > 0 {
+				continue
+			}
+			return nil, fmt.Errorf("%s: workflow step %q capability %q is not registered", node.Path, step.ID, step.Capability)
 		}
 	}
 	return registry, nil

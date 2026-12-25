@@ -1,0 +1,15 @@
+schema_version: "1.0"
+object_type: k8s_cluster
+slots:
+  object.card:
+    fields: [component, expires_at, risk]
+  object.inspector.sections:
+    - id: cert-risk
+      title: 证书与风险
+      fields: [component, expires_at, risk]
+  object.actions:
+    - id: cert-replace
+      title: 证书替换
+      capability: cluster.k8s.cert.replace
+      confirm: true
+      destructive: true

@@ -1,0 +1,7 @@
+{
+  "capabilities": {
+    "cluster.k8s.cert.replace": {
+      "input": {}
+    }
+  }
+}

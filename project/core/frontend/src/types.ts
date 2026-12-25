@@ -121,3 +121,185 @@ export interface Capability {
   mode: string;
   progress: string;
 }
+export interface ObjectTypeRef {
+  name: string;
+  display_name: string;
+  identity: string;
+  category: string;
+  category_title: string;
+  category_order: number;
+  module_id?: string;
+}
+
+export interface RelationRef {
+  source_type: string;
+  target_type: string;
+  semantics: string;
+  cardinality: string;
+  scenario?: string;
+  order?: number;
+  capability?: string;
+  module_id?: string;
+}
+
+export interface Asset {
+  id: string;
+  object_type: string;
+  name: string;
+  identity_key?: string;
+  ip?: string;
+  vendor?: string;
+  os?: string;
+  version?: string;
+  labels?: Record<string, string>;
+  last_execution_id?: string;
+  last_seen_at?: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface Association {
+  id: string;
+  source_id: string;
+  target_id: string;
+  kind: string;
+  evidence?: Record<string, unknown>;
+  execution_id?: string;
+  created_at?: string;
+}
+
+export interface ObjectDetail {
+  asset: Asset;
+  associations: Association[];
+}
+
+export interface TimelineEntry {
+  id: string;
+  time: string;
+  kind: string;
+  level: string;
+  message?: string;
+  execution_id?: string;
+  object_type?: string;
+  object_id?: string;
+  attrs?: Record<string, unknown>;
+}
+
+export interface ArtifactInfo {
+  id: string;
+  execution_id: string;
+  node_id?: string;
+  kind: string;
+  name?: string;
+  sha256?: string;
+  bytes: number;
+  created_at: string;
+}
+
+export interface ModuleInfo {
+  id: string;
+  type: string;
+  title: string;
+  parent: string;
+  children: string[];
+  entries: Record<string, string>;
+}
+
+export interface WorkflowInput {
+  name: string;
+  type?: string;
+  required?: boolean;
+  enum?: string[];
+}
+
+export interface WorkflowStep {
+  id: string;
+  title: string;
+  capability: string;
+  mode?: string;
+  depends_on?: string[];
+  confirm?: boolean;
+  destructive?: boolean;
+  outputs?: string[];
+}
+
+export interface WorkflowInfo {
+  id: string;
+  title: string;
+  module: string;
+  inputs: WorkflowInput[];
+  steps: WorkflowStep[];
+}
+
+export interface UIComponent {
+  module: string;
+  id: string;
+  file: string;
+  slot: string;
+}
+
+export interface UIFragment {
+  module: string;
+  extends?: string;
+  object_type?: string;
+  slots: Record<string, unknown>;
+  components?: UIComponent[];
+}
+
+export interface FunctionHandler {
+  type: string;
+  id: string;
+}
+
+export interface FunctionField {
+  name: string;
+  type: string;
+  required?: boolean;
+  description?: string;
+  enum?: string[];
+}
+
+export interface FunctionInfo {
+  id: string;
+  title: string;
+  description?: string;
+  handler: FunctionHandler;
+  category: string;
+  category_title: string;
+  category_order: number;
+  subject_types: string[];
+  audience: string;
+  side_effect: string;
+  mode: string;
+  inputs?: FunctionField[];
+  outputs?: FunctionField[];
+  module_id?: string;
+}
+
+export interface OrchestrationStep {
+  id: string;
+  title: string;
+  capability?: string;
+  function?: string;
+  group?: string;
+  mode?: string;
+  depends_on?: string[];
+  confirm?: boolean;
+  destructive?: boolean;
+  outputs?: string[];
+  inputs?: Record<string, string>;
+}
+
+export interface OrchestrationInfo {
+  id: string;
+  title: string;
+  description?: string;
+  category: string;
+  category_title: string;
+  category_order: number;
+  subject_types: string[];
+  module: string;
+  inputs: WorkflowInput[];
+  steps: OrchestrationStep[];
+  outputs?: unknown[];
+}

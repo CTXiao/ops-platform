@@ -15,6 +15,74 @@
   "provides": {
     "capabilities": [
       "service.mysql.inventory"
+    ],
+    "functions": [
+      {
+        "id": "service.mysql.collect",
+        "title": "采集 MySQL",
+        "description": "从 MySQL 实例入口采集实例及子对象",
+        "handler": {
+          "type": "capability",
+          "id": "service.mysql.inventory"
+        },
+        "category": "collection",
+        "category_title": "采集",
+        "category_order": 20,
+        "subject_types": [
+          "mysql"
+        ],
+        "audience": "tool",
+        "side_effect": "write",
+        "mode": "async",
+        "inputs": [
+          {
+            "name": "project_id",
+            "type": "project_id",
+            "required": true
+          },
+          {
+            "name": "host",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "port",
+            "type": "integer"
+          },
+          {
+            "name": "user",
+            "type": "string"
+          },
+          {
+            "name": "credential_id",
+            "type": "credential_id"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "objects",
+            "type": "object[]"
+          },
+          {
+            "name": "relations",
+            "type": "relation[]"
+          },
+          {
+            "name": "evidence",
+            "type": "evidence_id[]"
+          }
+        ]
+      }
+    ],
+    "object_types": [
+      {
+        "name": "mysql",
+        "display_name": "MySQL 实例",
+        "identity": "host_port",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      }
     ]
   },
   "compatibility": {
@@ -27,11 +95,15 @@
   },
   "entries": {
     "backend": "backend/register.go",
-    "frontend": "frontend/index.md",
+    "commands": "commands",
+    "frontend": "frontend/ui.yaml",
     "db": "db/schema.sql"
   },
   "children": [],
   "extension": {
+    "recipe_capabilities": [
+      "service.mysql.inventory"
+    ],
     "service_type": [
       "mysql"
     ],

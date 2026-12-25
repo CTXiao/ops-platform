@@ -1,8 +1,10 @@
 package launcher
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	capapi "ops-platform/platform/core/api/capabilities"
@@ -42,6 +44,27 @@ func writeModule(t *testing.T, root, name, body string, files []string) {
 	}
 	if err := os.WriteFile(filepath.Join(dir, "module.json"), []byte(body), 0o644); err != nil {
 		t.Fatalf("write module %s: %v", name, err)
+	}
+	var document struct {
+		Provides struct {
+			Capabilities []string `json:"capabilities"`
+		} `json:"provides"`
+	}
+	if err := json.Unmarshal([]byte(body), &document); err != nil {
+		t.Fatalf("decode module %s: %v", name, err)
+	}
+	if len(document.Provides.Capabilities) > 0 {
+		fixtures := map[string]any{"capabilities": map[string]any{}}
+		for _, capability := range document.Provides.Capabilities {
+			fixtures["capabilities"].(map[string]any)[capability] = map[string]any{"input": map[string]any{}}
+		}
+		raw, marshalErr := json.MarshalIndent(fixtures, "", "  ")
+		if marshalErr != nil {
+			t.Fatalf("marshal fixtures %s: %v", name, marshalErr)
+		}
+		if writeErr := os.WriteFile(filepath.Join(dir, "fixtures.json"), raw, 0o644); writeErr != nil {
+			t.Fatalf("write fixtures %s: %v", name, writeErr)
+		}
 	}
 	for _, file := range files {
 		path := filepath.Join(dir, filepath.FromSlash(file))
@@ -188,6 +211,10 @@ type recordingRegistry struct {
 	handlers map[string]capapi.Handler
 }
 
+type testModules struct{ dir string }
+
+func (m testModules) Dir(string) (string, error) { return m.dir, nil }
+
 func (r *recordingRegistry) Register(id string, handler capapi.Handler) error {
 	if r.handlers == nil {
 		r.handlers = map[string]capapi.Handler{}
@@ -198,7 +225,15 @@ func (r *recordingRegistry) Register(id string, handler capapi.Handler) error {
 }
 
 func TestRegisterEnabledUsesDepsAndSkipsDisabled(t *testing.T) {
-	deps := capapi.Deps{Storage: store.NewMemoryStore()}
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, "commands"), 0o755); err != nil {
+		t.Fatalf("mkdir commands: %v", err)
+	}
+	value := "spec: recipe/v1\nid: server.bmc.inventory\nversion: 1\nsteps:\n  - id: mc\n    run: \"true\"\n    parse: kv\n"
+	if err := os.WriteFile(filepath.Join(dir, "commands", "inventory.yaml"), []byte(value), 0o644); err != nil {
+		t.Fatalf("write recipe: %v", err)
+	}
+	deps := capapi.Deps{Storage: store.NewMemoryStore(), Modules: testModules{dir: dir}}
 	registry := &recordingRegistry{}
 	if err := RegisterEnabled(deps, map[string]bool{"server.bmc": true}, registry); err != nil {
 		t.Fatalf("RegisterEnabled: %v", err)
@@ -258,4 +293,31 @@ func mustScanPackaged(t *testing.T, root string) *build.Plan {
 		t.Fatalf("ScanPackaged: %v", err)
 	}
 	return plan
+}
+func TestLauncherRejectsChildWithoutParentEnabled(t *testing.T) {
+	root := t.TempDir()
+	group := `{
+  "schema_version": "1.0", "id": "grp", "type": "group", "version": "1.0.0", "display_name": "Grp",
+  "parent": null, "depends_on": {"modules": [], "contracts": [], "platform": ">=1.0.0"},
+  "provides": {"capabilities": []},
+  "compatibility": {"object_types": [], "vendors": [], "models": [], "os_versions": []},
+  "entries": {"docs": "docs"}, "children": ["grp.leaf"]
+}`
+	writeModule(t, root, "grp", group, []string{"docs/index.md"})
+	leaf := `{
+  "schema_version": "1.0", "id": "grp.leaf", "type": "service", "version": "1.0.0", "display_name": "Leaf",
+  "parent": "grp", "depends_on": {"modules": [], "contracts": [], "platform": ">=1.0.0"},
+  "provides": {"capabilities": ["grp.leaf.info"]},
+  "compatibility": {"object_types": [], "vendors": [], "models": [], "os_versions": []},
+  "entries": {"docs": "docs"}, "children": []
+}`
+	writeModule(t, root, "grp/children/leaf", leaf, []string{"docs/index.md"})
+	manifest := buildManifest(t, root)
+	manifest.Modules = []string{"grp.leaf"}
+	manifest.RegistrationOrder = []string{"grp.leaf"}
+	manifest.Capabilities = []string{"grp.leaf.info"}
+	path := writeManifest(t, manifest)
+	if _, err := Load(path, root); err == nil || !strings.Contains(err.Error(), "requires parent") {
+		t.Fatalf("err = %v, want parent requirement", err)
+	}
 }

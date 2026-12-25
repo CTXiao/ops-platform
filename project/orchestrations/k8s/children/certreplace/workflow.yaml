@@ -1,6 +1,10 @@
 schema_version: "1.0"
 id: k8s.certreplace
 title: "K8s 证书替换"
+category: change
+category_title: "变更操作"
+category_order: 30
+subject_types: [k8s_cluster]
 description: "预检、计划、人工确认、备份、替换、重启、验证；每步可审计。"
 owner: release
 status: active
