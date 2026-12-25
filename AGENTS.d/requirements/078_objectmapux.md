@@ -1,5 +1,5 @@
 <!--
-status: doing
+status: done
 owner: lead
 batch: B52
 labels: frontend,objects,map,object-types,taxonomy
@@ -235,7 +235,7 @@ design: —
     {
       "title": "独立评审",
       "owner": "review",
-      "status": "doing",
+      "status": "done",
       "hat": "review",
       "action": "verify",
       "target": "project",

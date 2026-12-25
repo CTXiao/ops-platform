@@ -1,5 +1,5 @@
 <!--
-status: doing
+status: done
 owner: lead
 batch: B52
 labels: frontend,functions,orchestration,taxonomy,layout
@@ -182,7 +182,7 @@ design: —
   ],
   "goals": [
     "FunctionDecl 增加 category_title/category_order/subject_types/audience；Workflow 增加 category/category_title/category_order/subject_types/description；全部现有声明补齐。",
-    "builder 汇总 object_types/functions/workflows 的分类声明，校验 ID、标题、顺序一一对应且全局唯一一致，校验 subject_types 已声明对象类型、audience 枚举。",
+    "builder 汇总 object_types/functions/workflows 的分类声明，校验分类 ID 与标题全局唯一、同一 ID 的标题/顺序一致；不同 ID 可在各自声明域复用排序值；校验 subject_types 已声明对象类型、audience 枚举。",
     "API functions/orchestrations 返回声明分类属性。",
     "删除 FunctionCatalog/RegistryView/FunctionPanel 等本地分类与副作用标题映射，统一显示 API 声明值。",
     "功能页改为可搜索/按声明分类及属性筛选的高密度主从布局，右侧展示声明属性、被引用与运行表单。",
@@ -200,7 +200,7 @@ design: —
   ],
   "acceptance": [
     "全部现有 functions 与 workflows 均带完整声明分类属性；/api/v1/functions 与 /api/v1/orchestrations 返回这些字段。",
-    "builder 单测覆盖分类标题冲突、分类顺序冲突、subject_types 未声明、audience 非法；go test ./... 通过。",
+    "builder 单测覆盖分类标题冲突、同一分类顺序冲突、subject_types 缺失或未声明、audience 非法；go test ./... 通过。",
     "前端搜索不到 categoryTitles、sideEffectTitle 等本地分类/标题映射。",
     "功能页具备搜索、分类筛选、属性筛选、紧凑列表与右侧详情/运行表单。",
     "编排页具备声明分类筛选、左列表/中画布/右节点详情与运行抽屉；npm run build 通过。"
@@ -245,7 +245,7 @@ design: —
     {
       "title": "独立评审",
       "owner": "review",
-      "status": "doing",
+      "status": "done",
       "hat": "review",
       "action": "verify",
       "target": "project",

@@ -17,8 +17,8 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 consistency.py --write
 | 075 | [功能目录与编排画布](075_functioncatalog.md) | done | lead | p0 | B50 | project, workspace | frontend,catalog,orchestration | 5/5 | — |
 | 076 | [数据落地功能](076_landingfunctions.md) | done | lead | p0 | B50 | project, workspace | function,landing,baseline,collection | 6/6 | — |
 | 077 | [注册表补全功能与编排](077_registryfunctions.md) | done | lead | p1 | B51 | project, workspace | frontend,registry,functions,orchestration | 4/4 | — |
-| 078 | [对象台账与地图工作区](078_objectmapux.md) | doing | lead | p0 | B52 | project, workspace | frontend,objects,map,object-types,taxonomy | 3/4 | — |
-| 079 | [功能与编排声明分类及高密度布局](079_functiontaxonomyux.md) | doing | lead | p0 | B52 | project, workspace | frontend,functions,orchestration,taxonomy,layout | 4/5 | — |
+| 078 | [对象台账与地图工作区](078_objectmapux.md) | done | lead | p0 | B52 | project, workspace | frontend,objects,map,object-types,taxonomy | 4/4 | — |
+| 079 | [功能与编排声明分类及高密度布局](079_functiontaxonomyux.md) | done | lead | p0 | B52 | project, workspace | frontend,functions,orchestration,taxonomy,layout | 5/5 | — |
 | 080 | [独立指挥台与项目工作区导航](080_overviewux.md) | doing | lead | p0 | B52 | project, workspace | frontend,overview,commandcenter,navigation | 3/4 | — |
 
 ## 维度
@@ -38,7 +38,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 consistency.py --write
 | B49 | landed | 否 | 069,070,071,072 | — | — |
 | B50 | landed | 否 | 073,074,075,076 | — | — |
 | B51 | landed | 否 | 077 | — | — |
-| B52 | landing | 否 | 078,079,080 | 078 | — |
+| B52 | landing | 否 | 078,079,080 | 080 | — |
 
 ## 口径
 
