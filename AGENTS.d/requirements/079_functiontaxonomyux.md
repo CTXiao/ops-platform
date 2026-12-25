@@ -1,5 +1,5 @@
 <!--
-status: accepted
+status: doing
 owner: lead
 batch: B52
 labels: frontend,functions,orchestration,taxonomy,layout
@@ -209,7 +209,7 @@ design: —
     {
       "title": "功能/编排分类契约与 builder 校验",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -218,7 +218,7 @@ design: —
     {
       "title": "现有声明补齐与前端功能页改版",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -227,7 +227,7 @@ design: —
     {
       "title": "编排与注册表页面改版",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -236,7 +236,7 @@ design: —
     {
       "title": "规则同步与验证",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -245,7 +245,7 @@ design: —
     {
       "title": "独立评审",
       "owner": "review",
-      "status": "open",
+      "status": "doing",
       "hat": "review",
       "action": "verify",
       "target": "project",

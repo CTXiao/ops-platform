@@ -77,16 +77,20 @@ type Node struct {
 
 // FunctionRef is one independent function declared by a module manifest.
 type FunctionRef struct {
-	ID          string          `json:"id"`
-	Title       string          `json:"title"`
-	Description string          `json:"description,omitempty"`
-	Handler     FunctionHandler `json:"handler"`
-	Category    string          `json:"category,omitempty"`
-	SideEffect  string          `json:"side_effect"`
-	Mode        string          `json:"mode,omitempty"`
-	Inputs      []FunctionField `json:"inputs,omitempty"`
-	Outputs     []FunctionField `json:"outputs,omitempty"`
-	ModuleID    string          `json:"module_id,omitempty"`
+	ID            string          `json:"id"`
+	Title         string          `json:"title"`
+	Description   string          `json:"description,omitempty"`
+	Handler       FunctionHandler `json:"handler"`
+	Category      string          `json:"category"`
+	CategoryTitle string          `json:"category_title"`
+	CategoryOrder int             `json:"category_order"`
+	SubjectTypes  []string        `json:"subject_types"`
+	Audience      string          `json:"audience"`
+	SideEffect    string          `json:"side_effect"`
+	Mode          string          `json:"mode,omitempty"`
+	Inputs        []FunctionField `json:"inputs,omitempty"`
+	Outputs       []FunctionField `json:"outputs,omitempty"`
+	ModuleID      string          `json:"module_id,omitempty"`
 }
 
 type FunctionHandler struct {

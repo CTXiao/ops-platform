@@ -19,6 +19,7 @@ func TestFunctionsAndOrchestrations(t *testing.T) {
 					ID: "net.collect", Title: "Collect", ModuleID: "net",
 					Handler:    registry.FunctionHandler{Type: "capability", ID: "net.collect"},
 					SideEffect: "write", Mode: "async",
+					Category: "collection", CategoryTitle: "采集", CategoryOrder: 20, SubjectTypes: []string{"server"}, Audience: "tool",
 					Inputs:  []registry.FunctionField{{Name: "target", Type: "string", Required: true}},
 					Outputs: []registry.FunctionField{{Name: "objects", Type: "object[]"}},
 				}},
@@ -27,6 +28,7 @@ func TestFunctionsAndOrchestrations(t *testing.T) {
 				ID: "landing.net", Kind: "orchestration", Title: "Net Landing",
 				Workflow: &registry.Workflow{
 					SchemaVersion: "1.0", ID: "landing.net", Title: "Net Landing",
+					Category: "landing", CategoryTitle: "数据落地", CategoryOrder: 20, SubjectTypes: []string{"server"},
 					Inputs: []registry.WorkflowInput{{Name: "target", Type: "string", Required: true}},
 					Steps:  []registry.WorkflowStep{{ID: "collect", Title: "Collect", Function: "net.collect", Group: "S2", Inputs: map[string]string{"target": "${inputs.target}"}, Outputs: []string{"objects"}}},
 				},
@@ -64,8 +66,21 @@ func TestFunctionsAndOrchestrations(t *testing.T) {
 		if test.path == "/api/v1/functions" && body.Items[0]["id"] != "net.collect" {
 			t.Fatalf("function = %+v", body.Items[0])
 		}
+		if test.path == "/api/v1/functions" {
+			if body.Items[0]["category_title"] != "采集" || body.Items[0]["audience"] != "tool" || body.Items[0]["category_order"] != float64(20) {
+				t.Fatalf("function classification = %+v", body.Items[0])
+			}
+			if subjects, ok := body.Items[0]["subject_types"].([]any); !ok || len(subjects) != 1 || subjects[0] != "server" {
+				t.Fatalf("function subject_types = %+v", body.Items[0]["subject_types"])
+			}
+		}
 		if test.path == "/api/v1/orchestrations" && body.Items[0]["id"] != "landing.net" {
 			t.Fatalf("orchestration = %+v", body.Items[0])
+		}
+		if test.path == "/api/v1/orchestrations" {
+			if body.Items[0]["category_title"] != "数据落地" || body.Items[0]["category"] != "landing" || body.Items[0]["category_order"] != float64(20) {
+				t.Fatalf("orchestration classification = %+v", body.Items[0])
+			}
 		}
 	}
 }

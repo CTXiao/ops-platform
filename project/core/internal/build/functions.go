@@ -36,6 +36,7 @@ var coreFunctionHandlers = map[string]bool{
 func validateFunctions(plan *Plan) []error {
 	var errs []error
 	plan.Functions = map[string]string{}
+	declaredSubjectTypes := declaredObjectTypes(plan)
 	for _, moduleID := range sortedModuleIDs(plan) {
 		module := plan.Modules[moduleID]
 		for _, function := range module.Provides.Functions {
@@ -64,6 +65,12 @@ func validateFunctions(plan *Plan) []error {
 			if mode != "sync" && mode != "async" {
 				errs = append(errs, fmt.Errorf("%s: mode must be sync or async", prefix))
 			}
+			switch function.Audience {
+			case "tool", "reference", "internal":
+			default:
+				errs = append(errs, fmt.Errorf("%s: audience must be tool, reference, or internal", prefix))
+			}
+			errs = append(errs, validateSubjectTypes(prefix+".subject_types", function.SubjectTypes, declaredSubjectTypes)...)
 			switch function.Handler.Type {
 			case "capability":
 				if len(plan.Capabilities[function.Handler.ID]) == 0 {

@@ -47,6 +47,12 @@
           "id": "system.project.save"
         },
         "category": "initialization",
+        "category_title": "初始化",
+        "category_order": 10,
+        "subject_types": [
+          "project"
+        ],
+        "audience": "tool",
         "side_effect": "write",
         "mode": "sync",
         "inputs": [
@@ -92,6 +98,12 @@
           "id": "system.credential.save"
         },
         "category": "initialization",
+        "category_title": "初始化",
+        "category_order": 10,
+        "subject_types": [
+          "credential"
+        ],
+        "audience": "tool",
         "side_effect": "write",
         "mode": "sync",
         "inputs": [
@@ -140,6 +152,12 @@
           "id": "system.credential.test"
         },
         "category": "initialization",
+        "category_title": "初始化",
+        "category_order": 10,
+        "subject_types": [
+          "credential"
+        ],
+        "audience": "tool",
         "side_effect": "read",
         "mode": "sync",
         "inputs": [
@@ -168,6 +186,12 @@
           "id": "system.target.add"
         },
         "category": "initialization",
+        "category_title": "初始化",
+        "category_order": 10,
+        "subject_types": [
+          "target"
+        ],
+        "audience": "tool",
         "side_effect": "write",
         "mode": "sync",
         "inputs": [
@@ -205,6 +229,12 @@
           "id": "system.precheck"
         },
         "category": "initialization",
+        "category_title": "初始化",
+        "category_order": 10,
+        "subject_types": [
+          "target"
+        ],
+        "audience": "tool",
         "side_effect": "read",
         "mode": "sync",
         "inputs": [
@@ -241,6 +271,12 @@
           "id": "system.baseline.evaluate"
         },
         "category": "baseline",
+        "category_title": "基线",
+        "category_order": 30,
+        "subject_types": [
+          "baseline"
+        ],
+        "audience": "tool",
         "side_effect": "read",
         "mode": "sync",
         "inputs": [
@@ -299,6 +335,12 @@
           "id": "system.baseline.confirm"
         },
         "category": "baseline",
+        "category_title": "基线",
+        "category_order": 30,
+        "subject_types": [
+          "baseline"
+        ],
+        "audience": "tool",
         "side_effect": "write",
         "mode": "sync",
         "inputs": [
@@ -333,6 +375,12 @@
           "id": "system.baseline.list"
         },
         "category": "baseline",
+        "category_title": "基线",
+        "category_order": 30,
+        "subject_types": [
+          "baseline"
+        ],
+        "audience": "reference",
         "side_effect": "read",
         "mode": "sync",
         "inputs": [
@@ -356,6 +404,10 @@
           "id": "system.object.query"
         },
         "category": "reference",
+        "category_title": "资料",
+        "category_order": 50,
+        "subject_types": [],
+        "audience": "reference",
         "side_effect": "read",
         "mode": "sync",
         "inputs": [
@@ -383,6 +435,10 @@
           "id": "system.api.list"
         },
         "category": "reference",
+        "category_title": "资料",
+        "category_order": 50,
+        "subject_types": [],
+        "audience": "reference",
         "side_effect": "read",
         "mode": "sync",
         "inputs": [],
@@ -405,6 +461,10 @@
           "id": "system.rule.list"
         },
         "category": "reference",
+        "category_title": "资料",
+        "category_order": 50,
+        "subject_types": [],
+        "audience": "reference",
         "side_effect": "read",
         "mode": "sync",
         "inputs": [],
@@ -423,6 +483,10 @@
           "id": "system.event.list"
         },
         "category": "operation",
+        "category_title": "操作",
+        "category_order": 40,
+        "subject_types": [],
+        "audience": "reference",
         "side_effect": "read",
         "mode": "sync",
         "inputs": [

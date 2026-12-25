@@ -24,6 +24,12 @@
           "id": "os.inventory"
         },
         "category": "collection",
+        "category_title": "采集",
+        "category_order": 20,
+        "subject_types": [
+          "os"
+        ],
+        "audience": "tool",
         "side_effect": "write",
         "mode": "async",
         "inputs": [

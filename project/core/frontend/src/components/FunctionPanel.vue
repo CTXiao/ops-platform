@@ -2,7 +2,7 @@
 import { computed, onUnmounted, reactive, ref } from "vue";
 import type { Execution, FunctionInfo } from "../types";
 import { fetchExecution, runFunction } from "../lib/api";
-import { project, state } from "../lib/store";
+import { objectTypeInfo, openOrchestration, project, state } from "../lib/store";
 import UiButton from "../ui/UiButton.vue";
 import UiEmpty from "../ui/UiEmpty.vue";
 import UiStatus from "../ui/UiStatus.vue";
@@ -37,6 +37,11 @@ function setBoolean(name: string, event: Event): void {
 }
 
 onUnmounted(stop);
+
+function subjectLabels(values?: string[]): string {
+  if (!values?.length) return "通用 / 不限定对象";
+  return values.map((name) => objectTypeInfo(name)?.display_name ?? name).join("、");
+}
 
 function buildInput(): Record<string, unknown> {
   const input: Record<string, unknown> = {};
@@ -105,22 +110,30 @@ async function run(): Promise<void> {
   <section class="function-panel">
     <header class="function-panel-head">
       <div>
-        <p class="eyebrow">功能 · {{ fn.category || "other" }}</p>
+        <p class="eyebrow">功能 · {{ fn.category_title }}</p>
         <h2>{{ fn.title }}</h2>
-        <p class="ui-hint">{{ fn.description || fn.id }}</p>
-        <p class="ui-hint">模块 {{ fn.module_id || "-" }} · 输入 {{ fn.inputs?.length || 0 }} · 输出 {{ fn.outputs?.length || 0 }} · handler {{ fn.handler.type }}:{{ fn.handler.id }}</p>
+        <p v-if="fn.description" class="ui-hint">{{ fn.description }}</p>
       </div>
-      <div class="function-badges">
-        <span class="tag">{{ fn.side_effect }}</span>
-        <span class="tag">{{ fn.mode || "async" }}</span>
-      </div>
+      <code class="function-id">{{ fn.id }}</code>
     </header>
-    <p v-if="usedBy.length" class="ui-hint">
-      被编排引用：<span v-for="item in usedBy" :key="item.id" class="ref-chip">{{ item.title }}</span>
-    </p>
+    <dl class="function-meta">
+      <div><dt>所属模块</dt><dd>{{ fn.module_id || "-" }}</dd></div>
+      <div><dt>分类</dt><dd>{{ fn.category_title }} <code>{{ fn.category }}</code></dd></div>
+      <div><dt>适用对象</dt><dd>{{ subjectLabels(fn.subject_types) }}</dd></div>
+      <div><dt>受众</dt><dd><span class="meta-chip">{{ fn.audience }}</span></dd></div>
+      <div><dt>副作用</dt><dd><span class="meta-chip">{{ fn.side_effect }}</span></dd></div>
+      <div><dt>运行方式</dt><dd><span class="meta-chip">{{ fn.mode }}</span></dd></div>
+      <div><dt>Handler</dt><dd><code>{{ fn.handler.type }}:{{ fn.handler.id }}</code></dd></div>
+      <div><dt>输入 / 输出</dt><dd>{{ fn.inputs?.length || 0 }} / {{ fn.outputs?.length || 0 }} 字段</dd></div>
+    </dl>
+    <div v-if="usedBy.length" class="function-refs">
+      <span class="meta-label">被编排引用</span>
+      <button v-for="item in usedBy" :key="item.id" class="ref-chip" @click="openOrchestration(item.id)">{{ item.title }}</button>
+    </div>
+    <div class="panel-section-title"><h3>运行功能</h3><small>按声明输入输出直接调用</small></div>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <form class="function-form" @submit.prevent="run">
-      <label v-for="field in fn.inputs || []" :key="field.name" class="function-field">
+      <label v-for="field in fn.inputs || []" :key="field.name" class="function-field" :class="{ wide: field.type === 'object' || field.type === 'array' }">
         <span>{{ field.description || field.name }}<b v-if="field.required"> *</b><small>{{ field.type }}</small></span>
         <template v-if="field.name === 'project_id'">
           <input :value="project?.name || '未选择项目'" disabled />

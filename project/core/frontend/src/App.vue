@@ -14,7 +14,7 @@ import ObjectWorkspace from "./components/ObjectWorkspace.vue";
 import { hasProject, loadAll, refreshExecutions, restoreFromURL, runningExecutions, selectedObject, state, syncURL } from "./lib/store";
 
 let timer: number | undefined;
-const showInspector = computed(() => Boolean(selectedObject.value));
+const showInspector = computed(() => state.view === "objects" && Boolean(selectedObject.value));
 
 onMounted(() => {
   restoreFromURL();

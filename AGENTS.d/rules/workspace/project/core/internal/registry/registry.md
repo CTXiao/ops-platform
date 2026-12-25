@@ -13,3 +13,4 @@ updated: 2026-12-25
 - 只读视图按 id 排序，返回 items；不返回裸数组。
 - 模块 `provides.functions` 载入 `Node.Functions` 与 `Registry.Functions`；workflow 步骤可用 function 或 legacy capability。
 - `provides.object_types` 的 `category`、`category_title`、`category_order` 原样载入 `ObjectTypeRef` 并经 `GET /api/v1/object-types` 返回，供前端排序筛选，不在前端另建映射。
+- `provides.functions` 的分类、顺序、适用对象与受众随 `FunctionRef` 载入；`workflow.yaml` 的 `category/category_title/category_order/subject_types/description` 随 `Workflow` 载入，均由 API 原样返回。

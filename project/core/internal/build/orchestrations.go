@@ -15,6 +15,11 @@ type workflowDoc struct {
 	SchemaVersion string          `yaml:"schema_version"`
 	ID            string          `yaml:"id"`
 	Title         string          `yaml:"title"`
+	Description   string          `yaml:"description"`
+	Category      string          `yaml:"category"`
+	CategoryTitle string          `yaml:"category_title"`
+	CategoryOrder int             `yaml:"category_order"`
+	SubjectTypes  []string        `yaml:"subject_types"`
 	Inputs        []workflowInput `yaml:"inputs"`
 	Steps         []workflowStep  `yaml:"steps"`
 }
@@ -43,6 +48,7 @@ var workflowRefRE = regexp.MustCompile(`\$\{(inputs|steps)\.([A-Za-z0-9_]+)(?:\.
 
 func validateOrchestrations(plan *Plan) []error {
 	var errs []error
+	declaredSubjectTypes := declaredObjectTypes(plan)
 	for _, moduleID := range sortedModuleIDs(plan) {
 		module := plan.Modules[moduleID]
 		entry := strings.TrimSpace(module.Entries["workflow"])
@@ -75,6 +81,7 @@ func validateOrchestrations(plan *Plan) []error {
 		if strings.TrimSpace(workflow.Title) == "" {
 			errs = append(errs, fmt.Errorf("%s: title is empty", prefix))
 		}
+		errs = append(errs, validateSubjectTypes(prefix+".subject_types", workflow.SubjectTypes, declaredSubjectTypes)...)
 		inputNames := map[string]bool{}
 		for _, input := range workflow.Inputs {
 			if strings.TrimSpace(input.Name) == "" {

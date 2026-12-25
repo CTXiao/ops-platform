@@ -26,6 +26,12 @@
           "id": "cluster.k8s.pod.status"
         },
         "category": "collection",
+        "category_title": "采集",
+        "category_order": 20,
+        "subject_types": [
+          "k8s_pod"
+        ],
+        "audience": "tool",
         "side_effect": "write",
         "mode": "async",
         "inputs": [

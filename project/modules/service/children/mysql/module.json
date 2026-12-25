@@ -26,6 +26,12 @@
           "id": "service.mysql.inventory"
         },
         "category": "collection",
+        "category_title": "采集",
+        "category_order": 20,
+        "subject_types": [
+          "mysql"
+        ],
+        "audience": "tool",
         "side_effect": "write",
         "mode": "async",
         "inputs": [

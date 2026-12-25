@@ -2,8 +2,12 @@ package build
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
+
+	"gopkg.in/yaml.v3"
 )
 
 // taxonomyIDRE constrains declared category identifiers. Categories are
@@ -69,6 +73,62 @@ func validateTaxonomy(plan *Plan) []error {
 		for _, objectType := range module.Provides.ObjectTypes {
 			prefix := fmt.Sprintf("%s: provides.object_types[%s]", module.Path, objectType.Name)
 			errs = append(errs, claims.add(prefix, objectType.Category, objectType.CategoryTitle, objectType.CategoryOrder)...)
+		}
+		for _, function := range module.Provides.Functions {
+			prefix := fmt.Sprintf("%s: provides.functions[%s]", module.Path, function.ID)
+			errs = append(errs, claims.add(prefix, function.Category, function.CategoryTitle, function.CategoryOrder)...)
+		}
+		entry := strings.TrimSpace(module.Entries["workflow"])
+		if entry == "" {
+			continue
+		}
+		target := filepath.Join(module.dir, filepath.FromSlash(entry))
+		raw, err := os.ReadFile(target)
+		if err != nil {
+			// validateOrchestrations reports read failures with the workflow prefix.
+			continue
+		}
+		var workflow workflowDoc
+		if err := yaml.Unmarshal(raw, &workflow); err != nil {
+			// validateOrchestrations reports parse failures with the workflow prefix.
+			continue
+		}
+		prefix := fmt.Sprintf("%s: workflow[%s]", module.Path, workflow.ID)
+		errs = append(errs, claims.add(prefix, workflow.Category, workflow.CategoryTitle, workflow.CategoryOrder)...)
+	}
+	return errs
+}
+
+func declaredObjectTypes(plan *Plan) map[string]bool {
+	declared := map[string]bool{}
+	for _, module := range plan.Modules {
+		for _, objectType := range module.Provides.ObjectTypes {
+			declared[objectType.Name] = true
+		}
+	}
+	return declared
+}
+
+func validateSubjectTypes(prefix string, values []string, declared map[string]bool) []error {
+	var errs []error
+	seen := map[string]bool{}
+	for _, value := range values {
+		name := strings.TrimSpace(value)
+		if name == "" {
+			errs = append(errs, fmt.Errorf("%s: subject type is empty", prefix))
+			continue
+		}
+		if seen[name] {
+			errs = append(errs, fmt.Errorf("%s: duplicate subject type %q", prefix, name))
+			continue
+		}
+		seen[name] = true
+		if !objectTypeRE.MatchString(name) {
+			errs = append(errs, fmt.Errorf("%s: invalid subject type %q", prefix, name))
+			continue
+		}
+		if !declared[name] {
+			errs = append(errs, fmt.Errorf("%s: subject type %q is not declared", prefix, name))
 		}
 	}
 	return errs

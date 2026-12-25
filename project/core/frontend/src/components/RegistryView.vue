@@ -9,11 +9,6 @@ type Tab = "objects" | "relations" | "modules" | "functions" | "orchestrations";
 const active = ref<Tab>("objects");
 const query = ref("");
 
-const categoryTitles: Record<string, string> = {
-  initialization: "初始化", collection: "采集", baseline: "基线",
-  operation: "操作", reference: "资料", system: "系统", other: "其他"
-};
-
 const tabs = computed<{ id: Tab; title: string; count: number }[]>(() => [
   { id: "objects", title: "对象类型", count: state.objectTypes.length },
   { id: "relations", title: "关系", count: state.relations.length },
@@ -31,8 +26,8 @@ const matches = (...values: (string | undefined)[]): boolean => {
 const objectTypes = computed(() => state.objectTypes.filter((item) => matches(item.name, item.display_name, item.identity, item.module_id)));
 const relations = computed(() => state.relations.filter((item) => matches(item.source_type, item.target_type, item.semantics, item.module_id)));
 const modules = computed(() => state.modules.filter((item) => matches(item.id, item.title, item.type)));
-const functions = computed(() => state.functions.filter((item) => matches(item.id, item.title, item.category, item.module_id, item.handler.id)));
-const orchestrations = computed(() => state.orchestrations.filter((item) => matches(item.id, item.title, item.module, ...item.steps.map((step) => step.function || step.capability))));
+const functions = computed(() => state.functions.filter((item) => matches(item.id, item.title, item.category, item.category_title, item.audience, item.module_id, item.handler.id, ...(item.subject_types ?? []))));
+const orchestrations = computed(() => state.orchestrations.filter((item) => matches(item.id, item.title, item.category, item.category_title, item.description, item.module, ...(item.subject_types ?? []), ...item.steps.map((step) => step.function || step.capability))));
 
 function inputSummary(fields?: FunctionField[]): string {
   if (!fields?.length) return "—";
@@ -72,11 +67,9 @@ function moduleFunctions(id: string): number {
 function moduleOrchestrations(id: string): number {
   return state.orchestrations.filter((item) => item.module === id).length;
 }
-function sideEffectTitle(value: string): string {
-  return value === "read" ? "只读" : value === "destructive" ? "破坏性" : "写入";
-}
-function functionCategory(value?: string): string {
-  return categoryTitles[value || "other"] || value || "其他";
+function subjectLabels(values?: string[]): string {
+  if (!values?.length) return "—";
+  return values.map((name) => state.objectTypes.find((item) => item.name === name)?.display_name ?? name).join(" / ");
 }
 </script>
 
@@ -105,10 +98,10 @@ function functionCategory(value?: string): string {
     <UiPanel v-if="active === 'objects'" title="对象类型" :hint="objectTypes.length + ' 个声明'">
       <div class="table-scroll">
         <table v-if="objectTypes.length" class="data-table">
-          <thead><tr><th>名称</th><th>显示名</th><th>身份</th><th>模块</th></tr></thead>
+          <thead><tr><th>名称</th><th>显示名</th><th>分类</th><th>身份</th><th>模块</th></tr></thead>
           <tbody>
             <tr v-for="type in objectTypes" :key="type.name">
-              <td><code>{{ type.name }}</code></td><td>{{ type.display_name }}</td><td>{{ type.identity }}</td><td class="muted">{{ type.module_id || "-" }}</td>
+              <td><code>{{ type.name }}</code></td><td>{{ type.display_name }}</td><td><span class="tag">{{ type.category_title }}</span></td><td>{{ type.identity }}</td><td class="muted">{{ type.module_id || "-" }}</td>
             </tr>
           </tbody>
         </table>
@@ -152,12 +145,12 @@ function functionCategory(value?: string): string {
     <UiPanel v-if="active === 'functions'" title="功能" :hint="functions.length + ' 个声明；功能是独立可调用单元'">
       <div class="table-scroll">
         <table v-if="functions.length" class="data-table registry-table">
-          <thead><tr><th>功能 ID</th><th>名称</th><th>分类</th><th>模块</th><th>输入</th><th>输出</th><th>副作用</th><th>被编排引用</th><th>操作</th></tr></thead>
+          <thead><tr><th>功能 ID</th><th>名称</th><th>分类</th><th>模块</th><th>适用对象</th><th>受众</th><th>输入</th><th>输出</th><th>副作用</th><th>运行方式</th><th>被编排引用</th><th>操作</th></tr></thead>
           <tbody>
             <tr v-for="fn in functions" :key="fn.id" @click="openFunction(fn.id)">
-              <td><code>{{ fn.id }}</code></td><td>{{ fn.title }}</td><td>{{ functionCategory(fn.category) }}</td>
-              <td class="muted">{{ fn.module_id || "-" }}</td><td class="schema-cell">{{ inputSummary(fn.inputs) }}</td>
-              <td class="schema-cell">{{ outputSummary(fn.outputs) }}</td><td><span class="tag">{{ sideEffectTitle(fn.side_effect) }}</span></td>
+              <td><code>{{ fn.id }}</code></td><td>{{ fn.title }}</td><td><span class="tag">{{ fn.category_title }}</span></td>
+              <td class="muted">{{ fn.module_id || "-" }}</td><td class="schema-cell">{{ subjectLabels(fn.subject_types) }}</td><td><span class="tag">{{ fn.audience }}</span></td><td class="schema-cell">{{ inputSummary(fn.inputs) }}</td>
+              <td class="schema-cell">{{ outputSummary(fn.outputs) }}</td><td><span class="tag">{{ fn.side_effect }}</span></td><td><span class="tag">{{ fn.mode }}</span></td>
               <td>
                 <template v-if="usedBy(fn.id).length">
                   <span v-for="item in usedBy(fn.id)" :key="item.id" class="ref-chip">{{ item.title }}</span>
@@ -175,10 +168,10 @@ function functionCategory(value?: string): string {
     <UiPanel v-if="active === 'orchestrations'" title="编排" :hint="orchestrations.length + ' 条固定编排；编排只连接功能'">
       <div class="table-scroll">
         <table v-if="orchestrations.length" class="data-table registry-table">
-          <thead><tr><th>编排 ID</th><th>名称</th><th>模块</th><th>流程输入</th><th>步骤</th><th>分组</th><th>涉及功能</th><th>特征</th><th>操作</th></tr></thead>
+          <thead><tr><th>编排 ID</th><th>名称</th><th>分类</th><th>模块</th><th>适用对象</th><th>流程输入</th><th>步骤</th><th>分组</th><th>涉及功能</th><th>特征</th><th>操作</th></tr></thead>
           <tbody>
             <tr v-for="item in orchestrations" :key="item.id" @click="openOrchestration(item.id)">
-              <td><code>{{ item.id }}</code></td><td>{{ item.title }}</td><td class="muted">{{ item.module }}</td>
+              <td><code>{{ item.id }}</code></td><td>{{ item.title }}</td><td><span class="tag">{{ item.category_title }}</span></td><td class="muted">{{ item.module }}</td><td class="schema-cell">{{ subjectLabels(item.subject_types) }}</td>
               <td class="schema-cell">{{ item.inputs.map((input) => input.name + (input.required ? "*" : "")).join(", ") || "—" }}</td>
               <td>{{ item.steps.length }}</td><td>{{ groups(item) }}</td>
               <td class="schema-cell"><span v-for="id in stepFunctions(item)" :key="id" class="ref-chip">{{ functionLabel(id) }}</span></td>

@@ -31,8 +31,8 @@ updated: 2026-12-25
 - 模块接口：`GET /api/v1/modules` 返回已启用模块的 id、type、parent、children、entries，按 id 排序；未启用不返回。
 - 工作流接口：`GET /api/v1/workflows` 返回已注册编排的 id、title、inputs、steps，按 id 排序；未启用不返回。
 - 两者返回 `items`，不返回裸数组；不得包含凭据或命令明文。
-- 功能接口：`GET /api/v1/functions` 返回已启用模块声明的功能描述（含 inputs/outputs/handler/side_effect/mode/module_id），按 id 排序。
-- 编排接口：`GET /api/v1/orchestrations` 返回已启用编排的 id/title/inputs/steps/outputs，步骤含 function 或 capability、group、inputs 映射；按 id 排序。
+- 功能接口：`GET /api/v1/functions` 返回已启用模块声明的功能描述（含 category/category_title/category_order/subject_types/audience/inputs/outputs/handler/side_effect/mode/module_id），按 id 排序。
+- 编排接口：`GET /api/v1/orchestrations` 返回已启用编排的 id/title/description/category/category_title/category_order/subject_types/module/inputs/steps/outputs，步骤含 function 或 capability、group、inputs 映射；按 id 排序。
 - 功能与编排接口同样返回 `items` 与 `next_cursor`，支持 `limit/cursor`。
 - 功能运行：`POST /api/v1/functions/{id}/runs` 接收 `input` 与可选 `target_object`；capability 功能返回 201 执行体，core 功能返回 200 `{id,status,output}`。
 - 编排运行：`POST /api/v1/orchestrations/{id}/runs` 接收 `input` 与 `confirm`；按 DAG 执行功能节点，返回 `{id,status,steps}`；confirm 节点未确认时返回失败结果。

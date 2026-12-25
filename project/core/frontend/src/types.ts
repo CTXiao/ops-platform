@@ -264,9 +264,13 @@ export interface FunctionInfo {
   title: string;
   description?: string;
   handler: FunctionHandler;
-  category?: string;
+  category: string;
+  category_title: string;
+  category_order: number;
+  subject_types: string[];
+  audience: string;
   side_effect: string;
-  mode?: string;
+  mode: string;
   inputs?: FunctionField[];
   outputs?: FunctionField[];
   module_id?: string;
@@ -289,6 +293,11 @@ export interface OrchestrationStep {
 export interface OrchestrationInfo {
   id: string;
   title: string;
+  description?: string;
+  category: string;
+  category_title: string;
+  category_order: number;
+  subject_types: string[];
   module: string;
   inputs: WorkflowInput[];
   steps: OrchestrationStep[];

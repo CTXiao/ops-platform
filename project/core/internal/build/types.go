@@ -60,15 +60,19 @@ type FunctionField struct {
 
 // FunctionDecl is one independent, callable function declared by a module.
 type FunctionDecl struct {
-	ID          string          `json:"id"`
-	Title       string          `json:"title"`
-	Description string          `json:"description,omitempty"`
-	Handler     FunctionHandler `json:"handler"`
-	Category    string          `json:"category,omitempty"`
-	SideEffect  string          `json:"side_effect"`
-	Mode        string          `json:"mode,omitempty"`
-	Inputs      []FunctionField `json:"inputs,omitempty"`
-	Outputs     []FunctionField `json:"outputs,omitempty"`
+	ID            string          `json:"id"`
+	Title         string          `json:"title"`
+	Description   string          `json:"description,omitempty"`
+	Handler       FunctionHandler `json:"handler"`
+	Category      string          `json:"category"`
+	CategoryTitle string          `json:"category_title"`
+	CategoryOrder int             `json:"category_order"`
+	SubjectTypes  []string        `json:"subject_types"`
+	Audience      string          `json:"audience"`
+	SideEffect    string          `json:"side_effect"`
+	Mode          string          `json:"mode,omitempty"`
+	Inputs        []FunctionField `json:"inputs,omitempty"`
+	Outputs       []FunctionField `json:"outputs,omitempty"`
 }
 
 // ObjectTypeDecl is one managed object kind declared by a module.

@@ -8,6 +8,7 @@ import UiButton from "../ui/UiButton.vue";
 import UiStatus from "../ui/UiStatus.vue";
 
 const props = defineProps<{ orchestration: OrchestrationInfo }>();
+const emit = defineEmits<{ (event: "close"): void }>();
 
 const values = reactive<Record<string, string>>({});
 const checks = reactive<Record<string, boolean>>({});
@@ -52,14 +53,27 @@ async function run(): Promise<void> {
     running.value = false;
   }
 }
+
+function stepStatus(value: string): "success" | "failed" | "pending" {
+  if (value === "success") return "success";
+  if (value === "failed") return "failed";
+  return "pending";
+}
 </script>
 
 <template>
-  <details class="workflow-run">
-    <summary>运行整条编排</summary>
+  <section class="run-panel">
+    <header class="run-panel-head">
+      <div>
+        <p class="eyebrow">运行整条编排</p>
+        <h3>{{ orchestration.title }}</h3>
+      </div>
+      <UiButton size="sm" @click="emit('close')">返回节点</UiButton>
+    </header>
+    <p class="ui-hint">按固定 DAG 执行步骤；确认节点需要人工确认，结果按步骤显示。</p>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
-    <form class="function-form" @submit.prevent="run">
-      <label v-for="field in orchestration.inputs" :key="field.name" class="function-field">
+    <form class="function-form run-form" @submit.prevent="run">
+      <label v-for="field in orchestration.inputs" :key="field.name" class="function-field" :class="{ wide: field.type === 'object' || field.type === 'array' }">
         <span>{{ field.name }}<b v-if="field.required"> *</b><small>{{ field.type }}</small></span>
         <input v-if="field.name === 'project_id'" :value="project?.name || '未选择项目'" disabled />
         <select v-else-if="field.enum?.length" v-model="values[field.name]">
@@ -67,23 +81,26 @@ async function run(): Promise<void> {
           <option v-for="item in field.enum" :key="item" :value="item">{{ item }}</option>
         </select>
         <input v-else-if="field.type === 'boolean'" :checked="checks[field.name]" type="checkbox" @change="setBoolean(field.name, $event)" />
-        <textarea v-else-if="field.type === 'object' || field.type === 'array'" v-model="values[field.name]" rows="2" placeholder="JSON" />
+        <textarea v-else-if="field.type === 'object' || field.type === 'array'" v-model="values[field.name]" rows="3" placeholder="JSON" />
         <input v-else v-model="values[field.name]" :type="field.type === 'number' || field.type === 'integer' ? 'number' : 'text'" :placeholder="field.name" />
       </label>
-      <label class="inline-check"><input v-model="confirm" type="checkbox" /> 已人工确认（遇到 confirm 节点时）</label>
-      <div class="action-row">
+      <label class="inline-check wide"><input v-model="confirm" type="checkbox" /> 已人工确认（遇到 confirm 节点时）</label>
+      <div class="action-row wide">
         <UiButton variant="primary" type="submit" :disabled="running">{{ running ? "运行中…" : "运行整条编排" }}</UiButton>
       </div>
     </form>
     <div v-if="result" class="function-result">
       <p><UiStatus :status="result.status === 'success' ? 'success' : 'failed'" /> <code>{{ result.id }}</code></p>
-      <ul class="compact-list">
+      <ul class="compact-list run-steps">
         <li v-for="step in result.steps" :key="step.id">
           <span>{{ step.title || step.id }}</span>
-          <UiStatus :status="step.status === 'success' ? 'success' : step.status === 'failed' ? 'failed' : 'pending'" />
-          <small>{{ step.error || "" }}</small>
+          <UiStatus :status="stepStatus(step.status)" />
         </li>
       </ul>
+      <p v-if="result.error" class="error-line">{{ result.error }}</p>
+      <ul v-if="result.steps.some((step) => step.error)" class="run-step-errors">
+        <li v-for="step in result.steps.filter((item) => item.error)" :key="step.id"><code>{{ step.id }}</code> · {{ step.error }}</li>
+      </ul>
     </div>
-  </details>
+  </section>
 </template>

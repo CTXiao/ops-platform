@@ -1,6 +1,10 @@
 schema_version: "1.0"
 id: landing.init
-title: "S1 初始化"
+title: "项目初始化"
+category: initialization
+category_title: "初始化"
+category_order: 10
+subject_types: [project, credential, target]
 inputs:
   - { name: project_name, type: string, required: true }
   - { name: project_code, type: string, required: true }

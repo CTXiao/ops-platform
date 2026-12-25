@@ -13,16 +13,20 @@ func (s *Server) functions(w http.ResponseWriter, r *http.Request) {
 	for _, node := range nodes {
 		for _, function := range node.Functions {
 			items = append(items, map[string]any{
-				"id":          function.ID,
-				"title":       function.Title,
-				"description": function.Description,
-				"handler":     function.Handler,
-				"category":    function.Category,
-				"side_effect": function.SideEffect,
-				"mode":        function.Mode,
-				"inputs":      function.Inputs,
-				"outputs":     function.Outputs,
-				"module_id":   function.ModuleID,
+				"id":             function.ID,
+				"title":          function.Title,
+				"description":    function.Description,
+				"handler":        function.Handler,
+				"category":       function.Category,
+				"category_title": function.CategoryTitle,
+				"category_order": function.CategoryOrder,
+				"subject_types":  function.SubjectTypes,
+				"audience":       function.Audience,
+				"side_effect":    function.SideEffect,
+				"mode":           function.Mode,
+				"inputs":         function.Inputs,
+				"outputs":        function.Outputs,
+				"module_id":      function.ModuleID,
 			})
 		}
 	}
@@ -46,12 +50,17 @@ func (s *Server) orchestrations(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 		items = append(items, map[string]any{
-			"id":      node.Workflow.ID,
-			"title":   node.Workflow.Title,
-			"module":  node.ID,
-			"inputs":  node.Workflow.Inputs,
-			"steps":   node.Workflow.Steps,
-			"outputs": node.Workflow.Outputs,
+			"id":             node.Workflow.ID,
+			"title":          node.Workflow.Title,
+			"description":    node.Workflow.Description,
+			"category":       node.Workflow.Category,
+			"category_title": node.Workflow.CategoryTitle,
+			"category_order": node.Workflow.CategoryOrder,
+			"subject_types":  node.Workflow.SubjectTypes,
+			"module":         node.ID,
+			"inputs":         node.Workflow.Inputs,
+			"steps":          node.Workflow.Steps,
+			"outputs":        node.Workflow.Outputs,
 		})
 	}
 	sort.Slice(items, func(i, j int) bool {

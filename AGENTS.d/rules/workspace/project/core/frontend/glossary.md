@@ -16,6 +16,10 @@ updated: 2026-12-25
 | 关系语义 | 关系语义 | `semantics` | `kind` |
 | 对象分类 | 资源 / 组织位置 / 配置证据（声明值） | `category` / `category_title` / `category_order` | 前端硬编码分组 |
 | 对象工作区 | 对象清单 / 对象地图 | `objects` 视图 + `objectMode` | 独立地图菜单 |
+| 功能分类 | 采集 / 初始化 / 基线等（manifest 声明值） | `category` / `category_title` / `category_order` | 前端分类表 |
+| 适用对象 | 声明对象类型显示名 | `subject_types` | 自定义标签云 |
+| 受众 | tool / reference / internal（manifest 声明值） | `audience` | 前端推断用户角色 |
+| 运行面板 | 运行整条编排 | `runOpen` / `WorkflowRunPanel` | 常驻节点表单、独立运行页 |
 | 清单 | 对象清单 | `objectMode=list` | 对象列表页、资产台账 |
 | 地图 | 对象地图 | `objectMode=map` | 关系全图、独立地图路由 |
 | 基数 | 基数 | `cardinality` | 数量 |
