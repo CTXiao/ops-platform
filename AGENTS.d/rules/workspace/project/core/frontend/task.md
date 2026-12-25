@@ -3,7 +3,7 @@ status: active
 owner: lead
 scope: workspace/project/core/frontend
 enforced_by: review
-updated: 2026-12-25
+updated: 2026-12-26
 confirmed_by: human
 -->
 # 执行进度界面
@@ -15,3 +15,4 @@ confirmed_by: human
 - `waiting_confirmation`、`partial`、`retrying`、`cancelled` 必须有独立可见样式与文案。
 - 指挥台接入配置由单一工作区承载：凭据多行编辑与删除、四类网段原始文本批量粘贴、后端规范化预览、显式绑定；类型与来源只读消费后端注册表，不提供自由文本来源或本地枚举。
 - 指挥台接维入口提供计划预览与一次启动；不得要求用户逐条选择 onboarding 动作或手填 `observed`、`expected` 等内部参数；失败项可下钻并重跑。
+- 指挥台单项目页以页内分页渐进披露凭据、网段、接入运行、发现与确认、覆盖与记录，禁止将全部大区块无分页纵向堆叠；后续新增接维区块必须归入已有分页或新增分页并保持首屏高度受控。

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from "vue";
+import { computed, nextTick, reactive, ref, watch } from "vue";
 import type { OrchestrationInfo } from "../types";
 import { addEvidence, createProject, refreshLanding, runFunction, updateCandidate } from "../lib/api";
 import { closeCommandProject, enterWorkspace, openCommandProject, reloadCommandCenter, state } from "../lib/store";
@@ -20,6 +20,19 @@ const evidenceForm = reactive({ addresses: "", signals: "" });
 const choices = reactive<Record<string, string>>({});
 const actionError = ref("");
 const busy = ref(false);
+
+type CommandTab = "credentials" | "ranges" | "run" | "discover" | "records";
+const activeTab = ref<CommandTab>("credentials");
+let lastTabProject = "";
+const isConfigTab = computed(() => ["credentials", "ranges", "run"].includes(activeTab.value));
+const accessSection = computed<"credentials" | "ranges" | "run">(() => activeTab.value as "credentials" | "ranges" | "run");
+const commandTabs = computed<Array<{ id: CommandTab; label: string; badge: number }>>(() => [
+  { id: "credentials", label: "凭据", badge: state.accessConfig?.credentials.length ?? 0 },
+  { id: "ranges", label: "网段", badge: state.accessConfig?.ranges.length ?? 0 },
+  { id: "run", label: "接入运行", badge: state.onboardingPlan?.tasks.length ?? 0 },
+  { id: "discover", label: "发现与确认", badge: (state.landing?.counts.pending ?? 0) + (state.landing?.counts.unmatched ?? 0) },
+  { id: "records", label: "覆盖与记录", badge: state.landing?.domains.length ?? 0 }
+]);
 
 const pending = computed(() => state.candidates.filter((item) => item.status === "candidate"));
 const unmatched = computed(() => state.candidates.filter((item) => item.status === "unmatched"));
@@ -60,18 +73,55 @@ const nextAction = computed(() => {
     const missing: string[] = [];
     if (!landing.readiness.credentials) missing.push("凭据");
     if (!landing.readiness.targets) missing.push("网段");
-    return { title: "完成接入配置", summary: "尚未完成：" + missing.join("、") + " 或显式绑定。先在指挥台保存目标侧接入配置。", cta: "填写接入配置", action: () => scrollTo("landing-config") };
+    const targetTab: CommandTab = !landing.readiness.credentials ? "credentials" : !landing.readiness.targets ? "ranges" : "credentials";
+    const summary = landing.readiness.configured
+      ? "接入配置已保存，但还需要核对凭据绑定或运行条件。"
+      : "尚未完成：" + missing.join("、") + " 或显式绑定。先在指挥台保存目标侧接入配置。";
+    return { title: "完成接入配置", summary, cta: "填写接入配置", action: () => selectTab(targetTab) };
   }
-  if (landing.status === "seeding") return { title: "启动一次性接入采集", summary: "接入配置已保存；由模块声明生成计划，一次启动并发采集，不再逐动作点击。", cta: "查看接入计划", action: () => scrollTo("landing-config") };
+  if (landing.status === "seeding") return { title: "启动一次性接入采集", summary: "接入配置已保存；由模块声明生成计划，一次启动并发采集，不再逐动作点击。", cta: "查看接入运行", action: () => selectTab("run") };
   if (landing.status === "discovering") {
-    if (landing.counts.pending > 0) return { title: "核对并确认候选", summary: "有 " + landing.counts.pending + " 个候选匹配到声明信号，确认后才进入实际落地范围。", cta: "查看候选", action: () => scrollTo("landing-candidates") };
-    if (landing.counts.unmatched > 0) return { title: "处理未匹配观测", summary: "有 " + landing.counts.unmatched + " 项证据没有命中任何已启用模块的匹配声明；不会被当作已落地。", cta: "查看未匹配项", action: () => scrollTo("landing-candidates") };
-    return { title: "补齐落地范围", summary: "目前没有已确认对象，继续采集证据或确认候选。", cta: "查看一键接入", action: () => scrollTo("landing-config") };
+    if (landing.counts.pending > 0) return { title: "核对并确认候选", summary: "有 " + landing.counts.pending + " 个候选匹配到声明信号，确认后才进入实际落地范围。", cta: "查看候选", action: () => selectTab("discover") };
+    if (landing.counts.unmatched > 0) return { title: "处理未匹配观测", summary: "有 " + landing.counts.unmatched + " 项证据没有命中任何已启用模块的匹配声明；不会被当作已落地。", cta: "查看未匹配项", action: () => selectTab("discover") };
+    return { title: "补齐落地范围", summary: "目前没有已确认对象，继续采集证据或确认候选。", cta: "查看发现与确认", action: () => selectTab("discover") };
   }
-  if (landing.status === "landing") return { title: "确认服务基线", summary: "已确认对象已落为项目资源，仍有待确认基线的对象。逐项或批量确认后才会进入已落地。", cta: "查看待确认基线", action: () => scrollTo("landing-candidates") };
-  if (landing.status === "updating") return { title: "处理漂移、过期或缺口", summary: "已确认范围出现需要更新的对象：重新采集证据、核对漂移或处理缺失对象。", cta: "查看异常项", action: () => scrollTo("landing-candidates") };
+  if (landing.status === "landing") return { title: "确认服务基线", summary: "已确认对象已落为项目资源，仍有待确认基线的对象。逐项或批量确认后才会进入已落地。", cta: "查看待确认基线", action: () => selectTab("discover") };
+  if (landing.status === "updating") return { title: "处理漂移、过期或缺口", summary: "已确认范围出现需要更新的对象：重新采集证据、核对漂移或处理缺失对象。", cta: "查看异常项", action: () => selectTab("discover") };
   return { title: "已确认范围已落地", summary: "当前未见待确认、未匹配、过期、漂移或缺失项。新证据和新模块仍可能继续扩展范围。", cta: "进入项目工作区", action: () => void enterWorkspace(landing.project.id) };
 });
+
+function defaultTabFor(status?: string): CommandTab {
+  const landing = state.landing;
+  if (!status || status === "initialization") {
+    if (!landing?.readiness.credentials) return "credentials";
+    if (!landing?.readiness.targets) return "ranges";
+    return "credentials";
+  }
+  if (status === "seeding") return "run";
+  if (status === "landed") return "records";
+  return "discover";
+}
+function selectTab(tab: CommandTab): void {
+  activeTab.value = tab;
+}
+function moveTab(delta: number): void {
+  const index = commandTabs.value.findIndex((tab) => tab.id === activeTab.value);
+  const total = commandTabs.value.length;
+  const next = commandTabs.value[(index + delta + total) % total];
+  selectTab(next.id);
+  void nextTick(() => document.getElementById("command-tab-" + next.id)?.focus());
+}
+watch(
+  () => [state.commandProjectId, state.landing?.status] as const,
+  ([projectId, status]) => {
+    if (!projectId) { lastTabProject = ""; return; }
+    if (projectId !== lastTabProject) {
+      lastTabProject = projectId;
+      activeTab.value = defaultTabFor(status);
+    }
+  },
+  { immediate: true }
+);
 
 async function submitCreate(): Promise<void> {
   if (!createForm.name.trim() || !createForm.code.trim()) { actionError.value = "项目名称和编码必填"; return; }
@@ -212,21 +262,32 @@ async function confirmAllBaselines(): Promise<void> {
         </section>
       </div>
 
-      <AccessConfigPanel v-if="state.landing" :project-id="state.commandProjectId" />
-
-      <div v-if="state.landing" class="command-grid command-secondary">
-        <section class="command-card">
-          <header class="command-card-head"><div><p class="eyebrow">覆盖与更新</p><h2>按声明对象类型逐域落地</h2></div></header>
-          <div v-if="state.landing.domains.length" class="domain-list">
-            <article v-for="domain in state.landing.domains" :key="domain.object_type" class="domain-row" :data-status="domain.status">
-              <div><strong>{{ domain.title }}</strong><code>{{ domain.object_type }}</code></div>
-              <span>{{ domainSummary(domain) }}</span>
-            </article>
-          </div>
-          <p v-else class="ui-hint">尚无已确认对象。确认候选后会按对象类型显示逐域落地、基线与新鲜度。</p>
-        </section>
+      <div v-if="state.landing" class="command-tabs" role="tablist" aria-label="项目接维工作区">
+        <button
+          v-for="tab in commandTabs"
+          :id="'command-tab-' + tab.id"
+          :key="tab.id"
+          class="command-tab"
+          :class="{ active: activeTab === tab.id }"
+          role="tab"
+          :aria-selected="activeTab === tab.id"
+          :aria-controls="['credentials', 'ranges', 'run'].includes(tab.id) ? 'command-panel-config' : 'command-panel-' + tab.id"
+          :tabindex="activeTab === tab.id ? 0 : -1"
+          @click="selectTab(tab.id)"
+          @keydown.right.prevent="moveTab(1)"
+          @keydown.left.prevent="moveTab(-1)"
+          @keydown.home.prevent="selectTab('credentials')"
+          @keydown.end.prevent="selectTab('records')"
+        >
+          <span>{{ tab.label }}</span><span class="command-tab-badge">{{ tab.badge }}</span>
+        </button>
       </div>
 
+      <div v-if="state.landing" v-show="isConfigTab" id="command-panel-config" class="command-tab-panel" role="tabpanel" :aria-labelledby="'command-tab-' + activeTab">
+        <AccessConfigPanel :project-id="state.commandProjectId" :section="accessSection" />
+      </div>
+
+      <div v-if="state.landing && activeTab === 'discover'" id="command-panel-discover" class="command-tab-panel" role="tabpanel" aria-labelledby="command-tab-discover">
       <section v-if="state.landing" id="landing-evidence" class="command-section">
         <header class="command-card-head section-head"><div><p class="eyebrow">证据输入</p><h2>只填已知信息，未知留给发现与匹配</h2></div><span class="muted">{{ state.evidence.length }} 条观测证据</span></header>
         <form class="evidence-form" @submit.prevent="submitEvidence">
@@ -244,7 +305,6 @@ async function confirmAllBaselines(): Promise<void> {
         </div>
         <p v-else class="ui-hint">还没有证据。录入已知 IP 后点击登记，再根据需要补充观测信号。</p>
       </section>
-
       <section v-if="state.landing" id="landing-candidates" class="command-section">
         <header class="command-card-head section-head"><div><p class="eyebrow">发现与确认</p><h2>候选、未匹配与已确认对象</h2></div><span class="muted">匹配规则只来自已启用模块、子模块与孙模块声明</span></header>
         <div class="candidate-columns">
@@ -284,14 +344,56 @@ async function confirmAllBaselines(): Promise<void> {
           </section>
         </div>
       </section>
+      </div>
 
-      <section v-if="state.landing" class="command-card command-recent">
-        <header class="command-card-head"><div><p class="eyebrow">接维活动</p><h2>本项目执行记录</h2></div><span class="muted">{{ state.commandExecutions.length }} 条</span></header>
-        <ul v-if="state.commandExecutions.length" class="command-list">
-          <li v-for="item in state.commandExecutions.slice(0, 8)" :key="item.id"><span class="command-list-main"><strong>{{ item.title }}</strong><small>{{ item.type }} · {{ formatTime(item.created_at) }} · {{ item.output_summary || "—" }}</small></span><UiStatus :status="item.status" /></li>
-        </ul>
-        <p v-else class="ui-hint">暂无活动。保存配置、登记证据、接入执行或确认候选后会留下项目执行记录。</p>
-      </section>
+      <div v-if="state.landing && activeTab === 'records'" id="command-panel-records" class="command-tab-panel" role="tabpanel" aria-labelledby="command-tab-records">
+        <div class="command-grid command-secondary records-grid">
+        <section class="command-card">
+          <header class="command-card-head"><div><p class="eyebrow">覆盖与更新</p><h2>按声明对象类型逐域落地</h2></div></header>
+          <div v-if="state.landing.domains.length" class="domain-list">
+            <article v-for="domain in state.landing.domains" :key="domain.object_type" class="domain-row" :data-status="domain.status">
+              <div><strong>{{ domain.title }}</strong><code>{{ domain.object_type }}</code></div>
+              <span>{{ domainSummary(domain) }}</span>
+            </article>
+          </div>
+          <p v-else class="ui-hint">尚无已确认对象。确认候选后会按对象类型显示逐域落地、基线与新鲜度。</p>
+        </section>
+        <section v-if="state.landing" class="command-card command-recent">
+          <header class="command-card-head"><div><p class="eyebrow">接维活动</p><h2>本项目执行记录</h2></div><span class="muted">{{ state.commandExecutions.length }} 条</span></header>
+          <ul v-if="state.commandExecutions.length" class="command-list">
+            <li v-for="item in state.commandExecutions.slice(0, 8)" :key="item.id"><span class="command-list-main"><strong>{{ item.title }}</strong><small>{{ item.type }} · {{ formatTime(item.created_at) }} · {{ item.output_summary || "—" }}</small></span><UiStatus :status="item.status" /></li>
+          </ul>
+          <p v-else class="ui-hint">暂无活动。保存配置、登记证据、接入执行或确认候选后会留下项目执行记录。</p>
+        </section>
+        </div>
+      </div>
+
     </template>
   </section>
 </template>
+
+<style scoped>
+.command-center { gap: 14px; }
+.detail-hero h1 { margin: 3px 0 5px; }
+.detail-hero .command-sub { line-height: 1.5; }
+.command-focus { gap: 12px; }
+.next-action { padding: 16px 18px; }
+.next-action h2 { margin: 5px 0; font-size: 1.22rem; }
+.next-action-summary { line-height: 1.5; }
+.next-action .action-row { margin-top: 11px; }
+.readiness-card { padding: 14px 16px; }
+.readiness-card .landing-counts { margin-top: 8px; }
+.command-tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--line, #dfe5ec); padding-bottom: 0; scrollbar-width: thin; }
+.command-tab { display: inline-flex; align-items: center; gap: 7px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: #4a5568; padding: 9px 13px; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; white-space: nowrap; }
+.command-tab:hover { color: #1a202c; }
+.command-tab.active { color: #1a202c; border-bottom-color: #1f7a5c; }
+.command-tab:focus-visible { outline: 2px solid #1f7a5c; outline-offset: -2px; }
+.command-tab-badge { min-width: 20px; padding: 1px 6px; border-radius: 999px; background: #edf2f7; color: #4a5568; font-size: 11px; text-align: center; line-height: 1.5; }
+.command-tab.active .command-tab-badge { background: #d8f3e7; color: #1d5c45; }
+.command-tab-panel { display: grid; gap: 16px; min-width: 0; }
+.records-grid { align-items: start; }
+.records-grid .command-recent { margin-top: 0; }
+@media (max-width: 1100px) {
+  .records-grid { grid-template-columns: 1fr; }
+}
+</style>

@@ -5,7 +5,7 @@ import { persistAccessCredential, persistAccessRanges, reloadCommandCenter, remo
 import UiButton from "../ui/UiButton.vue";
 import OnboardingRunStatus from "./OnboardingRunStatus.vue";
 
-const props = defineProps<{ projectId: string }>();
+const props = defineProps<{ projectId: string; section: "credentials" | "ranges" | "run" }>();
 const emit = defineEmits<{ (event: "run", execution: Execution): void }>();
 
 interface CredentialDraft {
@@ -25,6 +25,7 @@ const error = ref("");
 const notice = ref("");
 const rangeDrafts = reactive<Record<string, string>>({});
 const credentialDrafts = reactive<CredentialDraft[]>([]);
+const draftGeneration = ref(0);
 const activeRunId = ref("");
 const confirmExclusive = ref(false);
 
@@ -52,6 +53,13 @@ function credentialType(id: string): CredentialTypeDecl | undefined {
 function categoryTitle(id: string): string {
   return rangeTypes.value.find((item) => item.id === id)?.title ?? id;
 }
+function rangeLabel(id: string): string {
+  const range = ranges.value.find((item) => item.id === id);
+  return range ? categoryTitle(range.category) + " · " + range.cidr : id;
+}
+function boundSummary(ids: string[]): string {
+  return ids.length ? ids.map(rangeLabel).join("、") : "未绑定范围";
+}
 function sourceLabel(modulePath: string[], version: string): string {
   return modulePath.join(" → ") + (version ? " · " + version : "");
 }
@@ -69,6 +77,7 @@ function draftFromCredential(item: AccessCredential): CredentialDraft {
 function rebuildDrafts(): void {
   const config = state.accessConfig;
   if (!config) return;
+  draftGeneration.value += 1;
   for (const key of Object.keys(rangeDrafts)) delete rangeDrafts[key];
   for (const item of config.range_types) {
     rangeDrafts[item.id] = config.ranges.filter((range) => range.category === item.id).map((range) => range.cidr).join("\n");
@@ -170,11 +179,11 @@ async function onRunChanged(): Promise<void> { await reloadCommandCenter(); rebu
   <p v-if="error" class="error" role="alert">{{ error }}</p>
   <p v-if="notice" class="access-notice">{{ notice }}</p>
 
-  <div class="access-block">
+  <div v-if="section === 'credentials'" class="access-block">
     <header class="access-block-head"><div><p class="eyebrow">01 · 凭据库</p><h3>多行编辑同一类型或多类型账密</h3></div><UiButton size="sm" :disabled="busy" @click="addDraft">添加凭据行</UiButton></header>
     <p v-if="credentialDrafts.length === 0" class="ui-hint">尚无凭据。点击“添加凭据行”输入一条或多条。</p>
     <div class="credential-grid">
-      <article v-for="(row, index) in credentialDrafts" :key="row.id || 'new-' + index" class="credential-editor">
+      <article v-for="(row, index) in credentialDrafts" :key="draftGeneration + '-' + (row.id || 'new-' + index)" class="credential-editor">
         <header>
           <label class="field-label">凭据名称<input v-model="row.name" :disabled="!row.editable" :aria-label="'凭据名称-' + index" placeholder="例如 prod-os-a" /></label>
           <label class="field-label">类型<select v-model="row.type_id" :disabled="!row.editable" :aria-label="'凭据类型-' + index" @change="changeType(row)"><option v-for="item in state.accessConfig?.credential_types ?? []" :key="item.id" :value="item.id">{{ item.title }}（{{ item.id }}）</option></select></label>
@@ -187,17 +196,19 @@ async function onRunChanged(): Promise<void> { await reloadCommandCenter(); rebu
             <input v-model="row.fields[field.name]" :disabled="!row.editable" :type="field.secret ? 'password' : 'text'" autocomplete="new-password" :placeholder="field.secret ? (row.existing ? '已加密保存，留空保持不变' : '输入' + field.label) : field.label" />
           </label>
         </div>
-        <fieldset class="range-bindings">
-          <legend>显式绑定范围 <span>{{ row.range_ids.length }} 项</span></legend>
-          <p v-if="ranges.length === 0" class="ui-hint">先保存网段，再把凭据绑定到具体范围；同类型范围只能绑定一条专用凭据。</p>
-          <label v-for="range in ranges" :key="range.id" class="range-choice"><input v-model="row.range_ids" :disabled="!row.editable" type="checkbox" :value="range.id" /><span>{{ categoryTitle(range.category) }} · {{ range.cidr }}</span></label>
-        </fieldset>
+        <details class="range-bindings" :open="!row.existing || row.range_ids.length === 0">
+          <summary><span>显式绑定范围</span><strong>{{ row.range_ids.length }} 项</strong><span class="bound-preview">{{ boundSummary(row.range_ids) }}</span></summary>
+          <div class="range-options">
+            <p v-if="ranges.length === 0" class="ui-hint">先保存网段，再把凭据绑定到具体范围；同类型范围只能绑定一条专用凭据。</p>
+            <label v-for="range in ranges" :key="range.id" class="range-choice"><input v-model="row.range_ids" :disabled="!row.editable" type="checkbox" :value="range.id" /><span>{{ categoryTitle(range.category) }} · {{ range.cidr }}</span></label>
+          </div>
+        </details>
       </article>
     </div>
     <div class="action-row" v-if="credentialDrafts.length"><UiButton variant="primary" :disabled="busy" @click="saveAllCredentials">{{ busy ? "保存中…" : "保存全部凭据" }}</UiButton></div>
   </div>
 
-  <div class="access-block">
+  <div v-if="section === 'ranges'" class="access-block">
     <header class="access-block-head"><div><p class="eyebrow">02 · 网段</p><h3>四类范围统一批量粘贴与规范化</h3></div><UiButton variant="primary" size="sm" :disabled="busy" @click="saveRanges">{{ busy ? "保存中…" : "保存网段" }}</UiButton></header>
     <p class="ui-hint">每个输入框可混用中英文逗号、顿号、空格、Tab、换行与 |。无掩码 IPv4 为 /32 单节点，支持 IPv4 CIDR；不支持起止范围和 IPv6。</p>
     <div class="range-grid">
@@ -212,7 +223,7 @@ async function onRunChanged(): Promise<void> { await reloadCommandCenter(); rebu
     </div>
   </div>
 
-  <div class="access-block onboarding-block">
+  <div v-if="section === 'run'" class="access-block onboarding-block">
     <header class="access-block-head"><div><p class="eyebrow">03 · 一次性接入</p><h3>计划预览与一次启动</h3></div><span class="muted">{{ state.onboardingPlan?.tasks.length ?? 0 }} 个任务</span></header>
     <p class="ui-hint">模块根据已保存凭据、绑定范围与底层采集器声明自动生成计划；不会再让你逐条选择动作或填写内部采集参数。</p>
     <div v-if="collectorSummary.length" class="collector-summary"><span v-for="item in collectorSummary" :key="item.title" class="meta-chip">{{ item.title }} · {{ item.count }} 个目标</span></div>
@@ -229,9 +240,9 @@ async function onRunChanged(): Promise<void> { await reloadCommandCenter(); rebu
 </template>
 
 <style scoped>
-.access-workbench { display: grid; gap: 18px; }
+.access-workbench { display: grid; gap: 14px; }
 .access-notice { padding: 8px 12px; border-left: 3px solid #2f855a; background: #f0fff4; color: #22543d; border-radius: 6px; }
-.access-block { border-top: 1px solid var(--line, #dfe5ec); padding-top: 16px; display: grid; gap: 12px; }
+.access-block { border-top: 1px solid var(--line, #dfe5ec); padding-top: 12px; display: grid; gap: 10px; }
 .access-block-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; }
 .access-block-head h3 { margin: 2px 0 0; font-size: 17px; }
 .credential-grid { display: grid; gap: 12px; }
@@ -242,8 +253,14 @@ async function onRunChanged(): Promise<void> { await reloadCommandCenter(); rebu
 .credential-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
 .credential-editor input, .credential-editor select, .range-editor textarea { width: 100%; box-sizing: border-box; border: 1px solid #cbd5e0; border-radius: 6px; padding: 7px 9px; background: #fff; font: inherit; }
 .source-badge { align-self: center; font-size: 11px; color: #4a5568; background: #edf2f7; border-radius: 999px; padding: 4px 8px; line-height: 1.35; }
-.range-bindings { border: 1px dashed #cbd5e0; border-radius: 8px; padding: 8px 10px; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; }
-.range-bindings legend { font-size: 12px; color: #526171; padding: 0 4px; }
+.range-bindings { border: 1px dashed #cbd5e0; border-radius: 8px; padding: 0; margin: 0; }
+.range-bindings summary { display: flex; align-items: center; gap: 7px; padding: 7px 10px; cursor: pointer; font-size: 12px; color: #526171; list-style: none; }
+.range-bindings summary::-webkit-details-marker { display: none; }
+.range-bindings summary::before { content: "▸"; color: #718096; }
+.range-bindings[open] summary::before { content: "▾"; }
+.range-bindings summary strong { color: #2d3748; }
+.bound-preview { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #4a5568; }
+.range-options { border-top: 1px dashed #cbd5e0; padding: 8px 10px; display: flex; flex-wrap: wrap; gap: 6px 14px; }
 .range-choice { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #2d3748; }
 .range-choice input { width: auto; }
 .range-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
