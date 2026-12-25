@@ -20,6 +20,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 consistency.py --write
 | 078 | [对象台账与地图工作区](078_objectmapux.md) | done | lead | p0 | B52 | project, workspace | frontend,objects,map,object-types,taxonomy | 4/4 | — |
 | 079 | [功能与编排声明分类及高密度布局](079_functiontaxonomyux.md) | done | lead | p0 | B52 | project, workspace | frontend,functions,orchestration,taxonomy,layout | 5/5 | — |
 | 080 | [独立指挥台与项目工作区导航](080_overviewux.md) | done | lead | p0 | B52 | project, workspace | frontend,overview,commandcenter,navigation | 4/4 | — |
+| 081 | [指挥台、项目工作区与平台能力三层职责](081_commandboundary.md) | accepted | lead | p0 | B53 | project, workspace | architecture,commandcenter,workspace,discovery,capabilities | 0/7 | — |
 
 ## 维度
 
@@ -27,7 +28,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 consistency.py --write
 
 | 维度 | 卡 |
 |---|---|
-| project | 069,070,071,072,073,074,075,076,077,078,079,080 |
+| project | 069,070,071,072,073,074,075,076,077,078,079,080,081 |
 
 ## 分组
 
@@ -39,6 +40,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 consistency.py --write
 | B50 | landed | 否 | 073,074,075,076 | — | — |
 | B51 | landed | 否 | 077 | — | — |
 | B52 | landed | 否 | 078,079,080 | — | — |
+| B53 | ready | 否 | 081 | 081 | — |
 
 ## 口径
 
