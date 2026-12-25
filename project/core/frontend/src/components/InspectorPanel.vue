@@ -26,7 +26,7 @@ const fragments = computed(() =>
 );
 
 function formatTime(value?: string | null): string {
-  if (!value) {
+  if (!value || value.startsWith("0001-01-01")) {
     return "-";
   }
   const date = new Date(value);

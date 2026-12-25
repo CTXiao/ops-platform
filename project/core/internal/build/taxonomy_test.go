@@ -33,6 +33,30 @@ func TestScanRejectsObjectCategoryOrderConflict(t *testing.T) {
 	scanError(t, root, "order 20 conflicts")
 }
 
+func TestScanRejectsPaddedCategory(t *testing.T) {
+	root := t.TempDir()
+	decl := objectTypeDecl("server", "serial")
+	decl["category"] = " resource "
+	writeModule(t, root, "modules/a", registryModule("a", []any{decl}, nil))
+	scanError(t, root, "category must not have surrounding whitespace")
+}
+
+func TestScanRejectsBlankObjectCategoryTitle(t *testing.T) {
+	root := t.TempDir()
+	decl := objectTypeDecl("server", "serial")
+	decl["category_title"] = "   "
+	writeModule(t, root, "modules/a", registryModule("a", []any{decl}, nil))
+	scanError(t, root, "category_title is empty")
+}
+
+func TestScanRejectsInvalidObjectCategoryOrder(t *testing.T) {
+	root := t.TempDir()
+	decl := objectTypeDecl("server", "serial")
+	decl["category_order"] = 0
+	writeModule(t, root, "modules/a", registryModule("a", []any{decl}, nil))
+	scanError(t, root, "category_order must be >= 1")
+}
+
 func TestScanRejectsReusedCategoryTitle(t *testing.T) {
 	root := t.TempDir()
 	first := objectTypeDecl("server", "serial")

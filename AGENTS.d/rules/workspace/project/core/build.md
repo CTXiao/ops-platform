@@ -14,7 +14,7 @@ updated: 2026-12-25
 - builder 校验必填字段、type、ID 与目录、parent、entries、children、能力唯一、compatibility 与依赖；声明与实现不一致时构建失败。
 - `entries.commands` 必须是目录；目录内每个 YAML 必须能按 `recipe/v1` 解析，且 `id` 属于本模块能力。
 - `extension.recipe_capabilities` 列出的能力必须有对应配方文件；缺失、孤儿或重复都构建失败。
-- `provides.object_types` 与 `relations` 参与全局校验：类型名唯一、关系两端已声明、三元组唯一、场景发现序号连续；每个对象类型必须声明 `category/category_title/category_order`，声明汇总后分类 ID、标题、顺序全局一一对应。
+- `provides.object_types` 与 `relations` 参与全局校验：类型名唯一、关系两端已声明、三元组唯一、场景发现序号连续；每个对象类型必须声明 `category/category_title/category_order`。同一分类 ID 的标题与顺序必须全局一致，同一标题不得对应不同 ID；对象、功能、编排各自按自己的 `category_order` 排序，不要求不同 ID 复用同一顺序值。
 - `relations[].discovery.capability` 必填且必须由某个模块提供；缺失或悬空都构建失败。
 - builder 代码与 `manifest.md` 是唯一校验源；不维护第二份 JSON Schema 副本。
 - 编排包必须在 context group 的 `children/` 下；context 不是 group 时构建失败。

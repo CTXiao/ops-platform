@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { facetedObjects, objectTypeInfo, openObjects, selectObject, state } from "../lib/store";
+import { facetedObjects, isMappableType, objectTypeInfo, openObjects, selectObject, state } from "../lib/store";
 import type { Asset, ObjectTypeRef } from "../types";
 import UiButton from "../ui/UiButton.vue";
 import UiEmpty from "../ui/UiEmpty.vue";
@@ -55,6 +55,12 @@ function focusMap(id: string): void {
 
 function chooseFacet(facet: string): void {
   state.objectFacet = facet;
+}
+
+function formatSeen(value?: string): string {
+  if (!value || value.startsWith("0001-01-01")) return "-";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
 }
 </script>
 
@@ -111,8 +117,8 @@ function chooseFacet(facet: string): void {
             <td><code>{{ item.identity_key || "-" }}</code></td>
             <td>{{ item.ip || "-" }}</td>
             <td>{{ item.vendor || "-" }}</td>
-            <td class="muted">{{ item.last_seen_at || "-" }}</td>
-            <td class="row-action"><button v-if="objectTypeInfo(item.object_type)?.category !== 'configuration'" class="link-button" @click.stop="focusMap(item.id)">地图聚焦</button></td>
+            <td class="muted">{{ formatSeen(item.last_seen_at) }}</td>
+            <td class="row-action"><button v-if="isMappableType(item.object_type)" class="link-button" @click.stop="focusMap(item.id)">地图聚焦</button></td>
           </tr>
         </tbody>
       </table>

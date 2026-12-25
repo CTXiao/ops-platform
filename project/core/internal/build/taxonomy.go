@@ -31,6 +31,12 @@ func newCategoryClaims() *categoryClaims {
 
 func (c *categoryClaims) add(prefix, id, title string, order int) []error {
 	var errs []error
+	if id != strings.TrimSpace(id) {
+		errs = append(errs, fmt.Errorf("%s: category must not have surrounding whitespace", prefix))
+	}
+	if title != strings.TrimSpace(title) {
+		errs = append(errs, fmt.Errorf("%s: category_title must not have surrounding whitespace", prefix))
+	}
 	id = strings.TrimSpace(id)
 	title = strings.TrimSpace(title)
 	if !taxonomyIDRE.MatchString(id) {
@@ -113,6 +119,10 @@ func validateSubjectTypes(prefix string, values []string, declared map[string]bo
 	var errs []error
 	seen := map[string]bool{}
 	for _, value := range values {
+		if value != strings.TrimSpace(value) {
+			errs = append(errs, fmt.Errorf("%s: subject type %q must not have surrounding whitespace", prefix, value))
+			continue
+		}
 		name := strings.TrimSpace(value)
 		if name == "" {
 			errs = append(errs, fmt.Errorf("%s: subject type is empty", prefix))

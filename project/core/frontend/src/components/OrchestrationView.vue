@@ -35,7 +35,7 @@ const filtered = computed(() => {
     return [item.id, item.title, item.description, item.category_title, item.module, ...(item.subject_types ?? []), ...item.steps.flatMap((step) => [step.function || step.capability || "", functionTitle(step.function)])]
       .filter(Boolean)
       .some((value) => String(value).toLowerCase().includes(keyword));
-  });
+  }).sort((left, right) => left.category_order - right.category_order || left.title.localeCompare(right.title, "zh-CN") || left.id.localeCompare(right.id));
 });
 
 const selected = computed<OrchestrationInfo | null>(
@@ -141,7 +141,8 @@ function subjectLabels(values?: string[]): string {
         </div>
         <div class="orchestration-facts">
           <span class="meta-chip">适用：{{ subjectLabels(selected.subject_types) }}</span>
-          <span class="meta-chip">输入：{{ inputSummary(selected) }}</span>
+          <span class="meta-chip">输入 {{ selected.inputs.length }} 项</span>
+          <span class="meta-chip">必填 {{ requiredToFill(selected) }} 项</span>
           <span class="meta-chip">{{ selected.steps.length }} 步</span>
         </div>
         <div v-if="involvedFunctions.length" class="orchestration-functions">

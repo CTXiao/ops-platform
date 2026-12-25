@@ -51,6 +51,26 @@ func TestLoadProjectTree(t *testing.T) {
 	if _, ok := registry.Nodes["modules/server/children/bmc"]; !ok {
 		t.Fatal("modules/server/children/bmc node not loaded")
 	}
+	categories := map[string]struct {
+		title string
+		order int
+	}{}
+	for _, node := range registry.Nodes {
+		for _, objectType := range node.ObjectTypes {
+			if objectType.Category == "" || objectType.CategoryTitle == "" || objectType.CategoryOrder < 1 {
+				t.Fatalf("object type %q missing classification: %+v", objectType.Name, objectType)
+			}
+			if previous, ok := categories[objectType.Category]; ok {
+				if previous.title != objectType.CategoryTitle || previous.order != objectType.CategoryOrder {
+					t.Fatalf("category %q inconsistent: %+v vs %+v", objectType.Category, previous, objectType)
+				}
+			}
+			categories[objectType.Category] = struct {
+				title string
+				order int
+			}{objectType.CategoryTitle, objectType.CategoryOrder}
+		}
+	}
 }
 
 func TestLoadModuleJSON(t *testing.T) {

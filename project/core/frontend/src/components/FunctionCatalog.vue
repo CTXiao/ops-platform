@@ -59,7 +59,8 @@ const groups = computed(() => {
   return Array.from(map.values()).sort((left, right) => left.order - right.order || left.title.localeCompare(right.title, "zh-CN"));
 });
 
-const selected = computed(() => filtered.value.find((item) => item.id === state.selectedFunctionId) ?? filtered.value[0] ?? null);
+const ordered = computed(() => groups.value.flatMap((group) => group.items));
+const selected = computed(() => ordered.value.find((item) => item.id === state.selectedFunctionId) ?? ordered.value[0] ?? null);
 
 function subjectLabels(values?: string[]): string {
   if (!values?.length) return "通用 / 不限定对象";

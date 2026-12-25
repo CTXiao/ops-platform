@@ -128,6 +128,13 @@ const relationLabel = computed(() => {
   const kinds = new Set((current.value?.associations ?? []).map((item: Association) => item.kind));
   return Array.from(kinds).join(" · ") || "暂无关系";
 });
+const emptyDescription = computed(() => {
+  if (!current.value) return "";
+  if (current.value.associations.length > 0) {
+    return "「" + current.value.asset.name + "」的关联都在配置证据对象上，地图只展示资源与组织位置对象；完整关系可在右侧检查器查看。";
+  }
+  return "「" + current.value.asset.name + "」暂无关联记录。完成采集或建立关系后，这里会显示一跳邻居；可返回清单继续查看对象属性、时间线与配置证据。";
+});
 
 function pickObject(event: Event): void {
   const id = (event.target as HTMLSelectElement).value;
@@ -175,7 +182,7 @@ function typeLabel(type: string): string {
           </div>
         </div>
       </div>
-      <UiEmpty v-if="firstHop.length === 0" title="当前对象还没有可展示的关系" :description="'「' + current.asset.name + '」暂无关联记录。完成采集或建立关系后，这里会显示一跳邻居；可返回清单继续查看对象属性、时间线与配置证据。'">
+      <UiEmpty v-if="firstHop.length === 0" title="当前对象还没有可展示的地图关系" :description="emptyDescription">
         <template #action><UiButton variant="primary" @click="openObjects('list')">返回对象清单</UiButton></template>
       </UiEmpty>
       <template v-else>
