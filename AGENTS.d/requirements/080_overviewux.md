@@ -1,5 +1,5 @@
 <!--
-status: doing
+status: done
 owner: lead
 batch: B52
 labels: frontend,overview,commandcenter,navigation
@@ -228,7 +228,7 @@ design: —
     {
       "title": "独立评审与现网验证",
       "owner": "review",
-      "status": "doing",
+      "status": "done",
       "hat": "review",
       "action": "verify",
       "target": "project",
