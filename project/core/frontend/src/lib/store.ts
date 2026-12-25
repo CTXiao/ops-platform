@@ -27,7 +27,7 @@ import {
   fetchWorkflows
 } from "./api";
 
-export type ViewKey = "home" | "functions" | "objects" | "flows" | "executions" | "registry";
+export type ViewKey = "command" | "functions" | "objects" | "flows" | "executions" | "registry";
 export type ObjectMode = "list" | "map";
 export type PerspectiveKey = "organization" | "location" | "project" | "system";
 
@@ -41,7 +41,7 @@ export const perspectives: { id: PerspectiveKey; title: string; hint: string; ty
 const runningStatuses: ExecutionStatus[] = ["pending", "running", "retrying", "waiting_confirmation"];
 
 export const state = reactive({
-  view: "home" as ViewKey,
+  view: "command" as ViewKey,
   objectMode: "list" as ObjectMode,
   perspective: "project" as PerspectiveKey,
   projects: [] as Asset[],
@@ -71,16 +71,6 @@ export const project = computed(() => state.projects[0] ?? null);
 export const hasProject = computed(() => state.projects.length > 0);
 export const hasObjects = computed(() => state.objects.length > 0);
 export const hasExecutions = computed(() => state.executions.length > 0);
-
-export const journey = computed(() => {
-  if (!hasProject.value) {
-    return { id: "S1", title: "项目初始化", hint: "创建项目并完成基础配置" };
-  }
-  if (!hasObjects.value) {
-    return { id: "S2", title: "采集与导入", hint: "选择采集入口，生成对象树" };
-  }
-  return { id: "S3", title: "基线确认", hint: "多特征佐证服务身份" };
-});
 
 export function objectTypeInfo(name: string): ObjectTypeRef | undefined {
   return state.objectTypes.find((item) => item.name === name);
@@ -148,7 +138,7 @@ export const availableViews = computed<ViewKey[]>(() => {
   if (!hasProject.value) {
     return [];
   }
-  const views: ViewKey[] = ["home", "functions"];
+  const views: ViewKey[] = ["functions"];
   if (hasObjects.value) {
     views.push("objects", "registry");
   }
@@ -184,8 +174,8 @@ export const relationGroups = computed(() => {
 });
 
 function normalizeView(): void {
-  if (!availableViews.value.includes(state.view)) {
-    state.view = "home";
+  if (state.view !== "command" && !availableViews.value.includes(state.view)) {
+    state.view = "command";
   }
   if (!availablePerspectives.value.some((item) => item.id === state.perspective)) {
     state.perspective = availablePerspectives.value[0]?.id ?? "project";
@@ -225,7 +215,7 @@ export async function loadAll(): Promise<void> {
       state.selectedId = "";
       state.detail = null;
       state.timeline = [];
-      state.view = "home";
+      state.view = "command";
       return;
     }
     if (state.selectedId && objects.some((item) => item.id === state.selectedId)) {
@@ -250,6 +240,13 @@ export async function refreshExecutions(): Promise<void> {
 
 export async function selectObject(id: string): Promise<void> {
   state.selectedId = id;
+  const selected = state.objects.find((item) => item.id === id);
+  if (selected && isMappableType(selected.object_type)) {
+    const candidates = availablePerspectives.value.filter((item) => item.types.includes(selected.object_type));
+    if (candidates.length > 0 && !candidates.some((item) => item.id === state.perspective)) {
+      state.perspective = candidates[0].id;
+    }
+  }
   try {
     const [detail, timeline] = await Promise.all([fetchObject(id), fetchTimeline(id)]);
     state.detail = detail;
@@ -262,8 +259,12 @@ export async function selectObject(id: string): Promise<void> {
 }
 
 export function setView(view: ViewKey): void {
+  if (view === "command") {
+    state.view = "command";
+    return;
+  }
   if (!availableViews.value.includes(view)) {
-    state.view = "home";
+    state.view = "command";
     return;
   }
   if (view === "objects" && state.view !== "objects") {
@@ -329,11 +330,13 @@ export function setPerspective(perspective: PerspectiveKey): void {
 
 export function restoreFromURL(): void {
   const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-  const view = params.get("view") as ViewKey | "map" | null;
+  const view = params.get("view") as ViewKey | "map" | "home" | null;
   if (view === "map") {
     state.view = "objects";
     state.objectMode = "map";
-  } else if (view && ["home", "functions", "objects", "flows", "executions", "registry"].includes(view)) {
+  } else if (view === "home") {
+    state.view = "command";
+  } else if (view && ["command", "functions", "objects", "flows", "executions", "registry"].includes(view)) {
     state.view = view as ViewKey;
   }
   if (params.get("mode") === "map" && state.view === "objects") {
@@ -354,7 +357,7 @@ export function restoreFromURL(): void {
 
 export function syncURL(): void {
   const params = new URLSearchParams();
-  if (state.view !== "home") {
+  if (state.view !== "command") {
     params.set("view", state.view);
   }
   if (state.view === "objects") {
@@ -370,14 +373,14 @@ export function syncURL(): void {
     if (state.search.trim()) {
       params.set("q", state.search.trim());
     }
+    if (state.perspective !== "project") {
+      params.set("perspective", state.perspective);
+    }
+    if (state.selectedId) {
+      params.set("object", state.selectedId);
+    }
   }
-  if (state.perspective !== "project") {
-    params.set("perspective", state.perspective);
-  }
-  if (state.selectedId) {
-    params.set("object", state.selectedId);
-  }
-  if (state.selectedExecutionId) {
+  if (state.view === "executions" && state.selectedExecutionId) {
     params.set("exec", state.selectedExecutionId);
   }
   const query = params.toString();

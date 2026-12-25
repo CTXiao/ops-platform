@@ -25,6 +25,9 @@ updated: 2026-12-25
 | 基数 | 基数 | `cardinality` | 数量 |
 | 维度 | 维度 | 视图概念，无代码实体 | `dimension` 实体/目录 |
 | 视角 | 视角 | `perspective`（前端配置） | 镜头、维度 |
+| 指挥台 | 指挥台 | `view=command`（默认根视图） | 总览页、阶段首页、项目菜单项 |
+| 项目工作区 | 项目工作区 | `view=functions / objects / flows / executions / registry` + `SideNav` | 指挥台同级菜单 |
+| 准备度 | 数据落地条件 | 由项目真实对象计数推导 | 假阶段、本地估算 |
 | 视图 | 视图 | `view` | 页面 |
 | 范围 | 范围 | `scope` | 租户 |
 | 项目 | 项目 | `project` | 工程 |

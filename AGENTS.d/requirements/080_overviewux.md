@@ -1,5 +1,5 @@
 <!--
-status: accepted
+status: doing
 owner: lead
 batch: B52
 labels: frontend,overview,commandcenter,navigation
@@ -201,7 +201,7 @@ design: —
     {
       "title": "指挥台数据模型与独立页面",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -210,7 +210,7 @@ design: —
     {
       "title": "一级指挥台与二级项目工作区导航",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -219,7 +219,7 @@ design: —
     {
       "title": "样式、规则同步与验证",
       "owner": "dev",
-      "status": "open",
+      "status": "done",
       "hat": "dev",
       "action": "implement",
       "target": "project",
@@ -228,7 +228,7 @@ design: —
     {
       "title": "独立评审与现网验证",
       "owner": "review",
-      "status": "open",
+      "status": "doing",
       "hat": "review",
       "action": "verify",
       "target": "project",

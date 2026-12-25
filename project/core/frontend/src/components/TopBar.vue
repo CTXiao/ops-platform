@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { hasObjects, loadAll, runningExecutions, selectObject, state } from "../lib/store";
+import { hasObjects, loadAll, runningExecutions, selectObject, setView, state } from "../lib/store";
 import UiButton from "../ui/UiButton.vue";
 import UiStatus from "../ui/UiStatus.vue";
 
@@ -20,11 +20,19 @@ function onProject(event: Event): void {
       <span class="brand-mark">OP</span>
       <div>
         <strong>Ops Platform</strong>
-        <small>数据落地工作台</small>
+        <small>接维工作台</small>
       </div>
     </div>
+    <button
+      class="command-entry"
+      :class="{ active: state.view === 'command' }"
+      :aria-current="state.view === 'command' ? 'page' : undefined"
+      @click="setView('command')"
+    >
+      <span aria-hidden="true">◆</span>指挥台
+    </button>
     <div class="scope">
-      <label for="project">项目</label>
+      <label for="project">当前项目</label>
       <select id="project" :value="project?.id ?? ''" @change="onProject">
         <option v-for="item in state.projects" :key="item.id" :value="item.id">{{ item.name }}</option>
       </select>

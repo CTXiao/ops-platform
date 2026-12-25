@@ -19,7 +19,7 @@ do not edit: 修改需求请改 NNN_*.md 后重跑 consistency.py --write
 | 077 | [注册表补全功能与编排](077_registryfunctions.md) | done | lead | p1 | B51 | project, workspace | frontend,registry,functions,orchestration | 4/4 | — |
 | 078 | [对象台账与地图工作区](078_objectmapux.md) | doing | lead | p0 | B52 | project, workspace | frontend,objects,map,object-types,taxonomy | 3/4 | — |
 | 079 | [功能与编排声明分类及高密度布局](079_functiontaxonomyux.md) | doing | lead | p0 | B52 | project, workspace | frontend,functions,orchestration,taxonomy,layout | 4/5 | — |
-| 080 | [独立指挥台与项目工作区导航](080_overviewux.md) | accepted | lead | p0 | B52 | project, workspace | frontend,overview,commandcenter,navigation | 0/4 | — |
+| 080 | [独立指挥台与项目工作区导航](080_overviewux.md) | doing | lead | p0 | B52 | project, workspace | frontend,overview,commandcenter,navigation | 3/4 | — |
 
 ## 维度
 
