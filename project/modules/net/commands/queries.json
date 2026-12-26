@@ -1,0 +1,76 @@
+{
+  "spec": "net-queries/v1",
+  "families": ["version", "device", "board", "interface", "aggregate", "lldp", "route", "alarm", "resources"],
+  "dialects": {
+    "huawei": {
+      "dialect": "display",
+      "queries": {
+        "version": [{"command": "display version"}],
+        "device": [{"command": "display device"}],
+        "board": [{"command": "display device"}],
+        "interface": [{"command": "display interface brief"}],
+        "aggregate": [{"command": "display eth-trunk"}],
+        "lldp": [{"command": "display lldp neighbor brief"}],
+        "route": [{"command": "display ip routing-table summary"}],
+        "alarm": [{"command": "display alarm active"}],
+        "resources": [{"command": "display cpu-usage"}, {"command": "display memory-usage"}]
+      }
+    },
+    "h3c": {
+      "dialect": "display",
+      "queries": {
+        "version": [{"command": "display version"}],
+        "device": [{"command": "display device"}],
+        "board": [{"command": "display device"}],
+        "interface": [{"command": "display interface brief"}],
+        "aggregate": [{"command": "display link-aggregation summary"}],
+        "lldp": [{"command": "display lldp neighbor-information list"}],
+        "route": [{"command": "display ip routing-table statistics"}],
+        "alarm": [{"command": "display alarm"}],
+        "resources": [{"command": "display cpu-usage"}, {"command": "display memory"}]
+      }
+    },
+    "zte": {
+      "dialect": "show",
+      "queries": {
+        "version": [{"command": "show version"}],
+        "device": [{"command": "show system"}],
+        "board": [{"command": "show slot"}],
+        "interface": [{"command": "show interface brief"}],
+        "aggregate": [{"command": "show link-aggregation summary"}],
+        "lldp": [{"command": "show lldp neighbors"}],
+        "route": [{"command": "show ip route summary"}],
+        "alarm": [{"command": "show alarm"}],
+        "resources": [{"command": "show cpu"}, {"command": "show memory"}]
+      }
+    },
+    "ruijie": {
+      "dialect": "show",
+      "queries": {
+        "version": [{"command": "show version"}],
+        "device": [{"command": "show module"}],
+        "board": [{"command": "show module"}],
+        "interface": [{"command": "show interfaces status"}],
+        "aggregate": [{"command": "show aggregateport summary"}],
+        "lldp": [{"command": "show lldp neighbors"}],
+        "route": [{"command": "show ip route summary"}],
+        "alarm": [{"command": "show alarm"}],
+        "resources": [{"command": "show cpu"}, {"command": "show memory"}]
+      }
+    },
+    "dptech": {
+      "dialect": "show",
+      "queries": {
+        "version": [{"command": "show version"}],
+        "device": [{"command": "show system"}],
+        "board": [{"command": "show module"}],
+        "interface": [{"command": "show interface brief"}],
+        "aggregate": [{"command": "show link-aggregation summary"}],
+        "lldp": [{"command": "show lldp neighbor brief"}],
+        "route": [{"command": "show ip route summary"}],
+        "alarm": [{"command": "show alarm"}],
+        "resources": [{"command": "show cpu"}, {"command": "show memory"}]
+      }
+    }
+  }
+}

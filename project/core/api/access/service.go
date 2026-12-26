@@ -14,9 +14,10 @@ import (
 
 // Service owns encryption, validation and project-scoped access configuration rules.
 type Service struct {
-	Repo   Repository
-	Cipher Cipher
-	Now    func() time.Time
+	Repo                   Repository
+	Cipher                 Cipher
+	Now                    func() time.Time
+	VerificationAuthorizer VerificationAuthorizer
 }
 
 func NewService(repo Repository, cipher Cipher) *Service {
@@ -117,7 +118,7 @@ func (s *Service) ReplaceRanges(ctx context.Context, projectID string, inputs []
 	return normalized, nil
 }
 
-// ListCredentials returns safe metadata views, omitting expired discovered leases.
+// ListCredentials returns safe metadata views, omitting expired non-reusable discovered leases.
 func (s *Service) ListCredentials(ctx context.Context, projectID string, types []CredentialType) ([]CredentialView, error) {
 	if err := s.requireReady(); err != nil {
 		return nil, err
@@ -130,10 +131,10 @@ func (s *Service) ListCredentials(ctx context.Context, projectID string, types [
 	now := s.now()
 	out := make([]CredentialView, 0, len(items))
 	for _, item := range items {
-		if item.ExpiresAt != nil && !item.ExpiresAt.After(now) {
+		if item.ExpiresAt != nil && !item.ExpiresAt.After(now) && item.Origin == OriginDiscovered && !item.Reusable {
 			continue
 		}
-		out = append(out, viewOf(item, typeMap[item.TypeID]))
+		out = append(out, viewOf(item, typeMap[item.TypeID], now))
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out, nil
@@ -147,7 +148,7 @@ func credentialTypeMap(types []CredentialType) map[string]CredentialType {
 	return out
 }
 
-func viewOf(item Credential, decl CredentialType) CredentialView {
+func viewOf(item Credential, decl CredentialType, now time.Time) CredentialView {
 	public := make(map[string]string, len(item.PublicFields))
 	for key, value := range item.PublicFields {
 		public[key] = value
@@ -161,11 +162,26 @@ func viewOf(item Credential, decl CredentialType) CredentialView {
 	sort.Strings(secretFields)
 	ranges := append([]string{}, item.RangeIDs...)
 	sort.Strings(ranges)
+	failureCategory := normalizeFailureForView(item.FailureCategory)
+	readonlyStatus := EffectiveReadonlyStatus(item.ReadonlyStatus, item.ExpiresAt, now)
+	expiryStatus := ExpiryStatusAt(item.ExpiresAt, now)
 	return CredentialView{
 		ID: item.ID, ProjectID: item.ProjectID, Name: item.Name, TypeID: item.TypeID,
 		PublicFields: public, SecretFields: secretFields, HasSecret: len(item.Ciphertext) > 0,
 		RangeIDs: ranges, Source: item.Source, Origin: item.Origin, Reusable: item.Reusable, Validated: item.Validated,
 		MaterialRevision: item.MaterialRevision, ExpiresAt: item.ExpiresAt, CreatedAt: item.CreatedAt, UpdatedAt: item.UpdatedAt,
+		AuthProtocol:       normalizeProtocolForView(item.AuthProtocol, false),
+		TransportProtocol:  normalizeProtocolForView(item.TransportProtocol, true),
+		PermissionLevel:    normalizePermissionForView(item.PermissionLevel),
+		Applicability:      safePublicCodes(item.Applicability, false),
+		ReadonlyStatus:     readonlyStatus,
+		LastVerifiedAt:     cloneTime(item.LastVerifiedAt),
+		FailureCategory:    failureCategory,
+		VerificationSource: cloneSourceRef(item.VerificationSource),
+		Limitations:        safePublicCodes(item.Limitations, true),
+		ExpiryStatus:       expiryStatus,
+		AutoRetryAllowed:   AutoRetryAllowedFor(failureCategory),
+		Remediation:        RemediationFor(failureCategory),
 	}
 }
 
@@ -286,11 +302,12 @@ func (s *Service) UpsertCredential(ctx context.Context, projectID, credentialID 
 			materialRevision++
 		}
 	}
-	value := Credential{ID: id, ProjectID: projectID, Name: name, TypeID: typeID, PublicFields: publicValues, Ciphertext: ciphertext, RangeIDs: rangeIDs, Source: credentialSource, Origin: origin, Reusable: reusable, Validated: validated, MaterialRevision: materialRevision, ExpiresAt: expiresAt, CreatedAt: createdAt, UpdatedAt: now}
+	// Manual updates always reset verification to unverified; legacy Validated stays compatible but never implies read-only usability.
+	value := Credential{ID: id, ProjectID: projectID, Name: name, TypeID: typeID, PublicFields: publicValues, Ciphertext: ciphertext, RangeIDs: rangeIDs, Source: credentialSource, Origin: origin, Reusable: reusable, Validated: validated, MaterialRevision: materialRevision, ExpiresAt: expiresAt, CreatedAt: createdAt, UpdatedAt: now, PermissionLevel: PermissionLevelUnknown, Applicability: []string{}, ReadonlyStatus: ReadonlyStatusUnverified, Limitations: []string{}}
 	if err := s.Repo.UpsertCredential(ctx, value); err != nil {
 		return CredentialView{}, err
 	}
-	return viewOf(value, decl), nil
+	return viewOf(value, decl, now), nil
 }
 
 func (s *Service) validateRangeIDs(ctx context.Context, projectID string, values []string) ([]string, error) {
@@ -330,37 +347,58 @@ func (s *Service) DeleteCredential(ctx context.Context, projectID, id string) er
 	return s.Repo.DeleteCredential(ctx, projectID, id)
 }
 
-// DecryptFields is the trusted boundary used by execution and planners.
-func (s *Service) DecryptFields(ctx context.Context, projectID, id string, types []CredentialType) (map[string]string, error) {
+// ResolvedCredential is the execution-boundary material together with the exact revision it came from.
+type ResolvedCredential struct {
+	ID               string
+	TypeID           string
+	MaterialRevision int
+	Fields           map[string]string
+}
+
+// ResolveCredential decrypts one project-bound credential and returns the material revision from the same snapshot.
+func (s *Service) ResolveCredential(ctx context.Context, projectID, id string, types []CredentialType) (ResolvedCredential, error) {
 	if err := s.requireReady(); err != nil {
-		return nil, err
+		return ResolvedCredential{}, err
 	}
 	item, err := s.Repo.GetCredential(ctx, projectID, id)
 	if err != nil {
-		return nil, err
+		return ResolvedCredential{}, err
 	}
 	now := s.now()
 	if item.ExpiresAt != nil && !item.ExpiresAt.After(now) {
-		return nil, errors.New("credential lease has expired")
+		return ResolvedCredential{}, errors.New("credential lease has expired")
 	}
 	if item.Origin == OriginDiscovered && !item.Validated {
-		return nil, errors.New("discovered credential is not validated")
+		return ResolvedCredential{}, errors.New("discovered credential is not validated")
 	}
 	if _, ok := credentialTypeMap(types)[item.TypeID]; !ok {
-		return nil, fmt.Errorf("unknown credential type: %s", item.TypeID)
+		return ResolvedCredential{}, fmt.Errorf("unknown credential type: %s", item.TypeID)
 	}
 	plain, err := s.Cipher.Decrypt(item.Ciphertext)
 	if err != nil {
-		return nil, err
+		return ResolvedCredential{}, err
 	}
 	out := map[string]string{}
 	if err := json.Unmarshal(plain, &out); err != nil {
-		return nil, errors.New("stored credential payload is malformed")
+		return ResolvedCredential{}, errors.New("stored credential payload is malformed")
 	}
 	for key, value := range item.PublicFields {
 		out[key] = value
 	}
-	return out, nil
+	revision := item.MaterialRevision
+	if revision < 1 {
+		revision = 1
+	}
+	return ResolvedCredential{ID: item.ID, TypeID: item.TypeID, MaterialRevision: revision, Fields: out}, nil
+}
+
+// DecryptFields is the trusted boundary used by execution and planners.
+func (s *Service) DecryptFields(ctx context.Context, projectID, id string, types []CredentialType) (map[string]string, error) {
+	resolved, err := s.ResolveCredential(ctx, projectID, id, types)
+	if err != nil {
+		return nil, err
+	}
+	return resolved.Fields, nil
 }
 
 // RecordDiscovered stores a credential discovered by a running capability.
@@ -434,11 +472,12 @@ func (s *Service) RecordDiscovered(ctx context.Context, projectID string, input 
 		return CredentialView{}, err
 	}
 	now := s.now()
-	value := Credential{ID: randomID("cred"), ProjectID: projectID, Name: name, TypeID: typeID, PublicFields: publicValues, Ciphertext: ciphertext, RangeIDs: rangeIDs, Source: source, Origin: OriginDiscovered, Reusable: input.Reusable, Validated: input.Validated, MaterialRevision: 1, ExpiresAt: input.ExpiresAt, CreatedAt: now, UpdatedAt: now}
+	// Discovered credentials share the same verification model and always start unverified.
+	value := Credential{ID: randomID("cred"), ProjectID: projectID, Name: name, TypeID: typeID, PublicFields: publicValues, Ciphertext: ciphertext, RangeIDs: rangeIDs, Source: source, Origin: OriginDiscovered, Reusable: input.Reusable, Validated: input.Validated, MaterialRevision: 1, ExpiresAt: input.ExpiresAt, CreatedAt: now, UpdatedAt: now, PermissionLevel: PermissionLevelUnknown, Applicability: []string{}, ReadonlyStatus: ReadonlyStatusUnverified, Limitations: []string{}}
 	if err := s.Repo.UpsertCredential(ctx, value); err != nil {
 		return CredentialView{}, err
 	}
-	return viewOf(value, decl), nil
+	return viewOf(value, decl, now), nil
 }
 
 func (s *Service) validateDedicatedBinding(ctx context.Context, projectID, credentialID, typeID string, rangeIDs []string) error {

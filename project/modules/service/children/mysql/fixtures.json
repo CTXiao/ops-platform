@@ -2,6 +2,9 @@
   "capabilities": {
     "service.mysql.inventory": {
       "input": {}
+    },
+    "service.mysql.topology": {
+      "input": {}
     }
   }
 }

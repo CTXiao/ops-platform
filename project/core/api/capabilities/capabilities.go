@@ -31,14 +31,17 @@ type Request struct {
 	Secrets SecretSink `json:"-"`
 	// Credentials resolves a project-bound target credential only at the execution boundary.
 	Credentials CredentialResolver `json:"-"`
+	// Verification is a write-only channel for safe read-only verification outcomes stamped by the runtime.
+	Verification VerificationSink `json:"-"`
 }
 
 // CredentialMaterial is decrypted target credential material for one capability call.
 type CredentialMaterial struct {
-	ID           string            `json:"id"`
-	TypeID       string            `json:"type_id"`
-	Fields       map[string]string `json:"fields"`
-	SecretFields []string          `json:"-"`
+	ID               string            `json:"id"`
+	TypeID           string            `json:"type_id"`
+	Fields           map[string]string `json:"fields"`
+	SecretFields     []string          `json:"-"`
+	MaterialRevision int               `json:"material_revision"`
 }
 
 // CredentialResolver resolves a credential id inside the runtime-bound project.
@@ -60,6 +63,25 @@ type DiscoveredCredential struct {
 // SecretSink is the only capability-facing credential write boundary.
 type SecretSink interface {
 	RecordDiscovered(ctx context.Context, value DiscoveredCredential) (string, error)
+}
+
+// VerificationOutcome is the public, secret-free read-only verification result a capability may submit.
+// Source, project, execution and action coordinates are deliberately absent and are stamped by the runtime.
+type VerificationOutcome struct {
+	CredentialID      string   `json:"credential_id"`
+	MaterialRevision  int      `json:"material_revision"`
+	Success           bool     `json:"success"`
+	Limitations       []string `json:"limitations"`
+	FailureCategory   string   `json:"failure_category"`
+	AuthProtocol      string   `json:"auth_protocol"`
+	TransportProtocol string   `json:"transport_protocol"`
+	PermissionLevel   string   `json:"permission_level"`
+	Applicability     []string `json:"applicability"`
+}
+
+// VerificationSink is the only capability-facing verification write boundary.
+type VerificationSink interface {
+	RecordVerification(ctx context.Context, outcome VerificationOutcome) error
 }
 
 // Report sends progress when a callback is wired; safe to call with nil.

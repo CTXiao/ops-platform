@@ -11,7 +11,10 @@ func Register(deps capapi.Deps, registry capapi.Registry) error {
 	if err != nil {
 		return err
 	}
-	return registry.Register(CapabilityInventory, handler)
+	if err := registry.Register(CapabilityInventory, handler); err != nil {
+		return err
+	}
+	return registry.Register(CapabilityTopology, newProductionTopologyHandler())
 }
 
 // CapabilityInventory is the MySQL inventory capability ID.

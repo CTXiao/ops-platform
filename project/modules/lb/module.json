@@ -1,0 +1,168 @@
+{
+  "schema_version": "1.0",
+  "id": "lb",
+  "type": "service",
+  "version": "1.0.0",
+  "display_name": "负载均衡",
+  "parent": null,
+  "depends_on": {
+    "modules": [],
+    "contracts": [],
+    "platform": ">=1.0.0"
+  },
+  "provides": {
+    "capabilities": [
+      "lb.inventory"
+    ],
+    "functions": [
+      {
+        "id": "lb.collect",
+        "title": "采集负载均衡",
+        "description": "只读归一 DPVS/ESLB 实例、虚拟服务、真实服务器、健康检查与监听器摘要",
+        "handler": {
+          "type": "capability",
+          "id": "lb.inventory"
+        },
+        "category": "collection",
+        "category_title": "采集",
+        "category_order": 20,
+        "subject_types": [
+          "lb_instance",
+          "lb_virtual_service",
+          "lb_real_server",
+          "lb_health_monitor",
+          "lb_listener"
+        ],
+        "audience": "tool",
+        "side_effect": "read",
+        "mode": "async",
+        "inputs": [
+          {
+            "name": "project_id",
+            "type": "project_id",
+            "required": true,
+            "description": "结果归属项目"
+          },
+          {
+            "name": "observed_at",
+            "type": "string",
+            "description": "可选观测时点（RFC3339）；缺失观测时点时使用"
+          },
+          {
+            "name": "observations",
+            "type": "array",
+            "description": "受控只读观测快照列表；仅内存解析，不回显或持久化原始内容"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "objects",
+            "type": "object[]"
+          },
+          {
+            "name": "relations",
+            "type": "relation[]"
+          },
+          {
+            "name": "evidence",
+            "type": "evidence_id[]"
+          },
+          {
+            "name": "status",
+            "type": "string"
+          }
+        ]
+      }
+    ],
+    "object_types": [
+      {
+        "name": "lb_instance",
+        "display_name": "负载均衡实例",
+        "identity": "product:instance_ref",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "lb_virtual_service",
+        "display_name": "虚拟服务",
+        "identity": "product:instance_ref:vs_ref",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "lb_real_server",
+        "display_name": "真实服务器",
+        "identity": "product:instance_ref:rs_ref",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "lb_health_monitor",
+        "display_name": "健康检查",
+        "identity": "product:instance_ref:monitor_ref",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "lb_listener",
+        "display_name": "监听器",
+        "identity": "product:instance_ref:listener_ref",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      }
+    ]
+  },
+  "compatibility": {
+    "object_types": [
+      "lb_instance",
+      "lb_virtual_service",
+      "lb_real_server",
+      "lb_health_monitor",
+      "lb_listener"
+    ],
+    "vendors": [],
+    "models": [],
+    "os_versions": []
+  },
+  "entries": {
+    "backend": "backend/register.go"
+  },
+  "children": [],
+  "relations": [
+    {
+      "source_type": "lb_instance",
+      "target_type": "lb_virtual_service",
+      "semantics": "contains",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "lb_virtual_service",
+      "target_type": "lb_real_server",
+      "semantics": "contains",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "lb_virtual_service",
+      "target_type": "lb_listener",
+      "semantics": "exposes",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "lb_virtual_service",
+      "target_type": "lb_health_monitor",
+      "semantics": "uses",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "lb_health_monitor",
+      "target_type": "lb_real_server",
+      "semantics": "monitors",
+      "cardinality": "one_to_many"
+    }
+  ]
+}

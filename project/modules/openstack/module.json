@@ -1,0 +1,335 @@
+{
+  "schema_version": "1.0",
+  "id": "openstack",
+  "type": "service",
+  "version": "1.0.0",
+  "display_name": "OpenStack 只读对象模型",
+  "parent": null,
+  "depends_on": {
+    "modules": [],
+    "contracts": [],
+    "platform": ">=1.0.0"
+  },
+  "provides": {
+    "capabilities": [
+      "openstack.inventory",
+      "openstack.collect"
+    ],
+    "functions": [
+      {
+        "id": "openstack.inventory",
+        "title": "查询 OpenStack 只读对象清单",
+        "description": "只读采集服务目录、版本、区域与计算/网络/负载均衡/Masakari 归一摘要，静态与运行态分离；端点、令牌与项目身份仅来自项目绑定只读凭据",
+        "handler": {
+          "type": "capability",
+          "id": "openstack.inventory"
+        },
+        "category": "collection",
+        "category_title": "采集",
+        "category_order": 20,
+        "subject_types": [
+          "openstack_cloud"
+        ],
+        "audience": "tool",
+        "side_effect": "read",
+        "mode": "async",
+        "inputs": [
+          {
+            "name": "credential_id",
+            "type": "credential_id",
+            "required": true,
+            "description": "项目绑定的 OpenStack 只读凭据引用；endpoint/token/project_id 仅从该受控凭据解析"
+          },
+          {
+            "name": "project_id",
+            "type": "project_id",
+            "description": "可选冗余断言：若提供必须等于受控凭据绑定的项目标识"
+          },
+          {
+            "name": "region",
+            "type": "string",
+            "description": "可选区域过滤（仅从受控目录端点中选择）"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "objects",
+            "type": "object[]"
+          },
+          {
+            "name": "relations",
+            "type": "relation[]"
+          },
+          {
+            "name": "evidence",
+            "type": "evidence_id[]"
+          },
+          {
+            "name": "status",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "id": "openstack.collect",
+        "title": "采集 OpenStack 只读对象",
+        "description": "以 GET/HEAD 只读方式采集 OpenStack 服务目录与资源摘要；端点、令牌与项目身份仅来自项目绑定只读凭据，不执行任何写操作",
+        "handler": {
+          "type": "capability",
+          "id": "openstack.collect"
+        },
+        "category": "collection",
+        "category_title": "采集",
+        "category_order": 20,
+        "subject_types": [
+          "openstack_cloud"
+        ],
+        "audience": "tool",
+        "side_effect": "read",
+        "mode": "async",
+        "inputs": [
+          {
+            "name": "credential_id",
+            "type": "credential_id",
+            "required": true,
+            "description": "项目绑定的 OpenStack 只读凭据引用；endpoint/token/project_id 仅从该受控凭据解析"
+          },
+          {
+            "name": "project_id",
+            "type": "project_id",
+            "description": "可选冗余断言：若提供必须等于受控凭据绑定的项目标识"
+          },
+          {
+            "name": "region",
+            "type": "string",
+            "description": "可选区域过滤（仅从受控目录端点中选择）"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "objects",
+            "type": "object[]"
+          },
+          {
+            "name": "relations",
+            "type": "relation[]"
+          },
+          {
+            "name": "evidence",
+            "type": "evidence_id[]"
+          },
+          {
+            "name": "status",
+            "type": "string"
+          }
+        ]
+      }
+    ],
+    "object_types": [
+      {
+        "name": "openstack_cloud",
+        "display_name": "OpenStack 云",
+        "identity": "cloud_ref",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "openstack_service",
+        "display_name": "OpenStack 服务",
+        "identity": "service_ref",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "openstack_hypervisor",
+        "display_name": "OpenStack 计算宿主机",
+        "identity": "hypervisor_ref",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "openstack_instance",
+        "display_name": "OpenStack 实例摘要",
+        "identity": "instance_ref",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "openstack_network_agent",
+        "display_name": "OpenStack 网络代理",
+        "identity": "agent_ref",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "openstack_network",
+        "display_name": "OpenStack 网络",
+        "identity": "network_ref",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "openstack_port",
+        "display_name": "OpenStack 端口摘要",
+        "identity": "port_ref",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "openstack_loadbalancer",
+        "display_name": "OpenStack 负载均衡",
+        "identity": "loadbalancer_ref",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "openstack_ha_host",
+        "display_name": "OpenStack 高可用主机",
+        "identity": "ha_host_ref",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "openstack_ha_alert",
+        "display_name": "OpenStack 高可用告警",
+        "identity": "ha_alert_ref",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      }
+    ]
+  },
+  "compatibility": {
+    "object_types": [
+      "openstack_cloud",
+      "openstack_service",
+      "openstack_hypervisor",
+      "openstack_instance",
+      "openstack_network_agent",
+      "openstack_network",
+      "openstack_port",
+      "openstack_loadbalancer",
+      "openstack_ha_host",
+      "openstack_ha_alert"
+    ],
+    "vendors": [],
+    "models": [],
+    "os_versions": []
+  },
+  "entries": {
+    "backend": "backend/register.go"
+  },
+  "children": [],
+  "relations": [
+    {
+      "source_type": "openstack_cloud",
+      "target_type": "openstack_service",
+      "semantics": "has_service",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "openstack_cloud",
+      "target_type": "openstack_hypervisor",
+      "semantics": "owns",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "openstack_cloud",
+      "target_type": "openstack_instance",
+      "semantics": "owns",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "openstack_cloud",
+      "target_type": "openstack_network_agent",
+      "semantics": "owns",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "openstack_cloud",
+      "target_type": "openstack_network",
+      "semantics": "owns",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "openstack_cloud",
+      "target_type": "openstack_port",
+      "semantics": "owns",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "openstack_cloud",
+      "target_type": "openstack_loadbalancer",
+      "semantics": "owns",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "openstack_cloud",
+      "target_type": "openstack_ha_host",
+      "semantics": "owns",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "openstack_cloud",
+      "target_type": "openstack_ha_alert",
+      "semantics": "owns",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "openstack_hypervisor",
+      "target_type": "openstack_instance",
+      "semantics": "hosts",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "openstack_network",
+      "target_type": "openstack_port",
+      "semantics": "contains",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "openstack_ha_host",
+      "target_type": "openstack_ha_alert",
+      "semantics": "raises",
+      "cardinality": "one_to_many"
+    }
+  ],
+  "extension": {
+    "access": {
+      "credential_types": [
+        {
+          "id": "openstack_readonly",
+          "title": "OpenStack 只读接入",
+          "description": "项目绑定的 OpenStack 只读身份服务端点、预签发只读令牌与绑定项目标识；仅由服务端受控凭据解析，不进入输入信任、输出、证据或日志",
+          "fields": [
+            {
+              "name": "endpoint",
+              "label": "受控只读身份服务端点",
+              "required": true
+            },
+            {
+              "name": "token",
+              "label": "预签发只读令牌",
+              "secret": true,
+              "required": true
+            },
+            {
+              "name": "project_id",
+              "label": "绑定项目标识",
+              "required": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

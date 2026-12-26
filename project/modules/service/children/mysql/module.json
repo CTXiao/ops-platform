@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "id": "service.mysql",
   "type": "service",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "display_name": "MySQL 多实例",
   "parent": "service",
   "depends_on": {
@@ -14,7 +14,8 @@
   },
   "provides": {
     "capabilities": [
-      "service.mysql.inventory"
+      "service.mysql.inventory",
+      "service.mysql.topology"
     ],
     "functions": [
       {
@@ -70,6 +71,79 @@
           {
             "name": "evidence",
             "type": "evidence_id[]"
+          }
+        ]
+      },
+      {
+        "id": "service.mysql.collect_topology",
+        "title": "采集 MySQL 实例角色与复制拓扑",
+        "description": "按固定只读 SQL 白名单或观测快照归一实例静态/动态字段、角色、复制健康与经证实的复制关系",
+        "handler": {
+          "type": "capability",
+          "id": "service.mysql.topology"
+        },
+        "category": "collection",
+        "category_title": "采集",
+        "category_order": 20,
+        "subject_types": [
+          "mysql"
+        ],
+        "audience": "tool",
+        "side_effect": "read",
+        "mode": "async",
+        "inputs": [
+          {
+            "name": "project_id",
+            "type": "project_id",
+            "required": true
+          },
+          {
+            "name": "host",
+            "type": "string",
+            "description": "目标实例地址；快照模式可省略"
+          },
+          {
+            "name": "port",
+            "type": "integer",
+            "description": "目标实例端口；优先取观测值，未提供时默认 3306"
+          },
+          {
+            "name": "user",
+            "type": "string",
+            "description": "只读账号用户名，密码只经凭据引用解析"
+          },
+          {
+            "name": "credential_id",
+            "type": "credential_id",
+            "description": "只读账号凭据引用，密码不进入输出、证据或错误"
+          },
+          {
+            "name": "snapshot",
+            "type": "object",
+            "description": "单实例观测结果快照（合成/离线模式）"
+          },
+          {
+            "name": "instances",
+            "type": "array",
+            "description": "多实例观测结果快照数组，用于生成经过证实的复制关系"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "objects",
+            "type": "object[]"
+          },
+          {
+            "name": "relations",
+            "type": "relation[]"
+          },
+          {
+            "name": "evidence",
+            "type": "object[]"
+          },
+          {
+            "name": "capabilities",
+            "type": "string[]"
           }
         ]
       }

@@ -15,7 +15,8 @@
   "provides": {
     "capabilities": [
       "server.bmc.inventory",
-      "server.bmc.associate"
+      "server.bmc.associate",
+      "server.bmc.redfish.inventory"
     ],
     "functions": [
       {
@@ -61,6 +62,65 @@
             "name": "credential_id",
             "type": "credential_id",
             "description": "可选凭据引用"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "objects",
+            "type": "object[]"
+          },
+          {
+            "name": "relations",
+            "type": "relation[]"
+          },
+          {
+            "name": "evidence",
+            "type": "evidence_id[]"
+          }
+        ]
+      },
+      {
+        "id": "server.bmc.redfish.collect",
+        "title": "采集 Redfish 只读对象",
+        "description": "通过仅 GET 的 Redfish 客户端归一 BMC Manager、System、Chassis、FirmwareInventory 及处理器/内存/存储/网络/PCIe/传感器/电源/散热摘要；不写业务对象、不落原始响应",
+        "handler": {
+          "type": "capability",
+          "id": "server.bmc.redfish.inventory"
+        },
+        "category": "collection",
+        "category_title": "采集",
+        "category_order": 20,
+        "subject_types": [
+          "server"
+        ],
+        "audience": "tool",
+        "side_effect": "read",
+        "mode": "async",
+        "inputs": [
+          {
+            "name": "project_id",
+            "type": "project_id",
+            "required": true
+          },
+          {
+            "name": "base_url",
+            "type": "string",
+            "description": "Redfish 只读入口 HTTPS 基址；与 target 至少提供其一"
+          },
+          {
+            "name": "target",
+            "type": "string",
+            "description": "BMC 主机或 HTTPS URL；未提供 base_url 时使用"
+          },
+          {
+            "name": "credential_id",
+            "type": "credential_id",
+            "description": "可选凭据引用；仅由执行边界解析，不接受内联口令或 Token"
+          },
+          {
+            "name": "tls",
+            "type": "object",
+            "description": "仅作用于该目标的显式 TLS 配置（ca_pem、pinned_cert_pem、pinned_cert_sha256、min_version、server_name）；默认严格校验，不允许关闭校验"
           }
         ],
         "outputs": [

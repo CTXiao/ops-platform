@@ -88,41 +88,64 @@ type CollectorDecl struct {
 
 // Credential is the private representation handed to the cipher boundary only.
 type Credential struct {
-	ID               string            `json:"id"`
-	ProjectID        string            `json:"project_id"`
-	Name             string            `json:"name"`
-	TypeID           string            `json:"type_id"`
-	PublicFields     map[string]string `json:"public_fields"`
-	Ciphertext       []byte            `json:"-"`
-	RangeIDs         []string          `json:"range_ids"`
-	Source           SourceRef         `json:"source"`
-	Origin           string            `json:"origin"`
-	Reusable         bool              `json:"reusable"`
-	Validated        bool              `json:"validated"`
-	MaterialRevision int               `json:"material_revision"`
-	ExpiresAt        *time.Time        `json:"expires_at,omitempty"`
-	CreatedAt        time.Time         `json:"created_at"`
-	UpdatedAt        time.Time         `json:"updated_at"`
+	ID                 string            `json:"id"`
+	ProjectID          string            `json:"project_id"`
+	Name               string            `json:"name"`
+	TypeID             string            `json:"type_id"`
+	PublicFields       map[string]string `json:"public_fields"`
+	Ciphertext         []byte            `json:"-"`
+	RangeIDs           []string          `json:"range_ids"`
+	Source             SourceRef         `json:"source"`
+	Origin             string            `json:"origin"`
+	Reusable           bool              `json:"reusable"`
+	Validated          bool              `json:"validated"`
+	MaterialRevision   int               `json:"material_revision"`
+	ExpiresAt          *time.Time        `json:"expires_at,omitempty"`
+	CreatedAt          time.Time         `json:"created_at"`
+	UpdatedAt          time.Time         `json:"updated_at"`
+	AuthProtocol       string            `json:"auth_protocol"`
+	TransportProtocol  string            `json:"transport_protocol"`
+	PermissionLevel    string            `json:"permission_level"`
+	Applicability      []string          `json:"applicability"`
+	ReadonlyStatus     string            `json:"readonly_status"`
+	LastVerifiedAt     *time.Time        `json:"last_verified_at"`
+	FailureCategory    string            `json:"failure_category"`
+	VerificationSource SourceRef         `json:"verification_source"`
+	Limitations        []string          `json:"limitations"`
+	ExpiryStatus       string            `json:"expiry_status,omitempty"`
+	AutoRetryAllowed   bool              `json:"auto_retry_allowed,omitempty"`
 }
 
 // CredentialView is safe to return over the API: it never contains secret values.
 type CredentialView struct {
-	ID               string            `json:"id"`
-	ProjectID        string            `json:"project_id"`
-	Name             string            `json:"name"`
-	TypeID           string            `json:"type_id"`
-	PublicFields     map[string]string `json:"public_fields"`
-	SecretFields     []string          `json:"secret_fields"`
-	HasSecret        bool              `json:"has_secret"`
-	RangeIDs         []string          `json:"range_ids"`
-	Source           SourceRef         `json:"source"`
-	Origin           string            `json:"origin"`
-	Reusable         bool              `json:"reusable"`
-	Validated        bool              `json:"validated"`
-	MaterialRevision int               `json:"material_revision"`
-	ExpiresAt        *time.Time        `json:"expires_at,omitempty"`
-	CreatedAt        time.Time         `json:"created_at"`
-	UpdatedAt        time.Time         `json:"updated_at"`
+	ID                 string            `json:"id"`
+	ProjectID          string            `json:"project_id"`
+	Name               string            `json:"name"`
+	TypeID             string            `json:"type_id"`
+	PublicFields       map[string]string `json:"public_fields"`
+	SecretFields       []string          `json:"secret_fields"`
+	HasSecret          bool              `json:"has_secret"`
+	RangeIDs           []string          `json:"range_ids"`
+	Source             SourceRef         `json:"source"`
+	Origin             string            `json:"origin"`
+	Reusable           bool              `json:"reusable"`
+	Validated          bool              `json:"validated"`
+	MaterialRevision   int               `json:"material_revision"`
+	ExpiresAt          *time.Time        `json:"expires_at,omitempty"`
+	CreatedAt          time.Time         `json:"created_at"`
+	UpdatedAt          time.Time         `json:"updated_at"`
+	AuthProtocol       string            `json:"auth_protocol"`
+	TransportProtocol  string            `json:"transport_protocol"`
+	PermissionLevel    string            `json:"permission_level"`
+	Applicability      []string          `json:"applicability"`
+	ReadonlyStatus     string            `json:"readonly_status"`
+	LastVerifiedAt     *time.Time        `json:"last_verified_at"`
+	FailureCategory    string            `json:"failure_category"`
+	VerificationSource SourceRef         `json:"verification_source"`
+	Limitations        []string          `json:"limitations"`
+	ExpiryStatus       string            `json:"expiry_status"`
+	AutoRetryAllowed   bool              `json:"auto_retry_allowed"`
+	Remediation        string            `json:"remediation"`
 }
 
 // Range is one normalized typed IPv4 host or CIDR.
@@ -204,6 +227,9 @@ type Repository interface {
 
 // ErrNotFound is returned when a project-scoped access record is absent.
 var ErrNotFound = errors.New("access record not found")
+
+// ErrConflict is returned when verification metadata is written against a stale credential revision.
+var ErrConflict = errors.New("access record changed concurrently")
 
 // SplitRangeTokens splits the single pasted input on mixed permitted delimiters.
 func SplitRangeTokens(raw string) []string {

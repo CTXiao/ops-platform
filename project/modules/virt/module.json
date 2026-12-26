@@ -1,0 +1,210 @@
+{
+  "schema_version": "1.0",
+  "id": "virt",
+  "type": "service",
+  "version": "1.0.0",
+  "display_name": "KVM/libvirt 虚拟化只读对象模型",
+  "parent": null,
+  "depends_on": {
+    "modules": [],
+    "contracts": [],
+    "platform": ">=1.0.0"
+  },
+  "provides": {
+    "capabilities": [
+      "virt.inventory",
+      "virt.collect"
+    ],
+    "functions": [
+      {
+        "id": "virt.inventory",
+        "title": "查询虚拟化只读对象清单",
+        "description": "只读查询 libvirt 元数据，归一宿主机与虚拟机域的静态配置、运行态状态与资源使用摘要；项目与宿主机绑定来自受控凭据",
+        "handler": {
+          "type": "capability",
+          "id": "virt.inventory"
+        },
+        "category": "collection",
+        "category_title": "采集",
+        "category_order": 20,
+        "subject_types": [
+          "virt_host"
+        ],
+        "audience": "tool",
+        "side_effect": "read",
+        "mode": "async",
+        "inputs": [
+          {
+            "name": "credential_id",
+            "type": "credential_id",
+            "required": true,
+            "description": "项目绑定的虚拟化只读目标凭据引用；project_id/host_id 仅从该受控凭据解析"
+          },
+          {
+            "name": "project_id",
+            "type": "project_id",
+            "required": true,
+            "description": "调用方断言：必须等于受控凭据绑定的项目标识"
+          },
+          {
+            "name": "host_id",
+            "type": "string",
+            "required": true,
+            "description": "调用方断言：必须等于受控凭据绑定的宿主机归一标识；仅用于目标标识校验"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "objects",
+            "type": "object[]"
+          },
+          {
+            "name": "relations",
+            "type": "relation[]"
+          },
+          {
+            "name": "evidence",
+            "type": "evidence_id[]"
+          },
+          {
+            "name": "status",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "id": "virt.collect",
+        "title": "采集虚拟化只读对象",
+        "description": "仅使用服务器绑定的只读 libvirt 查询，采集宿主机与域配置及状态摘要；未注入绑定只读目标时显式 target_binding_required，不执行启停、迁移、定义或修改操作",
+        "handler": {
+          "type": "capability",
+          "id": "virt.collect"
+        },
+        "category": "collection",
+        "category_title": "采集",
+        "category_order": 20,
+        "subject_types": [
+          "virt_host"
+        ],
+        "audience": "tool",
+        "side_effect": "read",
+        "mode": "async",
+        "inputs": [
+          {
+            "name": "credential_id",
+            "type": "credential_id",
+            "required": true,
+            "description": "项目绑定的虚拟化只读目标凭据引用；project_id/host_id 仅从该受控凭据解析"
+          },
+          {
+            "name": "project_id",
+            "type": "project_id",
+            "required": true,
+            "description": "调用方断言：必须等于受控凭据绑定的项目标识"
+          },
+          {
+            "name": "host_id",
+            "type": "string",
+            "required": true,
+            "description": "调用方断言：必须等于受控凭据绑定的宿主机归一标识；仅用于目标标识校验"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "objects",
+            "type": "object[]"
+          },
+          {
+            "name": "relations",
+            "type": "relation[]"
+          },
+          {
+            "name": "evidence",
+            "type": "evidence_id[]"
+          },
+          {
+            "name": "status",
+            "type": "string"
+          }
+        ]
+      }
+    ],
+    "object_types": [
+      {
+        "name": "virt_host",
+        "display_name": "虚拟化宿主机",
+        "identity": "virt_host_ref",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10,
+        "match": {
+          "signals": [
+            "libvirt",
+            "kvm",
+            "qemu",
+            "virt-host"
+          ]
+        }
+      },
+      {
+        "name": "virt_domain",
+        "display_name": "虚拟机域",
+        "identity": "virt_domain_ref",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10,
+        "match": {
+          "signals": [
+            "libvirt-domain",
+            "virt-domain",
+            "kvm-guest"
+          ]
+        }
+      }
+    ]
+  },
+  "compatibility": {
+    "object_types": [
+      "virt_host",
+      "virt_domain"
+    ],
+    "vendors": [],
+    "models": [],
+    "os_versions": []
+  },
+  "entries": {
+    "backend": "backend/register.go"
+  },
+  "children": [],
+  "relations": [
+    {
+      "source_type": "virt_host",
+      "target_type": "virt_domain",
+      "semantics": "hosts",
+      "cardinality": "one_to_many"
+    }
+  ],
+  "extension": {
+    "access": {
+      "credential_types": [
+        {
+          "id": "virt_readonly",
+          "title": "虚拟化只读目标绑定",
+          "description": "项目绑定的虚拟化只读目标标识；宿主机目标执行器须由服务端按该绑定注入只读 CommandRunner，不接受任意 host_id 直连本机 libvirt",
+          "fields": [
+            {
+              "name": "project_id",
+              "label": "绑定项目标识",
+              "required": true
+            },
+            {
+              "name": "host_id",
+              "label": "绑定宿主机归一标识",
+              "required": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

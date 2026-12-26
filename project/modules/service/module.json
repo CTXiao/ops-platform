@@ -23,7 +23,9 @@
     "docs": "docs/index.md"
   },
   "children": [
-    "service.mysql"
+    "service.mysql",
+    "service.redis",
+    "service.endpoint"
   ],
   "extension": {
     "access": {

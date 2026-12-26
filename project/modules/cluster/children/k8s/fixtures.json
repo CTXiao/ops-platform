@@ -1,0 +1,10 @@
+{
+  "capabilities": {
+    "cluster.k8s.inventory": {
+      "input": {
+        "project_id": "project-synthetic",
+        "credential_id": "credential-synthetic"
+      }
+    }
+  }
+}

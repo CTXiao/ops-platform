@@ -1,0 +1,192 @@
+{
+  "schema_version": "1.0",
+  "id": "storage",
+  "type": "service",
+  "version": "1.0.0",
+  "display_name": "融合存储",
+  "parent": null,
+  "depends_on": {
+    "modules": [],
+    "contracts": [],
+    "platform": ">=1.0.0"
+  },
+  "provides": {
+    "capabilities": [
+      "storage.inventory"
+    ],
+    "functions": [
+      {
+        "id": "storage.collect",
+        "title": "采集融合存储",
+        "description": "只读归一 GlusterFS、NFS-Ganesha、Samba 与 CTDB 对象、关系与证据",
+        "handler": {
+          "type": "capability",
+          "id": "storage.inventory"
+        },
+        "category": "collection",
+        "category_title": "采集",
+        "category_order": 20,
+        "subject_types": [
+          "storage_gluster_cluster",
+          "storage_gluster_peer",
+          "storage_gluster_volume",
+          "storage_gluster_brick",
+          "storage_ganesha_export",
+          "storage_samba_share",
+          "storage_ctdb_cluster",
+          "storage_ctdb_node"
+        ],
+        "audience": "tool",
+        "side_effect": "read",
+        "mode": "async",
+        "inputs": [
+          {
+            "name": "project_id",
+            "type": "project_id",
+            "required": true,
+            "description": "结果归属项目"
+          },
+          {
+            "name": "observed_at",
+            "type": "string",
+            "description": "可选观测时点（RFC3339）；缺失观测时点时使用"
+          },
+          {
+            "name": "observations",
+            "type": "array",
+            "description": "受控只读观测快照列表；仅内存解析，不回显或持久化原始内容"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "objects",
+            "type": "object[]"
+          },
+          {
+            "name": "relations",
+            "type": "relation[]"
+          },
+          {
+            "name": "evidence",
+            "type": "evidence_id[]"
+          },
+          {
+            "name": "status",
+            "type": "string"
+          }
+        ]
+      }
+    ],
+    "object_types": [
+      {
+        "name": "storage_gluster_cluster",
+        "display_name": "Gluster 集群",
+        "identity": "cluster_ref",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "storage_gluster_peer",
+        "display_name": "Gluster Peer",
+        "identity": "peer_ref",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "storage_gluster_volume",
+        "display_name": "Gluster 卷",
+        "identity": "volume_ref",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "storage_gluster_brick",
+        "display_name": "Gluster Brick",
+        "identity": "brick_ref",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "storage_ganesha_export",
+        "display_name": "NFS-Ganesha 导出",
+        "identity": "export_ref",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "storage_samba_share",
+        "display_name": "Samba 共享",
+        "identity": "share_ref",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "storage_ctdb_cluster",
+        "display_name": "CTDB 集群",
+        "identity": "cluster_ref",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "storage_ctdb_node",
+        "display_name": "CTDB 节点",
+        "identity": "node_ref",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      }
+    ]
+  },
+  "compatibility": {
+    "object_types": [
+      "storage_gluster_cluster",
+      "storage_gluster_peer",
+      "storage_gluster_volume",
+      "storage_gluster_brick",
+      "storage_ganesha_export",
+      "storage_samba_share",
+      "storage_ctdb_cluster",
+      "storage_ctdb_node"
+    ],
+    "vendors": [],
+    "models": [],
+    "os_versions": []
+  },
+  "entries": {
+    "backend": "backend/register.go"
+  },
+  "children": [],
+  "relations": [
+    {
+      "source_type": "storage_gluster_cluster",
+      "target_type": "storage_gluster_peer",
+      "semantics": "contains",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "storage_gluster_cluster",
+      "target_type": "storage_gluster_volume",
+      "semantics": "contains",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "storage_gluster_volume",
+      "target_type": "storage_gluster_brick",
+      "semantics": "contains",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "storage_ctdb_cluster",
+      "target_type": "storage_ctdb_node",
+      "semantics": "contains",
+      "cardinality": "one_to_many"
+    }
+  ]
+}

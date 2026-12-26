@@ -1,0 +1,310 @@
+{
+  "schema_version": "1.0",
+  "id": "cluster.ceph",
+  "type": "service",
+  "version": "1.0.0",
+  "display_name": "Ceph 存储集群",
+  "parent": "cluster",
+  "depends_on": {
+    "modules": [
+      "cluster"
+    ],
+    "contracts": [],
+    "platform": ">=1.0.0"
+  },
+  "provides": {
+    "capabilities": [
+      "cluster.ceph.inventory"
+    ],
+    "functions": [
+      {
+        "id": "cluster.ceph.collect",
+        "title": "采集 Ceph 存储集群只读清单",
+        "description": "仅执行固定只读白名单命令，按 fsid 摘要隔离并合并集群观测，输出 Cluster/Mon/Quorum/Mgr/OSD/Tree/PG/RGW 归一摘要；默认生产注册在未注入服务端绑定只读 runner 前 fail-closed（target_binding_required），不执行宿主 ceph CLI；不输出 keyring、凭据、真实 fsid、主机名、IP、业务 pool 明细或原始 JSON。",
+        "handler": {
+          "type": "capability",
+          "id": "cluster.ceph.inventory"
+        },
+        "category": "collection",
+        "category_title": "采集",
+        "category_order": 20,
+        "subject_types": [
+          "ceph_cluster"
+        ],
+        "audience": "tool",
+        "side_effect": "read",
+        "mode": "async",
+        "inputs": [
+          {
+            "name": "project_id",
+            "type": "project_id",
+            "required": true,
+            "description": "服务端绑定的项目上下文；必须非空，缺失时不触达任何 runner"
+          },
+          {
+            "name": "source",
+            "type": "string",
+            "description": "可选安全逻辑来源标签，仅作证据来源标注，不作为目标授权依据；默认 ceph-cli"
+          },
+          {
+            "name": "timeout_ms",
+            "type": "integer",
+            "description": "采集总超时毫秒，默认 15000，硬上限 60000"
+          },
+          {
+            "name": "max_bytes",
+            "type": "integer",
+            "description": "命令输出累计字节上限，默认 8MiB，硬上限 16MiB"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "status",
+            "type": "enum",
+            "enum": [
+              "ok",
+              "partial",
+              "error"
+            ],
+            "description": "采集状态；缺字段/权限不足/超时为显式 partial 或 error"
+          },
+          {
+            "name": "reason",
+            "type": "string",
+            "description": "降级或错误分类码"
+          },
+          {
+            "name": "collected_at",
+            "type": "string",
+            "description": "采集时点"
+          },
+          {
+            "name": "clusters",
+            "type": "object[]",
+            "description": "按 fsid 安全摘要分组的归一 Ceph Cluster 对象；不同 fsid 永不合并"
+          },
+          {
+            "name": "missing",
+            "type": "object[]",
+            "description": "失败或未观测命令清单"
+          },
+          {
+            "name": "evidence",
+            "type": "object[]",
+            "description": "仅含能力、来源、白名单命令名、时间、结果码与字节数的安全证据"
+          },
+          {
+            "name": "limits",
+            "type": "object",
+            "description": "生效的有界限制"
+          }
+        ]
+      }
+    ],
+    "object_types": [
+      {
+        "name": "ceph_cluster",
+        "display_name": "Ceph 集群",
+        "identity": "fsid_digest",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10,
+        "match": {
+          "signals": [
+            "ceph",
+            "ceph-cluster"
+          ]
+        }
+      },
+      {
+        "name": "ceph_mon",
+        "display_name": "Ceph Monitor",
+        "identity": "cluster_digest:mon_alias",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "ceph_mon_quorum",
+        "display_name": "Ceph Monitor Quorum",
+        "identity": "cluster_digest:quorum",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "ceph_mgr",
+        "display_name": "Ceph Manager",
+        "identity": "cluster_digest:mgr",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "ceph_osd",
+        "display_name": "Ceph OSD",
+        "identity": "cluster_digest:osd_id",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "ceph_osd_tree",
+        "display_name": "Ceph OSD Tree 节点",
+        "identity": "cluster_digest:tree_node_id",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "ceph_osd_tree_root",
+        "display_name": "Ceph OSD Tree Root",
+        "identity": "cluster_digest:tree_node_id",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "ceph_osd_tree_rack",
+        "display_name": "Ceph OSD Tree Rack",
+        "identity": "cluster_digest:tree_node_id",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "ceph_osd_tree_host",
+        "display_name": "Ceph OSD Tree Host",
+        "identity": "cluster_digest:tree_node_id",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "ceph_pg",
+        "display_name": "Ceph Placement Group 摘要",
+        "identity": "cluster_digest:pg",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "ceph_rgw",
+        "display_name": "Ceph RGW 摘要",
+        "identity": "cluster_digest:rgw",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      }
+    ]
+  },
+  "compatibility": {
+    "object_types": [
+      "ceph_cluster",
+      "ceph_mon",
+      "ceph_mon_quorum",
+      "ceph_mgr",
+      "ceph_osd",
+      "ceph_osd_tree",
+      "ceph_osd_tree_root",
+      "ceph_osd_tree_rack",
+      "ceph_osd_tree_host",
+      "ceph_pg",
+      "ceph_rgw"
+    ],
+    "vendors": [],
+    "models": [],
+    "os_versions": []
+  },
+  "entries": {
+    "backend": "backend/register.go"
+  },
+  "children": [],
+  "extension": {
+    "cluster_type": [
+      "ceph"
+    ],
+    "read_only": true,
+    "target_binding": "server_bound_readonly_runner_required"
+  },
+  "relations": [
+    {
+      "source_type": "ceph_cluster",
+      "target_type": "ceph_mon",
+      "semantics": "contains",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "ceph_cluster",
+      "target_type": "ceph_mon_quorum",
+      "semantics": "contains",
+      "cardinality": "one_to_one"
+    },
+    {
+      "source_type": "ceph_cluster",
+      "target_type": "ceph_mgr",
+      "semantics": "contains",
+      "cardinality": "one_to_one"
+    },
+    {
+      "source_type": "ceph_cluster",
+      "target_type": "ceph_osd",
+      "semantics": "contains",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "ceph_cluster",
+      "target_type": "ceph_osd_tree_root",
+      "semantics": "contains",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "ceph_cluster",
+      "target_type": "ceph_osd_tree",
+      "semantics": "contains",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "ceph_cluster",
+      "target_type": "ceph_pg",
+      "semantics": "contains",
+      "cardinality": "one_to_one"
+    },
+    {
+      "source_type": "ceph_cluster",
+      "target_type": "ceph_rgw",
+      "semantics": "contains",
+      "cardinality": "one_to_one"
+    },
+    {
+      "source_type": "ceph_osd_tree_root",
+      "target_type": "ceph_osd_tree_rack",
+      "semantics": "contains",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "ceph_osd_tree_rack",
+      "target_type": "ceph_osd_tree_host",
+      "semantics": "contains",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "ceph_osd_tree_host",
+      "target_type": "ceph_osd",
+      "semantics": "contains",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "ceph_osd_tree",
+      "target_type": "ceph_osd",
+      "semantics": "contains",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "ceph_osd_tree",
+      "target_type": "ceph_osd_tree",
+      "semantics": "contains",
+      "cardinality": "one_to_many"
+    }
+  ]
+}

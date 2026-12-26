@@ -1,0 +1,10 @@
+{
+  "capabilities": {
+    "cluster.ceph.inventory": {
+      "input": {
+        "project_id": "project-synthetic",
+        "source": "ceph-cli"
+      }
+    }
+  }
+}

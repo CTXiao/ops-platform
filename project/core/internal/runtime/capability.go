@@ -351,6 +351,9 @@ func (e *Engine) runAction(ctx context.Context, request ActionRequest) (capapi.R
 	action.HeartbeatAt, task.HeartbeatAt, stage.HeartbeatAt, execution.HeartbeatAt = &now, &now, &now, &now
 	e.persistExecution(ctx, execution)
 	e.stateMu.Unlock()
+	if projectID != "" {
+		e.beginVerificationInvocation(execution.ID, action.ID, projectID, moduleID, request.CapabilityID, now)
+	}
 	e.recordAudit(ctx, execution.ID, request, moduleID, "capability.started", "action started")
 	e.publishAction(execution.ID, stage.ID, task.ID, action.ID, StatusRunning, action.Progress, "action started")
 
@@ -386,6 +389,7 @@ func (e *Engine) runAction(ctx context.Context, request ActionRequest) (capapi.R
 	e.mu.RLock()
 	recorder := e.secrets
 	credentialResolver := e.credentials
+	verificationRecorder := e.verification
 	e.mu.RUnlock()
 	var secretSink capapi.SecretSink
 	if recorder != nil && projectID != "" {
@@ -394,6 +398,10 @@ func (e *Engine) runAction(ctx context.Context, request ActionRequest) (capapi.R
 	var credentials capapi.CredentialResolver
 	if credentialResolver != nil && projectID != "" {
 		credentials = runtimeCredentialResolver{resolver: credentialResolver, projectID: projectID, tracker: tracker}
+	}
+	var verification capapi.VerificationSink
+	if verificationRecorder != nil && projectID != "" {
+		verification = runtimeVerificationSink{recorder: verificationRecorder, projectID: projectID, moduleID: moduleID, capabilityID: request.CapabilityID, executionID: execution.ID, actionID: action.ID}
 	}
 	handlerCtx := actionCtx
 	var timeoutCancel context.CancelFunc
@@ -410,7 +418,7 @@ func (e *Engine) runAction(ctx context.Context, request ActionRequest) (capapi.R
 		result, err := handler.Handle(handlerCtx, capapi.Request{
 			ExecutionID: execution.ID, StageID: stage.ID, TaskID: task.ID, ActionID: action.ID,
 			ModuleID: moduleID, CapabilityID: request.CapabilityID, Input: request.Input, Timeout: request.Timeout,
-			Attempt: request.Attempt, MaxAttempts: request.MaxAttempts, Progress: republish, Secrets: secretSink, Credentials: credentials,
+			Attempt: request.Attempt, MaxAttempts: request.MaxAttempts, Progress: republish, Secrets: secretSink, Credentials: credentials, Verification: verification,
 		})
 		select {
 		case outcomes <- handlerOutcome{result: result, err: err}:
@@ -459,11 +467,18 @@ func (e *Engine) runAction(ctx context.Context, request ActionRequest) (capapi.R
 		aggregateExecution(execution, finished)
 		e.persistExecution(ctx, execution)
 	}
+	verificationStatus := StatusFailed
+	if findErr == nil {
+		verificationStatus = a.Status
+	}
 	var snapshot *Execution
 	if findErr == nil {
 		snapshot = cloneExecution(execution)
 	}
 	e.stateMu.Unlock()
+	if projectID != "" {
+		e.finishVerificationInvocation(execution.ID, request.ActionID, verificationStatus, finished)
+	}
 	if findErr == nil && !cancelled {
 		e.publishAction(execution.ID, s.ID, t.ID, a.ID, a.Status, a.Progress, "action finished")
 	}
@@ -560,6 +575,19 @@ type runtimeCredentialResolver struct {
 	resolver  CredentialResolver
 	projectID string
 	tracker   *secretTracker
+}
+
+type runtimeVerificationSink struct {
+	recorder                          VerificationRecorder
+	projectID, moduleID, capabilityID string
+	executionID, actionID             string
+}
+
+func (s runtimeVerificationSink) RecordVerification(ctx context.Context, outcome capapi.VerificationOutcome) error {
+	if s.recorder == nil {
+		return errors.New("verification recorder is not configured")
+	}
+	return s.recorder.RecordCredentialVerification(ctx, s.projectID, s.moduleID, s.capabilityID, s.executionID, s.actionID, time.Now().UTC(), outcome)
 }
 
 func (r runtimeCredentialResolver) Resolve(ctx context.Context, credentialID string) (capapi.CredentialMaterial, error) {

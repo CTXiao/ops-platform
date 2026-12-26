@@ -239,6 +239,15 @@ CREATE TABLE IF NOT EXISTS access_credential (
   expires_at TEXT,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL,
+  auth_protocol TEXT NOT NULL DEFAULT '',
+  transport_protocol TEXT NOT NULL DEFAULT '',
+  permission_level TEXT NOT NULL DEFAULT 'unknown',
+  applicability_json TEXT NOT NULL DEFAULT '[]',
+  readonly_status TEXT NOT NULL DEFAULT 'unverified',
+  last_verified_at TEXT,
+  failure_category TEXT NOT NULL DEFAULT '',
+  verification_source_json TEXT NOT NULL DEFAULT '{}',
+  limitations_json TEXT NOT NULL DEFAULT '[]',
   UNIQUE (project_id, name)
 );
 CREATE INDEX IF NOT EXISTS idx_access_credential_project ON access_credential(project_id, name);

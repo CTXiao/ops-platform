@@ -24,14 +24,28 @@ func TestLoadProjectTree(t *testing.T) {
 		t.Fatalf("Load: %v", err)
 	}
 	wantCapabilities := []string{
+		"cluster.ceph.inventory",
 		"cluster.k8s.cert.replace",
 		"cluster.k8s.container.info",
 		"cluster.k8s.image.summary",
+		"cluster.k8s.inventory",
 		"cluster.k8s.pod.status",
+		"lb.inventory",
+		"net.inventory",
+		"openstack.collect",
+		"openstack.inventory",
 		"os.inventory",
+		"os.resources",
 		"server.bmc.associate",
 		"server.bmc.inventory",
+		"server.bmc.redfish.inventory",
+		"service.endpoint.inspect",
 		"service.mysql.inventory",
+		"service.mysql.topology",
+		"service.redis.topology",
+		"storage.inventory",
+		"virt.collect",
+		"virt.inventory",
 	}
 	gotCapabilities := registry.CapabilityIDs()
 	if len(gotCapabilities) != len(wantCapabilities) {
@@ -45,8 +59,8 @@ func TestLoadProjectTree(t *testing.T) {
 	if _, ok := registry.Capabilities["cluster.k8s.cert.replace"]; !ok {
 		t.Fatal("cert.replace capability not loaded")
 	}
-	if len(registry.Nodes) != 22 {
-		t.Fatalf("nodes = %d, want 22", len(registry.Nodes))
+	if len(registry.Nodes) != 30 {
+		t.Fatalf("nodes = %d, want 30", len(registry.Nodes))
 	}
 	if _, ok := registry.Nodes["modules/server/children/bmc"]; !ok {
 		t.Fatal("modules/server/children/bmc node not loaded")

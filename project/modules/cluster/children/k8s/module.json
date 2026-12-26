@@ -13,7 +13,9 @@
     "platform": ">=1.0.0"
   },
   "provides": {
-    "capabilities": [],
+    "capabilities": [
+      "cluster.k8s.inventory"
+    ],
     "object_types": [
       {
         "name": "k8s_cluster",
@@ -22,20 +24,223 @@
         "category": "resource",
         "category_title": "资源",
         "category_order": 10,
-        "match": { "signals": ["kubernetes", "k8s-cluster", "k8s-api"] }
+        "match": {
+          "signals": [
+            "kubernetes",
+            "k8s-cluster",
+            "k8s-api"
+          ]
+        }
+      },
+      {
+        "name": "k8s_node",
+        "display_name": "Kubernetes 节点",
+        "identity": "cluster_id:name",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "k8s_namespace",
+        "display_name": "Kubernetes 命名空间",
+        "identity": "cluster_id:name",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "k8s_deployment",
+        "display_name": "Deployment",
+        "identity": "cluster_id:namespace:name",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "k8s_statefulset",
+        "display_name": "StatefulSet",
+        "identity": "cluster_id:namespace:name",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "k8s_daemonset",
+        "display_name": "DaemonSet",
+        "identity": "cluster_id:namespace:name",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "k8s_service",
+        "display_name": "Service",
+        "identity": "cluster_id:namespace:name",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "k8s_persistentvolume",
+        "display_name": "PersistentVolume",
+        "identity": "cluster_id:name",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "k8s_persistentvolumeclaim",
+        "display_name": "PersistentVolumeClaim",
+        "identity": "cluster_id:namespace:name",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "k8s_storageclass",
+        "display_name": "StorageClass",
+        "identity": "cluster_id:name",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      }
+    ],
+    "functions": [
+      {
+        "id": "cluster.k8s.collect",
+        "title": "采集 Kubernetes 只读资源清单",
+        "description": "通过固定只读 get/list 白名单采集集群版本、节点、命名空间、工作负载、Pod、Service 与存储对象摘要；仅通过 runtime 绑定的模块凭据引用（kubeconfig_ref）解析只读 kubeconfig，不接受调用方裸路径、环境变量名或内联凭据。",
+        "handler": {
+          "type": "capability",
+          "id": "cluster.k8s.inventory"
+        },
+        "category": "collection",
+        "category_title": "采集",
+        "category_order": 20,
+        "subject_types": [
+          "k8s_cluster"
+        ],
+        "audience": "tool",
+        "side_effect": "read",
+        "mode": "async",
+        "inputs": [
+          {
+            "name": "project_id",
+            "type": "project_id",
+            "required": true,
+            "description": "服务端绑定项目上下文；必须非空，实际项目隔离由 runtime 绑定的 Credentials resolver 完成"
+          },
+          {
+            "name": "credential_id",
+            "type": "credential_id",
+            "required": true,
+            "description": "项目绑定的模块凭据引用 ID（类型 k8s_kubeconfig_readonly）；仅经受 runtime 的 Credentials resolver 解析"
+          },
+          {
+            "name": "context",
+            "type": "string",
+            "description": "可选 kubeconfig context 名；服务端凭据材料中的 context 优先"
+          },
+          {
+            "name": "cluster_id",
+            "type": "string",
+            "description": "可选逻辑集群标识；服务端凭据材料中的 cluster_id 优先，缺省使用解析路径与 context 的安全摘要"
+          },
+          {
+            "name": "page_limit",
+            "type": "integer",
+            "description": "每页 limit，默认 200，硬上限 500"
+          },
+          {
+            "name": "max_pages",
+            "type": "integer",
+            "description": "每资源最大页数，默认 10，硬上限 100"
+          },
+          {
+            "name": "max_bytes",
+            "type": "integer",
+            "description": "响应累计字节上限，默认 8MiB，硬上限 16MiB"
+          },
+          {
+            "name": "timeout_ms",
+            "type": "integer",
+            "description": "采集总超时毫秒，默认 15000，硬上限 60000"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "status",
+            "type": "enum",
+            "enum": [
+              "ok",
+              "partial",
+              "error"
+            ],
+            "description": "采集完成状态；部分资源降级为 partial"
+          },
+          {
+            "name": "reason",
+            "type": "string",
+            "description": "显式降级或错误分类码"
+          },
+          {
+            "name": "collected_at",
+            "type": "string",
+            "description": "采集时点"
+          },
+          {
+            "name": "static",
+            "type": "object",
+            "description": "静态字段：集群版本/架构、节点角色/架构/kubelet/运行时、Pod 镜像引用、StorageClass 摘要"
+          },
+          {
+            "name": "dynamic",
+            "type": "object",
+            "description": "运行态字段：Ready/schedulable、namespace、工作负载副本、Pod 阶段/容器就绪/重启、Service 类型/端口、PV/PVC 阶段与容量"
+          },
+          {
+            "name": "summary",
+            "type": "object",
+            "description": "安全计数摘要"
+          },
+          {
+            "name": "relations",
+            "type": "relation[]",
+            "description": "归一对象关系"
+          },
+          {
+            "name": "missing",
+            "type": "object[]",
+            "description": "缺项或截断原因清单"
+          },
+          {
+            "name": "evidence",
+            "type": "object[]",
+            "description": "仅含能力、来源、时间、资源名与计数的安全证据"
+          }
+        ]
       }
     ]
   },
   "compatibility": {
     "object_types": [
-      "k8s_cluster"
+      "k8s_cluster",
+      "k8s_node",
+      "k8s_namespace",
+      "k8s_deployment",
+      "k8s_statefulset",
+      "k8s_daemonset",
+      "k8s_service",
+      "k8s_persistentvolume",
+      "k8s_persistentvolumeclaim",
+      "k8s_storageclass"
     ],
     "vendors": [],
     "models": [],
     "os_versions": []
   },
   "entries": {
-    "backend": "backend/kubectl.go",
+    "backend": "backend/register.go",
     "docs": "docs/index.md"
   },
   "children": [
@@ -47,6 +252,135 @@
   "extension": {
     "k8s_version_range": [
       ">=1.24"
-    ]
-  }
+    ],
+    "access": {
+      "credential_types": [
+        {
+          "id": "k8s_kubeconfig_readonly",
+          "title": "Kubernetes 只读 kubeconfig",
+          "description": "仅登记 kubeconfig 文件路径或受控 env://NAME 引用；禁止内联 YAML、Token、证书或调用方任意路径。由 runtime 按项目绑定解析。",
+          "fields": [
+            {
+              "name": "kubeconfig_ref",
+              "label": "kubeconfig 文件路径或受控 env:// 引用",
+              "secret": true,
+              "required": true
+            },
+            {
+              "name": "context",
+              "label": "context（可选）"
+            },
+            {
+              "name": "cluster_id",
+              "label": "集群逻辑标识（可选）"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "relations": [
+    {
+      "source_type": "k8s_cluster",
+      "target_type": "k8s_node",
+      "semantics": "contains",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "k8s_cluster",
+      "target_type": "k8s_namespace",
+      "semantics": "contains",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "k8s_cluster",
+      "target_type": "k8s_storageclass",
+      "semantics": "contains",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "k8s_cluster",
+      "target_type": "k8s_persistentvolume",
+      "semantics": "contains",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "k8s_namespace",
+      "target_type": "k8s_deployment",
+      "semantics": "contains",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "k8s_namespace",
+      "target_type": "k8s_statefulset",
+      "semantics": "contains",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "k8s_namespace",
+      "target_type": "k8s_daemonset",
+      "semantics": "contains",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "k8s_namespace",
+      "target_type": "k8s_pod",
+      "semantics": "contains",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "k8s_namespace",
+      "target_type": "k8s_service",
+      "semantics": "contains",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "k8s_namespace",
+      "target_type": "k8s_persistentvolumeclaim",
+      "semantics": "contains",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "k8s_node",
+      "target_type": "k8s_pod",
+      "semantics": "runs",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "k8s_deployment",
+      "target_type": "k8s_pod",
+      "semantics": "owns",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "k8s_statefulset",
+      "target_type": "k8s_pod",
+      "semantics": "owns",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "k8s_daemonset",
+      "target_type": "k8s_pod",
+      "semantics": "owns",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "k8s_persistentvolumeclaim",
+      "target_type": "k8s_persistentvolume",
+      "semantics": "binds",
+      "cardinality": "one_to_one"
+    },
+    {
+      "source_type": "k8s_persistentvolumeclaim",
+      "target_type": "k8s_storageclass",
+      "semantics": "uses_storage_class",
+      "cardinality": "many_to_one"
+    },
+    {
+      "source_type": "k8s_persistentvolume",
+      "target_type": "k8s_storageclass",
+      "semantics": "uses_storage_class",
+      "cardinality": "many_to_one"
+    }
+  ]
 }

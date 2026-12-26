@@ -1,0 +1,12 @@
+{
+  "capabilities": {
+    "net.inventory": {
+      "input": {
+        "project_id": "project-synthetic-0001",
+        "observed_at": "2026-01-02T03:04:05Z",
+        "source": "synthetic",
+        "observed": {}
+      }
+    }
+  }
+}

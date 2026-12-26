@@ -23,6 +23,7 @@
     "docs": "docs/index.md"
   },
   "children": [
-    "cluster.k8s"
+    "cluster.k8s",
+    "cluster.ceph"
   ]
 }

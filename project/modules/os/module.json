@@ -12,7 +12,8 @@
   },
   "provides": {
     "capabilities": [
-      "os.inventory"
+      "os.inventory",
+      "os.resources"
     ],
     "functions": [
       {
@@ -51,6 +52,79 @@
           {
             "name": "evidence",
             "type": "evidence_id[]"
+          }
+        ]
+      },
+      {
+        "id": "os.collect_resources",
+        "title": "归一操作系统资源",
+        "description": "从只读观测快照归一操作系统静态与动态资源，输出有界摘要与显式降级状态",
+        "handler": {
+          "type": "capability",
+          "id": "os.resources"
+        },
+        "category": "collection",
+        "category_title": "采集",
+        "category_order": 20,
+        "subject_types": [
+          "os"
+        ],
+        "audience": "tool",
+        "side_effect": "read",
+        "mode": "async",
+        "inputs": [
+          {
+            "name": "project_id",
+            "type": "project_id",
+            "required": true
+          },
+          {
+            "name": "observations",
+            "type": "object",
+            "required": true,
+            "description": "只读观测快照：键为白名单来源名，值为命令文本或带 status/text/exit_code/truncated 的对象"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "objects",
+            "type": "object[]"
+          },
+          {
+            "name": "relations",
+            "type": "relation[]"
+          },
+          {
+            "name": "evidence",
+            "type": "evidence_id[]"
+          },
+          {
+            "name": "status",
+            "type": "enum",
+            "enum": [
+              "ok",
+              "partial",
+              "unknown",
+              "forbidden",
+              "unsupported",
+              "malformed"
+            ]
+          },
+          {
+            "name": "static",
+            "type": "object"
+          },
+          {
+            "name": "dynamic",
+            "type": "object"
+          },
+          {
+            "name": "sources",
+            "type": "object[]"
+          },
+          {
+            "name": "degradations",
+            "type": "object[]"
           }
         ]
       }

@@ -1,0 +1,138 @@
+{
+  "schema_version": "1.0",
+  "id": "service.endpoint",
+  "type": "service",
+  "version": "1.0.0",
+  "display_name": "服务入口",
+  "parent": "service",
+  "depends_on": {
+    "modules": [
+      "service"
+    ],
+    "contracts": [],
+    "platform": ">=1.0.0"
+  },
+  "provides": {
+    "capabilities": [
+      "service.endpoint.inspect"
+    ],
+    "functions": [
+      {
+        "id": "service.endpoint.probe",
+        "title": "探测服务入口",
+        "description": "对 HTTP(S)、FTP、Nacos 入口执行只读观测，输出去敏指纹、健康分类与能力状态",
+        "handler": {
+          "type": "capability",
+          "id": "service.endpoint.inspect"
+        },
+        "category": "collection",
+        "category_title": "采集",
+        "category_order": 20,
+        "subject_types": [
+          "service_endpoint"
+        ],
+        "audience": "tool",
+        "side_effect": "read",
+        "mode": "async",
+        "inputs": [
+          {
+            "name": "project_id",
+            "type": "project_id",
+            "required": true
+          },
+          {
+            "name": "mode",
+            "type": "enum",
+            "required": true,
+            "enum": [
+              "http",
+              "ftp",
+              "nacos"
+            ]
+          },
+          {
+            "name": "target",
+            "type": "string",
+            "required": true,
+            "description": "显式绑定的入口目标；输出仅保留不可逆引用"
+          },
+          {
+            "name": "scheme",
+            "type": "string",
+            "description": "http 或 https，缺省 http"
+          },
+          {
+            "name": "method",
+            "type": "string",
+            "description": "仅 GET 或 HEAD，缺省 GET"
+          },
+          {
+            "name": "path",
+            "type": "string",
+            "description": "http 模式显式路径，缺省 /"
+          },
+          {
+            "name": "observed_at",
+            "type": "string",
+            "description": "观测时点 RFC3339"
+          },
+          {
+            "name": "source_ref",
+            "type": "string",
+            "description": "可选后端来源对象引用"
+          },
+          {
+            "name": "ca_pem",
+            "type": "string",
+            "description": "单目标显式 CA 证书（公开证书）"
+          },
+          {
+            "name": "cert_pin_sha256",
+            "type": "string",
+            "description": "单目标叶子证书 SHA-256 固定值"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "objects",
+            "type": "object[]"
+          },
+          {
+            "name": "relations",
+            "type": "relation[]"
+          },
+          {
+            "name": "evidence",
+            "type": "object[]"
+          },
+          {
+            "name": "capability_status",
+            "type": "object"
+          }
+        ]
+      }
+    ],
+    "object_types": [
+      {
+        "name": "service_endpoint",
+        "display_name": "服务入口",
+        "identity": "endpoint_ref",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      }
+    ]
+  },
+  "compatibility": {
+    "object_types": [
+      "service_endpoint"
+    ],
+    "vendors": [],
+    "models": [],
+    "os_versions": []
+  },
+  "entries": {
+    "backend": "backend/register.go"
+  },
+  "children": []
+}

@@ -238,7 +238,7 @@ func TestRegisterEnabledUsesDepsAndSkipsDisabled(t *testing.T) {
 	if err := RegisterEnabled(deps, map[string]bool{"server.bmc": true}, registry); err != nil {
 		t.Fatalf("RegisterEnabled: %v", err)
 	}
-	want := map[string]bool{"server.bmc.inventory": true, "server.bmc.associate": true}
+	want := map[string]bool{"server.bmc.inventory": true, "server.bmc.associate": true, "server.bmc.redfish.inventory": true}
 	if len(registry.ids) != len(want) {
 		t.Fatalf("ids = %v", registry.ids)
 	}

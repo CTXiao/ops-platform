@@ -77,22 +77,25 @@ func cloneExecution(value *Execution) *Execution {
 
 // Engine is the in-process execution registry and event fan-out.
 type Engine struct {
-	mu          sync.RWMutex
-	stateMu     sync.Mutex
-	executions  map[string]*Execution
-	subs        map[string]map[chan Event]struct{}
-	repo        Repository
-	handlers    HandlerLookup
-	audit       AuditSink
-	logger      *logging.Logger
-	secrets     SecretRecorder
-	credentials CredentialResolver
-	runMu       sync.Mutex
-	cancels     map[string]map[string]context.CancelFunc
+	mu                      sync.RWMutex
+	stateMu                 sync.Mutex
+	executions              map[string]*Execution
+	subs                    map[string]map[chan Event]struct{}
+	repo                    Repository
+	handlers                HandlerLookup
+	audit                   AuditSink
+	logger                  *logging.Logger
+	secrets                 SecretRecorder
+	credentials             CredentialResolver
+	verification            VerificationRecorder
+	verificationMu          sync.Mutex
+	verificationInvocations map[string]VerificationInvocation
+	runMu                   sync.Mutex
+	cancels                 map[string]map[string]context.CancelFunc
 }
 
 func NewEngine(repo ...Repository) *Engine {
-	engine := &Engine{executions: make(map[string]*Execution), subs: make(map[string]map[chan Event]struct{}), cancels: make(map[string]map[string]context.CancelFunc)}
+	engine := &Engine{executions: make(map[string]*Execution), subs: make(map[string]map[chan Event]struct{}), cancels: make(map[string]map[string]context.CancelFunc), verificationInvocations: make(map[string]VerificationInvocation)}
 	if len(repo) > 0 {
 		engine.repo = repo[0]
 	}
@@ -143,6 +146,89 @@ func (e *Engine) SetCredentialResolver(resolver CredentialResolver) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	e.credentials = resolver
+}
+
+// VerificationRecorder is the trusted backend that persists stamped read-only verification outcomes.
+type VerificationRecorder interface {
+	RecordCredentialVerification(ctx context.Context, projectID, moduleID, capabilityID, executionID, actionID string, observedAt time.Time, outcome capapi.VerificationOutcome) error
+}
+
+// SetVerificationRecorder wires the runtime-stamped verification write boundary.
+func (e *Engine) SetVerificationRecorder(recorder VerificationRecorder) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	e.verification = recorder
+}
+
+// VerificationInvocation is the runtime-owned invocation context used by the verification authorizer.
+// It is never derived from capability-supplied strings.
+type VerificationInvocation struct {
+	ProjectID    string
+	ModuleID     string
+	CapabilityID string
+	ExecutionID  string
+	ActionID     string
+	Status       Status
+	StartedAt    time.Time
+	FinishedAt   *time.Time
+}
+
+const verificationInvocationGrace = 5 * time.Second
+
+func verificationInvocationKey(executionID, actionID string) string {
+	return executionID + "\x00" + actionID
+}
+
+func (e *Engine) beginVerificationInvocation(executionID, actionID, projectID, moduleID, capabilityID string, startedAt time.Time) {
+	e.verificationMu.Lock()
+	defer e.verificationMu.Unlock()
+	if e.verificationInvocations == nil {
+		e.verificationInvocations = make(map[string]VerificationInvocation)
+	}
+	cutoff := startedAt.Add(-verificationInvocationGrace)
+	for key, item := range e.verificationInvocations {
+		if item.FinishedAt != nil && item.FinishedAt.Before(cutoff) {
+			delete(e.verificationInvocations, key)
+		}
+	}
+	e.verificationInvocations[verificationInvocationKey(executionID, actionID)] = VerificationInvocation{
+		ProjectID: projectID, ModuleID: moduleID, CapabilityID: capabilityID, ExecutionID: executionID, ActionID: actionID,
+		Status: StatusRunning, StartedAt: startedAt.UTC(),
+	}
+}
+
+func (e *Engine) finishVerificationInvocation(executionID, actionID string, status Status, finishedAt time.Time) {
+	e.verificationMu.Lock()
+	defer e.verificationMu.Unlock()
+	key := verificationInvocationKey(executionID, actionID)
+	item, ok := e.verificationInvocations[key]
+	if !ok {
+		return
+	}
+	finished := finishedAt.UTC()
+	item.Status = status
+	item.FinishedAt = &finished
+	e.verificationInvocations[key] = item
+}
+
+// GetVerificationInvocation returns a recent runtime-owned invocation context for verification authorization.
+func (e *Engine) GetVerificationInvocation(executionID, actionID string) (VerificationInvocation, bool) {
+	e.verificationMu.Lock()
+	defer e.verificationMu.Unlock()
+	key := verificationInvocationKey(executionID, actionID)
+	item, ok := e.verificationInvocations[key]
+	if !ok {
+		return VerificationInvocation{}, false
+	}
+	if item.FinishedAt != nil && time.Now().UTC().After(item.FinishedAt.Add(verificationInvocationGrace)) {
+		delete(e.verificationInvocations, key)
+		return VerificationInvocation{}, false
+	}
+	if item.FinishedAt != nil {
+		finished := *item.FinishedAt
+		item.FinishedAt = &finished
+	}
+	return item, true
 }
 
 func (e *Engine) storeNewExecution(ctx context.Context, execution *Execution) (*Execution, error) {

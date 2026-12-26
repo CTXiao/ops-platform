@@ -1,0 +1,9 @@
+{
+  "capabilities": {
+    "lb.inventory": {
+      "input": {
+        "project_id": "proj-synthetic-097"
+      }
+    }
+  }
+}

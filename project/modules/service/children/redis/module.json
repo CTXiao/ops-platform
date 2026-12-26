@@ -1,0 +1,157 @@
+{
+  "schema_version": "1.0",
+  "id": "service.redis",
+  "type": "service",
+  "version": "1.0.0",
+  "display_name": "Redis 拓扑",
+  "parent": "service",
+  "depends_on": {
+    "modules": [
+      "service"
+    ],
+    "contracts": [],
+    "platform": ">=1.0.0"
+  },
+  "provides": {
+    "capabilities": [
+      "service.redis.topology"
+    ],
+    "functions": [
+      {
+        "id": "service.redis.collect_topology",
+        "title": "采集 Redis 拓扑",
+        "description": "基于只读白名单命令应答或快照，归一哨兵、缓存主从与 Cluster 对象、关系和证据",
+        "handler": {
+          "type": "capability",
+          "id": "service.redis.topology"
+        },
+        "category": "collection",
+        "category_title": "采集",
+        "category_order": 20,
+        "subject_types": [
+          "redis_instance",
+          "redis_sentinel",
+          "redis_cluster",
+          "redis_shard"
+        ],
+        "audience": "tool",
+        "side_effect": "read",
+        "mode": "async",
+        "inputs": [
+          {
+            "name": "project_id",
+            "type": "project_id",
+            "required": true
+          },
+          {
+            "name": "mode",
+            "type": "enum",
+            "required": true,
+            "enum": [
+              "sentinel",
+              "standalone",
+              "cluster"
+            ]
+          },
+          {
+            "name": "target",
+            "type": "string",
+            "description": "合成或归一 target；输出仅保留不可逆引用"
+          },
+          {
+            "name": "master_name",
+            "type": "string",
+            "description": "哨兵监控的主节点名称"
+          },
+          {
+            "name": "observed_at",
+            "type": "string",
+            "description": "观测时点 RFC3339；缺省使用当前时间"
+          },
+          {
+            "name": "credential_id",
+            "type": "credential_id",
+            "description": "受控凭据引用；仅在认证边界使用"
+          },
+          {
+            "name": "responses",
+            "type": "object",
+            "description": "合成只读命令应答快照"
+          },
+          {
+            "name": "endpoints",
+            "type": "array",
+            "description": "哨兵/缓存端点快照或有界执行目标"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "objects",
+            "type": "object[]"
+          },
+          {
+            "name": "relations",
+            "type": "relation[]"
+          },
+          {
+            "name": "evidence",
+            "type": "object[]"
+          },
+          {
+            "name": "capability_status",
+            "type": "object"
+          }
+        ]
+      }
+    ],
+    "object_types": [
+      {
+        "name": "redis_instance",
+        "display_name": "Redis 实例",
+        "identity": "host_port",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "redis_sentinel",
+        "display_name": "Redis 哨兵",
+        "identity": "host_port",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "redis_cluster",
+        "display_name": "Redis Cluster",
+        "identity": "cluster_ref",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "redis_shard",
+        "display_name": "Redis 分片",
+        "identity": "shard_ref",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      }
+    ]
+  },
+  "compatibility": {
+    "object_types": [
+      "redis_instance",
+      "redis_sentinel",
+      "redis_cluster",
+      "redis_shard"
+    ],
+    "vendors": [],
+    "models": [],
+    "os_versions": []
+  },
+  "entries": {
+    "backend": "backend/register.go"
+  },
+  "children": []
+}

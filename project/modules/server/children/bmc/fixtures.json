@@ -5,6 +5,9 @@
     },
     "server.bmc.associate": {
       "input": {}
+    },
+    "server.bmc.redfish.inventory": {
+      "input": {}
     }
   }
 }

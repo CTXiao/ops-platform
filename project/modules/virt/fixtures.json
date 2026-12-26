@@ -1,0 +1,10 @@
+{
+  "capabilities": {
+    "virt.inventory": {
+      "input": {}
+    },
+    "virt.collect": {
+      "input": {}
+    }
+  }
+}

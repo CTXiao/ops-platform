@@ -2,6 +2,12 @@
   "capabilities": {
     "os.inventory": {
       "input": {}
+    },
+    "os.resources": {
+      "input": {
+        "project_id": "synthetic-project",
+        "observations": {}
+      }
     }
   }
 }

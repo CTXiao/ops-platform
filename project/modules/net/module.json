@@ -1,0 +1,315 @@
+{
+  "schema_version": "1.0",
+  "id": "net",
+  "type": "service",
+  "version": "1.0.0",
+  "display_name": "网络设备域",
+  "parent": null,
+  "depends_on": {
+    "modules": [],
+    "contracts": [],
+    "platform": ">=1.0.0"
+  },
+  "provides": {
+    "capabilities": [
+      "net.inventory"
+    ],
+    "functions": [
+      {
+        "id": "net.collect",
+        "title": "采集网络设备只读观测",
+        "description": "解析受控只读边界提供的观测快照，归一输出设备、层级对象、关系与证据；不连接设备、不持久化原始输出、不接受内联口令。",
+        "handler": {
+          "type": "capability",
+          "id": "net.inventory"
+        },
+        "category": "collection",
+        "category_title": "采集",
+        "category_order": 20,
+        "subject_types": [
+          "net_device"
+        ],
+        "audience": "tool",
+        "side_effect": "read",
+        "mode": "async",
+        "inputs": [
+          {
+            "name": "project_id",
+            "type": "project_id",
+            "required": true,
+            "description": "项目归属；仅执行坐标，不进入输出"
+          },
+          {
+            "name": "credential_id",
+            "type": "credential_id",
+            "description": "复用 system 投影的 network_device 凭据引用；不内联口令"
+          },
+          {
+            "name": "target",
+            "type": "string",
+            "description": "只读边界目标标识；不用于身份识别，不进入输出"
+          },
+          {
+            "name": "observed",
+            "type": "object",
+            "required": true,
+            "description": "命令→输出的只读观测快照；仅内存解析，不持久化"
+          },
+          {
+            "name": "observed_at",
+            "type": "string",
+            "description": "观测时间（RFC3339）；缺省由执行边界记录"
+          },
+          {
+            "name": "source",
+            "type": "enum",
+            "enum": [
+              "observed",
+              "synthetic"
+            ],
+            "description": "观测来源标识"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "status",
+            "type": "enum",
+            "enum": [
+              "available",
+              "unsupported",
+              "forbidden",
+              "timeout",
+              "malformed",
+              "unknown"
+            ]
+          },
+          {
+            "name": "observed_at",
+            "type": "string"
+          },
+          {
+            "name": "objects",
+            "type": "object[]"
+          },
+          {
+            "name": "relations",
+            "type": "relation[]"
+          },
+          {
+            "name": "evidence",
+            "type": "evidence_id[]"
+          },
+          {
+            "name": "capabilities",
+            "type": "array"
+          }
+        ]
+      }
+    ],
+    "object_types": [
+      {
+        "name": "net_device",
+        "display_name": "网络设备",
+        "identity": "vendor:product_family:model:serial_digest",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "net_chassis",
+        "display_name": "机箱/子架",
+        "identity": "device_id:chassis",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "net_board",
+        "display_name": "槽位板卡",
+        "identity": "device_id:slot",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "net_interface",
+        "display_name": "网络接口",
+        "identity": "device_id:interface_name",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "net_aggregate",
+        "display_name": "聚合接口",
+        "identity": "device_id:aggregate_name",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "net_vlan",
+        "display_name": "VLAN",
+        "identity": "device_id:vlan_id",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "net_route",
+        "display_name": "路由摘要",
+        "identity": "device_id:protocol",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "net_neighbor",
+        "display_name": "LLDP 邻居",
+        "identity": "device_id:neighbor_ref:local_interface",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "net_alarm",
+        "display_name": "告警摘要",
+        "identity": "device_id:severity",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      },
+      {
+        "name": "net_resource",
+        "display_name": "资源摘要",
+        "identity": "device_id:resource",
+        "category": "resource",
+        "category_title": "资源",
+        "category_order": 10
+      }
+    ]
+  },
+  "compatibility": {
+    "object_types": [
+      "net_device",
+      "net_chassis",
+      "net_board",
+      "net_interface",
+      "net_aggregate",
+      "net_vlan",
+      "net_route",
+      "net_neighbor",
+      "net_alarm",
+      "net_resource"
+    ],
+    "vendors": [
+      "huawei",
+      "h3c",
+      "zte",
+      "ruijie",
+      "dptech"
+    ],
+    "models": [],
+    "os_versions": []
+  },
+  "entries": {
+    "backend": "backend/register.go",
+    "commands": "commands"
+  },
+  "children": [],
+  "extension": {
+    "readonly": true,
+    "capability_families": [
+      "version",
+      "device",
+      "board",
+      "interface",
+      "aggregate",
+      "lldp",
+      "route",
+      "alarm",
+      "resources"
+    ],
+    "dialects": {
+      "huawei": "display",
+      "h3c": "display",
+      "zte": "show",
+      "ruijie": "show",
+      "dptech": "show"
+    }
+  },
+  "relations": [
+    {
+      "source_type": "net_device",
+      "target_type": "net_chassis",
+      "semantics": "contains",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "net_chassis",
+      "target_type": "net_board",
+      "semantics": "contains",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "net_device",
+      "target_type": "net_board",
+      "semantics": "owns",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "net_device",
+      "target_type": "net_interface",
+      "semantics": "owns",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "net_device",
+      "target_type": "net_aggregate",
+      "semantics": "owns",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "net_aggregate",
+      "target_type": "net_interface",
+      "semantics": "aggregates",
+      "cardinality": "many_to_many"
+    },
+    {
+      "source_type": "net_device",
+      "target_type": "net_vlan",
+      "semantics": "owns",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "net_interface",
+      "target_type": "net_vlan",
+      "semantics": "terminates_on",
+      "cardinality": "many_to_one"
+    },
+    {
+      "source_type": "net_device",
+      "target_type": "net_route",
+      "semantics": "has_route_summary",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "net_device",
+      "target_type": "net_neighbor",
+      "semantics": "has_neighbor",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "net_device",
+      "target_type": "net_alarm",
+      "semantics": "has_alarm",
+      "cardinality": "one_to_many"
+    },
+    {
+      "source_type": "net_device",
+      "target_type": "net_resource",
+      "semantics": "has_resource",
+      "cardinality": "one_to_many"
+    }
+  ]
+}

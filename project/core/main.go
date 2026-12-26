@@ -361,6 +361,7 @@ func runServe(args []string) {
 		log.Fatalf("load access master key: %v", boxErr)
 	}
 	accessService := accessapi.NewService(accessRepo, box)
+	accessService.VerificationAuthorizer = api.NewAccessVerificationAuthorizer(engine, tree)
 
 	caps := capabilities.New()
 	enabledModules := make(map[string]bool, len(tree.Nodes))
@@ -412,6 +413,7 @@ func runServe(args []string) {
 	engine.SetHandlers(caps)
 	engine.SetSecretRecorder(api.NewAccessSecretRecorder(accessService, tree))
 	engine.SetCredentialResolver(api.NewAccessCredentialResolver(accessService, tree))
+	engine.SetVerificationRecorder(api.NewAccessVerificationRecorder(accessService, tree))
 	engine.SetAudit(runtimeAudit{sink: sink})
 	engine.SetLogger(logger)
 

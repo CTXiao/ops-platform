@@ -1,0 +1,9 @@
+{
+  "capabilities": {
+    "storage.inventory": {
+      "input": {
+        "project_id": "proj-synthetic-096"
+      }
+    }
+  }
+}

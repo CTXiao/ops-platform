@@ -180,7 +180,7 @@ func TestAssociateSameTripleIsIdempotent(t *testing.T) {
 	}
 }
 
-func TestRegisterAddsBothCapabilities(t *testing.T) {
+func TestRegisterAddsAllModuleCapabilities(t *testing.T) {
 	dir := t.TempDir()
 	if err := os.MkdirAll(filepath.Join(dir, "commands"), 0o755); err != nil {
 		t.Fatalf("mkdir commands: %v", err)
@@ -194,8 +194,8 @@ func TestRegisterAddsBothCapabilities(t *testing.T) {
 	if err := Register(deps, registry); err != nil {
 		t.Fatalf("Register: %v", err)
 	}
-	want := map[string]bool{CapabilityInventory: true, CapabilityAssociate: true}
-	if len(registry.ids) != 2 {
+	want := map[string]bool{CapabilityInventory: true, CapabilityAssociate: true, CapabilityRedfishInventory: true}
+	if len(registry.ids) != len(want) {
 		t.Fatalf("ids = %v", registry.ids)
 	}
 	for _, id := range registry.ids {
@@ -205,6 +205,9 @@ func TestRegisterAddsBothCapabilities(t *testing.T) {
 	}
 	if _, ok := registry.handlers[CapabilityAssociate]; !ok {
 		t.Fatal("associate handler not registered")
+	}
+	if _, ok := registry.handlers[CapabilityRedfishInventory]; !ok {
+		t.Fatal("redfish inventory handler not registered")
 	}
 }
 
