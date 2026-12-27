@@ -1,0 +1,94 @@
+:root {
+  color-scheme: light;
+  /* Typography */
+  --font-sans: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, Menlo, monospace;
+  --text-2xs: 10px;
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-base: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-display: 28px;
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.65;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-extrabold: 800;
+  /* Spacing scale: all gap / margin / padding declarations consume these */
+  --space-0: 0px;
+  --space-0-5: 2px;
+  --space-1: 4px;
+  --space-1-5: 6px;
+  --space-2: 8px;
+  --space-2-5: 10px;
+  --space-3: 12px;
+  --space-3-5: 14px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-10: 40px;
+  /* Shape and controls */
+  --radius-sm: 7px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+  --control-height-sm: 28px;
+  --control-height: 32px;
+  --control-height-lg: 36px;
+  /* Shared application shell */
+  --header-height: 48px;
+  --sidebar-width: 184px;
+  --inspector-width: 320px;
+  --content-max-width: 1600px;
+  --page-padding-x: 18px;
+  --page-padding-y: 10px;
+  --panel-gap: 12px;
+  --dock-height: 40px;
+  /* Color tokens: all literal colors live in this file */
+  --canvas: #f7f7f5;
+  --surface: #ffffff;
+  --ink: #1f1f1f;
+  --ink-soft: #5f6368;
+  --muted: #6b7280;
+  --line: #d9d9d4;
+  --line-soft: #ecece8;
+  --on-ink: #ffffff;
+  --ink-hover: #3a3a3a;
+  --cyan: #e8f4f1;
+  --cyan-border: #9bcfc5;
+  --cyan-ink: #0f5f58;
+  --cyan-solid: #0f766e;
+  --red: #fdecea;
+  --red-border: #efb1aa;
+  --red-ink: #a51d1d;
+  --red-solid: #c62828;
+  --red-soft: #fffafa;
+  --yellow: #fff6d8;
+  --yellow-border: #edd48a;
+  --yellow-ink: #755300;
+  --yellow-solid: #b7791f;
+  --map-edge: #c9c9c4;
+  --canvas-edge: #8a8a85;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, .04);
+  --shadow-control: 0 1px 2px rgba(0, 0, 0, .05);
+}
+html {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: var(--leading-normal);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
+}
+code, pre, kbd, samp, textarea { font-family: var(--font-mono); }

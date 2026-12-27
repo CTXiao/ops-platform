@@ -64,7 +64,7 @@ function functionTitle(id?: string): string {
   <svg class="orchestration-canvas" :viewBox="'0 0 ' + width + ' ' + height" role="img" aria-label="编排画布">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-        <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8a85" />
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--canvas-edge)" />
       </marker>
     </defs>
     <text v-for="group in groups" :key="group.title" :x="group.x" y="38" text-anchor="middle" class="canvas-group">{{ group.title }}</text>

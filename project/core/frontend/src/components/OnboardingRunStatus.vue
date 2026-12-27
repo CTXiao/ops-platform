@@ -79,9 +79,9 @@ onUnmounted(closeSubscription);
 </template>
 
 <style scoped>
-.onboarding-run-status { border: 1px solid var(--line, #dfe5ec); border-radius: 10px; padding: 12px; background: #fff; display: grid; gap: 10px; }
-.run-status-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.run-status-head h3 { margin: 2px 0 0; font-size: 15px; }
-.run-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-.exclusive-confirm { display: flex; align-items: center; gap: 7px; font-size: 13px; color: #9c4221; background: #fffaf0; border: 1px solid #fbd38d; border-radius: 7px; padding: 7px 9px; }
+.onboarding-run-status { border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-3); background: var(--surface); display: grid; gap: var(--space-2); }
+.run-status-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.run-status-head h3 { margin: var(--space-0-5) 0 0; font-size: var(--text-lg); }
+.run-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; justify-content: flex-end; }
+.exclusive-confirm { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-base); color: var(--yellow-ink); background: var(--yellow); border: 1px solid var(--yellow-border); border-radius: var(--radius-sm); padding: var(--space-2); }
 </style>

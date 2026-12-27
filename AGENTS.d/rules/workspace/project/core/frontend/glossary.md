@@ -3,7 +3,7 @@ status: active
 owner: lead
 scope: workspace/project/core/frontend
 enforced_by: review
-updated: 2026-12-25
+updated: 2026-12-26
 confirmed_by: human
 -->
 # 前端术语
@@ -71,6 +71,9 @@ confirmed_by: human
 | 视图 | 视图 | `view` | 页面 |
 | 范围 | 范围 | `scope` | 租户 |
 | 项目 | 项目 | `project` | 工程 |
+| 设计令牌 | 全局字体/字号/间距/壳层变量 | `tokens.css` + CSS custom properties | 本地零散字号、外链字体 |
+| 应用壳层 | 顶部栏 + 主区域 + 可选紧凑 Dock | `AppShell` / `.app-shell` | 各页面独立壳、装饰性 Footer |
+| 同屏接入工作台 | 凭据、网段、接入运行三栏同时可见 | `AccessConfigPanel` 三栏 + 下方次级上下文 | 三选一页签、展开全部凭据卡片 |
 
 - API 的 `asset`、`association` 是旧名别名，UI 不再使用；破坏性重命名另开卡。
 - `dimension` 只作 UI 文案，不作代码实体、目录或表。

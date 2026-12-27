@@ -1,10 +1,6 @@
 <script setup lang="ts">
-import { ref } from "vue";
 import { runningExecutions, selectExecution, state } from "../lib/store";
-import UiButton from "../ui/UiButton.vue";
 import UiStatus from "../ui/UiStatus.vue";
-
-const collapsed = ref(false);
 
 function progress(executionId: string): number {
   const execution = state.executions.find((item) => item.id === executionId);
@@ -20,15 +16,12 @@ function progress(executionId: string): number {
 </script>
 
 <template>
-  <footer class="execution-dock" :class="{ collapsed }">
-    <div class="dock-head">
-      <div class="dock-title">
-        <strong>执行</strong>
-        <span class="ui-hint">{{ runningExecutions.length }} 个运行中</span>
-      </div>
-      <UiButton size="sm" @click="collapsed = !collapsed">{{ collapsed ? "展开" : "收起" }}</UiButton>
+  <footer class="execution-dock" aria-label="运行中的执行">
+    <div class="dock-title">
+      <strong>执行</strong>
+      <span class="ui-hint">{{ runningExecutions.length }} 个运行中</span>
     </div>
-    <div v-if="!collapsed" class="dock-body">
+    <div class="dock-body">
       <p v-if="runningExecutions.length === 0" class="ui-hint">当前没有运行中的执行。</p>
       <button
         v-for="item in runningExecutions"
