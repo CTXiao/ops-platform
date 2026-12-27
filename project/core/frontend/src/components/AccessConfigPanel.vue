@@ -205,8 +205,8 @@ async function onRunChanged(): Promise<void> { await reloadCommandCenter(); rebu
         <div><p class="eyebrow">01 · 凭据</p><h3 id="workbench-credentials-title">目标侧凭据 <span>{{ credentialDrafts.length }}</span></h3></div>
         <UiButton size="sm" :disabled="busy" @click="addDraft">添加凭据</UiButton>
       </header>
-      <p class="ui-hint column-hint">账密仅用于采集目标环境，字段加密落库；自动发现凭据只读。</p>
-      <p v-if="credentialDrafts.length === 0" class="ui-hint column-empty">尚无凭据。点击“添加凭据”创建一条或多条草稿。</p>
+      <p class="ui-hint column-hint">账密仅用于目标采集并加密落库；自动发现凭据只读。</p>
+      <p v-if="credentialDrafts.length === 0" class="ui-hint column-empty">尚无凭据，点击“添加凭据”开始。</p>
       <div v-else class="credential-list" aria-label="凭据列表">
         <button
           v-for="(row, index) in credentialDrafts"
@@ -231,7 +231,7 @@ async function onRunChanged(): Promise<void> { await reloadCommandCenter(); rebu
           <label class="field-label">凭据名称<input v-model="selectedDraft.name" :disabled="!selectedDraft.editable" placeholder="例如 prod-os-a" /></label>
           <label class="field-label">类型<select v-model="selectedDraft.type_id" :disabled="!selectedDraft.editable" @change="changeType(selectedDraft)"><option v-for="item in state.accessConfig?.credential_types ?? []" :key="item.id" :value="item.id">{{ item.title }}（{{ item.id }}）</option></select></label>
         </div>
-        <p class="source-line">{{ selectedDraft.existing ? selectedDraft.sourceLabel : "保存后由后端绑定模块来源" }}</p>
+        <p v-if="selectedDraft.existing" class="source-line">{{ selectedDraft.sourceLabel }}</p>
         <div class="credential-fields">
           <label v-for="field in credentialType(selectedDraft.type_id)?.fields ?? []" :key="field.name" class="field-label">
             {{ field.label }}<b v-if="field.required"> *</b>
@@ -241,7 +241,7 @@ async function onRunChanged(): Promise<void> { await reloadCommandCenter(); rebu
         <details class="range-bindings" :key="editorGeneration + '-' + selectedDraft.draftKey" :open="!selectedDraft.existing || selectedDraft.range_ids.length === 0">
           <summary><span>显式绑定范围</span><strong>{{ selectedDraft.range_ids.length }} 项</strong><span class="bound-preview">{{ boundSummary(selectedDraft.range_ids) }}</span></summary>
           <div class="range-options">
-            <p v-if="ranges.length === 0" class="ui-hint">先保存网段，再绑定到具体范围；同类型范围只能绑定一条专用凭据。</p>
+            <p v-if="ranges.length === 0" class="ui-hint">先保存网段再绑定；同类型范围仅绑定一条专用凭据。</p>
             <label v-for="range in ranges" :key="range.id" class="range-choice"><input v-model="selectedDraft.range_ids" :disabled="!selectedDraft.editable" type="checkbox" :value="range.id" /><span>{{ categoryTitle(range.category) }} · {{ range.cidr }}</span></label>
           </div>
         </details>
@@ -254,7 +254,7 @@ async function onRunChanged(): Promise<void> { await reloadCommandCenter(); rebu
         <div><p class="eyebrow">02 · 网段</p><h3 id="workbench-ranges-title">四类地址范围 <span>{{ ranges.length }}</span></h3></div>
         <UiButton variant="primary" size="sm" :disabled="busy" @click="saveRanges">{{ busy ? "保存中…" : "保存网段" }}</UiButton>
       </header>
-      <p class="ui-hint column-hint">同一输入框可混用中英文逗号、顿号、空格、Tab、换行与 |。无掩码 IPv4 为 /32，支持 IPv4 CIDR；不含起止范围和 IPv6。</p>
+      <p class="ui-hint column-hint">支持 IPv4/CIDR；无掩码按 /32；分隔符：中英文逗号、顿号、空格、Tab、换行、|；不含范围与 IPv6。</p>
       <div class="range-grid">
         <label v-for="item in rangeTypes" :key="item.id" class="range-editor"><span>{{ item.title }}<small>{{ rangeDrafts[item.id] ? "已录入" : "待录入" }}</small></span><textarea v-model="rangeDrafts[item.id]" rows="3" placeholder="10.0.0.1, 10.0.0.2/24 | 10.0.1.10" :aria-label="item.title + '网段输入'"></textarea></label>
       </div>
@@ -272,11 +272,10 @@ async function onRunChanged(): Promise<void> { await reloadCommandCenter(); rebu
         <div><p class="eyebrow">03 · 接入运行</p><h3 id="workbench-run-title">一次性接入 <span>{{ state.onboardingPlan?.tasks.length ?? 0 }}</span></h3></div>
         <span class="muted column-count">{{ state.accessConfig?.collectors.filter((item) => item.automatic).length ?? 0 }} 个自动采集器</span>
       </header>
-      <p class="ui-hint column-hint">模块根据已保存凭据、绑定范围与底层采集器声明自动生成计划，一次启动并发执行。</p>
       <div v-if="collectorSummary.length" class="collector-summary"><span v-for="item in collectorSummary" :key="item.title" class="meta-chip">{{ item.title }} · {{ item.count }} 个目标</span></div>
       <ul v-if="state.onboardingPlan?.warnings.length" class="plan-warnings"><li v-for="item in state.onboardingPlan.warnings" :key="item">{{ item }}</li></ul>
       <label v-if="requiresConfirmation" class="exclusive-confirm"><input v-model="confirmExclusive" type="checkbox" /> 本次计划包含独占/高危采集器，我已确认按当前范围与凭据执行</label>
-      <p v-if="state.accessConfig && state.accessConfig.collectors.filter((item) => item.automatic).length === 0" class="ui-hint">当前启用模块尚未声明可自动执行的采集器；配置可先保存，具体采集适配由模块补齐。</p>
+      <p v-if="state.accessConfig && state.accessConfig.collectors.filter((item) => item.automatic).length === 0" class="ui-hint">当前模块无可自动执行的采集器；配置可先保存。</p>
       <div class="action-row">
         <UiButton variant="primary" :disabled="busy || !(state.onboardingPlan?.tasks.length) || (requiresConfirmation && !confirmExclusive)" @click="startRun(true)">{{ busy ? "提交中…" : !(state.onboardingPlan?.tasks.length) ? "暂无自动采集任务" : newestOnboardingRun ? "开始接入（跳过已完成）" : "开始接入" }}</UiButton>
         <UiButton v-if="newestOnboardingRun" :disabled="busy || !(state.onboardingPlan?.tasks.length) || (requiresConfirmation && !confirmExclusive)" @click="startRun(false)">全部重新接入</UiButton>
@@ -302,7 +301,7 @@ async function onRunChanged(): Promise<void> { await reloadCommandCenter(); rebu
 .column-hint { margin: 0; font-size: var(--text-sm); line-height: var(--leading-normal); }
 .column-empty { margin: 0; padding: var(--space-3); border: 1px dashed var(--line); border-radius: var(--radius-sm); background: var(--canvas); }
 .credential-list { display: grid; gap: var(--space-1); flex: 0 0 auto; max-height: 34%; min-height: 0; overflow: auto; padding-right: var(--space-0-5); }
-.credential-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-0-5) var(--space-2); text-align: left; border: 1px solid var(--line-soft); border-radius: var(--radius-sm); background: var(--canvas); color: var(--ink); padding: var(--space-1) var(--space-2); min-height: var(--control-height); cursor: pointer; }
+.credential-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-0-5) var(--space-2); text-align: left; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--canvas); color: var(--ink); padding: var(--space-1) var(--space-2); min-height: var(--control-height); cursor: pointer; }
 .credential-row strong { font-size: var(--text-base); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .credential-row small { grid-column: 1 / -1; color: var(--muted); font-size: var(--text-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .credential-row .row-bind-preview { grid-column: 1 / -1; color: var(--ink-soft); font-size: var(--text-2xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

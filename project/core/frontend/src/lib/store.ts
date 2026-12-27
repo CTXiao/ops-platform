@@ -68,6 +68,34 @@ export const perspectives: { id: PerspectiveKey; title: string; hint: string; ty
 
 const runningStatuses: ExecutionStatus[] = ["pending", "running", "retrying", "waiting_confirmation"];
 const workspaceViews: ViewKey[] = ["objects", "actions", "patrol", "access", "executions"];
+const workspaceProjectStorageKey = "ops-platform.workspace.last-project";
+let commandDetailSeq = 0;
+let workspaceLoadSeq = 0;
+
+function validProjectId(id: string | null | undefined): string {
+  return id && state.projects.some((item) => item.project.id === id) ? id : "";
+}
+
+function rememberedProjectId(): string {
+  try {
+    return validProjectId(window.localStorage.getItem(workspaceProjectStorageKey));
+  } catch {
+    return "";
+  }
+}
+
+function rememberWorkspaceProject(id: string): void {
+  try {
+    window.localStorage.setItem(workspaceProjectStorageKey, id);
+  } catch {
+    // Storage may be unavailable; the in-memory project context still works.
+  }
+}
+
+export function resolveWorkspaceProjectId(): string {
+  const urlProject = new URLSearchParams(window.location.hash.replace(/^#/, "")).get("project");
+  return validProjectId(urlProject) || validProjectId(state.selectedProjectId) || rememberedProjectId() || state.projects[0]?.project.id || "";
+}
 
 export const state = reactive({
   view: "command" as ViewKey,
@@ -228,7 +256,9 @@ async function loadProjects(): Promise<void> {
 }
 
 export async function loadCommandDetail(): Promise<void> {
+  if (state.view !== "command") return;
   const id = state.commandProjectId;
+  const seq = ++commandDetailSeq;
   if (!id) {
     state.landing = null;
     state.evidence = [];
@@ -254,7 +284,7 @@ export async function loadCommandDetail(): Promise<void> {
     const [landing, evidence, candidates, executions, projection, accessConfig, onboardingPlan] = await Promise.all([
       fetchLanding(id), fetchEvidence(id), fetchCandidates(id), fetchExecutions(id), fetchProjectActions(id), fetchAccessConfig(id), fetchOnboardingPlan(id)
     ]);
-    if (state.commandProjectId !== id) return;
+    if (seq !== commandDetailSeq || state.commandProjectId !== id || state.view !== "command") return;
     state.landing = landing;
     state.evidence = evidence;
     state.candidates = candidates;
@@ -264,7 +294,9 @@ export async function loadCommandDetail(): Promise<void> {
     state.accessConfig = accessConfig;
     state.onboardingPlan = onboardingPlan;
   } catch (error) {
-    state.error = String(error);
+    if (seq === commandDetailSeq && state.commandProjectId === id && state.view === "command") {
+      state.error = String(error);
+    }
   }
 }
 
@@ -278,7 +310,9 @@ export async function reloadCommandCenter(): Promise<void> {
 }
 
 export async function loadWorkspace(): Promise<void> {
+  if (!workspaceViews.includes(state.view)) return;
   const id = state.selectedProjectId;
+  const seq = ++workspaceLoadSeq;
   if (!id) {
     state.objects = [];
     state.executions = [];
@@ -305,7 +339,7 @@ export async function loadWorkspace(): Promise<void> {
       fetchCandidates(id),
       fetchProjectActions(id)
     ]);
-    if (state.selectedProjectId !== id) return;
+    if (seq !== workspaceLoadSeq || state.selectedProjectId !== id || !workspaceViews.includes(state.view)) return;
     state.objects = objects.filter((item) => item.object_type !== "project" && objectTypeInfo(item.object_type)?.category !== "configuration");
     state.executions = executions;
     state.landing = landing;
@@ -324,9 +358,11 @@ export async function loadWorkspace(): Promise<void> {
       state.timeline = [];
     }
   } catch (error) {
-    state.error = String(error);
+    if (seq === workspaceLoadSeq && state.selectedProjectId === id && workspaceViews.includes(state.view)) {
+      state.error = String(error);
+    }
   } finally {
-    state.loading = false;
+    if (seq === workspaceLoadSeq) state.loading = false;
   }
 }
 
@@ -335,8 +371,12 @@ export async function loadAll(): Promise<void> {
   state.error = "";
   try {
     await Promise.all([loadPlatform(), loadProjects()]);
+    if (workspaceViews.includes(state.view) && !state.selectedProjectId) {
+      state.selectedProjectId = resolveWorkspaceProjectId();
+    }
     normalizeView();
-    if (state.selectedProjectId) await loadWorkspace();
+    if (workspaceViews.includes(state.view) && state.selectedProjectId) await loadWorkspace();
+    if (workspaceViews.includes(state.view) && state.selectedProjectId) rememberWorkspaceProject(state.selectedProjectId);
     if (state.view === "command") await loadCommandDetail();
   } catch (error) {
     state.error = String(error);
@@ -469,9 +509,10 @@ export function closeCommandProject(): void {
 }
 
 export async function enterWorkspace(id?: string): Promise<void> {
-  const target = id || state.commandProjectId || state.selectedProjectId;
-  if (!target || !state.projects.some((item) => item.project.id === target)) return;
+  const target = id ? validProjectId(id) : resolveWorkspaceProjectId();
+  if (!target) return;
   state.selectedProjectId = target;
+  rememberWorkspaceProject(target);
   state.view = "objects";
   state.objectMode = "list";
   state.typeFilter = "";
@@ -481,10 +522,11 @@ export async function enterWorkspace(id?: string): Promise<void> {
 }
 
 export async function switchProject(id: string): Promise<void> {
-  if (!id || !state.projects.some((item) => item.project.id === id)) return;
+  if (!validProjectId(id)) return;
   state.selectedProjectId = id;
   state.selectedId = "";
   state.selectedExecutionId = "";
+  rememberWorkspaceProject(id);
   await loadWorkspace();
 }
 

@@ -40,7 +40,7 @@ async function submit(): Promise<void> {
     <section class="onboarding-card">
       <p class="eyebrow">Ops Platform</p>
       <h1>开始接维</h1>
-      <p class="ui-hint">还没有项目。创建项目并完成初始化后，采集入口、对象与功能才会出现。</p>
+      <p class="ui-hint">还没有项目，请先创建。</p>
       <p v-if="state.error || error" class="error" role="alert">{{ state.error || error }}</p>
       <form class="onboarding-form" @submit.prevent="submit">
         <label>项目名称<input v-model="form.name" placeholder="例如：华东移动云项目" /></label>

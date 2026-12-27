@@ -65,14 +65,6 @@ function subjectLabels(values?: string[]): string {
 
 <template>
   <section class="function-catalog">
-    <header class="list-head">
-      <div>
-        <p class="eyebrow">平台能力 · 功能定义</p>
-        <h2>功能契约目录</h2>
-        <p class="ui-hint">这里只查看平台声明的底层能力与参数契约；运行必须落到明确项目与场景。</p>
-      </div>
-      <div class="catalog-count"><strong>{{ filtered.length }}</strong><span>/ {{ available.length }} 个可用功能</span></div>
-    </header>
     <div class="catalog-toolbar">
       <div class="category-chips" role="tablist" aria-label="功能分类">
         <button class="category-chip" :class="{ active: !category }" role="tab" :aria-selected="!category" @click="category = ''">全部 <span>{{ available.length }}</span></button>
@@ -88,20 +80,23 @@ function subjectLabels(values?: string[]): string {
           {{ item.title }} <span>{{ item.count }}</span>
         </button>
       </div>
-      <div class="catalog-filters">
-        <input v-model="query" class="catalog-search" placeholder="搜索 ID / 名称 / 描述" aria-label="搜索功能" />
-        <select v-model="subject" aria-label="适用对象">
-          <option value="">全部适用对象</option>
-          <option v-for="item in subjectOptions" :key="item.name" :value="item.name">{{ item.title }}</option>
-        </select>
-        <select v-model="audience" aria-label="受众">
-          <option value="">全部受众</option>
-          <option v-for="item in audienceOptions" :key="item" :value="item">{{ item }}</option>
-        </select>
+      <div class="catalog-tools">
+        <div class="catalog-count"><strong>{{ filtered.length }}</strong><span>/ {{ available.length }} 个可用功能</span></div>
+        <div class="catalog-filters">
+          <input v-model="query" class="catalog-search" placeholder="搜索 ID / 名称 / 描述" aria-label="搜索功能" />
+          <select v-model="subject" aria-label="适用对象">
+            <option value="">全部适用对象</option>
+            <option v-for="item in subjectOptions" :key="item.name" :value="item.name">{{ item.title }}</option>
+          </select>
+          <select v-model="audience" aria-label="受众">
+            <option value="">全部受众</option>
+            <option v-for="item in audienceOptions" :key="item" :value="item">{{ item }}</option>
+          </select>
+        </div>
       </div>
     </div>
-    <UiEmpty v-if="available.length === 0" title="暂无可用功能" description="模块 manifest 声明的功能会在输入就绪后出现。" />
-    <UiEmpty v-else-if="filtered.length === 0" title="没有匹配的功能" description="调整搜索、分类、适用对象或受众筛选后再试。" />
+    <UiEmpty v-if="available.length === 0" title="暂无可用功能" description="模块声明后显示。" />
+    <UiEmpty v-else-if="filtered.length === 0" title="没有匹配的功能" description="调整或清除筛选。" />
     <div v-else class="function-layout">
       <nav class="catalog-list" aria-label="功能列表">
         <section v-for="group in groups" :key="group.category" class="catalog-group">

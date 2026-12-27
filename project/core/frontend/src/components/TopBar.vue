@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { hasObjects, inWorkspace, loadAll, project, runningExecutions, setView, state, switchProject } from "../lib/store";
+import { enterWorkspace, hasObjects, inWorkspace, loadAll, project, runningExecutions, setView, state, switchProject } from "../lib/store";
 import UiButton from "../ui/UiButton.vue";
 import UiStatus from "../ui/UiStatus.vue";
 
@@ -22,12 +22,23 @@ function onProject(event: Event): void {
       <button class="command-entry" :class="{ active: state.view === 'command' }" :aria-current="state.view === 'command' ? 'page' : undefined" @click="setView('command')">
         <span aria-hidden="true">◆</span>指挥台
       </button>
+      <button
+        class="command-entry workspace-entry"
+        :class="{ active: inWorkspace }"
+        :aria-current="inWorkspace ? 'page' : undefined"
+        :disabled="state.projects.length === 0"
+        :title="state.projects.length ? '进入项目工作区' : '请先在指挥台新建或接维项目'"
+        :aria-label="state.projects.length ? '项目工作区' : '项目工作区（请先在指挥台新建或接维项目）'"
+        @click="enterWorkspace()"
+      >
+        <span aria-hidden="true">▤</span>项目工作区
+      </button>
       <button class="command-entry platform-entry" :class="{ active: state.view === 'platform' }" :aria-current="state.view === 'platform' ? 'page' : undefined" @click="setView('platform')">
         <span aria-hidden="true">▦</span>平台能力
       </button>
     </nav>
     <div v-if="inWorkspace && current" class="scope">
-      <label for="project">项目工作区</label>
+      <label for="project">当前项目</label>
       <select id="project" :value="current.id" @change="onProject">
         <option v-for="item in state.projects" :key="item.project.id" :value="item.project.id">{{ item.project.name }}</option>
       </select>

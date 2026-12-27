@@ -23,13 +23,13 @@ function stepStatus(index: number): string {
       <div>
         <p class="eyebrow">编排</p>
         <h2>{{ state.workflows.length }} 个已注册 workflow</h2>
-        <p class="ui-hint">只读 DAG；选中执行时按 stage 顺序叠加状态。</p>
+        <p class="ui-hint">只读 DAG。</p>
       </div>
       <select v-if="state.workflows.length" v-model="selectedId" aria-label="选择编排">
         <option v-for="item in state.workflows" :key="item.id" :value="item.id">{{ item.title }}</option>
       </select>
     </header>
-    <UiEmpty v-if="!active" title="没有已注册编排" description="启用编排包后，这里会显示 workflow 与步骤。" />
+    <UiEmpty v-if="!active" title="没有已注册编排" description="启用编排包后显示。" />
     <template v-else>
       <div class="workflow-meta">
         <code>{{ active.id }}</code>

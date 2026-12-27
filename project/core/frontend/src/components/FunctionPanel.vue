@@ -130,9 +130,9 @@ async function run(): Promise<void> {
       <span class="meta-label">被编排引用</span>
       <button v-for="item in usedBy" :key="item.id" class="ref-chip" @click="openOrchestration(item.id)">{{ item.title }}</button>
     </div>
-    <p v-if="readonly" class="ui-hint">平台能力页只展示定义与参数契约，不在此执行。实际使用必须带项目上下文：接维动作在指挥台，项目内作业在对应项目工作区。</p>
+    <p v-if="readonly" class="ui-hint">平台能力页只读，不在此执行。</p>
     <template v-else>
-    <div class="panel-section-title"><h3>运行功能</h3><small>按声明输入输出直接调用</small></div>
+    <div class="panel-section-title"><h3>运行功能</h3></div>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <form class="function-form" @submit.prevent="run">
       <label v-for="field in fn.inputs || []" :key="field.name" class="function-field" :class="{ wide: field.type === 'object' || field.type === 'array' }">
@@ -170,7 +170,7 @@ async function run(): Promise<void> {
       <h3>运行结果</h3>
       <pre class="output">{{ JSON.stringify(coreOutput, null, 2) }}</pre>
     </div>
-    <UiEmpty v-else-if="!fn.inputs?.length" title="该功能无需输入" description="点击运行功能即可调用。" />
+    <UiEmpty v-else-if="!fn.inputs?.length" title="该功能无需输入" description="直接点击“运行功能”。" />
     </template>
   </section>
 </template>

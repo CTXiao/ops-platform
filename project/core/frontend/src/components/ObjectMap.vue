@@ -131,9 +131,9 @@ const relationLabel = computed(() => {
 const emptyDescription = computed(() => {
   if (!current.value) return "";
   if (current.value.associations.length > 0) {
-    return "「" + current.value.asset.name + "」的关联都在配置证据对象上，地图只展示资源与组织位置对象；完整关系可在右侧检查器查看。";
+    return "「" + current.value.asset.name + "」的关联仅在配置证据上，可在右侧检查器查看。";
   }
-  return "「" + current.value.asset.name + "」暂无关联记录。完成采集或建立关系后，这里会显示一跳邻居；可返回清单继续查看对象属性、时间线与配置证据。";
+  return "「" + current.value.asset.name + "」暂无关联记录。";
 });
 
 function pickObject(event: Event): void {
@@ -152,10 +152,10 @@ function typeLabel(type: string): string {
 
 <template>
   <section class="map-panel">
-    <UiEmpty v-if="!current" title="尚未选择对象" description="从对象清单或下方聚焦对象中选择一个对象，地图只展示它的真实关系。">
+    <UiEmpty v-if="!current" title="尚未选择对象" description="从对象清单选择一个对象查看关系。">
       <template #action><UiButton variant="primary" @click="openObjects('list')">打开对象清单</UiButton></template>
     </UiEmpty>
-    <UiEmpty v-else-if="!eligible" :title="categoryTitle + '对象不进入关系地图'" :description="'「' + current.asset.name + '」属于 ' + categoryTitle + '，保留在对象清单中作为配置证据；地图只展示资源与组织位置对象。'">
+    <UiEmpty v-else-if="!eligible" :title="categoryTitle + '对象不进入关系地图'" :description="'「' + current.asset.name + '」属于 ' + categoryTitle + '，仅作为配置证据保留在清单中。'">
       <template #action><UiButton variant="primary" @click="openObjects('list')">返回对象清单</UiButton></template>
     </UiEmpty>
     <template v-else>
@@ -210,7 +210,7 @@ function typeLabel(type: string): string {
             <text text-anchor="middle" y="16" class="map-sub">{{ item.kind }}</text>
           </g>
         </svg>
-        <p class="ui-hint">默认只画当前对象与一跳邻居；配置证据对象不会出现在地图中，完整关系在右侧检查器按语义汇总。</p>
+        <p class="ui-hint">仅展示当前对象与一跳邻居；完整关系见右侧检查器。</p>
       </template>
       <UiPanel v-if="depth === 2" title="二跳关系" :hint="loadingDepth ? '加载中…' : secondHop.length + ' 个二跳对象'">
         <ul v-if="secondHop.length" class="compact-list">

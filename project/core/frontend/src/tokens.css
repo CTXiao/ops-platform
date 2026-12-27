@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
   /* Typography */
   --font-sans: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
   --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, Menlo, monospace;
@@ -50,6 +50,7 @@
   --content-max-width: 1600px;
   --page-padding-x: 18px;
   --page-padding-y: 10px;
+  --page-header-height: 40px;
   --panel-gap: 12px;
   --dock-height: 40px;
   /* Color tokens: all literal colors live in this file */
@@ -57,11 +58,12 @@
   --surface: #ffffff;
   --ink: #1f1f1f;
   --ink-soft: #5f6368;
-  --muted: #6b7280;
-  --line: #d9d9d4;
+  --muted: #626a76;
+  --line: #8a8f94;
   --line-soft: #ecece8;
-  --on-ink: #ffffff;
-  --ink-hover: #3a3a3a;
+  --action-bg: #1f1f1f;
+  --action-bg-hover: #3a3a3a;
+  --action-ink: #ffffff;
   --cyan: #e8f4f1;
   --cyan-border: #9bcfc5;
   --cyan-ink: #0f5f58;
@@ -75,12 +77,46 @@
   --yellow-border: #edd48a;
   --yellow-ink: #755300;
   --yellow-solid: #b7791f;
-  --map-edge: #c9c9c4;
+  --map-edge: #8a8f8b;
   --canvas-edge: #8a8a85;
   --shadow-card: 0 1px 2px rgba(0, 0, 0, .04);
   --shadow-control: 0 1px 2px rgba(0, 0, 0, .05);
 }
+/* Theme: follows the operating system preference; all color values live in this file. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #10151a;
+    --surface: #171e25;
+    --ink: #e6edf3;
+    --ink-soft: #b6c2cf;
+    --muted: #9aa7b4;
+    --line: #6d8094;
+    --line-soft: #2b3844;
+    --action-bg: #e6edf3;
+    --action-bg-hover: #ffffff;
+    --action-ink: #0b1220;
+    --cyan: #123a38;
+    --cyan-border: #2d7f78;
+    --cyan-ink: #9be8df;
+    --cyan-solid: #2dd4bf;
+    --red: #3b1c1c;
+    --red-border: #8e3b3b;
+    --red-ink: #ffb4ab;
+    --red-solid: #f87171;
+    --red-soft: #2d1719;
+    --yellow: #3a2f12;
+    --yellow-border: #8a6d1f;
+    --yellow-ink: #ffe08a;
+    --yellow-solid: #fbbf24;
+    --map-edge: #5d7082;
+    --canvas-edge: #8a9aa8;
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, .5);
+    --shadow-control: 0 1px 2px rgba(0, 0, 0, .55);
+  }
+}
 html {
+  background: var(--canvas);
+  color: var(--ink);
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: var(--leading-normal);

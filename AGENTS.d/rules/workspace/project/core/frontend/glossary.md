@@ -3,7 +3,7 @@ status: active
 owner: lead
 scope: workspace/project/core/frontend
 enforced_by: review
-updated: 2026-12-26
+updated: 2026-12-27
 confirmed_by: human
 -->
 # 前端术语
@@ -74,6 +74,9 @@ confirmed_by: human
 | 设计令牌 | 全局字体/字号/间距/壳层变量 | `tokens.css` + CSS custom properties | 本地零散字号、外链字体 |
 | 应用壳层 | 顶部栏 + 主区域 + 可选紧凑 Dock | `AppShell` / `.app-shell` | 各页面独立壳、装饰性 Footer |
 | 同屏接入工作台 | 凭据、网段、接入运行三栏同时可见 | `AccessConfigPanel` 三栏 + 下方次级上下文 | 三选一页签、展开全部凭据卡片 |
+| 项目工作区入口 | 项目工作区 | `enterWorkspace` / `resolveWorkspaceProjectId`；URL `project` → 上次使用 → 首个项目 | 只藏在指挥台按钮、硬编码首个项目 |
+| 页面页头 | 单行页面标题页头 | `PageHeader` + `--page-header-height` | 眉题、介绍段、重复页头 |
+| 系统主题 | 随系统明暗 | `prefers-color-scheme` + `tokens.css` Dark 覆盖；`color-scheme: light dark` | 手动主题开关、局部暗色覆盖 |
 
 - API 的 `asset`、`association` 是旧名别名，UI 不再使用；破坏性重命名另开卡。
 - `dimension` 只作 UI 文案，不作代码实体、目录或表。

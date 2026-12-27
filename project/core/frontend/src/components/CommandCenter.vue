@@ -3,6 +3,7 @@ import { computed, nextTick, reactive, ref, watch } from "vue";
 import { addEvidence, createProject, refreshLanding, runFunction, updateCandidate } from "../lib/api";
 import { closeCommandProject, enterWorkspace, openCommandProject, reloadCommandCenter, state } from "../lib/store";
 import AccessConfigPanel from "./AccessConfigPanel.vue";
+import PageHeader from "./PageHeader.vue";
 import UiButton from "../ui/UiButton.vue";
 import UiEmpty from "../ui/UiEmpty.vue";
 import UiStatus from "../ui/UiStatus.vue";
@@ -83,19 +84,19 @@ const nextAction = computed(() => {
     if (!landing.readiness.targets) missing.push("网段");
     const targetId = !landing.readiness.credentials ? "workbench-credentials" : "workbench-ranges";
     const summary = landing.readiness.configured
-      ? "接入配置已保存，但还需要核对凭据绑定或运行条件。"
-      : "尚未完成：" + missing.join("、") + " 或显式绑定。在下方先保存目标侧接入配置。";
+      ? "配置已保存，请核对凭据绑定与运行条件。"
+      : "尚未完成：" + missing.join("、") + " 或显式绑定。请在下方保存接入配置。";
     return { title: "完成接入配置", summary, cta: "填写接入配置", action: () => focusPanel(targetId) };
   }
-  if (landing.status === "seeding") return { title: "启动一次性接入采集", summary: "接入配置已保存；由模块声明生成计划，一次启动并发采集。", cta: "查看接入运行", action: () => focusPanel("workbench-run") };
+  if (landing.status === "seeding") return { title: "启动一次性接入采集", summary: "接入配置已保存，可启动一次性采集。", cta: "查看接入运行", action: () => focusPanel("workbench-run") };
   if (landing.status === "discovering") {
-    if (landing.counts.pending > 0) return { title: "核对并确认候选", summary: "有 " + landing.counts.pending + " 个候选匹配到声明信号，确认后才进入实际落地范围。", cta: "查看候选", action: () => focusPanel("secondary-panel-discover", "discover") };
-    if (landing.counts.unmatched > 0) return { title: "处理未匹配观测", summary: "有 " + landing.counts.unmatched + " 项证据没有命中任何已启用模块的匹配声明；不会被当作已落地。", cta: "查看未匹配项", action: () => focusPanel("secondary-panel-discover", "discover") };
-    return { title: "补齐落地范围", summary: "目前没有已确认对象，继续采集证据或确认候选。", cta: "查看发现与确认", action: () => focusPanel("secondary-panel-discover", "discover") };
+    if (landing.counts.pending > 0) return { title: "核对并确认候选", summary: "有 " + landing.counts.pending + " 个候选待确认，确认后才进入落地范围。", cta: "查看候选", action: () => focusPanel("secondary-panel-discover", "discover") };
+    if (landing.counts.unmatched > 0) return { title: "处理未匹配观测", summary: "有 " + landing.counts.unmatched + " 项未匹配，不计入落地范围。", cta: "查看未匹配项", action: () => focusPanel("secondary-panel-discover", "discover") };
+    return { title: "补齐落地范围", summary: "暂无已确认对象，请继续采集或确认候选。", cta: "查看发现与确认", action: () => focusPanel("secondary-panel-discover", "discover") };
   }
-  if (landing.status === "landing") return { title: "确认服务基线", summary: "已确认对象已落为项目资源，仍有待确认基线的对象。逐项或批量确认后才会进入已落地。", cta: "查看待确认基线", action: () => focusPanel("secondary-panel-discover", "discover") };
-  if (landing.status === "updating") return { title: "处理漂移、过期或缺口", summary: "已确认范围出现需要更新的对象：重新采集证据、核对漂移或处理缺失对象。", cta: "查看异常项", action: () => focusPanel("secondary-panel-discover", "discover") };
-  return { title: "已确认范围已落地", summary: "当前未见待确认、未匹配、过期、漂移或缺失项。新证据和新模块仍可能继续扩展范围。", cta: "进入项目工作区", action: () => void enterWorkspace(landing.project.id) };
+  if (landing.status === "landing") return { title: "确认服务基线", summary: "已确认对象已落地，仍有待确认基线；逐项或批量确认。", cta: "查看待确认基线", action: () => focusPanel("secondary-panel-discover", "discover") };
+  if (landing.status === "updating") return { title: "处理漂移、过期或缺口", summary: "已确认范围出现漂移、过期或缺失，请处理。", cta: "查看异常项", action: () => focusPanel("secondary-panel-discover", "discover") };
+  return { title: "已确认范围已落地", summary: "当前没有待处理异常。", cta: "进入项目工作区", action: () => void enterWorkspace(landing.project.id) };
 });
 
 watch(
@@ -175,17 +176,12 @@ async function confirmAllBaselines(): Promise<void> {
 <template>
   <section class="command-center command-v2" :class="{ 'is-detail': Boolean(state.commandProjectId) }">
     <template v-if="!state.commandProjectId">
-      <header class="command-hero">
-        <div class="command-hero-main">
-          <p class="eyebrow">指挥台 · 项目之外</p>
-          <h1>项目组合与接维指挥</h1>
-          <p class="command-sub">指挥台负责新建项目，以及把项目数据建起来、确认下来、持续更新。按真实证据推进，不预设未知的厂商、云平台或中间件范围。</p>
-        </div>
+      <PageHeader title="指挥台">
         <UiButton variant="primary" @click="showCreate = !showCreate">{{ showCreate ? "收起新建表单" : "新建项目" }}</UiButton>
-      </header>
+      </PageHeader>
       <p v-if="actionError" class="error" role="alert">{{ actionError }}</p>
       <section v-if="showCreate" class="command-card project-create-card">
-        <header class="command-card-head"><div><p class="eyebrow">新建项目</p><h2>建立接维范围</h2></div><span class="muted">创建后从目标侧接入配置开始发现</span></header>
+        <header class="command-card-head"><div><p class="eyebrow">新建项目</p><h2>建立接维范围</h2></div></header>
         <form class="project-create-form" @submit.prevent="submitCreate">
           <label>项目名称<input v-model="createForm.name" placeholder="例如：华东移动云接维" /></label>
           <label>项目编码<input v-model="createForm.code" placeholder="唯一编码，例如 PRJ-001" /></label>
@@ -194,9 +190,9 @@ async function confirmAllBaselines(): Promise<void> {
           <div class="action-row"><UiButton variant="primary" type="submit" :disabled="busy">{{ busy ? "创建中…" : "创建并进入接维" }}</UiButton></div>
         </form>
       </section>
-      <UiEmpty v-if="state.projects.length === 0 && !showCreate" title="还没有项目" description="点击“新建项目”开始接维。指挥台始终是项目之外的入口。" />
+      <UiEmpty v-if="state.projects.length === 0 && !showCreate" title="还没有项目" description="点击“新建项目”开始接维。" />
       <section v-else-if="state.projects.length > 0" class="command-section">
-        <header class="command-card-head section-head"><div><p class="eyebrow">全部项目</p><h2>{{ state.projects.length }} 个项目</h2></div><span class="muted">状态来自项目真实证据、确认与覆盖</span></header>
+        <header class="command-card-head section-head"><div><p class="eyebrow">全部项目</p><h2>{{ state.projects.length }} 个项目</h2></div></header>
         <div class="project-portfolio">
           <article v-for="item in state.projects" :key="item.project.id" class="portfolio-card">
             <header><div><h3>{{ item.project.name }}</h3><code>{{ item.project.identity_key }}</code></div><span class="state-pill" :data-status="item.status">{{ labelStatus(item.status) }}</span></header>
@@ -215,17 +211,10 @@ async function confirmAllBaselines(): Promise<void> {
     </template>
 
     <template v-else>
-      <header class="command-hero detail-hero">
-        <div class="command-hero-main">
-          <button class="text-link back-link" @click="closeCommandProject">← 全部项目</button>
-          <p class="eyebrow">指挥台 · 项目接维</p>
-          <h1>{{ state.landing?.project.name || "加载中…" }}</h1>
-        </div>
-        <div class="command-status">
-          <span v-if="state.landing" class="state-pill" :data-status="state.landing.status">{{ labelStatus(state.landing.status) }}</span>
-          <UiButton variant="primary" @click="enterWorkspace(state.commandProjectId)">进入项目工作区</UiButton>
-        </div>
-      </header>
+      <PageHeader :title="state.landing?.project.name || '加载中…'" back-label="全部项目" @back="closeCommandProject">
+        <span v-if="state.landing" class="state-pill" :data-status="state.landing.status">{{ labelStatus(state.landing.status) }}</span>
+        <UiButton variant="primary" @click="enterWorkspace(state.commandProjectId)">进入项目工作区</UiButton>
+      </PageHeader>
       <p v-if="actionError" class="error detail-error" role="alert">{{ actionError }}</p>
 
       <div v-if="state.landing" class="detail-body">
@@ -237,7 +226,7 @@ async function confirmAllBaselines(): Promise<void> {
             </div>
           </section>
           <section class="readiness-card compact-readiness">
-            <div class="readiness-inline"><p class="eyebrow">证据与落地范围</p><p class="ui-hint">完成度只按已确认范围计算；待确认和未匹配不折算为完成。</p></div>
+            <div class="readiness-inline"><p class="eyebrow">证据与落地范围</p><p class="ui-hint">仅按已确认范围计算。</p></div>
             <dl class="landing-counts">
               <div><dt>证据</dt><dd>{{ state.landing.counts.evidence }}</dd></div>
               <div><dt>待确认</dt><dd>{{ state.landing.counts.pending }}</dd></div>
@@ -273,14 +262,13 @@ async function confirmAllBaselines(): Promise<void> {
                 <span>{{ tab.label }}</span><span class="secondary-badge">{{ tab.badge }}</span>
               </button>
             </div>
-            <span class="muted secondary-hint">凭据、网段、接入运行始终同屏；这里查看确认与落地结果</span>
           </header>
 
           <div v-show="secondaryTab === 'discover'" id="secondary-panel-discover" class="secondary-body" role="tabpanel" aria-labelledby="secondary-tab-discover" tabindex="-1">
             <section id="landing-evidence" class="secondary-section">
-              <header class="secondary-section-head"><strong>证据登记</strong><span class="muted">{{ state.evidence.length }} 条证据 · 来源由后端按模块关联自动写入</span></header>
+              <header class="secondary-section-head"><strong>证据登记</strong><span class="muted">{{ state.evidence.length }} 条证据</span></header>
               <form class="evidence-form compact-evidence" @submit.prevent="submitEvidence">
-                <label class="wide">IP 或地址<textarea v-model="evidenceForm.addresses" rows="2" placeholder="10.0.0.1, 10.0.0.2（可混用空格、逗号、顿号、换行与 |；仅 IP 作为种子）" /></label>
+                <label class="wide">IP 或地址<textarea v-model="evidenceForm.addresses" rows="2" placeholder="10.0.0.1, 10.0.0.2（仅 IP）" /></label>
                 <label>观测信号<input v-model="evidenceForm.signals" placeholder="可选：bmc, ssh, mysql" /></label>
                 <div class="action-row"><UiButton variant="primary" size="sm" type="submit" :disabled="busy">{{ busy ? "登记中…" : "登记证据并重新匹配" }}</UiButton></div>
               </form>
@@ -291,10 +279,10 @@ async function confirmAllBaselines(): Promise<void> {
                   <small>{{ formatTime(item.observed_at) }}</small>
                 </article>
               </div>
-              <p v-else class="ui-hint">尚无证据。录入已知 IP 后登记，再按需补充采集得到的观测信号。</p>
+              <p v-else class="ui-hint">尚无证据，录入 IP 后登记。</p>
             </section>
             <section id="landing-candidates" class="secondary-section">
-              <header class="secondary-section-head"><strong>候选、未匹配与已确认对象</strong><span class="muted">匹配规则来自已启用模块树声明</span></header>
+              <header class="secondary-section-head"><strong>候选、未匹配与已确认对象</strong></header>
               <div class="candidate-columns compact-candidates">
                 <section class="candidate-column">
                   <h3>待确认 <span>{{ pending.length }}</span></h3>
@@ -308,27 +296,27 @@ async function confirmAllBaselines(): Promise<void> {
                 </section>
                 <section class="candidate-column">
                   <h3>未匹配 <span>{{ unmatched.length }}</span></h3>
-                  <p v-if="unmatched.length === 0" class="ui-hint">当前所有证据都已匹配到声明或已处理。</p>
+                  <p v-if="unmatched.length === 0" class="ui-hint">当前没有未匹配项。</p>
                   <article v-for="item in unmatched" :key="item.id" class="candidate-card unmatched">
                     <header><strong>{{ item.address }}</strong><span class="state-pill" :data-status="item.state">{{ labelState(item.state) }}</span></header>
                     <p class="candidate-evidence">最新信号：<template v-if="item.signals.length"><code v-for="signal in item.signals" :key="signal">{{ signal }} </code></template><template v-else>无（仅 IP 种子）</template></p>
-                    <p class="ui-hint">没有命中已启用声明；保留为未知项，不计入完成度。新模块声明启用后重新匹配即可出现候选。</p>
+                    <p class="ui-hint">未命中声明，不计入完成度。</p>
                     <div class="action-row"><UiButton size="sm" :disabled="busy" @click="decide(item, 'rejected')">驳回该观测</UiButton></div>
                   </article>
                 </section>
                 <section class="candidate-column">
                   <h3>已确认范围 <span>{{ confirmed.length }}</span></h3>
                   <div v-if="batchConfirmable.length" class="action-row"><UiButton size="sm" :disabled="busy" @click="confirmAllBaselines">批量确认基线（{{ batchConfirmable.length }}）</UiButton></div>
-                  <p v-if="confirmed.length === 0" class="ui-hint">尚未确认任何对象。只有确认后的对象才进入落地覆盖。</p>
+                  <p v-if="confirmed.length === 0" class="ui-hint">尚未确认任何对象。</p>
                   <article v-for="item in confirmed" :key="item.id" class="candidate-card confirmed" :data-state="item.state">
                     <header><strong>{{ item.address }}</strong><span class="state-pill" :data-status="item.state">{{ labelState(item.state) }}</span></header>
                     <p><strong>{{ item.title || item.object_type }}</strong> <code>{{ item.object_type }}</code></p>
                     <p class="candidate-evidence">证据 {{ item.evidence_count }} 条 · 最近观测 {{ formatTime(item.last_observed_at) }}</p>
-                    <p v-if="item.state === 'drifted'" class="ui-hint">最新观测信号已不再命中已确认类型，保留人工确认并标记漂移。</p>
-                    <p v-if="item.state === 'stale'" class="ui-hint">最近观测超过 24 小时，需要重新采集更新。</p>
+                    <p v-if="item.state === 'drifted'" class="ui-hint">最新观测未命中已确认类型；保留人工确认并标记漂移。</p>
+                    <p v-if="item.state === 'stale'" class="ui-hint">观测超过 24 小时，需重新采集。</p>
                     <div v-if="item.state === 'landed'" class="action-row"><UiButton variant="primary" size="sm" :disabled="busy" @click="confirmBaseline(item)">确认服务基线</UiButton></div>
                   </article>
-                  <p v-if="rejected.length" class="ui-hint">另有 {{ rejected.length }} 项已驳回，不作为落地范围。</p>
+                  <p v-if="rejected.length" class="ui-hint">另有 {{ rejected.length }} 项已驳回。</p>
                 </section>
               </div>
             </section>
@@ -336,21 +324,21 @@ async function confirmAllBaselines(): Promise<void> {
 
           <div v-show="secondaryTab === 'records'" id="secondary-panel-records" class="secondary-body records-body" role="tabpanel" aria-labelledby="secondary-tab-records" tabindex="-1">
             <section class="records-card">
-              <header class="secondary-section-head"><strong>逐域落地覆盖与更新</strong><span class="muted">{{ state.landing.domains.length }} 个声明对象类型</span></header>
+              <header class="secondary-section-head"><strong>逐域落地覆盖与更新</strong><span class="muted">{{ state.landing.domains.length }} 个对象类型</span></header>
               <div v-if="state.landing.domains.length" class="domain-list compact-domains">
                 <article v-for="domain in state.landing.domains" :key="domain.object_type" class="domain-row" :data-status="domain.status">
                   <div><strong>{{ domain.title }}</strong><code>{{ domain.object_type }}</code></div>
                   <span>{{ domainSummary(domain) }}</span>
                 </article>
               </div>
-              <p v-else class="ui-hint">尚无已确认对象。确认候选后会按对象类型显示逐域落地、基线与新鲜度。</p>
+              <p v-else class="ui-hint">尚无已确认对象，确认候选后显示逐域落地。</p>
             </section>
             <section class="records-card command-recent">
               <header class="secondary-section-head"><strong>本项目执行记录</strong><span class="muted">{{ state.commandExecutions.length }} 条</span></header>
               <ul v-if="state.commandExecutions.length" class="command-list compact-records">
                 <li v-for="item in state.commandExecutions.slice(0, 8)" :key="item.id"><span class="command-list-main"><strong>{{ item.title }}</strong><small>{{ item.type }} · {{ formatTime(item.created_at) }} · {{ item.output_summary || "—" }}</small></span><UiStatus :status="item.status" /></li>
               </ul>
-              <p v-else class="ui-hint">暂无活动。保存配置、登记证据、接入执行或确认候选后会留下项目执行记录。</p>
+              <p v-else class="ui-hint">暂无活动记录。</p>
             </section>
           </div>
         </section>
@@ -361,10 +349,7 @@ async function confirmAllBaselines(): Promise<void> {
 
 <style scoped>
 .command-center { gap: var(--panel-gap); }
-.command-v2.is-detail { height: 100%; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: var(--space-2); }
-.detail-hero { flex: 0 0 auto; align-items: center; padding: 0; gap: var(--space-3); }
-.detail-hero h1 { margin: var(--space-0-5) 0 0; font-size: var(--text-xl); line-height: var(--leading-tight); }
-.detail-hero .back-link { margin-bottom: 0; font-size: var(--text-xs); }
+.command-v2.is-detail { height: 100%; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: var(--panel-gap); }
 .detail-error { flex: 0 0 auto; margin: 0; padding: var(--space-1) var(--space-2); font-size: var(--text-sm); }
 .detail-body { flex: 1 1 auto; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 2fr) minmax(140px, .65fr); gap: var(--panel-gap); }
 .compact-focus { grid-template-columns: minmax(0, 1.18fr) minmax(0, .82fr) !important; gap: var(--panel-gap); align-items: stretch; }
@@ -389,7 +374,6 @@ async function confirmAllBaselines(): Promise<void> {
 .secondary-tab:focus-visible { outline: 2px solid var(--cyan-solid); outline-offset: -2px; }
 .secondary-badge { min-width: 18px; padding: 0 var(--space-1-5); border-radius: var(--radius-pill); background: var(--line-soft); color: var(--ink-soft); font-size: var(--text-2xs); text-align: center; }
 .secondary-tab.active .secondary-badge { background: var(--cyan); color: var(--cyan-ink); }
-.secondary-hint { font-size: var(--text-2xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .secondary-body { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: var(--space-2) var(--space-3); display: grid; gap: var(--space-3); align-content: start; }
 .secondary-body:focus { outline: none; }
 .secondary-body:focus-visible { outline: 2px solid var(--cyan-solid); outline-offset: -2px; }
@@ -412,7 +396,6 @@ async function confirmAllBaselines(): Promise<void> {
 .compact-domains { max-height: none; }
 .compact-records { margin-top: 0; }
 @media (max-width: 1100px) {
-  .secondary-hint { display: none; }
   .compact-readiness { grid-template-columns: minmax(0, .6fr) minmax(0, 1.4fr); }
   .compact-evidence { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
   .compact-evidence .action-row { grid-column: 1 / -1; }

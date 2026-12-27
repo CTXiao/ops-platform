@@ -75,24 +75,19 @@ function subjectLabels(values?: string[]): string {
 
 <template>
   <section class="registry-view">
-    <header class="list-head">
-      <div>
-        <p class="eyebrow">注册表</p>
-        <h2>系统声明台账</h2>
-        <p class="ui-hint">对象类型、关系、模块、功能、编排的完整平铺清单；点击功能或编排可跳到使用入口。</p>
+    <div class="registry-toolbar">
+      <div class="registry-tabs" role="tablist">
+        <button
+          v-for="item in tabs"
+          :key="item.id"
+          class="registry-tab"
+          :class="{ active: active === item.id }"
+          @click="active = item.id"
+        >
+          {{ item.title }} <span>{{ item.count }}</span>
+        </button>
       </div>
       <input v-model="query" class="registry-search" placeholder="搜索 ID / 名称 / 模块 / 语义" aria-label="搜索注册表" />
-    </header>
-    <div class="registry-tabs" role="tablist">
-      <button
-        v-for="item in tabs"
-        :key="item.id"
-        class="registry-tab"
-        :class="{ active: active === item.id }"
-        @click="active = item.id"
-      >
-        {{ item.title }} <span>{{ item.count }}</span>
-      </button>
     </div>
 
     <UiPanel v-if="active === 'objects'" title="对象类型" :hint="objectTypes.length + ' 个声明'">
@@ -105,7 +100,7 @@ function subjectLabels(values?: string[]): string {
             </tr>
           </tbody>
         </table>
-        <UiEmpty v-else title="没有匹配的对象类型" description="调整搜索或启用声明该类型的模块。" />
+        <UiEmpty v-else title="没有匹配的对象类型" description="调整搜索条件。" />
       </div>
     </UiPanel>
 
@@ -122,11 +117,11 @@ function subjectLabels(values?: string[]): string {
             </tr>
           </tbody>
         </table>
-        <UiEmpty v-else title="没有匹配的关系" description="调整搜索或检查模块 manifest 的 relations。" />
+        <UiEmpty v-else title="没有匹配的关系" description="调整搜索条件。" />
       </div>
     </UiPanel>
 
-    <UiPanel v-if="active === 'modules'" title="模块" :hint="modules.length + ' 个已启用'">
+    <UiPanel v-if="active === 'modules'" title="模块" :hint="modules.length + ' 个'">
       <div class="table-scroll">
         <table v-if="modules.length" class="data-table">
           <thead><tr><th>模块 ID</th><th>名称</th><th>类型</th><th>对象类型</th><th>关系</th><th>功能</th><th>编排</th></tr></thead>
@@ -142,7 +137,7 @@ function subjectLabels(values?: string[]): string {
       </div>
     </UiPanel>
 
-    <UiPanel v-if="active === 'functions'" title="功能" :hint="functions.length + ' 个声明；功能是独立可调用单元'">
+    <UiPanel v-if="active === 'functions'" title="功能" :hint="functions.length + ' 个声明'">
       <div class="table-scroll">
         <table v-if="functions.length" class="data-table registry-table">
           <thead><tr><th>功能 ID</th><th>名称</th><th>分类</th><th>模块</th><th>适用对象</th><th>受众</th><th>输入</th><th>输出</th><th>副作用</th><th>运行方式</th><th>被编排引用</th><th>操作</th></tr></thead>
@@ -161,11 +156,11 @@ function subjectLabels(values?: string[]): string {
             </tr>
           </tbody>
         </table>
-        <UiEmpty v-else title="没有匹配的功能" description="调整搜索或检查模块 manifest 的 provides.functions。" />
+        <UiEmpty v-else title="没有匹配的功能" description="调整搜索条件。" />
       </div>
     </UiPanel>
 
-    <UiPanel v-if="active === 'orchestrations'" title="编排" :hint="orchestrations.length + ' 条固定编排；编排只连接功能'">
+    <UiPanel v-if="active === 'orchestrations'" title="编排" :hint="orchestrations.length + ' 条'">
       <div class="table-scroll">
         <table v-if="orchestrations.length" class="data-table registry-table">
           <thead><tr><th>编排 ID</th><th>名称</th><th>分类</th><th>模块</th><th>适用对象</th><th>流程输入</th><th>步骤</th><th>分组</th><th>涉及功能</th><th>特征</th><th>操作</th></tr></thead>
@@ -180,7 +175,7 @@ function subjectLabels(values?: string[]): string {
             </tr>
           </tbody>
         </table>
-        <UiEmpty v-else title="没有匹配的编排" description="调整搜索或检查 orchestrations 下的 workflow。" />
+        <UiEmpty v-else title="没有匹配的编排" description="调整搜索条件。" />
       </div>
     </UiPanel>
   </section>

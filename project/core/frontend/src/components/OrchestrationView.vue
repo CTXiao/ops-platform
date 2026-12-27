@@ -90,15 +90,6 @@ function subjectLabels(values?: string[]): string {
 
 <template>
   <section class="orchestration-view">
-    <header class="list-head">
-      <div>
-        <p class="eyebrow">平台能力 · 编排定义</p>
-        <h2>编排契约画布</h2>
-        <p class="ui-hint">定义只读展示。使用场景来自 workflow 的 action_scope：接维/更新动作投影到指挥台，项目内作业投影到适用项目。</p>
-        <p class="canvas-legend"><b>节点</b> = 功能 · <b>箭头</b> = 数据依赖 · <b>分组标签</b> = 步骤展示，不是可点击阶段按钮</p>
-      </div>
-      <div class="catalog-count"><strong>{{ filtered.length }}</strong><span>/ {{ state.orchestrations.length }} 条编排</span></div>
-    </header>
     <div class="catalog-toolbar">
       <div class="category-chips" role="tablist" aria-label="编排分类">
         <button class="category-chip" :class="{ active: !category }" role="tab" :aria-selected="!category" @click="category = ''">全部 <span>{{ state.orchestrations.length }}</span></button>
@@ -114,10 +105,13 @@ function subjectLabels(values?: string[]): string {
           {{ item.title }} <span>{{ item.count }}</span>
         </button>
       </div>
-      <input v-model="query" class="catalog-search" placeholder="搜索 ID / 名称 / 功能" aria-label="搜索编排" />
+      <div class="catalog-tools">
+        <div class="catalog-count"><strong>{{ filtered.length }}</strong><span>/ {{ state.orchestrations.length }} 条编排</span></div>
+        <input v-model="query" class="catalog-search" placeholder="搜索 ID / 名称 / 功能" aria-label="搜索编排" />
+      </div>
     </div>
-    <UiEmpty v-if="state.orchestrations.length === 0" title="暂无编排" description="orchestrations 下的 workflow 声明后会在这里出现。" />
-    <UiEmpty v-else-if="filtered.length === 0" title="没有匹配的编排" description="调整分类或搜索关键字后再试。" />
+    <UiEmpty v-if="state.orchestrations.length === 0" title="暂无编排" description="模块声明编排后显示。" />
+    <UiEmpty v-else-if="filtered.length === 0" title="没有匹配的编排" description="调整或清除筛选。" />
     <div v-else-if="selected" class="orchestration-workspace">
       <nav class="catalog-list orchestration-list" aria-label="编排列表">
         <button v-for="item in filtered" :key="item.id" class="catalog-row" :class="{ active: selected.id === item.id }" @click="choose(item.id)">
@@ -152,8 +146,9 @@ function subjectLabels(values?: string[]): string {
           <span class="meta-label">涉及功能</span>
           <button v-for="fn in involvedFunctions" :key="fn.id" class="ref-chip" @click="openFunction(fn.id)">{{ fn.title }} · {{ fn.id }}</button>
         </div>
+        <p class="canvas-legend"><b>节点</b> = 功能 · <b>箭头</b> = 数据依赖 · <b>分组标签</b> = 展示</p>
         <OrchestrationCanvas :orchestration="selected" :selected-step-id="selectedStep?.id || ''" @select="chooseStep" />
-        <p class="canvas-hint">{{ props.readonly ? "点击节点只读查看定义；实际使用按声明的 action_scope 归位到指挥台或项目工作区。" : "点击节点在右侧查看定义；运行整条编排会归属当前项目。" }}</p>
+        <p class="canvas-hint">{{ props.readonly ? "点击节点查看定义。" : "点击节点查看定义；运行归属当前项目。" }}</p>
       </div>
       <aside class="orchestration-side">
         <WorkflowRunPanel v-if="!props.readonly && runOpen" :key="selected.id" :orchestration="selected" @close="runOpen = false" />
@@ -174,7 +169,7 @@ function subjectLabels(values?: string[]): string {
           <template v-if="selectedFunction">
             <div class="node-function">
               <strong>{{ selectedFunction.title }}</strong>
-              <p class="ui-hint">{{ selectedFunction.description || "未提供描述" }}</p>
+              <p v-if="selectedFunction.description" class="ui-hint">{{ selectedFunction.description }}</p>
               <div class="node-badges">
                 <span class="tag">{{ selectedFunction.category_title }}</span>
                 <span class="meta-chip">{{ selectedFunction.audience }}</span>
@@ -184,7 +179,7 @@ function subjectLabels(values?: string[]): string {
             </div>
             <UiButton size="sm" @click="openFunction(selectedFunction.id)">在功能目录打开</UiButton>
           </template>
-          <UiEmpty v-else title="legacy capability 节点" :description="'绑定 ' + (selectedStep.capability || '未绑定') + '；仅展示定义。'" />
+          <UiEmpty v-else title="legacy capability 节点" :description="'绑定 ' + (selectedStep.capability || '未绑定')" />
           <div v-if="selectedMappings.length" class="node-mappings">
             <p class="meta-label">输入映射</p>
             <code v-for="[key, source] in selectedMappings" :key="key">{{ key }} ← {{ source }}</code>

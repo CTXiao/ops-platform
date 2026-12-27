@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from "vue";
 import { selectExecution, selectedExecution, state } from "../lib/store";
+import PageHeader from "./PageHeader.vue";
 import TaskProgress from "./TaskProgress.vue";
 import UiEmpty from "../ui/UiEmpty.vue";
 import UiPanel from "../ui/UiPanel.vue";
@@ -95,14 +96,10 @@ function statusOf(value?: string): ExecutionStatus {
 
 <template>
   <section class="execution-view">
-    <header class="list-head">
-      <div>
-        <p class="eyebrow">项目工作区 · 执行记录</p>
-        <h2>{{ executions.length }} 条执行历史</h2>
-        <p class="ui-hint">四层进度与证据；运行中的执行在底部 dock 常驻。</p>
-      </div>
+    <PageHeader title="执行记录">
+      <div class="catalog-count"><strong>{{ executions.length }}</strong><span>条执行历史</span></div>
       <UiButton v-if="selectedExecution" size="sm" @click="startReplay">重放</UiButton>
-    </header>
+    </PageHeader>
     <div class="execution-layout">
       <div class="execution-list">
         <button
@@ -118,11 +115,11 @@ function statusOf(value?: string): ExecutionStatus {
           </span>
           <UiStatus :status="item.status" />
         </button>
-        <UiEmpty v-if="executions.length === 0" title="暂无执行" description="创建采集、发现或编排执行后，这里会显示四层进度。" />
+        <UiEmpty v-if="executions.length === 0" title="暂无执行" description="执行采集或编排后显示。" />
       </div>
       <div class="execution-detail">
         <TaskProgress v-if="selectedExecution" :execution="selectedExecution" :highlight-stage-id="highlightStageId" />
-        <UiPanel v-if="selectedExecution" title="执行时间线" hint="按阶段展示耗时与状态">
+        <UiPanel v-if="selectedExecution" title="执行时间线">
           <table class="data-table">
             <thead><tr><th>阶段</th><th>状态</th><th>进度</th><th>开始</th><th>耗时</th></tr></thead>
             <tbody>
@@ -136,7 +133,7 @@ function statusOf(value?: string): ExecutionStatus {
             </tbody>
           </table>
         </UiPanel>
-        <UiPanel v-if="selectedExecution" title="证据" hint="artifact 只按 id 下载">
+        <UiPanel v-if="selectedExecution" title="证据">
           <p v-if="artifactError" class="error-line">{{ artifactError }}</p>
           <ul v-if="artifacts.length" class="compact-list">
             <li v-for="artifact in artifacts" :key="artifact.id">
@@ -146,7 +143,7 @@ function statusOf(value?: string): ExecutionStatus {
           </ul>
           <p v-else class="ui-hint">暂无证据。</p>
         </UiPanel>
-        <UiEmpty v-else title="选择一条执行" description="查看 stage、task、action、耗时、重试与证据。" />
+        <UiEmpty v-else title="选择一条执行" description="查看阶段、任务、动作与证据。" />
       </div>
     </div>
   </section>
