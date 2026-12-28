@@ -189,7 +189,7 @@
       "credential_types": [
         {
           "id": "virt_readonly",
-          "title": "虚拟化只读目标绑定",
+          "title": "虚拟化",
           "description": "项目绑定的虚拟化只读目标标识；宿主机目标执行器须由服务端按该绑定注入只读 CommandRunner，不接受任意 host_id 直连本机 libvirt",
           "fields": [
             {

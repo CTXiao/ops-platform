@@ -193,10 +193,6 @@ func (s *Service) UpsertCredential(ctx context.Context, projectID, credentialID 
 	if strings.TrimSpace(projectID) == "" {
 		return CredentialView{}, errors.New("project_id is required")
 	}
-	name := strings.TrimSpace(input.Name)
-	if name == "" {
-		return CredentialView{}, errors.New("credential name is required")
-	}
 	typeID := strings.TrimSpace(input.TypeID)
 	decl, ok := credentialTypeMap(types)[typeID]
 	if !ok {
@@ -280,6 +276,10 @@ func (s *Service) UpsertCredential(ctx context.Context, projectID, credentialID 
 	}
 	if id == "" {
 		id = randomID("cred")
+	}
+	name := typeID + "-" + id
+	if existing != nil && strings.TrimSpace(existing.Name) != "" {
+		name = existing.Name
 	}
 	createdAt := now
 	origin := OriginManual

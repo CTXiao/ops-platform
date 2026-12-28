@@ -23,7 +23,7 @@ watch(
 </script>
 
 <template>
-  <UiPanel :title="fragment.module" :hint="fragment.extends ? 'extends ' + fragment.extends : '模块片段'">
+  <UiPanel :title="fragment.module">
     <div v-if="fields.length" class="module-fields">
       <div v-for="field in fields" :key="field">
         <span>{{ field }}</span>
@@ -47,6 +47,6 @@ watch(
         <template v-if="action.destructive"> · 破坏性</template>
       </span>
     </div>
-    <p v-if="!fields.length && !sections.length && !declaredActions.length" class="ui-hint">该模块未声明可视字段。</p>
+    <p v-if="!fields.length && !sections.length && !declaredActions.length" class="ui-hint">无可视字段</p>
   </UiPanel>
 </template>

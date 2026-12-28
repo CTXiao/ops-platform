@@ -128,13 +128,6 @@ const relationLabel = computed(() => {
   const kinds = new Set((current.value?.associations ?? []).map((item: Association) => item.kind));
   return Array.from(kinds).join(" · ") || "暂无关系";
 });
-const emptyDescription = computed(() => {
-  if (!current.value) return "";
-  if (current.value.associations.length > 0) {
-    return "「" + current.value.asset.name + "」的关联仅在配置证据上，可在右侧检查器查看。";
-  }
-  return "「" + current.value.asset.name + "」暂无关联记录。";
-});
 
 function pickObject(event: Event): void {
   const id = (event.target as HTMLSelectElement).value;
@@ -152,10 +145,10 @@ function typeLabel(type: string): string {
 
 <template>
   <section class="map-panel">
-    <UiEmpty v-if="!current" title="尚未选择对象" description="从对象清单选择一个对象查看关系。">
+    <UiEmpty v-if="!current" title="尚未选择对象">
       <template #action><UiButton variant="primary" @click="openObjects('list')">打开对象清单</UiButton></template>
     </UiEmpty>
-    <UiEmpty v-else-if="!eligible" :title="categoryTitle + '对象不进入关系地图'" :description="'「' + current.asset.name + '」属于 ' + categoryTitle + '，仅作为配置证据保留在清单中。'">
+    <UiEmpty v-else-if="!eligible" :title="categoryTitle + '对象不进入关系地图'">
       <template #action><UiButton variant="primary" @click="openObjects('list')">返回对象清单</UiButton></template>
     </UiEmpty>
     <template v-else>
@@ -182,7 +175,7 @@ function typeLabel(type: string): string {
           </div>
         </div>
       </div>
-      <UiEmpty v-if="firstHop.length === 0" title="当前对象还没有可展示的地图关系" :description="emptyDescription">
+      <UiEmpty v-if="firstHop.length === 0" title="当前对象还没有可展示的地图关系">
         <template #action><UiButton variant="primary" @click="openObjects('list')">返回对象清单</UiButton></template>
       </UiEmpty>
       <template v-else>
@@ -210,7 +203,6 @@ function typeLabel(type: string): string {
             <text text-anchor="middle" y="16" class="map-sub">{{ item.kind }}</text>
           </g>
         </svg>
-        <p class="ui-hint">仅展示当前对象与一跳邻居；完整关系见右侧检查器。</p>
       </template>
       <UiPanel v-if="depth === 2" title="二跳关系" :hint="loadingDepth ? '加载中…' : secondHop.length + ' 个二跳对象'">
         <ul v-if="secondHop.length" class="compact-list">

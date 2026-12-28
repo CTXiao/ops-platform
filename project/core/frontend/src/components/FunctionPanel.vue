@@ -49,7 +49,7 @@ function buildInput(): Record<string, unknown> {
     const raw = field.name === "project_id" ? project.value?.id : field.type === "boolean" ? checks[field.name] : values[field.name];
     if (raw === "" || raw === undefined || raw === null) {
       if (field.required) {
-        throw new Error("缺少必填输入：" + (field.description || field.name));
+        throw new Error("缺少必填输入：" + (field.name));
       }
       continue;
     }
@@ -112,7 +112,6 @@ async function run(): Promise<void> {
       <div>
         <p class="eyebrow">功能 · {{ fn.category_title }}</p>
         <h2>{{ fn.title }}</h2>
-        <p v-if="fn.description" class="ui-hint">{{ fn.description }}</p>
       </div>
       <code class="function-id">{{ fn.id }}</code>
     </header>
@@ -136,7 +135,7 @@ async function run(): Promise<void> {
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <form class="function-form" @submit.prevent="run">
       <label v-for="field in fn.inputs || []" :key="field.name" class="function-field" :class="{ wide: field.type === 'object' || field.type === 'array' }">
-        <span>{{ field.description || field.name }}<b v-if="field.required"> *</b><small>{{ field.type }}</small></span>
+        <span>{{ field.name }}<b v-if="field.required"> *</b><small>{{ field.type }}</small></span>
         <template v-if="field.name === 'project_id'">
           <input :value="project?.name || '未选择项目'" disabled />
         </template>
@@ -170,7 +169,7 @@ async function run(): Promise<void> {
       <h3>运行结果</h3>
       <pre class="output">{{ JSON.stringify(coreOutput, null, 2) }}</pre>
     </div>
-    <UiEmpty v-else-if="!fn.inputs?.length" title="该功能无需输入" description="直接点击“运行功能”。" />
+    <UiEmpty v-else-if="!fn.inputs?.length" title="该功能无需输入" />
     </template>
   </section>
 </template>

@@ -322,16 +322,18 @@ func runServe(args []string) {
 	}
 
 	var (
-		engine      *runtime.Engine
-		sink        store.AuditSink
-		objectStore storage.Store
-		accessRepo  accessapi.Repository
+		engine        *runtime.Engine
+		sink          store.AuditSink
+		objectStore   storage.Store
+		accessRepo    accessapi.Repository
+		transferStore api.TransferStore
 	)
 	if *dbPath == "" {
 		memory := store.NewMemoryStore()
 		sink = memory
 		objectStore = memory
 		accessRepo = memory
+		transferStore = memory
 		engine = runtime.NewEngine(memory)
 	} else {
 		sqlStore, storeErr := store.NewSQLite(*dbPath)
@@ -350,6 +352,7 @@ func runServe(args []string) {
 		sink = sqlStore
 		objectStore = sqlStore
 		accessRepo = sqlStore
+		transferStore = sqlStore
 		engine = runtime.NewEngine(sqlStore)
 	}
 	keyPath := strings.TrimSpace(os.Getenv("OPS_ACCESS_KEY_FILE"))
@@ -430,7 +433,7 @@ func runServe(args []string) {
 
 	server := &http.Server{
 		Addr:              *addr,
-		Handler:           api.NewRouter(engine, tree, *webDir, auth, api.WithStorage(objectStore), api.WithLanding(sink.(landingapi.Repository)), api.WithAccess(accessService), api.WithArtifacts(artifactReader), api.WithExecutions(executionReader), api.WithLogging(logger, logStoreOf(sink)), api.WithVersion(platformVersion(*treeRoot)), api.WithEnabledModules(enabledModules), api.WithUIFragments(apiFragments(plan))),
+		Handler:           api.NewRouter(engine, tree, *webDir, auth, api.WithStorage(objectStore), api.WithLanding(sink.(landingapi.Repository)), api.WithAccess(accessService), api.WithTransfer(transferStore), api.WithArtifacts(artifactReader), api.WithExecutions(executionReader), api.WithLogging(logger, logStoreOf(sink)), api.WithVersion(platformVersion(*treeRoot)), api.WithEnabledModules(enabledModules), api.WithUIFragments(apiFragments(plan))),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

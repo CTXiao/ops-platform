@@ -108,7 +108,7 @@ func newAccessRuntimeFixture(t *testing.T) *accessRuntimeFixture {
 		t.Fatalf("ranges = %+v err=%v", ranges, err)
 	}
 	created, err := service.UpsertCredential(ctx, "project-synthetic-runtime", "", accessapi.CredentialInput{
-		Name: "fixture-runtime-os", TypeID: "os", Fields: map[string]string{"username": "fixture-user", "password": "fixture-runtime-password"}, RangeIDs: []string{ranges[0].ID},
+		TypeID: "os", Fields: map[string]string{"username": "fixture-user", "password": "fixture-runtime-password"}, RangeIDs: []string{ranges[0].ID},
 	}, types, configSource)
 	if err != nil {
 		t.Fatalf("UpsertCredential: %v", err)
@@ -154,7 +154,7 @@ func TestRuntimeVerificationSinkRecordsThroughAccessServiceAndResolverTracksRevi
 	}
 	// Rotate material; a new execution resolves the new revision and can mark the new material usable.
 	updated, err := f.service.UpsertCredential(ctx, "project-synthetic-runtime", f.credential.ID, accessapi.CredentialInput{
-		Name: f.credential.Name, TypeID: "os", Fields: map[string]string{"username": "fixture-user", "password": "fixture-runtime-rotated-password"}, RangeIDs: f.credential.RangeIDs,
+		TypeID: "os", Fields: map[string]string{"username": "fixture-user", "password": "fixture-runtime-rotated-password"}, RangeIDs: f.credential.RangeIDs,
 	}, f.types, accessapi.SourceRef{ID: "system.access.config", ModuleID: "system", ModulePath: []string{"system"}})
 	if err != nil || updated.MaterialRevision != 2 || updated.ReadonlyStatus != accessapi.ReadonlyStatusUnverified {
 		t.Fatalf("manual reset = %+v err=%v", updated, err)

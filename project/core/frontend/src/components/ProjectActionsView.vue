@@ -20,7 +20,7 @@ function choose(id: string): void { state.selectedOrchestrationId = id; }
     <PageHeader title="作业">
       <div class="catalog-count"><strong>{{ projectActions.length }}</strong><span>个适用动作</span></div>
     </PageHeader>
-    <UiEmpty v-if="projectActions.length === 0" title="当前项目暂无适用作业" description="已落地对象匹配项目内作业声明后显示。" />
+    <UiEmpty v-if="projectActions.length === 0" title="当前项目暂无适用作业" />
     <div v-else class="project-actions-layout">
       <nav class="catalog-list" aria-label="适用项目作业">
         <button v-for="item in projectActions" :key="item.id" class="catalog-row" :class="{ active: selected?.id === item.id }" @click="choose(item.id)">
@@ -32,7 +32,6 @@ function choose(id: string): void { state.selectedOrchestrationId = id; }
       </nav>
       <div v-if="selected" class="project-action-panel">
         <header class="project-action-head">
-          <div><p class="eyebrow">{{ selected.category_title }}</p><h2>{{ selected.title }}</h2><p v-if="selected.description" class="ui-hint">{{ selected.description }}</p></div>
         </header>
         <p class="canvas-legend"><b>适用项目</b> {{ project?.name }} · <b>适用对象</b> {{ subjectLabels(selected.subject_types) }} · <b>步骤</b> {{ selected.steps.map((step) => step.title).join(" → ") }}</p>
         <WorkflowRunPanel :key="selected.id" :orchestration="selected" embedded />

@@ -308,7 +308,7 @@
       "credential_types": [
         {
           "id": "openstack_readonly",
-          "title": "OpenStack 只读接入",
+          "title": "OpenStack",
           "description": "项目绑定的 OpenStack 只读身份服务端点、预签发只读令牌与绑定项目标识；仅由服务端受控凭据解析，不进入输入信任、输出、证据或日志",
           "fields": [
             {

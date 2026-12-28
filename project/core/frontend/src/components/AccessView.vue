@@ -17,7 +17,7 @@ function inspectObject(id: string, type: string): void { openObjects("list", { t
       <span class="tag">只读</span>
       <div class="catalog-count"><strong>{{ entries.length }}</strong><span>个可访问标识</span></div>
     </PageHeader>
-    <UiEmpty v-if="entries.length === 0" title="暂无可访问的资源入口" description="资源对象落地并带访问地址后显示。" />
+    <UiEmpty v-if="entries.length === 0" title="暂无可访问的资源入口" />
     <div v-else class="access-grid">
       <article v-for="item in entries" :key="item.id" class="access-card">
         <header><div><strong>{{ item.name }}</strong><code>{{ item.id }}</code></div><span class="tag">{{ typeName(item.object_type) }}</span></header>

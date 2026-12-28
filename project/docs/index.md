@@ -11,3 +11,4 @@
 - 启动与部署：`run.md`。
 - 迁移与批次：`AGENTS.d/requirements/archive/049_v5framework.md`。
 - 交接包：`handover.md`。
+- 项目配置导出导入：`transfer.md`。

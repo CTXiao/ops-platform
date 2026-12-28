@@ -95,8 +95,8 @@ function subjectLabels(values?: string[]): string {
         </div>
       </div>
     </div>
-    <UiEmpty v-if="available.length === 0" title="暂无可用功能" description="模块声明后显示。" />
-    <UiEmpty v-else-if="filtered.length === 0" title="没有匹配的功能" description="调整或清除筛选。" />
+    <UiEmpty v-if="available.length === 0" title="暂无可用功能" />
+    <UiEmpty v-else-if="filtered.length === 0" title="没有匹配的功能" />
     <div v-else class="function-layout">
       <nav class="catalog-list" aria-label="功能列表">
         <section v-for="group in groups" :key="group.category" class="catalog-group">

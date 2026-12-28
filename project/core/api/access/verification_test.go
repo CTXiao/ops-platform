@@ -92,7 +92,7 @@ func newTestAccessFixture(t *testing.T, now time.Time) *testAccessFixture {
 func (f *testAccessFixture) createCredential(t *testing.T, projectID, name, password string, rangeIDs []string) accessapi.CredentialView {
 	t.Helper()
 	view, err := f.service.UpsertCredential(context.Background(), projectID, "", accessapi.CredentialInput{
-		Name: name, TypeID: "os", Fields: map[string]string{"username": fixtureUsername, "password": password}, RangeIDs: rangeIDs,
+		TypeID: "os", Fields: map[string]string{"username": fixtureUsername, "password": password}, RangeIDs: rangeIDs,
 	}, f.types, f.configSource)
 	if err != nil {
 		t.Fatalf("create credential: %v", err)
@@ -430,7 +430,7 @@ func TestManualUpdateResetsVerificationButKeepsLegacyValidatedFlag(t *testing.T)
 		t.Fatalf("before reset = %+v err=%v", before, err)
 	}
 	updated, err := f.service.UpsertCredential(ctx, fixtureProjectID, created.ID, accessapi.CredentialInput{
-		Name: "fixture-reset", TypeID: "os", Fields: map[string]string{"username": fixtureUsername, "password": fixtureRotatedPassword}, RangeIDs: []string{f.rangeID},
+		TypeID: "os", Fields: map[string]string{"username": fixtureUsername, "password": fixtureRotatedPassword}, RangeIDs: []string{f.rangeID},
 	}, f.types, f.configSource)
 	if err != nil {
 		t.Fatalf("manual update: %v", err)
@@ -468,7 +468,7 @@ func TestManualUpdateResetsVerificationButKeepsLegacyValidatedFlag(t *testing.T)
 		t.Fatalf("expanded ranges = %+v err=%v", ranges, err)
 	}
 	bound, err := f.service.UpsertCredential(ctx, fixtureProjectID, created.ID, accessapi.CredentialInput{
-		Name: "fixture-reset", TypeID: "os", Fields: map[string]string{"username": fixtureUsername, "password": fixtureRotatedPassword}, RangeIDs: []string{ranges[0].ID, ranges[1].ID},
+		TypeID: "os", Fields: map[string]string{"username": fixtureUsername, "password": fixtureRotatedPassword}, RangeIDs: []string{ranges[0].ID, ranges[1].ID},
 	}, f.types, f.configSource)
 	if err != nil {
 		t.Fatalf("binding update: %v", err)
@@ -488,7 +488,7 @@ func TestStaleExecutionRevisionCannotMarkResetCredentialUsable(t *testing.T) {
 		t.Fatalf("initial verification: %v", err)
 	}
 	updated, err := f.service.UpsertCredential(ctx, fixtureProjectID, created.ID, accessapi.CredentialInput{
-		Name: "fixture-stale-revision", TypeID: "os", Fields: map[string]string{"username": fixtureUsername, "password": fixtureRotatedPassword}, RangeIDs: []string{f.rangeID},
+		TypeID: "os", Fields: map[string]string{"username": fixtureUsername, "password": fixtureRotatedPassword}, RangeIDs: []string{f.rangeID},
 	}, f.types, f.configSource)
 	if err != nil || updated.MaterialRevision != 2 || updated.ReadonlyStatus != accessapi.ReadonlyStatusUnverified {
 		t.Fatalf("manual reset = %+v err=%v", updated, err)

@@ -155,7 +155,7 @@ func TestRuntimeCredentialDiscoveryIsEncryptedModuleSourcedAndExpires(t *testing
 	if _, err := service.DecryptFields(context.Background(), testProjectID, transientID, types); err == nil {
 		t.Fatal("expired transient credential decrypted")
 	}
-	if _, err := service.UpsertCredential(context.Background(), testProjectID, reusableID, accessapi.CredentialInput{Name: "openstack-reusable", TypeID: "os", Fields: map[string]string{"username": "svc", "password": "fixture-derived-secret"}, RangeIDs: []string{ranges[0].ID}}, types, serviceSourceForTest()); err == nil || !strings.Contains(err.Error(), "cannot be edited") {
+	if _, err := service.UpsertCredential(context.Background(), testProjectID, reusableID, accessapi.CredentialInput{TypeID: "os", Fields: map[string]string{"username": "svc", "password": "fixture-derived-secret"}, RangeIDs: []string{ranges[0].ID}}, types, serviceSourceForTest()); err == nil || !strings.Contains(err.Error(), "cannot be edited") {
 		t.Fatalf("discovered credential manual update was not rejected: %v", err)
 	}
 	// A malformed non-reusable record without expiry is rejected and stays out of storage.

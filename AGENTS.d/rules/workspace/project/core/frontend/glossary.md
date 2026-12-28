@@ -3,7 +3,7 @@ status: active
 owner: lead
 scope: workspace/project/core/frontend
 enforced_by: review
-updated: 2026-12-27
+updated: 2026-12-28
 confirmed_by: human
 -->
 # 前端术语
@@ -81,3 +81,11 @@ confirmed_by: human
 - API 的 `asset`、`association` 是旧名别名，UI 不再使用；破坏性重命名另开卡。
 - `dimension` 只作 UI 文案，不作代码实体、目录或表。
 - 新术语先改本表，再改 UI/API/rules。
+
+| 概念 | UI | 代码/API | 禁止 |
+|---|---|---|---|
+| 凭据内部标识 | 不展示 | 后端生成的 `Credential.Name`（JSON `-` 不暴露） | 前端名称输入/展示、客户端生成名称 |
+| 凭据类型短名 | 后端 `title` | `/access/catalog` 的 `credential_types[].title` | 前端本地映射、附加 type_id、重复/空 title |
+| 项目配置迁移包 | 导出项目 / 导入项目 | `POST /projects/{id}/exports`、`POST /projects/imports`、口令加密的 `.opsproj` | 前端拼包/解包/加解密、明文密钥、自动覆盖 |
+| 系统主题 | 随系统明暗 | `prefers-color-scheme` + `tokens.css` Dark 覆盖；`color-scheme: light dark` | 手动主题开关、局部暗色覆盖 |
+| 不展示说明 | 无 | 只保留数据/状态/计数/字段标签/操作、错误/告警、确认/高危/只读、安全与格式约束 | 注释、备注、补充、说明、字段描述、AI 记录、空状态说明 |

@@ -36,7 +36,7 @@ function formatTime(value?: string | null): string {
 
 <template>
   <aside class="inspector">
-    <UiEmpty v-if="!object" title="检查器" description="选择对象后查看属性、关系与时间线。" />
+    <UiEmpty v-if="!object" title="检查器" />
     <template v-else>
       <header class="inspector-head">
         <div>

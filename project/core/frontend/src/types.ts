@@ -397,7 +397,6 @@ export interface AccessRange {
 export interface AccessCredential {
   id: string;
   project_id: string;
-  name: string;
   type_id: string;
   public_fields: Record<string, string>;
   secret_fields: string[];

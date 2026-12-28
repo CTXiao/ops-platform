@@ -9,7 +9,6 @@ import { availablePerspectives, setPerspective, state } from "../lib/store";
       :key="item.id"
       class="perspective-tab"
       :class="{ active: state.perspective === item.id }"
-      :title="item.hint"
       @click="setPerspective(item.id)"
     >
       {{ item.title }}

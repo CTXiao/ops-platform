@@ -382,7 +382,65 @@ func Load(root string) (*Registry, error) {
 			return nil, fmt.Errorf("%s: workflow step %q capability %q is not registered", node.Path, step.ID, step.Capability)
 		}
 	}
+	if err := validateCredentialTypes(registry.Nodes); err != nil {
+		return nil, err
+	}
 	return registry, nil
+}
+
+type accessCredentialTypeDecl struct {
+	CredentialTypes []struct {
+		ID    string `json:"id"`
+		Title string `json:"title"`
+	} `json:"credential_types"`
+}
+
+// validateCredentialTypes enforces backend-owned, globally unique credential type id and title.
+func validateCredentialTypes(nodes map[string]*Node) error {
+	paths := make([]string, 0, len(nodes))
+	for path := range nodes {
+		paths = append(paths, path)
+	}
+	sort.Strings(paths)
+	ids := map[string]string{}
+	titles := map[string]string{}
+	for _, path := range paths {
+		node := nodes[path]
+		if node == nil || node.Extension == nil {
+			continue
+		}
+		raw, ok := node.Extension["access"]
+		if !ok {
+			continue
+		}
+		encoded, err := json.Marshal(raw)
+		if err != nil {
+			return fmt.Errorf("%s: encode access declaration: %w", path, err)
+		}
+		var decl accessCredentialTypeDecl
+		if err := json.Unmarshal(encoded, &decl); err != nil {
+			return fmt.Errorf("%s: decode access credential_types: %w", path, err)
+		}
+		for _, item := range decl.CredentialTypes {
+			id := strings.TrimSpace(item.ID)
+			title := strings.TrimSpace(item.Title)
+			if id == "" {
+				return fmt.Errorf("%s: credential type id is empty", path)
+			}
+			if title == "" {
+				return fmt.Errorf("%s: credential type %q title is empty", path, id)
+			}
+			if previous, exists := ids[id]; exists {
+				return fmt.Errorf("%s: duplicate credential type id %q (already declared in %s)", path, id, previous)
+			}
+			if previous, exists := titles[title]; exists {
+				return fmt.Errorf("%s: duplicate credential type title %q (already declared in %s)", path, title, previous)
+			}
+			ids[id] = path
+			titles[title] = path
+		}
+	}
+	return nil
 }
 
 // capabilityRole classifies a module type for capability ownership: group and

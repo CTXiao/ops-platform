@@ -532,7 +532,7 @@
         },
         {
           "id": "web",
-          "title": "Web 页面",
+          "title": "Web",
           "description": "目标系统 Web 管理页面采集使用的登录账密",
           "fields": [
             { "name": "username", "label": "用户名", "required": true },

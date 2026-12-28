@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, reactive, ref, watch } from "vue";
-import { addEvidence, createProject, refreshLanding, runFunction, updateCandidate } from "../lib/api";
+import { addEvidence, createProject, exportProjectTransfer, importProjectTransfer, ProjectTransferConflictError, refreshLanding, runFunction, updateCandidate } from "../lib/api";
+import type { ProjectTransferConflict } from "../lib/api";
 import { closeCommandProject, enterWorkspace, openCommandProject, reloadCommandCenter, state } from "../lib/store";
 import AccessConfigPanel from "./AccessConfigPanel.vue";
 import PageHeader from "./PageHeader.vue";
@@ -20,6 +21,7 @@ const evidenceForm = reactive({ addresses: "", signals: "" });
 const choices = reactive<Record<string, string>>({});
 const actionError = ref("");
 const busy = ref(false);
+const transfer = reactive<{ mode: "" | "export" | "import"; projectId: string; projectName: string; passphrase: string; file: File | null; busy: boolean; error: string; conflict: ProjectTransferConflict | null; fileInputKey: number }>({ mode: "", projectId: "", projectName: "", passphrase: "", file: null, busy: false, error: "", conflict: null, fileInputKey: 0 });
 
 type SecondaryTab = "discover" | "records";
 const secondaryTab = ref<SecondaryTab>("discover");
@@ -171,12 +173,82 @@ async function confirmAllBaselines(): Promise<void> {
     await reloadCommandCenter();
   } catch (error) { actionError.value = String(error); await reloadCommandCenter(); } finally { busy.value = false; }
 }
+
+function resetTransferDialog(): void {
+  transfer.mode = "";
+  transfer.projectId = "";
+  transfer.projectName = "";
+  transfer.passphrase = "";
+  transfer.file = null;
+  transfer.busy = false;
+  transfer.error = "";
+  transfer.conflict = null;
+  transfer.fileInputKey += 1;
+}
+function closeTransferDialog(): void {
+  if (transfer.busy) return;
+  resetTransferDialog();
+}
+function openExportDialog(projectId: string, projectName: string): void {
+  resetTransferDialog();
+  transfer.mode = "export";
+  transfer.projectId = projectId;
+  transfer.projectName = projectName;
+  void nextTick(() => document.getElementById("transfer-passphrase")?.focus());
+}
+function openImportDialog(): void {
+  resetTransferDialog();
+  transfer.mode = "import";
+  void nextTick(() => document.getElementById("transfer-passphrase")?.focus());
+}
+function onTransferFile(event: Event): void {
+  const files = (event.target as HTMLInputElement).files;
+  transfer.file = files && files.length ? files[0] : null;
+  transfer.error = "";
+  transfer.conflict = null;
+}
+async function submitExport(): Promise<void> {
+  if (!transfer.passphrase.trim()) { transfer.error = "请输入迁移口令"; return; }
+  transfer.busy = true; transfer.error = "";
+  try {
+    const result = await exportProjectTransfer(transfer.projectId, transfer.passphrase);
+    const url = URL.createObjectURL(result.blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = result.filename;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+    resetTransferDialog();
+  } catch (reason) { transfer.busy = false; transfer.error = String(reason); }
+}
+async function submitImport(overwrite: boolean): Promise<void> {
+  if (!transfer.file) { transfer.error = "请选择迁移包文件"; return; }
+  if (!transfer.passphrase.trim()) { transfer.error = "请输入迁移口令"; return; }
+  transfer.busy = true; transfer.error = "";
+  try {
+    await importProjectTransfer(transfer.file, transfer.passphrase, overwrite);
+    resetTransferDialog();
+    await reloadCommandCenter();
+  } catch (reason) {
+    transfer.busy = false;
+    if (reason instanceof ProjectTransferConflictError) {
+      transfer.conflict = reason.conflict;
+      transfer.error = "";
+    } else {
+      transfer.conflict = null;
+      transfer.error = String(reason);
+    }
+  }
+}
 </script>
 
 <template>
   <section class="command-center command-v2" :class="{ 'is-detail': Boolean(state.commandProjectId) }">
     <template v-if="!state.commandProjectId">
       <PageHeader title="指挥台">
+        <UiButton size="sm" :disabled="busy" @click="openImportDialog">导入项目</UiButton>
         <UiButton variant="primary" @click="showCreate = !showCreate">{{ showCreate ? "收起新建表单" : "新建项目" }}</UiButton>
       </PageHeader>
       <p v-if="actionError" class="error" role="alert">{{ actionError }}</p>
@@ -190,7 +262,7 @@ async function confirmAllBaselines(): Promise<void> {
           <div class="action-row"><UiButton variant="primary" type="submit" :disabled="busy">{{ busy ? "创建中…" : "创建并进入接维" }}</UiButton></div>
         </form>
       </section>
-      <UiEmpty v-if="state.projects.length === 0 && !showCreate" title="还没有项目" description="点击“新建项目”开始接维。" />
+      <UiEmpty v-if="state.projects.length === 0 && !showCreate" title="还没有项目" />
       <section v-else-if="state.projects.length > 0" class="command-section">
         <header class="command-card-head section-head"><div><p class="eyebrow">全部项目</p><h2>{{ state.projects.length }} 个项目</h2></div></header>
         <div class="project-portfolio">
@@ -204,7 +276,7 @@ async function confirmAllBaselines(): Promise<void> {
               <div><dt>未匹配</dt><dd>{{ item.counts.unmatched }}</dd></div>
               <div><dt>已确认</dt><dd>{{ item.counts.confirmed }}</dd></div>
             </dl>
-            <footer><UiButton variant="primary" size="sm" @click="openCommandProject(item.project.id)">打开接维</UiButton><UiButton size="sm" @click="enterWorkspace(item.project.id)">进入项目工作区</UiButton></footer>
+            <footer><UiButton variant="primary" size="sm" @click="openCommandProject(item.project.id)">打开接维</UiButton><UiButton size="sm" @click="enterWorkspace(item.project.id)">进入项目工作区</UiButton><UiButton size="sm" @click="openExportDialog(item.project.id, item.project.name)">导出</UiButton></footer>
           </article>
         </div>
       </section>
@@ -212,6 +284,7 @@ async function confirmAllBaselines(): Promise<void> {
 
     <template v-else>
       <PageHeader :title="state.landing?.project.name || '加载中…'" back-label="全部项目" @back="closeCommandProject">
+        <UiButton size="sm" :disabled="busy" @click="openExportDialog(state.commandProjectId, state.landing?.project.name || '项目')">导出</UiButton>
         <span v-if="state.landing" class="state-pill" :data-status="state.landing.status">{{ labelStatus(state.landing.status) }}</span>
         <UiButton variant="primary" @click="enterWorkspace(state.commandProjectId)">进入项目工作区</UiButton>
       </PageHeader>
@@ -221,12 +294,12 @@ async function confirmAllBaselines(): Promise<void> {
         <div class="command-grid command-focus compact-focus">
           <section class="next-action" :data-stage="state.landing.status">
             <div class="next-action-main">
-              <div><p class="eyebrow">下一步</p><h2>{{ nextAction?.title }}</h2><p class="next-action-summary">{{ nextAction?.summary }}</p></div>
+              <div><p class="eyebrow">下一步</p><h2>{{ nextAction?.title }}</h2></div>
               <div class="action-row"><UiButton variant="primary" size="sm" @click="nextAction?.action()">{{ nextAction?.cta }}</UiButton><UiButton size="sm" :disabled="busy" @click="rematch">{{ busy ? "处理中…" : "重新匹配并更新" }}</UiButton></div>
             </div>
           </section>
           <section class="readiness-card compact-readiness">
-            <div class="readiness-inline"><p class="eyebrow">证据与落地范围</p><p class="ui-hint">仅按已确认范围计算。</p></div>
+            <div class="readiness-inline"><p class="eyebrow">证据与落地范围</p></div>
             <dl class="landing-counts">
               <div><dt>证据</dt><dd>{{ state.landing.counts.evidence }}</dd></div>
               <div><dt>待确认</dt><dd>{{ state.landing.counts.pending }}</dd></div>
@@ -279,7 +352,7 @@ async function confirmAllBaselines(): Promise<void> {
                   <small>{{ formatTime(item.observed_at) }}</small>
                 </article>
               </div>
-              <p v-else class="ui-hint">尚无证据，录入 IP 后登记。</p>
+              <p v-else class="ui-hint">尚无证据。</p>
             </section>
             <section id="landing-candidates" class="secondary-section">
               <header class="secondary-section-head"><strong>候选、未匹配与已确认对象</strong></header>
@@ -300,7 +373,6 @@ async function confirmAllBaselines(): Promise<void> {
                   <article v-for="item in unmatched" :key="item.id" class="candidate-card unmatched">
                     <header><strong>{{ item.address }}</strong><span class="state-pill" :data-status="item.state">{{ labelState(item.state) }}</span></header>
                     <p class="candidate-evidence">最新信号：<template v-if="item.signals.length"><code v-for="signal in item.signals" :key="signal">{{ signal }} </code></template><template v-else>无（仅 IP 种子）</template></p>
-                    <p class="ui-hint">未命中声明，不计入完成度。</p>
                     <div class="action-row"><UiButton size="sm" :disabled="busy" @click="decide(item, 'rejected')">驳回该观测</UiButton></div>
                   </article>
                 </section>
@@ -312,11 +384,9 @@ async function confirmAllBaselines(): Promise<void> {
                     <header><strong>{{ item.address }}</strong><span class="state-pill" :data-status="item.state">{{ labelState(item.state) }}</span></header>
                     <p><strong>{{ item.title || item.object_type }}</strong> <code>{{ item.object_type }}</code></p>
                     <p class="candidate-evidence">证据 {{ item.evidence_count }} 条 · 最近观测 {{ formatTime(item.last_observed_at) }}</p>
-                    <p v-if="item.state === 'drifted'" class="ui-hint">最新观测未命中已确认类型；保留人工确认并标记漂移。</p>
-                    <p v-if="item.state === 'stale'" class="ui-hint">观测超过 24 小时，需重新采集。</p>
                     <div v-if="item.state === 'landed'" class="action-row"><UiButton variant="primary" size="sm" :disabled="busy" @click="confirmBaseline(item)">确认服务基线</UiButton></div>
                   </article>
-                  <p v-if="rejected.length" class="ui-hint">另有 {{ rejected.length }} 项已驳回。</p>
+                  <p v-if="rejected.length" class="ui-hint">已驳回 {{ rejected.length }} 项。</p>
                 </section>
               </div>
             </section>
@@ -331,7 +401,7 @@ async function confirmAllBaselines(): Promise<void> {
                   <span>{{ domainSummary(domain) }}</span>
                 </article>
               </div>
-              <p v-else class="ui-hint">尚无已确认对象，确认候选后显示逐域落地。</p>
+              <p v-else class="ui-hint">尚无已确认对象。</p>
             </section>
             <section class="records-card command-recent">
               <header class="secondary-section-head"><strong>本项目执行记录</strong><span class="muted">{{ state.commandExecutions.length }} 条</span></header>
@@ -344,6 +414,37 @@ async function confirmAllBaselines(): Promise<void> {
         </section>
       </div>
     </template>
+    <Teleport to="body">
+      <div v-if="transfer.mode" class="transfer-backdrop" @click.self="closeTransferDialog" @keydown.esc.stop.prevent="closeTransferDialog">
+        <section class="transfer-dialog" role="dialog" aria-modal="true" aria-labelledby="transfer-dialog-title">
+          <header class="transfer-head">
+            <h2 id="transfer-dialog-title">{{ transfer.mode === "export" ? "导出项目" : "导入项目" }}</h2>
+            <button type="button" class="transfer-close" aria-label="关闭" :disabled="transfer.busy" @click="closeTransferDialog">×</button>
+          </header>
+          <template v-if="transfer.mode === 'export'">
+            <p class="transfer-target"><strong>{{ transfer.projectName }}</strong></p>
+            <label class="transfer-field">迁移口令<input id="transfer-passphrase" v-model="transfer.passphrase" type="password" autocomplete="new-password" placeholder="至少 8 位" :disabled="transfer.busy" /></label>
+            <p v-if="transfer.error" class="error" role="alert">{{ transfer.error }}</p>
+            <footer class="transfer-actions"><UiButton :disabled="transfer.busy" @click="closeTransferDialog">取消</UiButton><UiButton variant="primary" :disabled="transfer.busy" @click="submitExport">{{ transfer.busy ? "导出中…" : "确认导出" }}</UiButton></footer>
+          </template>
+          <template v-else>
+            <label class="transfer-field">迁移包<input :key="transfer.fileInputKey" type="file" accept=".opsproj,application/json" :disabled="transfer.busy" @change="onTransferFile" /></label>
+            <label class="transfer-field">迁移口令<input id="transfer-passphrase" v-model="transfer.passphrase" type="password" autocomplete="new-password" placeholder="至少 8 位" :disabled="transfer.busy" /></label>
+            <p v-if="transfer.error" class="error" role="alert">{{ transfer.error }}</p>
+            <section v-if="transfer.conflict" class="transfer-conflict" aria-label="项目冲突">
+              <p class="transfer-conflict-title">项目已存在：{{ transfer.conflict.existing.name }}（{{ transfer.conflict.existing.code }}）</p>
+              <dl class="transfer-conflict-grid">
+                <div><dt>现有网段 / 手工凭据 / 自动发现凭据</dt><dd>{{ transfer.conflict.existing.ranges }} / {{ transfer.conflict.existing.manual_credentials }} / {{ transfer.conflict.existing.discovered_credentials }}</dd></div>
+                <div><dt>导入网段 / 手工凭据</dt><dd>{{ transfer.conflict.incoming.ranges }} / {{ transfer.conflict.incoming.manual_credentials }}</dd></div>
+              </dl>
+              <p class="transfer-warning">确认覆盖将替换该项目基本信息、全部网段和全部手工凭据；自动发现凭据将按冲突报告被移除，其他对象与执行记录保留。</p>
+              <div class="transfer-actions"><UiButton :disabled="transfer.busy" @click="closeTransferDialog">取消</UiButton><UiButton variant="danger" :disabled="transfer.busy" @click="submitImport(true)">{{ transfer.busy ? "导入中…" : "确认覆盖" }}</UiButton></div>
+            </section>
+            <footer v-else class="transfer-actions"><UiButton :disabled="transfer.busy" @click="closeTransferDialog">取消</UiButton><UiButton variant="primary" :disabled="transfer.busy || !transfer.file" @click="submitImport(false)">{{ transfer.busy ? "导入中…" : "确认导入" }}</UiButton></footer>
+          </template>
+        </section>
+      </div>
+    </Teleport>
   </section>
 </template>
 
@@ -357,11 +458,9 @@ async function confirmAllBaselines(): Promise<void> {
 .next-action-main { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; min-width: 0; }
 .next-action-main > div:first-child { min-width: 0; flex: 1 1 300px; }
 .next-action h2 { margin: var(--space-0-5) 0 var(--space-0-5); font-size: var(--text-lg); line-height: var(--leading-tight); }
-.next-action-summary { margin: 0; font-size: var(--text-sm); line-height: var(--leading-normal); max-width: none; }
 .next-action .action-row { margin-top: 0; flex: 0 0 auto; gap: var(--space-1); }
 .compact-readiness { padding: var(--space-2) var(--space-3); display: grid; grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr); gap: var(--space-2); align-items: center; }
 .readiness-inline { display: grid; gap: var(--space-0-5); min-width: 0; }
-.readiness-inline .ui-hint { margin: 0; font-size: var(--text-2xs); line-height: var(--leading-normal); }
 .compact-readiness .landing-counts { margin: 0; gap: var(--space-1); }
 .compact-readiness .landing-counts > div { padding: var(--space-1) var(--space-1-5); }
 .compact-readiness .landing-counts dt { font-size: var(--text-2xs); }
@@ -400,4 +499,21 @@ async function confirmAllBaselines(): Promise<void> {
   .compact-evidence { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
   .compact-evidence .action-row { grid-column: 1 / -1; }
 }
+
+.transfer-backdrop { position: fixed; inset: 0; z-index: 70; background: var(--overlay-scrim); display: flex; align-items: center; justify-content: center; padding: var(--space-4); }
+.transfer-dialog { width: min(520px, 100%); max-height: 80vh; overflow: auto; display: grid; gap: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); padding: var(--space-4); box-shadow: var(--shadow-card); }
+.transfer-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.transfer-head h2 { margin: 0; font-size: var(--text-lg); }
+.transfer-close { width: var(--control-height-sm); height: var(--control-height-sm); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink-soft); cursor: pointer; font-size: var(--text-md); line-height: 1; padding: 0; }
+.transfer-close:hover:not(:disabled) { border-color: var(--ink-soft); color: var(--ink); }
+.transfer-target { margin: 0; font-size: var(--text-md); }
+.transfer-field { display: grid; gap: var(--space-1); font-size: var(--text-sm); color: var(--ink-soft); }
+.transfer-actions { display: flex; justify-content: flex-end; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-2); }
+.transfer-conflict { display: grid; gap: var(--space-2); border: 1px solid var(--yellow-border); background: var(--yellow); color: var(--yellow-ink); border-radius: var(--radius-sm); padding: var(--space-3); }
+.transfer-conflict-title { margin: 0; font-weight: var(--weight-bold); }
+.transfer-conflict-grid { display: grid; gap: var(--space-1-5); margin: 0; }
+.transfer-conflict-grid div { display: flex; gap: var(--space-2); justify-content: space-between; flex-wrap: wrap; }
+.transfer-conflict-grid dt { color: var(--yellow-ink); }
+.transfer-conflict-grid dd { margin: 0; font-weight: var(--weight-bold); }
+.transfer-warning { margin: 0; font-size: var(--text-sm); line-height: var(--leading-normal); }
 </style>

@@ -95,7 +95,7 @@ onUnmounted(closeSubscription);
       </div>
       <UiButton v-if="!props.embedded" size="sm" @click="emit('close')">返回节点</UiButton>
     </header>
-    <p class="ui-hint">提交后返回根执行；确认节点需显式确认，执行归属当前项目。</p>
+    <p class="ui-hint">确认节点需显式确认；执行归属当前项目。</p>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <form class="function-form run-form" @submit.prevent="run">
       <label v-for="field in orchestration.inputs" :key="field.name" class="function-field" :class="{ wide: field.type === 'object' || field.type === 'array' }">

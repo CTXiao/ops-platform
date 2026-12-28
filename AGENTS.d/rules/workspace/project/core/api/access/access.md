@@ -3,17 +3,18 @@ status: active
 owner: lead
 scope: workspace/project/core/api/access
 enforced_by: review
-updated: 2026-12-26
+updated: 2026-12-28
 confirmed_by: human
 -->
 # 接入配置契约
 
-- 目标侧凭据只归属一个 `project_id`，名称在项目内唯一；禁止跨项目读取、修改、绑定或解密。
+- 目标侧凭据只归属一个 `project_id`。前端与手工凭据 API 不使用名称字段；后端为每条手工凭据生成项目内唯一、不可变的内部标识（`Credential.Name`，JSON 不暴露），更新保持原标识；自动发现凭据的内部名称仍由可信模块来源提供并只在后端/接维计划内部使用。禁止跨项目读取、修改、绑定或解密。
 - 明文字段只在创建/更新请求与执行解密边界出现；持久化契约只暴露 `ciphertext` 给存储实现，API 视图只返回公开字段、密钥字段名与 `has_secret`。
-- 凭据类型与字段结构由已启用模块的 `extension.access.credential_types` 声明；后端投影 `module_id/module_path/version`，前端不得自建类型、字段或来源映射。
+- 凭据类型与字段结构由已启用模块的 `extension.access.credential_types` 声明；后端投影 `module_id/module_path/version`，前端不得自建类型、字段或来源映射。凭据类型 `id` 与 `title` 必须在启用模块投影中非空且全局唯一，冲突在构建/加载阶段报错；用户可见名称只取后端 `title`（短名清单见需求 106），前端不得附加 type_id 或维护本地短名映射。
 - 凭据与网段绑定必须显式；同一项目、同一凭据类型的一条范围只能绑定一条专用凭据，不做自动轮换或跨范围试错。
 - 网段只接受 IPv4 与 IPv4 CIDR；无掩码按 `/32`，同类型内规范化去重，跨类型保留重叠。
 - 手工配置来源固定由后端签发的 `system.access.config` 来源引用；API 请求中的来源字段不得进入持久化。
+- 项目配置迁移只导出 `origin=manual` 的凭据公开/密文字段及项目网段/绑定；导入必须按当前启用模块的凭据类型/字段声明校验，并以目标实例 `Cipher` 重新加密后整体事务提交；自动发现凭据不入包，不跨实例复用密文或主密钥。
 - 运行时发现凭据复用同一凭据模型，必须带可信模块来源、项目、校验状态与有效期；非复用凭据必须有过期时间。
 - 凭据公开元数据新增：`auth_protocol`、`transport_protocol`、`permission_level`（`readonly|operator|admin|unknown`）、`applicability`（项目内适用的模块/协议族/范围，项目始终由服务端绑定）、`readonly_status`、`last_verified_at`、`failure_category`、`verification_source`、派生 `expiry_status` 与 `auto_retry_allowed`。来源字段只由可信服务端签发。
 - 只读验证状态仅四值：`unverified|readonly_usable|degraded|unavailable`。新凭据/重置材料后为 `unverified`；受控执行成功且无受限项为 `readonly_usable`，成功但有 `limitations` 为 `degraded`，任一受控执行失败为 `unavailable`；重新验证必须显式触发，不自动从失败/过期恢复。

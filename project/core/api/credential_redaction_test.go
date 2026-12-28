@@ -63,7 +63,7 @@ func TestRuntimeRedactsResolvedManualCredentialValues(t *testing.T) {
 	}
 	types := accessTestRegistryCredentialTypes()
 	secret := "a&b\"c\\d"
-	view, err := service.UpsertCredential(context.Background(), testProjectID, "", accessapi.CredentialInput{Name: "leak-fixture", TypeID: "os", Fields: map[string]string{"username": "ops", "password": secret}, RangeIDs: []string{ranges[0].ID}}, types, serviceSourceForTest())
+	view, err := service.UpsertCredential(context.Background(), testProjectID, "", accessapi.CredentialInput{TypeID: "os", Fields: map[string]string{"username": "ops", "password": secret}, RangeIDs: []string{ranges[0].ID}}, types, serviceSourceForTest())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -116,7 +116,7 @@ func TestRuntimeRedactsResolvedManualCredentialValues(t *testing.T) {
 		t.Fatalf("output execution leaked: %s", outputRootRaw)
 	}
 	// A module-declared secret field whose name carries no password/token hint must still be redacted.
-	customView, err := service.UpsertCredential(context.Background(), testProjectID, "", accessapi.CredentialInput{Name: "custom-pin", TypeID: "custom", Fields: map[string]string{"pin": "xyz"}, RangeIDs: []string{ranges[0].ID}}, customTypes, serviceSourceForTest())
+	customView, err := service.UpsertCredential(context.Background(), testProjectID, "", accessapi.CredentialInput{TypeID: "custom", Fields: map[string]string{"pin": "xyz"}, RangeIDs: []string{ranges[0].ID}}, customTypes, serviceSourceForTest())
 	if err != nil {
 		t.Fatal(err)
 	}

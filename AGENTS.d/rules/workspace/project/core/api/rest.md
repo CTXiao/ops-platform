@@ -3,7 +3,8 @@ status: active
 owner: lead
 scope: workspace/project/core/api
 enforced_by: review
-updated: 2026-12-25
+updated: 2026-12-28
+confirmed_by: human
 -->
 # RESTful 接口
 
@@ -44,3 +45,5 @@ updated: 2026-12-25
 - 观测与匹配：`GET/POST /projects/{id}/evidence` 读写该项目观测证据（address、source、signals、facts、observed_at）；`POST /projects/{id}/refreshes` 新建一次重新匹配并返回执行体与最新概览，依据全部启用模块/子模块/孙模块对象类型声明的 `match.signals` 匹配，保留既有确认；`GET /projects/{id}/candidates` 返回候选（含状态与当前落地状态）；`PATCH /candidates/{id}` 接收 `status=confirmed|rejected` 与可选 `object_type`，仅能从匹配结果确认；确认时幂等写入该项目资源对象。
 - 落地活动：登记观测证据、重新匹配、确认/驳回候选均写入该项目关联的已完成执行记录；执行类型分别使用 `landing_collect`、`landing_refresh`、`landing_confirm`，不得产生无项目业务执行。
 - 平台只读：功能、编排定义与注册表属于平台契约，不带项目数据；实际运行必须按上条落到明确项目。
+- 项目配置导出：`POST /api/v1/projects/{id}/exports` 接收 `{passphrase}`（至少 8 字符，不入路径/查询/日志），后端返回 `application/vnd.ops-platform.project-transfer+json` 附件；只包含项目基本信息、手工凭据（含受保护密文字段）、网段与显式绑定，自动发现凭据/对象/证据/执行/artifact 不入包；包内敏感内容以口令派生密钥 AEAD 认证加密，不含明文凭据。
+- 项目配置导入：`POST /api/v1/projects/imports` multipart（`file`、`passphrase`、可选 `overwrite=true`）；默认检测项目身份冲突返回 409 `project.conflict` 与冲突报告且不写库；仅 `overwrite=true` 时在同一项目 ID 内事务原子替换项目基本信息、全部网段与手工凭据，移除自动发现凭据，其他对象/证据/执行记录不变；格式/口令/字段/类型/网段/绑定校验失败返回 422 `project.transfer_invalid` 且零写入；导出/导入/覆盖写不含口令/密钥/密文/明文的审计。

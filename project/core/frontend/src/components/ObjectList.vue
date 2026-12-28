@@ -91,6 +91,7 @@ function formatSeen(value?: string): string {
     <div class="object-toolbar">
       <p class="ui-hint">展示 {{ rows.length }} / {{ facetedObjects.length }} · 共 {{ state.objects.length }} 条</p>
       <div class="form-row">
+        <input v-model="state.search" class="search object-search" placeholder="搜索对象 / 身份 / IP / 厂商" aria-label="搜索对象" />
         <select v-model="state.typeFilter" aria-label="对象类型">
           <option value="">全部类型</option>
           <option v-for="type in workspaceTypes" :key="type.name" :value="type.name">{{ type.display_name }}</option>
@@ -103,8 +104,8 @@ function formatSeen(value?: string): string {
         <UiButton v-if="hasFilters" size="sm" @click="clearFilters">清除筛选</UiButton>
       </div>
     </div>
-    <UiEmpty v-if="state.objects.length === 0" title="当前项目还没有对象实例" description="完成初始化或数据落地后显示对象。" />
-    <UiEmpty v-else-if="rows.length === 0" title="没有匹配对象" description="清除筛选后查看全部对象。">
+    <UiEmpty v-if="state.objects.length === 0" title="当前项目还没有对象实例" />
+    <UiEmpty v-else-if="rows.length === 0" title="没有匹配对象">
       <template #action>
         <UiButton variant="primary" @click="clearFilters">清除全部筛选</UiButton>
       </template>

@@ -15,8 +15,10 @@ const (
 	CapabilityDisabled   Code = "capability.not_enabled"
 	CapabilityUnknown    Code = "capability.unknown"
 	ExecutionNotFound    Code = "execution.not_found"
-	ProjectNotFound      Code = "project.not_found"
-	ProjectScopeRequired Code = "project.scope_required"
+	ProjectNotFound        Code = "project.not_found"
+	ProjectScopeRequired   Code = "project.scope_required"
+	ProjectConflict        Code = "project.conflict"
+	ProjectTransferInvalid Code = "project.transfer_invalid"
 	CandidateNotFound    Code = "candidate.not_found"
 	CandidateInvalid     Code = "candidate.invalid"
 	ActionNotApplicable  Code = "action.not_applicable"
@@ -41,8 +43,10 @@ var status = map[Code]int{
 	CapabilityDisabled:   http.StatusBadRequest,
 	CapabilityUnknown:    http.StatusBadRequest,
 	ExecutionNotFound:    http.StatusNotFound,
-	ProjectNotFound:      http.StatusNotFound,
-	ProjectScopeRequired: http.StatusBadRequest,
+	ProjectNotFound:        http.StatusNotFound,
+	ProjectScopeRequired:   http.StatusBadRequest,
+	ProjectConflict:        http.StatusConflict,
+	ProjectTransferInvalid: http.StatusUnprocessableEntity,
 	CandidateNotFound:    http.StatusNotFound,
 	CandidateInvalid:     http.StatusBadRequest,
 	ActionNotApplicable:  http.StatusBadRequest,

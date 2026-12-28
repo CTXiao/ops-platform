@@ -257,7 +257,7 @@
       "credential_types": [
         {
           "id": "k8s_kubeconfig_readonly",
-          "title": "Kubernetes 只读 kubeconfig",
+          "title": "Kubernetes",
           "description": "仅登记 kubeconfig 文件路径或受控 env://NAME 引用；禁止内联 YAML、Token、证书或调用方任意路径。由 runtime 按项目绑定解析。",
           "fields": [
             {

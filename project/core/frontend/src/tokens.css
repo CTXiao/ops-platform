@@ -81,6 +81,7 @@
   --canvas-edge: #8a8a85;
   --shadow-card: 0 1px 2px rgba(0, 0, 0, .04);
   --shadow-control: 0 1px 2px rgba(0, 0, 0, .05);
+  --overlay-scrim: rgba(0, 0, 0, .35);
 }
 /* Theme: follows the operating system preference; all color values live in this file. */
 @media (prefers-color-scheme: dark) {
@@ -112,6 +113,7 @@
     --canvas-edge: #8a9aa8;
     --shadow-card: 0 1px 2px rgba(0, 0, 0, .5);
     --shadow-control: 0 1px 2px rgba(0, 0, 0, .55);
+    --overlay-scrim: rgba(0, 0, 0, .6);
   }
 }
 html {

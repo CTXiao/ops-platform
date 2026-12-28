@@ -11,6 +11,8 @@ confirmed_by: human
 - 唯一壳：`core/frontend` 拥有布局、路由、状态、主题；模块只提供 `ui.yaml` 片段。
 - 页面只调用 `lib/api.ts`，禁止在组件里散落 fetch。
 - 顶层视图固定：`command`（指挥台）、`platform`（平台能力，子页 `functions / orchestrations / registry`）；项目工作区视图：`objects`、`actions`、`patrol`、`access`、`executions`。旧 URL `view=home` 归一到指挥台，`view=map` 归一到对象地图，旧 `view=functions / flows / registry` 归一到平台能力对应子页。
+- 全局壳层：`TopBar` 只放品牌、三个一级入口与全局操作；`SideNav` 在所有视图常显作为二级菜单，顶部 `#project` 为当前项目选择器，下方工作区导航经 `openWorkspaceView` 从任意视图进入/切换并加载所选项目数据；`loadProjects` 后若无有效 `selectedProjectId` 需解析显示项目（URL→上次使用→首个）但不改变 `commandProjectId`；对象搜索只在对象清单工具条。
+- 凭据类型只消费后端 `/access/catalog` 的 `title` 短名，不附加 id 或本地映射；凭据无名称输入/显示，API 与类型定义不含 name；接入迁移包只通过 `lib/api.ts` 调后端 exports/imports，前端不拼包/解包/加解密/本地存储口令或凭据。
 - 页面级标题统一使用 `PageHeader`（单行 40px），标题取页面名（接维详情为当前项目名）；平台能力三子页签由 `PlatformView` 放在同一页头右侧作为紧凑切换条，`FunctionCatalog`/`OrchestrationView`/`RegistryView` 只交付内容与工具条，不再输出页面级页头。
 - 顶栏一级入口固定为“指挥台”“项目工作区”“平台能力”；“项目工作区”点击按 URL `project` → 上次使用项目 → 项目列表第一个解析有效项目，进入 `objects` 并写入 URL `project`；无项目时入口禁用并提示先在指挥台新建项目。上次使用项目只保存项目 ID，不保存凭据或项目数据。
 - `state.selectedProjectId` 是工作区唯一项目上下文并写入 URL `project`；指挥台独立持有当前接维项目 `commandProjectId`（URL `command_project`），不得默认取 `projects[0]`。切换项目必须重新读取该项目的对象、执行与落地数据。

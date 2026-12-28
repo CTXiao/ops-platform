@@ -115,7 +115,7 @@ function statusOf(value?: string): ExecutionStatus {
           </span>
           <UiStatus :status="item.status" />
         </button>
-        <UiEmpty v-if="executions.length === 0" title="暂无执行" description="执行采集或编排后显示。" />
+        <UiEmpty v-if="executions.length === 0" title="暂无执行" />
       </div>
       <div class="execution-detail">
         <TaskProgress v-if="selectedExecution" :execution="selectedExecution" :highlight-stage-id="highlightStageId" />
@@ -143,7 +143,7 @@ function statusOf(value?: string): ExecutionStatus {
           </ul>
           <p v-else class="ui-hint">暂无证据。</p>
         </UiPanel>
-        <UiEmpty v-else title="选择一条执行" description="查看阶段、任务、动作与证据。" />
+        <UiEmpty v-else title="选择一条执行" />
       </div>
     </div>
   </section>

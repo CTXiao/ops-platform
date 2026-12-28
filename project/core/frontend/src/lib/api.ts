@@ -190,7 +190,6 @@ export async function saveAccessRanges(projectId: string, ranges: Array<{ catego
 }
 
 export interface AccessCredentialInput {
-  name: string;
   type_id: string;
   fields: Record<string, string>;
   range_ids: string[];
@@ -220,6 +219,73 @@ export async function deleteAccessCredential(projectId: string, credentialId: st
     const text = await response.text();
     throw new Error(`删除凭据失败：${response.status} ${text}`);
   }
+}
+
+export interface ProjectTransferConflict {
+  existing: { id: string; name: string; code: string; ranges: number; manual_credentials: number; discovered_credentials: number };
+  incoming: { name: string; code: string; ranges: number; manual_credentials: number };
+  replaces: { ranges: number; manual_credentials: number; discovered_credentials: number };
+}
+
+export class ProjectTransferConflictError extends Error {
+  readonly code: string;
+  readonly conflict: ProjectTransferConflict;
+  constructor(message: string, code: string, conflict: ProjectTransferConflict) {
+    super(message);
+    this.name = "ProjectTransferConflictError";
+    this.code = code;
+    this.conflict = conflict;
+  }
+}
+
+export interface ProjectExportFile { blob: Blob; filename: string }
+
+export async function exportProjectTransfer(projectId: string, passphrase: string): Promise<ProjectExportFile> {
+  const response = await fetch(`/api/v1/projects/${encodeURIComponent(scoped(projectId))}/exports`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ passphrase })
+  });
+  if (!response.ok) {
+    const body = await response.text();
+    let message = body || `${response.status}`;
+    try {
+      const parsed = JSON.parse(body) as { error?: string; code?: string };
+      if (parsed.error) message = parsed.code ? `${parsed.code}: ${parsed.error}` : parsed.error;
+    } catch { /* keep raw body */ }
+    throw new Error(message);
+  }
+  const disposition = response.headers.get("Content-Disposition") ?? "";
+  const match = disposition.match(/filename="?([^";]+)"?/i);
+  return { blob: await response.blob(), filename: match?.[1] || "project.opsproj" };
+}
+
+export interface ProjectImportResult {
+  project: { id: string; name: string; identity_key: string };
+  overwritten: boolean;
+  ranges: number;
+  credentials: number;
+}
+
+export async function importProjectTransfer(file: File, passphrase: string, overwrite = false): Promise<ProjectImportResult> {
+  const form = new FormData();
+  form.append("file", file, file.name || "project.opsproj");
+  form.append("passphrase", passphrase);
+  form.append("overwrite", overwrite ? "true" : "false");
+  const response = await fetch("/api/v1/projects/imports", { method: "POST", body: form });
+  const text = await response.text();
+  let payload: unknown = null;
+  try { payload = text ? JSON.parse(text) : null; } catch { payload = null; }
+  if (response.status === 409) {
+    const data = payload as { error?: string; code?: string; conflict?: ProjectTransferConflict } | null;
+    if (data?.conflict) throw new ProjectTransferConflictError(data.error || "project.conflict", data.code || "project.conflict", data.conflict);
+  }
+  if (!response.ok) {
+    const data = payload as { error?: string; code?: string } | null;
+    const message = data?.error ? (data.code ? `${data.code}: ${data.error}` : data.error) : (text || `${response.status}`);
+    throw new Error(message);
+  }
+  return payload as ProjectImportResult;
 }
 
 export async function fetchOnboardingPlan(projectId: string): Promise<OnboardingPlan> {

@@ -253,11 +253,11 @@ func TestCredentialMaterialRevisionIgnoresBindingOnlyChanges(t *testing.T) {
 	}
 	types := accessTestRegistryCredentialTypes()
 	fields := map[string]string{"username": "ops", "password": "revision-secret"}
-	created, err := service.UpsertCredential(context.Background(), testProjectID, "", accessapi.CredentialInput{Name: "revision-os", TypeID: "os", Fields: fields, RangeIDs: []string{ranges[0].ID}}, types, serviceSourceForTest())
+	created, err := service.UpsertCredential(context.Background(), testProjectID, "", accessapi.CredentialInput{TypeID: "os", Fields: fields, RangeIDs: []string{ranges[0].ID}}, types, serviceSourceForTest())
 	if err != nil || created.MaterialRevision != 1 {
 		t.Fatalf("created = %+v err=%v", created, err)
 	}
-	bound, err := service.UpsertCredential(context.Background(), testProjectID, created.ID, accessapi.CredentialInput{Name: created.Name, TypeID: "os", Fields: fields, RangeIDs: []string{ranges[0].ID, ranges[1].ID}}, types, serviceSourceForTest())
+	bound, err := service.UpsertCredential(context.Background(), testProjectID, created.ID, accessapi.CredentialInput{TypeID: "os", Fields: fields, RangeIDs: []string{ranges[0].ID, ranges[1].ID}}, types, serviceSourceForTest())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -265,7 +265,7 @@ func TestCredentialMaterialRevisionIgnoresBindingOnlyChanges(t *testing.T) {
 		t.Fatalf("binding-only update bumped revision: %+v", bound)
 	}
 	changedFields := map[string]string{"username": "ops", "password": "revision-secret-2"}
-	changed, err := service.UpsertCredential(context.Background(), testProjectID, created.ID, accessapi.CredentialInput{Name: created.Name, TypeID: "os", Fields: changedFields, RangeIDs: []string{ranges[0].ID, ranges[1].ID}}, types, serviceSourceForTest())
+	changed, err := service.UpsertCredential(context.Background(), testProjectID, created.ID, accessapi.CredentialInput{TypeID: "os", Fields: changedFields, RangeIDs: []string{ranges[0].ID, ranges[1].ID}}, types, serviceSourceForTest())
 	if err != nil {
 		t.Fatal(err)
 	}

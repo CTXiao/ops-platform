@@ -59,11 +59,11 @@ export type PlatformTab = "functions" | "orchestrations" | "registry";
 export type ObjectMode = "list" | "map";
 export type PerspectiveKey = "organization" | "location" | "project" | "system";
 
-export const perspectives: { id: PerspectiveKey; title: string; hint: string; types: string[] }[] = [
-  { id: "organization", title: "组织", hint: "客户 → 项目 → 人员", types: ["customer", "project", "personnel"] },
-  { id: "location", title: "位置", hint: "省 → 数据中心 → 机房 → 机架", types: ["province", "datacenter", "room", "rack", "position"] },
-  { id: "project", title: "项目", hint: "项目 → 服务器 → OS/服务", types: ["project", "server", "os", "mysql", "k8s_cluster", "k8s_pod"] },
-  { id: "system", title: "系统", hint: "服务器 → OS → 服务", types: ["server", "os", "mysql", "k8s_cluster", "k8s_pod"] }
+export const perspectives: { id: PerspectiveKey; title: string; types: string[] }[] = [
+  { id: "organization", title: "组织", types: ["customer", "project", "personnel"] },
+  { id: "location", title: "位置", types: ["province", "datacenter", "room", "rack", "position"] },
+  { id: "project", title: "项目", types: ["project", "server", "os", "mysql", "k8s_cluster", "k8s_pod"] },
+  { id: "system", title: "系统", types: ["server", "os", "mysql", "k8s_cluster", "k8s_pod"] }
 ];
 
 const runningStatuses: ExecutionStatus[] = ["pending", "running", "retrying", "waiting_confirmation"];
@@ -241,6 +241,9 @@ async function loadPlatform(): Promise<void> {
 
 async function loadProjects(): Promise<void> {
   state.projects = await fetchProjects();
+  if (!validProjectId(state.selectedProjectId)) {
+    state.selectedProjectId = resolveWorkspaceProjectId();
+  }
   if (state.commandProjectId && !state.projects.some((item) => item.project.id === state.commandProjectId)) state.commandProjectId = "";
   if (state.selectedProjectId && !state.projects.some((item) => item.project.id === state.selectedProjectId)) {
     state.selectedProjectId = "";
@@ -371,7 +374,7 @@ export async function loadAll(): Promise<void> {
   state.error = "";
   try {
     await Promise.all([loadPlatform(), loadProjects()]);
-    if (workspaceViews.includes(state.view) && !state.selectedProjectId) {
+    if (!validProjectId(state.selectedProjectId)) {
       state.selectedProjectId = resolveWorkspaceProjectId();
     }
     normalizeView();
@@ -528,6 +531,24 @@ export async function switchProject(id: string): Promise<void> {
   state.selectedExecutionId = "";
   rememberWorkspaceProject(id);
   await loadWorkspace();
+}
+
+export async function openWorkspaceView(view: ViewKey): Promise<void> {
+  if (!workspaceViews.includes(view)) return;
+  const target = validProjectId(state.selectedProjectId) || resolveWorkspaceProjectId();
+  if (!target) { state.view = "command"; return; }
+  const projectChanged = state.selectedProjectId !== target;
+  const entering = !workspaceViews.includes(state.view);
+  state.selectedProjectId = target;
+  rememberWorkspaceProject(target);
+  if (view === "objects" && (entering || state.view !== "objects")) {
+    state.objectMode = "list";
+    state.typeFilter = "";
+    state.objectFacet = "";
+  }
+  if (entering || projectChanged) state.selectedId = "";
+  state.view = view;
+  if (entering || projectChanged) await loadWorkspace();
 }
 
 export function openObjects(mode: ObjectMode = "list", options: { type?: string; facet?: string } = {}): void {

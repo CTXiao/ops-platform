@@ -15,7 +15,6 @@ import { loadAll, refreshExecutions, restoreFromURL, runningExecutions, selected
 
 let timer: number | undefined;
 const showInspector = computed(() => state.view === "objects" && Boolean(selectedObject.value));
-const fullShell = computed(() => state.view === "command" || state.view === "platform");
 
 onMounted(() => {
   restoreFromURL();
@@ -32,21 +31,21 @@ onUnmounted(() => { if (timer !== undefined) window.clearInterval(timer); });
 </script>
 
 <template>
-  <div class="app-shell" :class="{ 'command-shell': fullShell }">
+  <div class="app-shell">
     <TopBar />
-    <main v-if="state.view === 'command'" class="command-main">
-      <p v-if="state.error" class="error" role="alert">{{ state.error }}</p>
-      <p v-if="state.loading" class="loading-line">加载中…</p>
-      <CommandCenter />
-    </main>
-    <main v-else-if="state.view === 'platform'" class="platform-main">
-      <p v-if="state.error" class="error" role="alert">{{ state.error }}</p>
-      <p v-if="state.loading" class="loading-line">加载中…</p>
-      <PlatformView />
-    </main>
-    <div v-else class="app-body" :class="{ 'no-inspector': !showInspector }">
+    <div class="app-body" :class="{ 'no-inspector': !showInspector }">
       <SideNav />
-      <main class="app-main">
+      <main v-if="state.view === 'command'" class="app-main command-main">
+        <p v-if="state.error" class="error" role="alert">{{ state.error }}</p>
+        <p v-if="state.loading" class="loading-line">加载中…</p>
+        <CommandCenter />
+      </main>
+      <main v-else-if="state.view === 'platform'" class="app-main platform-main">
+        <p v-if="state.error" class="error" role="alert">{{ state.error }}</p>
+        <p v-if="state.loading" class="loading-line">加载中…</p>
+        <PlatformView />
+      </main>
+      <main v-else class="app-main">
         <p v-if="state.error" class="error" role="alert">{{ state.error }}</p>
         <p v-if="state.loading" class="loading-line">加载中…</p>
         <ObjectWorkspace v-if="state.view === 'objects'" />

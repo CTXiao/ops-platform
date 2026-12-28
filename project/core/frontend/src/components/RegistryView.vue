@@ -100,7 +100,7 @@ function subjectLabels(values?: string[]): string {
             </tr>
           </tbody>
         </table>
-        <UiEmpty v-else title="没有匹配的对象类型" description="调整搜索条件。" />
+        <UiEmpty v-else title="没有匹配的对象类型" />
       </div>
     </UiPanel>
 
@@ -117,7 +117,7 @@ function subjectLabels(values?: string[]): string {
             </tr>
           </tbody>
         </table>
-        <UiEmpty v-else title="没有匹配的关系" description="调整搜索条件。" />
+        <UiEmpty v-else title="没有匹配的关系" />
       </div>
     </UiPanel>
 
@@ -133,7 +133,7 @@ function subjectLabels(values?: string[]): string {
             </tr>
           </tbody>
         </table>
-        <UiEmpty v-else title="没有匹配的模块" description="调整搜索条件。" />
+        <UiEmpty v-else title="没有匹配的模块" />
       </div>
     </UiPanel>
 
@@ -156,7 +156,7 @@ function subjectLabels(values?: string[]): string {
             </tr>
           </tbody>
         </table>
-        <UiEmpty v-else title="没有匹配的功能" description="调整搜索条件。" />
+        <UiEmpty v-else title="没有匹配的功能" />
       </div>
     </UiPanel>
 
@@ -175,7 +175,7 @@ function subjectLabels(values?: string[]): string {
             </tr>
           </tbody>
         </table>
-        <UiEmpty v-else title="没有匹配的编排" description="调整搜索条件。" />
+        <UiEmpty v-else title="没有匹配的编排" />
       </div>
     </UiPanel>
   </section>

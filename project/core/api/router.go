@@ -27,6 +27,7 @@ type Server struct {
 	Executions     ExecutionReader
 	Landing        landing.Repository
 	Access         *accessapi.Service
+	Transfer       transferStore
 	WebDir         string
 	Logger         *logging.Logger
 	Logs           LogReader
@@ -40,6 +41,11 @@ type Server struct {
 // WithAccess enables project-scoped target-side access configuration.
 func WithAccess(service *accessapi.Service) Option {
 	return func(s *Server) { s.Access = service }
+}
+
+// WithTransfer enables backend-owned project configuration export/import.
+func WithTransfer(store transferStore) Option {
+	return func(s *Server) { s.Transfer = store }
 }
 
 // WithStorage enables the read-only object endpoints.
@@ -84,6 +90,8 @@ func NewRouter(engine *runtime.Engine, registry *registry.Registry, webDir strin
 	mux.HandleFunc("GET /healthz", server.health)
 	mux.HandleFunc("GET /api/v1/projects", server.listProjects)
 	mux.HandleFunc("POST /api/v1/projects", server.createProject)
+	mux.HandleFunc("POST /api/v1/projects/imports", server.importProjectTransfer)
+	mux.HandleFunc("POST /api/v1/projects/{id}/exports", server.exportProjectTransfer)
 	mux.HandleFunc("GET /api/v1/projects/{id}", server.getLanding)
 	mux.HandleFunc("GET /api/v1/projects/{id}/landing", server.getLanding)
 	mux.HandleFunc("GET /api/v1/projects/{id}/evidence", server.listEvidence)
